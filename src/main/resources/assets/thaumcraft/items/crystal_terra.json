@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "thaumcraft:block/crystal_item",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -11091968
+      }
+    ]
+  }
+}

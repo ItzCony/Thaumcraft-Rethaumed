@@ -1,0 +1,39 @@
+package thaumcraft.init;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.AspectEntry;
+import thaumcraft.api.aspects.AspectList;
+
+/**
+ * Data maps replacing the hard coded 1.12.2 ConfigAspects tables
+ * ({@code data/<ns>/data_maps/item/aspects.json}, {@code data/<ns>/data_maps/entity_type/aspects.json}).
+ * Other mods and datapacks can add or override entries the normal data map way.
+ */
+@EventBusSubscriber(modid = Thaumcraft.MODID)
+public final class ModDataMaps {
+    public static final DataMapType<Item, AspectEntry> ITEM_ASPECTS = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspects"), Registries.ITEM, AspectEntry.CODEC)
+            .synced(AspectEntry.CODEC, false)
+            .build();
+
+    public static final DataMapType<EntityType<?>, AspectList> ENTITY_ASPECTS = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspects"), Registries.ENTITY_TYPE, AspectEntry.ASPECT_MAP_CODEC)
+            .synced(AspectEntry.ASPECT_MAP_CODEC, false)
+            .build();
+
+    @SubscribeEvent
+    static void register(RegisterDataMapTypesEvent event) {
+        event.register(ITEM_ASPECTS);
+        event.register(ENTITY_ASPECTS);
+    }
+
+    private ModDataMaps() {}
+}

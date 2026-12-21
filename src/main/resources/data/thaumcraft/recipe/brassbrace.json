@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/brass",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "NSN",
+    "S S",
+    "NSN"
+  ],
+  "result": {
+    "id": "thaumcraft:jar_brace",
+    "count": 2
+  }
+}

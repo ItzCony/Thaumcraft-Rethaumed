@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "K": "thaumcraft:plank_greatwood"
+  },
+  "pattern": [
+    "KKK"
+  ],
+  "result": {
+    "id": "thaumcraft:slab_greatwood",
+    "count": 6
+  }
+}

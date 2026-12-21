@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "thaumcraft:models/obj/crystal.obj",
+  "mtl_override": "thaumcraft:models/obj/crystal.mtl",
+  "textures": {
+    "crystal": "thaumcraft:block/crystal",
+    "particle": "thaumcraft:block/crystal"
+  },
+  "visibility": {
+    "s014": false,
+    "s015": false,
+    "s016": false,
+    "s017": true,
+    "s018": false,
+    "s019": true,
+    "s024": false,
+    "s026": true
+  }
+}

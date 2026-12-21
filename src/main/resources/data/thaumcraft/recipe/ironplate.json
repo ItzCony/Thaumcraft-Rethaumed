@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/iron"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "id": "thaumcraft:plate_iron",
+    "count": 3
+  }
+}

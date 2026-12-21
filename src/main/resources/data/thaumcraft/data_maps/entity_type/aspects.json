@@ -1,0 +1,256 @@
+{
+  "values": {
+    "minecraft:zombie": {
+      "exanimis": 20,
+      "humanus": 10,
+      "terra": 5
+    },
+    "minecraft:husk": {
+      "exanimis": 20,
+      "humanus": 10,
+      "ignis": 5
+    },
+    "minecraft:giant": {
+      "exanimis": 25,
+      "humanus": 15,
+      "terra": 10
+    },
+    "minecraft:skeleton": {
+      "exanimis": 20,
+      "humanus": 5,
+      "terra": 5
+    },
+    "minecraft:wither_skeleton": {
+      "exanimis": 25,
+      "humanus": 5,
+      "perditio": 10
+    },
+    "minecraft:creeper": {
+      "herba": 15,
+      "ignis": 15
+    },
+    "minecraft:horse": {
+      "bestia": 15,
+      "terra": 5,
+      "aer": 5
+    },
+    "minecraft:donkey": {
+      "bestia": 15,
+      "terra": 5,
+      "aer": 5
+    },
+    "minecraft:mule": {
+      "bestia": 15,
+      "terra": 5,
+      "aer": 5
+    },
+    "minecraft:skeleton_horse": {
+      "bestia": 5,
+      "exanimis": 10,
+      "terra": 5,
+      "aer": 5
+    },
+    "minecraft:zombie_horse": {
+      "bestia": 10,
+      "exanimis": 5,
+      "terra": 5,
+      "aer": 5
+    },
+    "minecraft:pig": {
+      "bestia": 10,
+      "terra": 10,
+      "desiderium": 5
+    },
+    "minecraft:experience_orb": {
+      "cognitio": 10
+    },
+    "minecraft:sheep": {
+      "bestia": 10,
+      "terra": 10
+    },
+    "minecraft:cow": {
+      "bestia": 15,
+      "terra": 15
+    },
+    "minecraft:mooshroom": {
+      "bestia": 15,
+      "herba": 15,
+      "terra": 15
+    },
+    "minecraft:snow_golem": {
+      "gelum": 10,
+      "humanus": 5,
+      "machina": 5,
+      "praecantatio": 5
+    },
+    "minecraft:ocelot": {
+      "bestia": 10,
+      "perditio": 10
+    },
+    "minecraft:chicken": {
+      "bestia": 5,
+      "volatus": 5,
+      "aer": 5
+    },
+    "minecraft:squid": {
+      "bestia": 5,
+      "aqua": 10
+    },
+    "minecraft:wolf": {
+      "bestia": 15,
+      "terra": 10,
+      "aversio": 5
+    },
+    "minecraft:bat": {
+      "bestia": 5,
+      "volatus": 5,
+      "tenebrae": 5
+    },
+    "minecraft:spider": {
+      "bestia": 10,
+      "perditio": 10,
+      "vinculum": 10
+    },
+    "minecraft:slime": {
+      "victus": 10,
+      "aqua": 10,
+      "alkimia": 5
+    },
+    "minecraft:ghast": {
+      "exanimis": 15,
+      "ignis": 15
+    },
+    "minecraft:zombified_piglin": {
+      "exanimis": 15,
+      "ignis": 15,
+      "bestia": 10
+    },
+    "minecraft:enderman": {
+      "alienis": 10,
+      "motus": 15,
+      "desiderium": 5
+    },
+    "minecraft:cave_spider": {
+      "bestia": 5,
+      "mortuus": 10,
+      "vinculum": 10
+    },
+    "minecraft:silverfish": {
+      "bestia": 5,
+      "terra": 10
+    },
+    "minecraft:blaze": {
+      "alienis": 5,
+      "ignis": 15,
+      "volatus": 5
+    },
+    "minecraft:magma_cube": {
+      "aqua": 5,
+      "ignis": 10,
+      "alkimia": 5
+    },
+    "minecraft:ender_dragon": {
+      "alienis": 50,
+      "bestia": 30,
+      "perditio": 50,
+      "volatus": 10
+    },
+    "minecraft:wither": {
+      "exanimis": 50,
+      "perditio": 25,
+      "ignis": 25
+    },
+    "minecraft:witch": {
+      "humanus": 15,
+      "praecantatio": 5,
+      "alkimia": 10
+    },
+    "minecraft:villager": {
+      "humanus": 15
+    },
+    "minecraft:iron_golem": {
+      "metallum": 15,
+      "humanus": 5,
+      "machina": 5,
+      "praecantatio": 5
+    },
+    "minecraft:end_crystal": {
+      "alienis": 15,
+      "auram": 15,
+      "victus": 15
+    },
+    "minecraft:item_frame": {
+      "sensus": 5,
+      "fabrico": 5
+    },
+    "minecraft:painting": {
+      "sensus": 10,
+      "fabrico": 5
+    },
+    "minecraft:guardian": {
+      "bestia": 10,
+      "alienis": 10,
+      "aqua": 10
+    },
+    "minecraft:elder_guardian": {
+      "bestia": 10,
+      "alienis": 15,
+      "aqua": 15
+    },
+    "minecraft:rabbit": {
+      "bestia": 5,
+      "terra": 5,
+      "motus": 5
+    },
+    "minecraft:endermite": {
+      "bestia": 5,
+      "alienis": 5,
+      "motus": 5
+    },
+    "minecraft:polar_bear": {
+      "bestia": 15,
+      "gelum": 10
+    },
+    "minecraft:shulker": {
+      "alienis": 10,
+      "vinculum": 5,
+      "volatus": 5,
+      "praemunio": 5
+    },
+    "minecraft:evoker": {
+      "alienis": 5,
+      "praecantatio": 5,
+      "humanus": 10
+    },
+    "minecraft:vindicator": {
+      "aversio": 5,
+      "praecantatio": 5,
+      "humanus": 10
+    },
+    "minecraft:illusioner": {
+      "sensus": 5,
+      "praecantatio": 5,
+      "humanus": 10
+    },
+    "minecraft:llama": {
+      "bestia": 15,
+      "aqua": 5
+    },
+    "minecraft:parrot": {
+      "bestia": 5,
+      "volatus": 5,
+      "sensus": 5
+    },
+    "minecraft:stray": {
+      "exanimis": 20,
+      "humanus": 5,
+      "vinculum": 5
+    },
+    "minecraft:vex": {
+      "alienis": 5,
+      "volatus": 5,
+      "praecantatio": 5,
+      "humanus": 5
+    }
+  }
+}

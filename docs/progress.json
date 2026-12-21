@@ -1,0 +1,46 @@
+{
+  "title": "Thaumcraft — Rethaumed",
+  "subtitle": "Thaumcraft 6.1.BETA26 · MC 1.12.2  →  NeoForge 26.1.2",
+  "platforms": [
+    {"label": "NeoForge 26.1.2", "color": "#f0883e"},
+    {"label": "Minecraft 26.1.2", "color": "#3fb950"},
+    {"label": "Java 25", "color": "#e6edf3"},
+    {"label": "Forge 1.12.2", "color": "#6e7681", "struck": true}
+  ],
+  "chips": [
+    {"icon": "{}", "label": "39 / 896 classes"},
+    {"icon": "✓", "label": "GameTest passing", "accent": "#3fb950"}
+  ],
+  "_weights": "weight = share of the original 1.12.2 source (lines of code) that belongs to the subsystem",
+  "subsystems": [
+    {"id": "core", "name": "Core & registries", "short": "Core", "weight": 11.1, "progress": 0.25,
+     "notes": "Mod entry point, deferred registries, data components, chunk attachments, client sync payload. Config, network packets and most events still to do."},
+    {"id": "world", "name": "World blocks & materials", "short": "World", "weight": 5.1, "progress": 0.55,
+     "notes": "53 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."},
+    {"id": "aspects", "name": "Aspects & aura", "short": "Aspects", "weight": 2.5, "progress": 0.8,
+     "notes": "All 37 aspects, aspect lists as item data, aspect data maps (385 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."},
+    {"id": "alchemy", "name": "Alchemy & essentia", "short": "Alchemy", "weight": 3.9, "progress": 0.0,
+     "notes": "Crucible, alchemical furnace, jars, tubes, essentia transport."},
+    {"id": "infusion", "name": "Arcane crafting & infusion", "short": "Infusion", "weight": 9.4, "progress": 0.05,
+     "notes": "Vanilla-style shaped/shapeless and smelting recipes done. Arcane workbench, infusion altar and their recipe types not started."},
+    {"id": "research", "name": "Research & Thaumonomicon", "short": "Research", "weight": 8.6, "progress": 0.0,
+     "notes": "Knowledge, theorycrafting, research table, Thaumonomicon book."},
+    {"id": "devices", "name": "Devices", "short": "Devices", "weight": 6.3, "progress": 0.01,
+     "notes": "Only the paving stone barrier block entity so far."},
+    {"id": "gear", "name": "Tools, armor & casting", "short": "Gear", "weight": 7.8, "progress": 0.0,
+     "notes": "Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci."},
+    {"id": "golems", "name": "Golems & seals", "short": "Golems", "weight": 8.0, "progress": 0.0,
+     "notes": "Golem crafting, AI, seals."},
+    {"id": "entities", "name": "Entities & mobs", "short": "Entities", "weight": 10.1, "progress": 0.0,
+     "notes": "Wisps, pechs, eldritch mobs, cultists, taint creatures, projectiles."},
+    {"id": "worldgen", "name": "Worldgen & structures", "short": "Worldgen", "weight": 3.0, "progress": 0.0,
+     "notes": "Ore and tree features, magical forests, obelisks, eldritch structures."},
+    {"id": "client", "name": "Rendering, GUI & FX", "short": "Client", "weight": 24.3, "progress": 0.04,
+     "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab. Block entity renderers, GUIs and particles still to do."}
+  ],
+  "metrics": [
+    {"icon": "▣", "label": "Blocks", "done": 53, "total": 136},
+    {"icon": "◆", "label": "Item types", "done": 22, "total": 108},
+    {"icon": "☗", "label": "Entities", "done": 0, "total": 43}
+  ]
+}

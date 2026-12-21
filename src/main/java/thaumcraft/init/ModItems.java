@@ -1,0 +1,76 @@
+package thaumcraft.init;
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import thaumcraft.Thaumcraft;
+import thaumcraft.common.items.resources.ItemCrystalEssence;
+
+/** Port of 1.12.2 ConfigItems / ItemsTC. */
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Thaumcraft.MODID);
+
+    // 1.12.2 registered every block (with its ItemBlock) before the items, so block items come first in the tab.
+    // Blocks that later need a custom BlockItem (jars, banners...) get skipped here and registered explicitly.
+    static {
+        for (DeferredHolder<Block, ? extends Block> block : ModBlocks.BLOCKS.getEntries()) {
+            if (ModBlocks.hasItem(block)) {
+                ITEMS.registerSimpleBlockItem(block);
+            }
+        }
+    }
+
+    public static final DeferredItem<Item> AMBER = ITEMS.registerSimpleItem("amber");
+    public static final DeferredItem<Item> QUICKSILVER = ITEMS.registerSimpleItem("quicksilver");
+    public static final DeferredItem<Item> INGOT_THAUMIUM = ITEMS.registerSimpleItem("ingot_thaumium");
+    public static final DeferredItem<Item> INGOT_VOID = ITEMS.registerSimpleItem("ingot_void");
+    public static final DeferredItem<Item> INGOT_BRASS = ITEMS.registerSimpleItem("ingot_brass");
+    public static final DeferredItem<Item> NUGGET_IRON = ITEMS.registerSimpleItem("nugget_iron");
+    public static final DeferredItem<Item> NUGGET_COPPER = ITEMS.registerSimpleItem("nugget_copper");
+    public static final DeferredItem<Item> NUGGET_TIN = ITEMS.registerSimpleItem("nugget_tin");
+    public static final DeferredItem<Item> NUGGET_SILVER = ITEMS.registerSimpleItem("nugget_silver");
+    public static final DeferredItem<Item> NUGGET_LEAD = ITEMS.registerSimpleItem("nugget_lead");
+    public static final DeferredItem<Item> NUGGET_QUICKSILVER = ITEMS.registerSimpleItem("nugget_quicksilver");
+    public static final DeferredItem<Item> NUGGET_THAUMIUM = ITEMS.registerSimpleItem("nugget_thaumium");
+    public static final DeferredItem<Item> NUGGET_VOID = ITEMS.registerSimpleItem("nugget_void");
+    public static final DeferredItem<Item> NUGGET_BRASS = ITEMS.registerSimpleItem("nugget_brass");
+    public static final DeferredItem<Item> NUGGET_QUARTZ = ITEMS.registerSimpleItem("nugget_quartz");
+    public static final DeferredItem<Item> RARE_EARTH = ITEMS.registerSimpleItem("rare_earth");
+    public static final DeferredItem<Item> CLUSTER_IRON = ITEMS.registerSimpleItem("cluster_iron");
+    public static final DeferredItem<Item> CLUSTER_GOLD = ITEMS.registerSimpleItem("cluster_gold");
+    public static final DeferredItem<Item> CLUSTER_COPPER = ITEMS.registerSimpleItem("cluster_copper");
+    public static final DeferredItem<Item> CLUSTER_TIN = ITEMS.registerSimpleItem("cluster_tin");
+    public static final DeferredItem<Item> CLUSTER_SILVER = ITEMS.registerSimpleItem("cluster_silver");
+    public static final DeferredItem<Item> CLUSTER_LEAD = ITEMS.registerSimpleItem("cluster_lead");
+    public static final DeferredItem<Item> CLUSTER_CINNABAR = ITEMS.registerSimpleItem("cluster_cinnabar");
+    public static final DeferredItem<Item> CLUSTER_QUARTZ = ITEMS.registerSimpleItem("cluster_quartz");
+    public static final DeferredItem<Item> FABRIC = ITEMS.registerSimpleItem("fabric");
+    public static final DeferredItem<Item> VIS_RESONATOR = ITEMS.registerSimpleItem("vis_resonator");
+    public static final DeferredItem<Item> TALLOW = ITEMS.registerSimpleItem("tallow");
+    public static final DeferredItem<Item> MECHANISM_SIMPLE = ITEMS.registerSimpleItem("mechanism_simple");
+    public static final DeferredItem<Item> MECHANISM_COMPLEX = ITEMS.registerSimpleItem("mechanism_complex");
+    public static final DeferredItem<Item> PLATE_BRASS = ITEMS.registerSimpleItem("plate_brass");
+    public static final DeferredItem<Item> PLATE_IRON = ITEMS.registerSimpleItem("plate_iron");
+    public static final DeferredItem<Item> PLATE_THAUMIUM = ITEMS.registerSimpleItem("plate_thaumium");
+    public static final DeferredItem<Item> PLATE_VOID = ITEMS.registerSimpleItem("plate_void");
+    public static final DeferredItem<Item> FILTER = ITEMS.registerSimpleItem("filter");
+    public static final DeferredItem<Item> MORPHIC_RESONATOR = ITEMS.registerSimpleItem("morphic_resonator");
+    // TODO(salis mundus): ItemMagicDust right-click transmutes bookshelf/table/cauldron/... (needs those blocks)
+    public static final DeferredItem<Item> SALIS_MUNDUS = ITEMS.registerSimpleItem("salis_mundus", p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> MIRRORED_GLASS = ITEMS.registerSimpleItem("mirrored_glass");
+    public static final DeferredItem<Item> VOID_SEED = ITEMS.registerSimpleItem("void_seed");
+    public static final DeferredItem<Item> MIND_CLOCKWORK = ITEMS.registerSimpleItem("mind_clockwork");
+    public static final DeferredItem<Item> MIND_BIOTHAUMIC = ITEMS.registerSimpleItem("mind_biothaumic");
+    public static final DeferredItem<Item> MODULE_VISION = ITEMS.registerSimpleItem("module_vision");
+    public static final DeferredItem<Item> MODULE_AGGRESSION = ITEMS.registerSimpleItem("module_aggression");
+    public static final DeferredItem<ItemCrystalEssence> CRYSTAL_ESSENCE = ITEMS.registerItem("crystal_essence", ItemCrystalEssence::new);
+    public static final DeferredItem<Item> JAR_BRACE = ITEMS.registerSimpleItem("jar_brace");
+    public static final DeferredItem<Item> GRAPPLE_GUN_TIP = ITEMS.registerSimpleItem("grapple_gun_tip");
+    public static final DeferredItem<Item> GRAPPLE_GUN_SPOOL = ITEMS.registerSimpleItem("grapple_gun_spool");
+
+    private ModItems() {}
+}

@@ -1,0 +1,205 @@
+package thaumcraft.init;
+
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.basic.BlockPavingStone;
+import thaumcraft.common.blocks.basic.BlockPavingStoneBarrier;
+import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.basic.BlockPlanksTC;
+import thaumcraft.common.blocks.basic.BlockSlabTC;
+import thaumcraft.common.blocks.basic.BlockStairsTC;
+import thaumcraft.common.blocks.misc.BlockBarrier;
+import thaumcraft.common.blocks.world.ore.BlockCrystal;
+import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
+import thaumcraft.common.blocks.world.plants.BlockLogsTC;
+import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
+
+/**
+ * Port of 1.12.2 ConfigBlocks / BlocksTC. Registration order follows ConfigBlocks (= creative tab order).
+ * Strength conversion: 1.12 kept resistance*3 internally and divided by 5, so modern explosion
+ * resistance = max(setResistance * 0.6, hardness).
+ */
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Thaumcraft.MODID);
+
+    // ---- property presets (1.12 materials) ----
+    /** Material.ROCK, BlockStoneTC: hardness 2, resistance 10 -> (2.0, 6.0); any pickaxe. */
+    private static Properties stone(Properties p) {
+        return p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
+                .strength(2.0F, 6.0F).sound(SoundType.STONE);
+    }
+
+    /** Material.IRON, BlockMetalTC: hardness 4, resistance 10 -> (4.0, 6.0). */
+    private static Properties metal(Properties p) {
+        return p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(SoundType.METAL);
+    }
+
+    /** Material.GLASS, BlockTranslucent: hardness 0.5 -> (0.5, 0.5); harvestable by hand. */
+    private static Properties amber(Properties p) {
+        return p.mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.HAT).strength(0.5F)
+                .sound(SoundType.STONE).noOcclusion();
+    }
+
+    /** Material.WOOD, BlockPlanksTC: hardness 2 -> (2.0, 2.0). */
+    private static Properties planks(Properties p) {
+        return p.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
+    }
+
+    /** Material.WOOD, BlockLogsTC: hardness 2, resistance 5 -> (2.0, 3.0). */
+    private static Properties log(Properties p) {
+        return p.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+    }
+
+    /** Vanilla BlockLeaves (hardness 0.2) translated to modern leaves behaviour. */
+    private static Properties leaves(Properties p, MapColor color) {
+        return p.mapColor(color).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
+                .isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT)
+                .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                .ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, level, pos) -> false);
+    }
+
+    private static Properties sapling(Properties p) {
+        return p.mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
+    }
+
+    /** BlockOreTC: resistance 5 -> 3.0. */
+    private static Properties ore(Properties p, float hardness) {
+        return p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
+                .strength(hardness, 3.0F).sound(SoundType.STONE);
+    }
+
+    // ---- ores ----
+    // TODO(items): ore_amber has a 6.6 % chance to drop a curio instead of amber (needs ItemsTC.curio port).
+    public static final DeferredBlock<DropExperienceBlock> ORE_AMBER = BLOCKS.registerBlock("ore_amber",
+            p -> new DropExperienceBlock(UniformInt.of(1, 4), p), p -> ore(p, 1.5F));
+    public static final DeferredBlock<DropExperienceBlock> ORE_CINNABAR = BLOCKS.registerBlock("ore_cinnabar",
+            p -> new DropExperienceBlock(ConstantInt.ZERO, p), p -> ore(p, 2.0F));
+    public static final DeferredBlock<DropExperienceBlock> ORE_QUARTZ = BLOCKS.registerBlock("ore_quartz",
+            p -> new DropExperienceBlock(UniformInt.of(1, 4), p), p -> ore(p, 3.0F));
+    // ---- vis crystals (colours = 1.12 Aspect colours) ----
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_AER = crystal("crystal_aer", 0xFFFF7E);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_IGNIS = crystal("crystal_ignis", 0xFF5A01);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_AQUA = crystal("crystal_aqua", 0x3CD4FC);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_TERRA = crystal("crystal_terra", 0x56C000);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_ORDO = crystal("crystal_ordo", 0xD5D4EC);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_PERDITIO = crystal("crystal_perditio", 0x404040);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_VITIUM = crystal("crystal_vitium", 0x800080);
+
+    /** Material.GLASS, hardness 0.25, light value 1, no collision. TODO(sounds): SoundsTC.CRYSTAL. */
+    private static DeferredBlock<BlockCrystal> crystal(String name, int color) {
+        return BLOCKS.registerBlock(name, p -> new BlockCrystal(color, p), p -> p.mapColor(MapColor.NONE).strength(0.25F)
+                .sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollision().lightLevel(state -> 1));
+    }
+
+    // ---- stone ----
+    public static final DeferredBlock<Block> STONE_ARCANE = BLOCKS.registerSimpleBlock("stone_arcane", ModBlocks::stone);
+    public static final DeferredBlock<Block> STONE_ARCANE_BRICK = BLOCKS.registerSimpleBlock("stone_arcane_brick", ModBlocks::stone);
+    public static final DeferredBlock<Block> STONE_ANCIENT = BLOCKS.registerSimpleBlock("stone_ancient", ModBlocks::stone);
+    public static final DeferredBlock<Block> STONE_ANCIENT_TILE = BLOCKS.registerSimpleBlock("stone_ancient_tile", ModBlocks::stone);
+    /** 1.12: hardness -1 (unbreakable), resistance unchanged (6.0); wither/dragon-immune via tags. */
+    public static final DeferredBlock<Block> STONE_ANCIENT_ROCK = BLOCKS.registerSimpleBlock("stone_ancient_rock",
+            p -> stone(p).strength(-1.0F, 6.0F));
+    public static final DeferredBlock<Block> STONE_ANCIENT_GLYPHED = BLOCKS.registerSimpleBlock("stone_ancient_glyphed", ModBlocks::stone);
+    public static final DeferredBlock<Block> STONE_ANCIENT_DOORWAY = BLOCKS.registerSimpleBlock("stone_ancient_doorway",
+            p -> stone(p).strength(-1.0F, 6.0F));
+    public static final DeferredBlock<Block> STONE_ELDRITCH_TILE = BLOCKS.registerSimpleBlock("stone_eldritch_tile",
+            p -> stone(p).strength(15.0F, 600.0F));
+    // TODO(items): stone_porous rare drops (1/15, +fortune): crystals, clusters, amber, gems... For now gravel / silk touch.
+    public static final DeferredBlock<Block> STONE_POROUS = BLOCKS.registerSimpleBlock("stone_porous",
+            p -> stone(p).strength(1.0F, 3.0F));
+
+    public static final DeferredBlock<BlockStairsTC> STAIRS_ARCANE = BLOCKS.registerBlock("stairs_arcane",
+            p -> new BlockStairsTC(STONE_ARCANE.get().defaultBlockState(), false, p), ModBlocks::stone);
+    public static final DeferredBlock<BlockStairsTC> STAIRS_ARCANE_BRICK = BLOCKS.registerBlock("stairs_arcane_brick",
+            p -> new BlockStairsTC(STONE_ARCANE_BRICK.get().defaultBlockState(), false, p), ModBlocks::stone);
+    public static final DeferredBlock<BlockStairsTC> STAIRS_ANCIENT = BLOCKS.registerBlock("stairs_ancient",
+            p -> new BlockStairsTC(STONE_ANCIENT.get().defaultBlockState(), false, p), ModBlocks::stone);
+
+    public static final DeferredBlock<BlockSlabTC> SLAB_ARCANE_STONE = BLOCKS.registerBlock("slab_arcane_stone",
+            p -> new BlockSlabTC(false, p), ModBlocks::stone);
+    public static final DeferredBlock<BlockSlabTC> SLAB_ARCANE_BRICK = BLOCKS.registerBlock("slab_arcane_brick",
+            p -> new BlockSlabTC(false, p), ModBlocks::stone);
+    public static final DeferredBlock<BlockSlabTC> SLAB_ANCIENT = BLOCKS.registerBlock("slab_ancient",
+            p -> new BlockSlabTC(false, p), ModBlocks::stone);
+    public static final DeferredBlock<BlockSlabTC> SLAB_ELDRITCH = BLOCKS.registerBlock("slab_eldritch",
+            p -> new BlockSlabTC(false, p), ModBlocks::stone);
+
+    // ---- trees ----
+    public static final DeferredBlock<BlockSaplingTC> SAPLING_GREATWOOD = BLOCKS.registerBlock("sapling_greatwood",
+            p -> new BlockSaplingTC(BlockSaplingTC.GREATWOOD, p), ModBlocks::sapling);
+    public static final DeferredBlock<BlockSaplingTC> SAPLING_SILVERWOOD = BLOCKS.registerBlock("sapling_silverwood",
+            p -> new BlockSaplingTC(BlockSaplingTC.SILVERWOOD, p), ModBlocks::sapling);
+    public static final DeferredBlock<BlockLogsTC> LOG_GREATWOOD = BLOCKS.registerBlock("log_greatwood",
+            BlockLogsTC::new, ModBlocks::log);
+    public static final DeferredBlock<BlockLogsTC> LOG_SILVERWOOD = BLOCKS.registerBlock("log_silverwood",
+            BlockLogsTC::new, p -> log(p).lightLevel(s -> 5));
+    public static final DeferredBlock<BlockLeavesTC> LEAVES_GREATWOOD = BLOCKS.registerBlock("leaves_greatwood",
+            BlockLeavesTC::new, p -> leaves(p, MapColor.PLANT));
+    public static final DeferredBlock<BlockLeavesTC> LEAVES_SILVERWOOD = BLOCKS.registerBlock("leaves_silverwood",
+            BlockLeavesTC::new, p -> leaves(p, MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredBlock<BlockPlanksTC> PLANK_GREATWOOD = BLOCKS.registerBlock("plank_greatwood",
+            BlockPlanksTC::new, ModBlocks::planks);
+    public static final DeferredBlock<BlockPlanksTC> PLANK_SILVERWOOD = BLOCKS.registerBlock("plank_silverwood",
+            BlockPlanksTC::new, ModBlocks::planks);
+    public static final DeferredBlock<BlockStairsTC> STAIRS_GREATWOOD = BLOCKS.registerBlock("stairs_greatwood",
+            p -> new BlockStairsTC(PLANK_GREATWOOD.get().defaultBlockState(), true, p), ModBlocks::planks);
+    public static final DeferredBlock<BlockStairsTC> STAIRS_SILVERWOOD = BLOCKS.registerBlock("stairs_silverwood",
+            p -> new BlockStairsTC(PLANK_SILVERWOOD.get().defaultBlockState(), true, p), ModBlocks::planks);
+    /** 1.12: hardness 1.2 / resistance 2 -> (1.2, 1.2); silverwood hardness 1.0 -> (1.0, 1.2). */
+    public static final DeferredBlock<BlockSlabTC> SLAB_GREATWOOD = BLOCKS.registerBlock("slab_greatwood",
+            p -> new BlockSlabTC(true, p), p -> planks(p).strength(1.2F, 1.2F));
+    public static final DeferredBlock<BlockSlabTC> SLAB_SILVERWOOD = BLOCKS.registerBlock("slab_silverwood",
+            p -> new BlockSlabTC(true, p), p -> planks(p).strength(1.0F, 1.2F));
+
+    // ---- amber / metal ----
+    public static final DeferredBlock<TransparentBlock> AMBER_BLOCK = BLOCKS.registerBlock("amber_block",
+            TransparentBlock::new, ModBlocks::amber);
+    public static final DeferredBlock<TransparentBlock> AMBER_BRICK = BLOCKS.registerBlock("amber_brick",
+            TransparentBlock::new, ModBlocks::amber);
+    public static final DeferredBlock<Block> METAL_BRASS = BLOCKS.registerSimpleBlock("metal_brass", ModBlocks::metal);
+    public static final DeferredBlock<Block> METAL_THAUMIUM = BLOCKS.registerSimpleBlock("metal_thaumium", ModBlocks::metal);
+    public static final DeferredBlock<Block> METAL_VOID = BLOCKS.registerSimpleBlock("metal_void", ModBlocks::metal);
+    public static final DeferredBlock<Block> METAL_ALCHEMICAL = BLOCKS.registerSimpleBlock("metal_alchemical", ModBlocks::metal);
+    public static final DeferredBlock<Block> METAL_ALCHEMICAL_ADVANCED = BLOCKS.registerSimpleBlock("metal_alchemical_advanced", ModBlocks::metal);
+    // ---- paving stones / infusion pillars (BlockPavingStone, BlockPillar: Material.ROCK, hardness 2.5) ----
+    public static final DeferredBlock<BlockPavingStone> PAVING_STONE_TRAVEL = BLOCKS.registerBlock("paving_stone_travel",
+            p -> new BlockPavingStone(true, p), p -> stone(p).strength(2.5F));
+    public static final DeferredBlock<BlockPavingStoneBarrier> PAVING_STONE_BARRIER = BLOCKS.registerBlock("paving_stone_barrier",
+            BlockPavingStoneBarrier::new, p -> stone(p).strength(2.5F));
+    public static final DeferredBlock<BlockPillar> PILLAR_ARCANE = BLOCKS.registerBlock("pillar_arcane",
+            BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
+    public static final DeferredBlock<BlockPillar> PILLAR_ANCIENT = BLOCKS.registerBlock("pillar_ancient",
+            BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
+    public static final DeferredBlock<BlockPillar> PILLAR_ELDRITCH = BLOCKS.registerBlock("pillar_eldritch",
+            BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
+    /** Invisible mob-only wall kept above barrier paving stones. Has no item. */
+    public static final DeferredBlock<BlockBarrier> BARRIER = BLOCKS.registerBlock("barrier", BlockBarrier::new,
+            p -> p.mapColor(MapColor.NONE).replaceable().noLootTable().noOcclusion().pushReaction(PushReaction.DESTROY)
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+
+    // ---- infusion matrix stabilisers ----
+    public static final DeferredBlock<Block> MATRIX_SPEED = BLOCKS.registerSimpleBlock("matrix_speed", ModBlocks::stone);
+    public static final DeferredBlock<Block> MATRIX_COST = BLOCKS.registerSimpleBlock("matrix_cost", ModBlocks::stone);
+
+    /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
+    public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {
+        return !block.getId().equals(BARRIER.getId());
+    }
+
+    private ModBlocks() {}
+}

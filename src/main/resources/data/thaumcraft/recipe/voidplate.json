@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/void"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "id": "thaumcraft:plate_void",
+    "count": 3
+  }
+}

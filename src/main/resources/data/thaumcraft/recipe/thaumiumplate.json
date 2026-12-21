@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/thaumium"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "id": "thaumcraft:plate_thaumium",
+    "count": 3
+  }
+}

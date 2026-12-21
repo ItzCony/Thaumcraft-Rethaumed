@@ -1,0 +1,31 @@
+package thaumcraft.init;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.items.ItemGenericEssentiaContainer;
+
+/** Port of 1.12.2 ConfigItems.TABTC. */
+public final class ModCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Thaumcraft.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> THAUMCRAFT = CREATIVE_MODE_TABS.register("thaumcraft", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.thaumcraft"))
+            .icon(() -> ModItems.AMBER.get().getDefaultInstance())
+            .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
+                // 1.12 getSubItems: essentia containers list one stack per aspect
+                if (e.get() instanceof ItemGenericEssentiaContainer container) {
+                    Aspect.aspects.values().forEach(a -> output.accept(container.makeStack(a)));
+                } else {
+                    output.accept(e.get());
+                }
+            }))
+            .build());
+
+    private ModCreativeTabs() {}
+}

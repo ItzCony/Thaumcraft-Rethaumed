@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "K": "#c:stones",
+    "C": "thaumcraft:crystal_essence"
+  },
+  "pattern": [
+    "KKK",
+    "KCK",
+    "KKK"
+  ],
+  "result": {
+    "id": "thaumcraft:stone_arcane",
+    "count": 9
+  }
+}
