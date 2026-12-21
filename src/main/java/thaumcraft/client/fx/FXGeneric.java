@@ -1,0 +1,150 @@
+package thaumcraft.client.fx;
+
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import thaumcraft.Thaumcraft;
+
+/**
+ * Port of 1.12.2 FXGeneric (and FXFireMote): an animated sprite whose size and opacity run evenly from a start to an
+ * end value. The providers are the matching FXDispatcher methods.
+ */
+public class FXGeneric extends SingleQuadParticle {
+    /** 1.12 particle layer 0: additive blending, no depth writes. */
+    public static final RenderPipeline ADDITIVE_PIPELINE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
+            .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/additive_particle"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .build();
+    private static final Layer ADDITIVE = new Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
+
+    private final SpriteSet sprites;
+    private final Layer layer;
+    /** Run through the sprites over and over, one per tick, instead of once per life. */
+    private boolean loop;
+    private boolean glowing;
+    private float startScale = 1.0F;
+    private float endScale = 1.0F;
+    private float startAlpha = 1.0F;
+    private float endAlpha = 1.0F;
+    private float randomX;
+    private float randomY;
+    private float randomZ;
+
+    private FXGeneric(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites, Layer layer) {
+        super(level, x, y, z, sprites.first());
+        this.setParticleSpeed(xd, yd, zd);
+        this.setSize(0.1F, 0.1F);
+        this.sprites = sprites;
+        this.layer = layer;
+    }
+
+    private void setScale(float start, float end) {
+        this.startScale = start;
+        this.endScale = end;
+    }
+
+    private void setRandomMovementScale(float x, float y, float z) {
+        this.randomX = x;
+        this.randomY = y;
+        this.randomZ = z;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.xd += this.random.nextGaussian() * this.randomX;
+        this.yd += this.random.nextGaussian() * this.randomY;
+        this.zd += this.random.nextGaussian() * this.randomZ;
+        this.updateSprite();
+    }
+
+    private void updateSprite() {
+        if (this.loop) {
+            this.setSprite(this.sprites.get(this.age % 8, 7));
+        } else {
+            this.setSpriteFromAge(this.sprites);
+        }
+
+        this.alpha = Mth.lerp((float) this.age / this.lifetime, this.startAlpha, this.endAlpha);
+    }
+
+    @Override
+    public float getQuadSize(float partialTick) {
+        return 0.1F * Mth.lerp(Math.min(1.0F, (this.age + partialTick) / this.lifetime), this.startScale, this.endScale);
+    }
+
+    @Override
+    protected int getLightCoords(float partialTick) {
+        return this.glowing ? LightCoordsUtil.FULL_BRIGHT : super.getLightCoords(partialTick);
+    }
+
+    @Override
+    protected Layer getLayer() {
+        return this.layer;
+    }
+
+    // ------------------------------------------------------------------ FXDispatcher
+
+    public static ParticleProvider<ColorParticleOption> nitorFlame(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
+            fx.setLifetime(10 + random.nextInt(5));
+            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            fx.startAlpha = fx.endAlpha = 0.66F;
+            fx.loop = true;
+            fx.setScale(3.0F + random.nextFloat(), 0.05F);
+            fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    public static ParticleProvider<SimpleParticleType> nitorCore(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
+            fx.setLifetime(10);
+            fx.setRandomMovementScale(2.0E-4F, 2.0E-4F, 2.0E-4F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    public static ParticleProvider<ColorParticleOption> alumentumTrail(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
+            fx.setLifetime(14);
+            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            fx.startAlpha = 0.5F;
+            fx.endAlpha = 0.0F;
+            fx.glowing = true;
+            fx.setScale(4.0F, 0.0F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    public static ParticleProvider<SimpleParticleType> alumentumSpark(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
+            fx.setLifetime(8);
+            fx.startAlpha = fx.endAlpha = 0.7F;
+            fx.setScale(0.3F, 0.3F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+}

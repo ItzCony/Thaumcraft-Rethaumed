@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.items.ItemGenericEssentiaContainer;
+import thaumcraft.common.items.consumables.ItemPhial;
 
 /** Port of 1.12.2 ConfigItems.TABTC. */
 public final class ModCreativeTabs {
@@ -19,6 +20,10 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.AMBER.get().getDefaultInstance())
             .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
                 // 1.12 getSubItems: essentia containers list one stack per aspect
+                if (e.get() instanceof ItemPhial) {
+                    output.accept(e.get());
+                }
+
                 if (e.get() instanceof ItemGenericEssentiaContainer container) {
                     Aspect.aspects.values().forEach(a -> output.accept(container.makeStack(a)));
                 } else {

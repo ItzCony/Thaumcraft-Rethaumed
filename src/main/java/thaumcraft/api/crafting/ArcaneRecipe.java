@@ -27,8 +27,9 @@ import thaumcraft.init.ModRecipes;
  * <p>JSON: a vanilla shaped / shapeless recipe with {@code type: "thaumcraft:arcane_shaped"} or
  * {@code "thaumcraft:arcane_shapeless"} plus {@code "research"}, {@code "vis"} and
  * {@code "crystals": {"ignis": 1}} (primal aspects only, the workbench has no slot for others).
+ * <p>{@code "keep_components": true} moves the data of the first ingredient to the result (1.12 ShapedArcaneVoidJar).
  */
-public record ArcaneRecipe(String research, int vis, AspectList crystals, CraftingRecipe recipe) implements Recipe<ArcaneRecipe.Input> {
+public record ArcaneRecipe(String research, int vis, AspectList crystals, boolean keepComponents, CraftingRecipe recipe) implements Recipe<ArcaneRecipe.Input> {
 
     /** The 3x3 grid and the crystals (aspect -> count) lying in the workbench. */
     public record Input(CraftingInput grid, AspectList crystals) implements RecipeInput {
@@ -51,12 +52,14 @@ public record ArcaneRecipe(String research, int vis, AspectList crystals, Crafti
                         Codec.STRING.optionalFieldOf("research", "").forGetter(ArcaneRecipe::research),
                         ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("vis", 0).forGetter(ArcaneRecipe::vis),
                         AspectEntry.ASPECT_MAP_CODEC.optionalFieldOf("crystals", new AspectList()).forGetter(ArcaneRecipe::crystals),
+                Codec.BOOL.optionalFieldOf("keep_components", false).forGetter(ArcaneRecipe::keepComponents),
                         crafting.codec().forGetter(r -> (R) r.recipe())
                 ).apply(i, ArcaneRecipe::new)),
                 StreamCodec.composite(
                         ByteBufCodecs.STRING_UTF8, ArcaneRecipe::research,
                         ByteBufCodecs.VAR_INT, ArcaneRecipe::vis,
                         AspectList.STREAM_CODEC.cast(), ArcaneRecipe::crystals,
+                ByteBufCodecs.BOOL, ArcaneRecipe::keepComponents,
                         crafting.streamCodec(), r -> (R) r.recipe(),
                         ArcaneRecipe::new));
     }
@@ -73,7 +76,13 @@ public record ArcaneRecipe(String research, int vis, AspectList crystals, Crafti
 
     @Override
     public ItemStack assemble(Input input) {
-        return this.recipe.assemble(input.grid());
+        ItemStack result = this.recipe.assemble(input.grid());
+        if (this.keepComponents) {
+            input.grid().items().stream().filter(stack -> !stack.isEmpty()).findFirst()
+                    .ifPresent(stack -> result.applyComponents(stack.getComponentsPatch()));
+        }
+
+        return result;
     }
 
     /** Not in the vanilla recipe book, so the limited crafting game rule cannot lock it: research does that. */

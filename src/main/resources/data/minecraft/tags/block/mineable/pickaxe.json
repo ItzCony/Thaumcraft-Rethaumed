@@ -31,6 +31,9 @@
     "thaumcraft:pillar_arcane",
     "thaumcraft:pillar_ancient",
     "thaumcraft:pillar_eldritch",
-    "thaumcraft:crucible"
+    "thaumcraft:crucible",
+    "thaumcraft:smelter_basic",
+    "thaumcraft:smelter_thaumium",
+    "thaumcraft:smelter_void"
   ]
 }

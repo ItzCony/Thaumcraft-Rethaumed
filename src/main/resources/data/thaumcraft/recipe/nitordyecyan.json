@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:nitorgroup",
+  "ingredients": [
+    "#c:dyes/cyan",
+    "#thaumcraft:nitor"
+  ],
+  "result": {
+    "id": "thaumcraft:nitor_cyan"
+  }
+}

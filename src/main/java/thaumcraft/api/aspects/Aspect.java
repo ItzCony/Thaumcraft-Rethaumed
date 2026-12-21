@@ -124,6 +124,17 @@ public class Aspect {
         return Component.translatable("tc.aspect." + this.tag);
     }
 
+    /** There is one instance per tag; data components insist on an explicit equals. */
+    @Override
+    public boolean equals(Object o) {
+        return this == o;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.tag.hashCode();
+    }
+
     public String getTag() {
         return this.tag;
     }

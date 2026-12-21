@@ -27,22 +27,22 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 11.8 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 13.4 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
 | 🚧 | **Core & registries** | `███░░░░░░░` 28% | Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config, network packets and most events still to do. |
-| 🚧 | **World blocks & materials** | `██████░░░░` 55% | 56 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. |
-| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (387 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
-| 🚧 | **Alchemy & essentia** | `██░░░░░░░░` 25% | Crucible done: boiling over heat sources, dissolving items into aspects, crucible recipes (new thaumcraft:crucible recipe type, 46 recipes), flux spill into the aura, water renderer, sounds. Salis Mundus turns a cauldron into a crucible. Alchemical furnace, jars, tubes and essentia transport still to do. |
-| 🚧 | **Arcane crafting & infusion** | `██░░░░░░░░` 15% | Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (15 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do. |
+| 🚧 | **World blocks & materials** | `██████░░░░` 55% | 56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. |
+| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (388 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
+| 🚧 | **Alchemy & essentia** | `█████░░░░░` 50% | Crucible (48 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
+| 🚧 | **Arcane crafting & infusion** | `██░░░░░░░░` 15% | Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (21 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do. |
 | ⬜ | **Research & Thaumonomicon** | `░░░░░░░░░░` 0% | Knowledge, theorycrafting, research table, Thaumonomicon book. |
 | 🚧 | **Devices** | `░░░░░░░░░░` 1% | Only the paving stone barrier block entity so far. |
 | ⬜ | **Tools, armor & casting** | `░░░░░░░░░░` 0% | Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
-| ⬜ | **Entities & mobs** | `░░░░░░░░░░` 0% | Wisps, pechs, eldritch mobs, cultists, taint creatures, projectiles. |
+| 🚧 | **Entities & mobs** | `░░░░░░░░░░` 1% | Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
 | ⬜ | **Worldgen & structures** | `░░░░░░░░░░` 0% | Ore and tree features, magical forests, obelisks, eldritch structures. |
-| 🚧 | **Rendering, GUI & FX** | `█░░░░░░░░░` 6% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible water renderer, arcane workbench GUI. Other block entity renderers, GUIs and particles still to do. |
+| 🚧 | **Rendering, GUI & FX** | `█░░░░░░░░░` 8% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar and alembic renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum). Other block entity renderers, GUIs and particles still to do. |
 <!-- progress:end -->
 
 ### What works right now
@@ -59,10 +59,13 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 - **Aura:** every chunk stores vis, flux and a base value generated from its biome, and regenerates on the
   server tick the same way the 1.12 aura thread did.
 - **Salis Mundus:** turns a cauldron into a crucible and a crafting table into an arcane workbench.
-- **Crucible:** boils over a heat source, dissolves items into aspects and crafts 46 alchemy recipes. Leftover
+- **Crucible:** boils over a heat source, dissolves items into aspects and crafts 48 alchemy recipes. Leftover
   essentia spills into the aura as flux.
-- **Arcane workbench:** crafts vanilla recipes and 15 arcane ones, paid with vis from the chunk aura and with vis
+- **Arcane workbench:** crafts vanilla recipes and 21 arcane ones, paid with vis from the chunk aura and with vis
   crystals. The workbench charger lets it draw from the 3x3 chunks around it.
+- **Essentia:** the three smelteries melt items down, alembics on top collect the essentia by aspect, and phials or
+  the jars themselves carry it off. Warded and void jars keep their contents and label when broken. No tubes yet.
+- **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 
 ## Building
 

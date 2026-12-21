@@ -1,12 +1,20 @@
 package thaumcraft.api.aspects;
 
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import thaumcraft.init.ModDataComponents;
 
-/** Port of 1.12.2 IEssentiaContainerItem. getAspects returns a copy (or null when empty). */
+/** Port of 1.12.2 IEssentiaContainerItem. The aspects are a data component on the stack (1.12: NBT). */
 public interface IEssentiaContainerItem {
-    AspectList getAspects(ItemStack stack);
+    /** A copy, or null when empty. */
+    default @Nullable AspectList getAspects(ItemStack stack) {
+        AspectList aspects = stack.get(ModDataComponents.ASPECTS.get());
+        return aspects != null && aspects.size() > 0 ? aspects.copy() : null;
+    }
 
-    void setAspects(ItemStack stack, AspectList aspects);
+    default void setAspects(ItemStack stack, AspectList aspects) {
+        stack.set(ModDataComponents.ASPECTS.get(), aspects.copy());
+    }
 
     boolean ignoreContainedAspects();
 }

@@ -4,6 +4,8 @@ import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.SoundType;
+import net.neoforged.neoforge.common.util.DeferredSoundType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 
@@ -15,6 +17,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SPILL = register("spill");
     public static final Supplier<SoundEvent> DUST = register("dust");
     public static final Supplier<SoundEvent> POOF = register("poof");
+    public static final Supplier<SoundEvent> JAR = register("jar");
+    public static final Supplier<SoundEvent> PAGE = register("page");
+    public static final Supplier<SoundEvent> KEY = register("key");
+
+    /** 1.12 SoundsTC.JAR */
+    public static final SoundType JAR_TYPE = new DeferredSoundType(0.5F, 1.0F, JAR, JAR, JAR, JAR, JAR);
 
     private static Supplier<SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, name)));

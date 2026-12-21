@@ -105,5 +105,16 @@
   "tc.aspect.alkimia": "Alchemie, Chemie",
   "block.thaumcraft.crucible": "Tiegel",
   "block.thaumcraft.arcane_workbench": "Arkane Werkbank",
-  "block.thaumcraft.arcane_workbench_charger": "Arkanes Werkbankladerelais"
+  "block.thaumcraft.arcane_workbench_charger": "Arkanes Werkbankladerelais",
+  "block.thaumcraft.smelter_basic": "Essentiaschmelzerei",
+  "block.thaumcraft.smelter_thaumium": "Thaumium-Essentiaschmelzerei",
+  "block.thaumcraft.smelter_void": "Leermetall-Essentiaschmelzerei",
+  "block.thaumcraft.jar_normal": "Bannglas",
+  "block.thaumcraft.jar_void": "Leerglas",
+  "item.thaumcraft.alumentum": "Alumentum",
+  "item.thaumcraft.phial": "Glasphiole",
+  "item.thaumcraft.phial.filled": "Essentiaphiole",
+  "item.thaumcraft.label": "Leeres Schildchen",
+  "item.thaumcraft.label.filled": "Markiertes Schildchen",
+  "entity.thaumcraft.alumentum": "Alumentum"
 }

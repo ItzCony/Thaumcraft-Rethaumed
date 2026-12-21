@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerSmelter;
 
 /** Port of the 1.12.2 GUI ids (ProxyGUI). */
 public final class ModMenus {
@@ -16,6 +17,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerArcaneWorkbench>> ARCANE_WORKBENCH = MENUS.register("arcane_workbench",
             () -> new MenuType<>(ContainerArcaneWorkbench::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final Supplier<MenuType<ContainerSmelter>> SMELTER = MENUS.register("smelter",
+            () -> new MenuType<>(ContainerSmelter::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

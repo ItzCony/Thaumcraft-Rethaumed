@@ -1,13 +1,8 @@
 package thaumcraft.common.tiles.crafting;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -17,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -30,6 +24,7 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModSounds;
 
@@ -38,7 +33,7 @@ import thaumcraft.init.ModSounds;
  * dissolves dropped items into aspects, or turns a catalyst into the output of a matching {@link CrucibleRecipe}.
  * Aspects above 500 boil over, and every 5 s one aspect evaporates; both pollute the aura with flux.
  */
-public class TileCrucible extends BlockEntity {
+public class TileCrucible extends TileThaumcraft {
     /** 1.12: Material.LAVA / Material.FIRE / nitor / magma below the crucible. Datapack-extensible. */
     public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "crucible_heat_sources"));
     /** Scoreboard tag of items the crucible spat out (1.12 EntitySpecialItem), so they are not dissolved again. */
@@ -316,14 +311,6 @@ public class TileCrucible extends BlockEntity {
 
     // ------------------------------------------------------------------ persistence / sync
 
-    public void sync() {
-        this.setChanged();
-        if (this.level != null) {
-            BlockState state = this.getBlockState();
-            this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
-        }
-    }
-
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -338,16 +325,6 @@ public class TileCrucible extends BlockEntity {
         this.heat = (short) input.getShortOr("Heat", (short) 0);
         this.water = Math.clamp(input.getIntOr("Water", 0), 0, CAPACITY);
         this.aspects = input.read("Aspects", AspectList.CODEC).orElseGet(AspectList::new);
-    }
-
-    @Override
-    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveCustomOnly(registries);
     }
 
     public int comparatorSignal() {

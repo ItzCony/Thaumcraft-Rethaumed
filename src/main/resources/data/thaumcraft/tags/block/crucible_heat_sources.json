@@ -2,6 +2,7 @@
   "values": [
     "minecraft:lava",
     "#minecraft:fire",
-    "minecraft:magma_block"
+    "minecraft:magma_block",
+    "#thaumcraft:nitor"
   ]
 }

@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "61 / 896 classes"
+      "label": "85 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "10 GameTests passing",
+      "label": "19 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -47,7 +47,7 @@
       "short": "World",
       "weight": 5.1,
       "progress": 0.55,
-      "notes": "56 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."
+      "notes": "56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."
     },
     {
       "id": "aspects",
@@ -55,15 +55,15 @@
       "short": "Aspects",
       "weight": 2.5,
       "progress": 0.8,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (387 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (388 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
     },
     {
       "id": "alchemy",
       "name": "Alchemy & essentia",
       "short": "Alchemy",
       "weight": 3.9,
-      "progress": 0.25,
-      "notes": "Crucible done: boiling over heat sources, dissolving items into aspects, crucible recipes (new thaumcraft:crucible recipe type, 46 recipes), flux spill into the aura, water renderer, sounds. Salis Mundus turns a cauldron into a crucible. Alchemical furnace, jars, tubes and essentia transport still to do."
+      "progress": 0.5,
+      "notes": "Crucible (48 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do."
     },
     {
       "id": "infusion",
@@ -71,7 +71,7 @@
       "short": "Infusion",
       "weight": 9.4,
       "progress": 0.15,
-      "notes": "Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (15 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do."
+      "notes": "Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (21 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do."
     },
     {
       "id": "research",
@@ -110,8 +110,8 @@
       "name": "Entities & mobs",
       "short": "Entities",
       "weight": 10.1,
-      "progress": 0.0,
-      "notes": "Wisps, pechs, eldritch mobs, cultists, taint creatures, projectiles."
+      "progress": 0.01,
+      "notes": "Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do."
     },
     {
       "id": "worldgen",
@@ -126,27 +126,27 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.06,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible water renderer, arcane workbench GUI. Other block entity renderers, GUIs and particles still to do."
+      "progress": 0.08,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar and alembic renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum). Other block entity renderers, GUIs and particles still to do."
     }
   ],
   "metrics": [
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 56,
+      "done": 78,
       "total": 136
     },
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 22,
+      "done": 25,
       "total": 108
     },
     {
       "icon": "☗",
       "label": "Entities",
-      "done": 0,
+      "done": 1,
       "total": 43
     }
   ]

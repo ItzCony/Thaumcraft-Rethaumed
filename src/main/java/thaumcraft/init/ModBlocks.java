@@ -1,5 +1,8 @@
 package thaumcraft.init;
 
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
@@ -25,7 +28,11 @@ import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.basic.BlockPlanksTC;
 import thaumcraft.common.blocks.basic.BlockSlabTC;
 import thaumcraft.common.blocks.basic.BlockStairsTC;
+import thaumcraft.common.blocks.essentia.BlockAlembic;
+import thaumcraft.common.blocks.essentia.BlockJar;
+import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.misc.BlockBarrier;
+import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
 import thaumcraft.common.blocks.world.plants.BlockLogsTC;
@@ -209,6 +216,38 @@ public final class ModBlocks {
     /** 1.12 BlockCrucible (BlockTCDevice): Material.IRON, hardness 2, resistance 20. Made from a cauldron with Salis Mundus. */
     public static final DeferredBlock<BlockCrucible> CRUCIBLE = BLOCKS.registerBlock("crucible", BlockCrucible::new,
             p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion());
+
+    // ---- essentia ----
+    /** 1.12 BlockNitor: Material.CIRCUITS, hardness 0.1, full light. */
+    public static final Map<DyeColor, DeferredBlock<BlockNitor>> NITOR = new EnumMap<>(DyeColor.class);
+
+    static {
+        for (DyeColor dye : DyeColor.values()) {
+            NITOR.put(dye, BLOCKS.registerBlock("nitor_" + dye.getName(), p -> new BlockNitor(dye, p),
+                    p -> p.mapColor(dye).strength(0.1F).sound(SoundType.WOOL).lightLevel(s -> 15).noCollision().noOcclusion()
+                            .pushReaction(PushReaction.DESTROY)));
+        }
+    }
+
+    /** 1.12: basic loses 20 % of the essentia as flux, thaumium 10 %, void metal 5 %. */
+    public static final DeferredBlock<BlockSmelter> SMELTER_BASIC = smelter("smelter_basic", 0.8F, 15);
+    public static final DeferredBlock<BlockSmelter> SMELTER_THAUMIUM = smelter("smelter_thaumium", 0.9F, 10);
+    public static final DeferredBlock<BlockSmelter> SMELTER_VOID = smelter("smelter_void", 0.95F, 15);
+
+    private static DeferredBlock<BlockSmelter> smelter(String name, float efficiency, int speed) {
+        return BLOCKS.registerBlock(name, p -> new BlockSmelter(efficiency, speed, p),
+                p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL)
+                        .lightLevel(s -> s.getValue(BlockSmelter.ENABLED) ? 13 : 0));
+    }
+
+    public static final DeferredBlock<BlockAlembic> ALEMBIC = BLOCKS.registerBlock("alembic",
+            BlockAlembic::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockJar> JAR_NORMAL = BLOCKS.registerBlock("jar_normal", BlockJar::new, ModBlocks::jar);
+    public static final DeferredBlock<BlockJar> JAR_VOID = BLOCKS.registerBlock("jar_void", BlockJar::new, ModBlocks::jar);
+
+    private static Properties jar(Properties p) {
+        return p.mapColor(MapColor.NONE).strength(0.3F, 12.0F).sound(ModSounds.JAR_TYPE).noOcclusion();
+    }
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {

@@ -6,6 +6,18 @@ import java.util.function.Consumer;
 
 import com.mojang.authlib.GameProfile;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.common.blocks.essentia.BlockSmelter;
+import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.common.tiles.essentia.TileAlembic;
+import thaumcraft.common.tiles.essentia.TileJarFillable;
+import thaumcraft.common.tiles.essentia.TileSmelter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -56,6 +68,15 @@ public final class ModGameTests {
         FUNCTIONS.register("recipe_aspects", () -> ModGameTests::recipeAspects);
         FUNCTIONS.register("salis_mundus_transmutes", () -> ModGameTests::salisMundus);
         FUNCTIONS.register("crystal_attaches_and_breaks", () -> ModGameTests::crystal);
+        FUNCTIONS.register("smelter_drips_into_alembics", () -> ModGameTests::smelter);
+        FUNCTIONS.register("phial_moves_essentia", () -> ModGameTests::phial);
+        FUNCTIONS.register("jar_label_filters", () -> ModGameTests::jarLabel);
+        FUNCTIONS.register("jar_item_keeps_contents", () -> ModGameTests::jarItem);
+        FUNCTIONS.register("void_jar_swallows_overflow", () -> ModGameTests::voidJar);
+        FUNCTIONS.register("void_jar_recipe_keeps_contents", () -> ModGameTests::voidJarRecipe);
+        FUNCTIONS.register("label_recipes", () -> ModGameTests::labelRecipes);
+        FUNCTIONS.register("alumentum_explodes", () -> ModGameTests::alumentum);
+        FUNCTIONS.register("nitor_heats_crucible", () -> ModGameTests::nitor);
     }
 
     private ModGameTests() {}
@@ -194,13 +215,24 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /** Exact, unlike {@code getAura}: its running (int) of a float sum can be off by one, as in 1.12. */
+    private static double auraOf3x3(GameTestHelper helper) {
+        double sum = 0.0;
+        for (int x = -16; x <= 16; x += 16) {
+            for (int z = -16; z <= 16; z += 16) {
+                sum += AuraHelper.getVis(helper.getLevel(), helper.absolutePos(TABLE).offset(x, 0, z));
+            }
+        }
+        return sum;
+    }
+
     private static void charger(GameTestHelper helper) {
         TileArcaneWorkbench tile = placeTable(helper, 100);
         helper.setBlock(TABLE.above(), ModBlocks.ARCANE_WORKBENCH_CHARGER.get());
-        int before = tile.getAura();
-        helper.assertTrue(before > 100, "the charger reaches neighbouring chunks: " + before);
+        helper.assertTrue(tile.getAura() > 100, "the charger reaches neighbouring chunks: " + tile.getAura());
+        double before = auraOf3x3(helper);
         tile.spendAura(90);
-        helper.assertValueEqual(tile.getAura(), before - 90, "aura of the 3x3 chunks");
+        helper.assertValueEqual(auraOf3x3(helper), before - 90.0, "aura of the 3x3 chunks");
         float here = AuraHelper.getVis(helper.getLevel(), helper.absolutePos(TABLE));
         helper.assertTrue(here >= 90.0F, "own chunk paid only its share, has " + here);
 
@@ -249,5 +281,176 @@ public final class ModGameTests {
         helper.setBlock(TABLE, Blocks.AIR);
         helper.assertBlockNotPresent(ModBlocks.CRYSTAL_IGNIS.get(), crystal);
         helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ essentia
+
+    private static InteractionResult useFirst(GameTestHelper helper, Player player, ItemStack stack, BlockPos pos, Direction side) {
+        BlockPos absolute = helper.absolutePos(pos);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return stack.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(absolute), side, absolute, false)));
+    }
+
+    private static TileJarFillable placeJar(GameTestHelper helper, Block jar, Aspect aspect, int amount) {
+        helper.setBlock(TABLE, jar);
+        TileJarFillable tile = helper.getBlockEntity(TABLE, TileJarFillable.class);
+        tile.addToContainer(aspect, amount);
+        return tile;
+    }
+
+    private static void smelter(GameTestHelper helper) {
+        helper.setBlock(TABLE, ModBlocks.SMELTER_THAUMIUM.get());
+        helper.setBlock(TABLE.above(), ModBlocks.ALEMBIC.get());
+        helper.setBlock(TABLE.above(2), ModBlocks.ALEMBIC.get());
+        TileSmelter smelter = helper.getBlockEntity(TABLE, TileSmelter.class);
+        TileAlembic lower = helper.getBlockEntity(TABLE.above(), TileAlembic.class);
+        TileAlembic upper = helper.getBlockEntity(TABLE.above(2), TileAlembic.class);
+        // the lower alembic only takes ignis, so the metallum of the ingot goes to the upper one
+        lower.aspectFilter = Aspect.FIRE;
+        smelter.setItem(0, new ItemStack(Items.IRON_INGOT));
+        smelter.setItem(1, new ItemStack(ModItems.ALUMENTUM.get(), 2));
+        helper.assertTrue(!smelter.canPlaceItem(1, new ItemStack(Items.IRON_INGOT)), "iron is no fuel");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(smelter.getItem(0).isEmpty(), "ingot not smelted yet");
+            assertStack(helper, smelter.getItem(1), ModItems.ALUMENTUM.get(), 1, "fuel left");
+            helper.assertBlockProperty(TABLE, BlockSmelter.ENABLED, true);
+            helper.assertTrue(upper.aspect == Aspect.METAL && upper.amount >= 2, "upper alembic: " + upper.amount + " " + upper.aspect);
+            helper.assertValueEqual(lower.amount, 0, "lower alembic");
+            helper.assertTrue(upper.amount + smelter.aspects.visSize() <= 15, "essentia out of nothing");
+        });
+    }
+
+    private static void phial(GameTestHelper helper) {
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 15);
+        ServerPlayer player = player(helper);
+        useFirst(helper, player, new ItemStack(ModItems.PHIAL.get()), TABLE, Direction.UP);
+        ItemStack filled = player.getMainHandItem();
+        AspectList contents = AspectHelper.getObjectAspects(filled);
+        helper.assertTrue(contents != null && contents.visSize() == 10 && contents.getAmount(Aspect.FIRE) == 10, "filled phial: " + contents);
+        helper.assertValueEqual(jar.amount, 5, "left in the jar");
+        useFirst(helper, player, new ItemStack(ModItems.PHIAL.get()), TABLE, Direction.UP);
+        helper.assertTrue(!player.getMainHandItem().has(ModDataComponents.ASPECTS), "5 points are not enough for a phial");
+        useFirst(helper, player, ModItems.PHIAL.get().makeStack(Aspect.WATER), TABLE, Direction.UP);
+        helper.assertValueEqual(jar.amount, 5, "aqua does not go into an ignis jar");
+        useFirst(helper, player, filled, TABLE, Direction.UP);
+        helper.assertValueEqual(jar.amount, 15, "poured back");
+        helper.assertTrue(player.getMainHandItem().is(ModItems.PHIAL) && !player.getMainHandItem().has(ModDataComponents.ASPECTS), "empty phial back");
+        helper.succeed();
+    }
+
+    private static void jarLabel(GameTestHelper helper) {
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 0);
+        ServerPlayer player = player(helper);
+        ItemStack labels = new ItemStack(ModItems.LABEL.get(), 2);
+        useFirst(helper, player, labels, TABLE, Direction.NORTH);
+        helper.assertValueEqual(labels.getCount(), 2, "a blank label does not stick to an empty jar");
+        ModItems.LABEL.get().setAspects(labels, new AspectList().add(Aspect.WATER, 1));
+        useFirst(helper, player, labels, TABLE, Direction.NORTH);
+        helper.assertValueEqual(labels.getCount(), 1, "label used");
+        helper.assertValueEqual(jar.addToContainer(Aspect.FIRE, 4), 4, "ignis refused");
+        helper.assertValueEqual(jar.addToContainer(Aspect.WATER, 4), 0, "aqua accepted");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        BlockPos absolute = helper.absolutePos(TABLE);
+        for (Direction side : List.of(jar.facing, Direction.UP)) {
+            helper.getBlockState(TABLE).useWithoutItem(helper.getLevel(), player, new BlockHitResult(Vec3.atCenterOf(absolute), side, absolute, false));
+        }
+
+        helper.assertTrue(jar.aspectFilter == null, "label taken off");
+        helper.assertItemEntityCountIs(ModItems.LABEL.get(), TABLE, 2.0, 1);
+        helper.assertValueEqual(jar.amount, 0, "jar emptied");
+        helper.succeed();
+    }
+
+    private static void jarItem(GameTestHelper helper) {
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 40);
+        jar.aspectFilter = Aspect.FIRE;
+        jar.blocked = true;
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(TABLE), helper.getLevel(), helper.absolutePos(TABLE), jar);
+        helper.assertValueEqual(drops.size(), 2, "jar and brace");
+        ItemStack item = drops.getFirst();
+        helper.assertValueEqual(item.get(ModDataComponents.ASPECTS), new AspectList().add(Aspect.FIRE, 40), "essentia on the item");
+        assertStack(helper, drops.get(1), ModItems.JAR_BRACE.get(), 1, "brace");
+
+        // top the item up from an alembic, then place it again
+        helper.setBlock(TABLE, ModBlocks.ALEMBIC.get());
+        helper.getBlockEntity(TABLE, TileAlembic.class).addToContainer(Aspect.FIRE, 60);
+        ServerPlayer player = player(helper);
+        useFirst(helper, player, item, TABLE, Direction.UP);
+        helper.setBlock(TABLE, ModBlocks.JAR_NORMAL.get());
+        TileJarFillable placed = helper.getBlockEntity(TABLE, TileJarFillable.class);
+        placed.applyComponentsFromItemStack(player.getMainHandItem());
+        helper.assertValueEqual(placed.amount, 100, "essentia in the placed jar");
+        helper.assertTrue(placed.aspect == Aspect.FIRE && placed.aspectFilter == Aspect.FIRE, "aspect and label of the placed jar");
+
+        placed.takeFromContainer(Aspect.FIRE, 100);
+        placed.aspectFilter = null;
+        ItemStack empty = Block.getDrops(helper.getBlockState(TABLE), helper.getLevel(), helper.absolutePos(TABLE), placed).getFirst();
+        helper.assertTrue(ItemStack.isSameItemSameComponents(empty, new ItemStack(ModBlocks.JAR_NORMAL.get())), "empty jars stack with new ones");
+        helper.succeed();
+    }
+
+    private static void voidJar(GameTestHelper helper) {
+        helper.assertValueEqual(placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 245).addToContainer(Aspect.FIRE, 10), 5, "left over from a warded jar");
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_VOID.get(), Aspect.FIRE, 245);
+        helper.assertValueEqual(jar.addToContainer(Aspect.FIRE, 10), 0, "left over from a void jar");
+        helper.assertValueEqual(jar.amount, 250, "void jar");
+        helper.assertValueEqual(jar.addToContainer(Aspect.WATER, 10), 10, "another aspect is still refused");
+        helper.succeed();
+    }
+
+    private static void voidJarRecipe(GameTestHelper helper) {
+        TileArcaneWorkbench tile = placeTable(helper, 100);
+        ItemStack jar = new ItemStack(ModBlocks.JAR_NORMAL.get());
+        jar.set(ModDataComponents.ASPECTS, new AspectList().add(Aspect.FIRE, 40));
+        tile.inventoryCraft.setItem(4, jar);
+        setCrystals(tile, Aspect.ENTROPY, 1);
+        ServerPlayer player = player(helper);
+        ContainerArcaneWorkbench menu = open(tile, player);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        assertStack(helper, menu.getCarried(), ModBlocks.JAR_VOID.get().asItem(), 1, "crafted");
+        helper.assertValueEqual(menu.getCarried().get(ModDataComponents.ASPECTS), new AspectList().add(Aspect.FIRE, 40), "contents");
+        helper.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper helper, ItemStack... grid) {
+        CraftingInput input = CraftingInput.of(grid.length, 1, List.of(grid));
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+
+    private static void labelRecipes(GameTestHelper helper) {
+        ItemStack label = new ItemStack(ModItems.LABEL.get());
+        ItemStack marked = craft(helper, ModItems.PHIAL.get().makeStack(Aspect.FIRE), label);
+        assertStack(helper, marked, ModItems.LABEL.get(), 1, "marked label");
+        helper.assertTrue(marked.has(ModDataComponents.ASPECTS) && marked.get(ModDataComponents.ASPECTS).getAmount(Aspect.FIRE) > 0, "marked with ignis");
+        helper.assertTrue(craft(helper, new ItemStack(ModItems.PHIAL.get()), label).isEmpty(), "an empty phial marks nothing");
+        helper.assertTrue(ItemStack.matches(craft(helper, marked), label), "marked label wiped clean");
+        assertStack(helper, craft(helper, new ItemStack(Items.RED_DYE), new ItemStack(ModBlocks.NITOR.get(DyeColor.YELLOW).get())),
+                ModBlocks.NITOR.get(DyeColor.RED).get().asItem(), 1, "dyed nitor");
+        helper.succeed();
+    }
+
+    private static void alumentum(GameTestHelper helper) {
+        BlockPos glass = TABLE.above(2);
+        helper.setBlock(glass, Blocks.GLASS);
+        Vec3 from = Vec3.atCenterOf(helper.absolutePos(glass)).add(0.0, 2.0, 0.0);
+        EntityAlumentum alumentum = new EntityAlumentum(helper.getLevel(), from.x, from.y, from.z);
+        alumentum.shoot(0.0, -1.0, 0.0, 1.5F, 0.0F);
+        helper.assertTrue(Math.abs(alumentum.getDeltaMovement().length() - 0.75) < 0.01, "speed " + alumentum.getDeltaMovement());
+        helper.getLevel().addFreshEntity(alumentum);
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(Blocks.GLASS, glass);
+            helper.assertTrue(alumentum.isRemoved(), "alumentum used up");
+        });
+    }
+
+    private static void nitor(GameTestHelper helper) {
+        helper.setBlock(TABLE, ModBlocks.NITOR.get(DyeColor.BLUE).get());
+        helper.setBlock(TABLE.above(), ModBlocks.CRUCIBLE.get());
+        TileCrucible crucible = helper.getBlockEntity(TABLE.above(), TileCrucible.class);
+        crucible.fillWater();
+        helper.succeedWhen(() -> helper.assertTrue(crucible.heat > 5, "crucible heat " + crucible.heat));
     }
 }

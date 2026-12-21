@@ -38,17 +38,6 @@ public class ItemGenericEssentiaContainer extends Item implements IEssentiaConta
     }
 
     @Override
-    public @Nullable AspectList getAspects(ItemStack itemstack) {
-        AspectList aspects = itemstack.get(ModDataComponents.ASPECTS.get());
-        return aspects != null && aspects.size() > 0 ? aspects.copy() : null;
-    }
-
-    @Override
-    public void setAspects(ItemStack itemstack, AspectList aspects) {
-        itemstack.set(ModDataComponents.ASPECTS.get(), aspects.copy());
-    }
-
-    @Override
     public boolean ignoreContainedAspects() {
         return false;
     }

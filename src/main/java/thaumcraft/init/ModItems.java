@@ -8,6 +8,10 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.essentia.BlockJarItem;
+import thaumcraft.common.items.consumables.ItemAlumentum;
+import thaumcraft.common.items.consumables.ItemLabel;
+import thaumcraft.common.items.consumables.ItemPhial;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
 
@@ -16,11 +20,14 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Thaumcraft.MODID);
 
     // 1.12.2 registered every block (with its ItemBlock) before the items, so block items come first in the tab.
-    // Blocks that later need a custom BlockItem (jars, banners...) get skipped here and registered explicitly.
     static {
         for (DeferredHolder<Block, ? extends Block> block : ModBlocks.BLOCKS.getEntries()) {
             if (ModBlocks.hasItem(block)) {
-                ITEMS.registerSimpleBlockItem(block);
+                if (block == ModBlocks.JAR_NORMAL || block == ModBlocks.JAR_VOID) {
+                    ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarItem(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
+                } else {
+                    ITEMS.registerSimpleBlockItem(block);
+                }
             }
         }
     }
@@ -72,6 +79,10 @@ public final class ModItems {
     public static final DeferredItem<Item> JAR_BRACE = ITEMS.registerSimpleItem("jar_brace");
     public static final DeferredItem<Item> GRAPPLE_GUN_TIP = ITEMS.registerSimpleItem("grapple_gun_tip");
     public static final DeferredItem<Item> GRAPPLE_GUN_SPOOL = ITEMS.registerSimpleItem("grapple_gun_spool");
+
+    public static final DeferredItem<ItemAlumentum> ALUMENTUM = ITEMS.registerItem("alumentum", ItemAlumentum::new);
+    public static final DeferredItem<ItemPhial> PHIAL = ITEMS.registerItem("phial", ItemPhial::new);
+    public static final DeferredItem<ItemLabel> LABEL = ITEMS.registerItem("label", ItemLabel::new);
 
     private ModItems() {}
 }

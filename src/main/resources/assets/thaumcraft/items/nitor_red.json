@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "thaumcraft:item/nitor",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -6737101
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -6737101
+      }
+    ]
+  }
+}

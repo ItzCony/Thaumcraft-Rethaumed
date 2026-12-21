@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:jarlabels",
+  "ingredients": [
+    "thaumcraft:label",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:phial",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "praecantatio",
+            "amount": 10
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "id": "thaumcraft:label",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "praecantatio",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

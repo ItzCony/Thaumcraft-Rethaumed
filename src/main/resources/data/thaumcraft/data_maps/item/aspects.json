@@ -1946,6 +1946,9 @@
       "mortuus": 1,
       "herba": 1
     },
+    "thaumcraft:phial": {
+      "vacuos": 3
+    },
     "thaumcraft:arcane_workbench": {
       "base": "minecraft:crafting_table",
       "aspects": {
