@@ -11,12 +11,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.color.AspectItemTint;
+import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModMenus;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
 @Mod(value = Thaumcraft.MODID, dist = Dist.CLIENT)
@@ -45,5 +48,10 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE.get(), TileCrucibleRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
     }
 }

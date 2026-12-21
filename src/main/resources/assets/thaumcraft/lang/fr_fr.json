@@ -138,5 +138,9 @@
   "tc.aspect.permutatio": "l'Échange, le Troc",
   "tc.aspect.praecantatio": "la Magie Structurée, les Sorts, les Enchantements",
   "tc.aspect.alkimia": "l'Alchimie, la Chimie",
-  "block.thaumcraft.crucible": "Creuset"
+  "block.thaumcraft.crucible": "Creuset",
+  "block.thaumcraft.arcane_workbench": "Établi arcanique",
+  "block.thaumcraft.arcane_workbench_charger": "Chargeur d'établi",
+  "workbench.available": "disponible",
+  "workbench.cost": "vis"
 }

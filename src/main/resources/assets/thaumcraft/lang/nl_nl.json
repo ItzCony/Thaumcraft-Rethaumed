@@ -138,5 +138,7 @@
   "tc.aspect.permutatio": "Exchange, Barter",
   "tc.aspect.praecantatio": "Structured Magic, Spells, Enchantment",
   "tc.aspect.alkimia": "Alchemy, Chemistry",
-  "block.thaumcraft.crucible": "Ketel"
+  "block.thaumcraft.crucible": "Ketel",
+  "block.thaumcraft.arcane_workbench": "Obscure Werkbank",
+  "block.thaumcraft.arcane_workbench_charger": "Werkbankoplader"
 }

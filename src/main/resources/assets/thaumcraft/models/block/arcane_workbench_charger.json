@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "thaumcraft:models/obj/arcane_workbench_charger.obj",
+  "mtl_override": "thaumcraft:models/obj/pillar.mtl",
+  "textures": {
+    "texture": "thaumcraft:block/arcane_workbench_charger",
+    "particle": "thaumcraft:block/arcane_workbench_charger"
+  },
+  "emissive_ambient": false
+}

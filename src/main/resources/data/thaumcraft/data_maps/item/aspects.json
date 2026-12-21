@@ -1946,6 +1946,13 @@
       "mortuus": 1,
       "herba": 1
     },
+    "thaumcraft:arcane_workbench": {
+      "base": "minecraft:crafting_table",
+      "aspects": {
+        "praecantatio": 5,
+        "auram": 5
+      }
+    },
     "thaumcraft:cluster_iron": {
       "ordo": 5,
       "metallum": 15,
@@ -2076,6 +2083,13 @@
     "thaumcraft:salis_mundus": {
       "praecantatio": 5,
       "potentia": 5
+    },
+    "thaumcraft:crucible": {
+      "base": "minecraft:cauldron",
+      "aspects": {
+        "fabrico": 20,
+        "alkimia": 20
+      }
     }
   }
 }

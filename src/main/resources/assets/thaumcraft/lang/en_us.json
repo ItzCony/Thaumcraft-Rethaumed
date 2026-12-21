@@ -138,5 +138,9 @@
   "tc.aspect.permutatio": "Exchange, Barter",
   "tc.aspect.praecantatio": "Structured Magic, Spells, Enchantment",
   "tc.aspect.alkimia": "Alchemy, Chemistry",
-  "block.thaumcraft.crucible": "Crucible"
+  "block.thaumcraft.crucible": "Crucible",
+  "block.thaumcraft.arcane_workbench": "Arcane Workbench",
+  "block.thaumcraft.arcane_workbench_charger": "Workbench Charger",
+  "workbench.available": "available",
+  "workbench.cost": "vis"
 }

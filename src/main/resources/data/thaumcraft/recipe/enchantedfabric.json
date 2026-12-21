@@ -1,0 +1,17 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "UNLOCKINFUSION",
+  "vis": 5,
+  "pattern": [
+    " S ",
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "S": "#c:strings",
+    "C": "#minecraft:wool"
+  },
+  "result": {
+    "id": "thaumcraft:fabric"
+  }
+}

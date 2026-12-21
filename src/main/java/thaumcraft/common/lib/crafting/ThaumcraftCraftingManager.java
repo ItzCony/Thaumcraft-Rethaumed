@@ -1,6 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
 import thaumcraft.init.ModRecipes;
+import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
@@ -333,33 +334,44 @@ public final class ThaumcraftCraftingManager {
 
     // ------------------------------------------------------------------ recipe generation (server)
 
-    private record CraftingCandidate(CraftingRecipe recipe, List<Ingredient> ingredients, ItemStack output) {}
+    private record CraftingCandidate(CraftingRecipe recipe, List<Ingredient> ingredients, ItemStack output, int vis) {}
 
     /** One resolution pass over the registries; mirrors the 1.12 lazy objectTags cache + history recursion guard. */
     private static final class Generator {
         private final Map<Item, List<CraftingCandidate>> craftingByOutput = new HashMap<>();
+        /** First registered crucible recipe per output item (1.12 ThaumcraftApi.getCrucibleRecipe). */
+        private final Map<Item, CrucibleRecipe> crucibleByOutput = new HashMap<>();
         private final Map<Item, AspectList> cache = new HashMap<>();
 
         Generator(RecipeMap recipes) {
             for (RecipeHolder<CraftingRecipe> holder : recipes.byType(RecipeType.CRAFTING)) {
-                CraftingRecipe recipe = holder.value();
-                try {
-                    if (recipe.isSpecial()) {
-                        continue;
-                    }
-                    PlacementInfo placement = recipe.placementInfo();
-                    if (placement.isImpossibleToPlace()) {
-                        continue;
-                    }
-                    List<Ingredient> ingredients = placement.ingredients();
-                    ItemStack output = recipe.assemble(input(ingredients));
-                    if (!output.isEmpty()) {
-                        this.craftingByOutput.computeIfAbsent(output.getItem(), i -> new ArrayList<>())
-                                .add(new CraftingCandidate(recipe, ingredients, output));
-                    }
-                } catch (RuntimeException e) {
-                    Thaumcraft.LOGGER.debug("Skipping recipe {} for aspect generation: {}", holder.id(), e.toString());
+                this.addCrafting(holder, holder.value(), 0);
+            }
+            for (RecipeHolder<ArcaneRecipe> holder : recipes.byType(ModRecipes.ARCANE_TYPE.get())) {
+                this.addCrafting(holder, holder.value().recipe(), holder.value().vis());
+            }
+            for (RecipeHolder<CrucibleRecipe> holder : recipes.byType(ModRecipes.CRUCIBLE_TYPE.get())) {
+                this.crucibleByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
+            }
+        }
+
+        private void addCrafting(RecipeHolder<?> holder, CraftingRecipe recipe, int vis) {
+            try {
+                if (recipe.isSpecial()) {
+                    return;
                 }
+                PlacementInfo placement = recipe.placementInfo();
+                if (placement.isImpossibleToPlace()) {
+                    return;
+                }
+                List<Ingredient> ingredients = placement.ingredients();
+                ItemStack output = recipe.assemble(input(ingredients));
+                if (!output.isEmpty()) {
+                    this.craftingByOutput.computeIfAbsent(output.getItem(), i -> new ArrayList<>())
+                            .add(new CraftingCandidate(recipe, ingredients, output, vis));
+                }
+            } catch (RuntimeException e) {
+                Thaumcraft.LOGGER.debug("Skipping recipe {} for aspect generation: {}", holder.id(), e.toString());
             }
         }
 
@@ -436,8 +448,30 @@ public final class ThaumcraftCraftingManager {
         }
 
         private @Nullable AspectList generateTagsFromRecipes(Item item, List<Item> history) {
-            // TODO(recipes): crucible recipes first, then infusion recipes (1.12 order), once those recipe types are ported
-            return this.generateTagsFromCraftingRecipes(item, history);
+            // TODO(infusion): infusion recipes come between these two (1.12 order) once ported
+            AspectList ret = this.generateTagsFromCrucibleRecipes(item, history);
+            return ret != null ? ret : this.generateTagsFromCraftingRecipes(item, history);
+        }
+
+        private @Nullable AspectList generateTagsFromCrucibleRecipes(Item item, List<Item> history) {
+            CrucibleRecipe recipe = this.crucibleByOutput.get(item);
+            ItemStack catalyst = recipe == null ? ItemStack.EMPTY : first(recipe.catalyst());
+            if (catalyst.isEmpty()) {
+                return null;
+            }
+            AspectList out = new AspectList();
+            AspectList catalystAspects = this.objectTags(catalyst, history);
+            if (catalystAspects != null) {
+                out.add(catalystAspects);
+            }
+            int count = recipe.getRecipeOutput().getCount();
+            for (Aspect aspect : recipe.aspects().getAspects()) {
+                int amount = (int) (Math.sqrt(recipe.aspects().getAmount(aspect)) / count);
+                if (amount > 0) {
+                    out.add(aspect, amount);
+                }
+            }
+            return out;
         }
 
         private @Nullable AspectList generateTagsFromCraftingRecipes(Item item, List<Item> history) {
@@ -446,7 +480,9 @@ public final class ThaumcraftCraftingManager {
             for (CraftingCandidate candidate : this.craftingByOutput.getOrDefault(item, List.of())) {
                 try {
                     AspectList ph = this.getAspectsFromIngredients(candidate.ingredients(), candidate.output(), candidate.recipe(), history);
-                    // TODO(arcane): + MAGIC (int) sqrt(1 + vis / 2) / count for arcane recipes
+                    if (candidate.vis() > 0) {
+                        ph.add(Aspect.MAGIC, (int) (Math.sqrt(1 + candidate.vis() / 2) / candidate.output().getCount()));
+                    }
                     for (Aspect as : ph.copy().getAspects()) {
                         if (ph.getAmount(as) <= 0) {
                             ph.remove(as);

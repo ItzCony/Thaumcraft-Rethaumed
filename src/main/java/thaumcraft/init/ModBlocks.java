@@ -17,6 +17,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.basic.BlockPavingStoneBarrier;
 import thaumcraft.common.blocks.basic.BlockPillar;
@@ -198,6 +200,12 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> MATRIX_COST = BLOCKS.registerSimpleBlock("matrix_cost", ModBlocks::stone);
 
     // ---- devices ----
+    /** 1.12 BlockTCDevice: Material.WOOD, hardness 2, resistance 20. Made from a crafting table with Salis Mundus. */
+    public static final DeferredBlock<BlockArcaneWorkbench> ARCANE_WORKBENCH = BLOCKS.registerBlock("arcane_workbench", BlockArcaneWorkbench::new,
+            p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    /** 1.12: Material.WOOD, hardness 1.25, resistance 10. */
+    public static final DeferredBlock<BlockArcaneWorkbenchCharger> ARCANE_WORKBENCH_CHARGER = BLOCKS.registerBlock("arcane_workbench_charger",
+            BlockArcaneWorkbenchCharger::new, p -> planks(p).strength(1.25F, 6.0F).noOcclusion());
     /** 1.12 BlockCrucible (BlockTCDevice): Material.IRON, hardness 2, resistance 20. Made from a cauldron with Salis Mundus. */
     public static final DeferredBlock<BlockCrucible> CRUCIBLE = BLOCKS.registerBlock("crucible", BlockCrucible::new,
             p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion());

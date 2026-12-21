@@ -103,5 +103,7 @@
   "tc.aspect.permutatio": "Austausch, Tauschhandel",
   "tc.aspect.praecantatio": "Magie",
   "tc.aspect.alkimia": "Alchemie, Chemie",
-  "block.thaumcraft.crucible": "Tiegel"
+  "block.thaumcraft.crucible": "Tiegel",
+  "block.thaumcraft.arcane_workbench": "Arkane Werkbank",
+  "block.thaumcraft.arcane_workbench_charger": "Arkanes Werkbankladerelais"
 }

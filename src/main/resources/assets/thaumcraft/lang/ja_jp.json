@@ -137,5 +137,9 @@
   "tc.aspect.permutatio": "取り換え、交換",
   "tc.aspect.praecantatio": "構造化された魔法、呪文、エンチャント",
   "tc.aspect.alkimia": "錬金術、化学",
-  "block.thaumcraft.crucible": "るつぼ"
+  "block.thaumcraft.crucible": "るつぼ",
+  "block.thaumcraft.arcane_workbench": "神秘の作業台",
+  "block.thaumcraft.arcane_workbench_charger": "作業台充填器",
+  "workbench.available": "利用可能",
+  "workbench.cost": "vis"
 }

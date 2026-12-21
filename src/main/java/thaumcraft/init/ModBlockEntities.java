@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.misc.TileBarrierStone;
 
@@ -20,6 +21,9 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<TileCrucible>> CRUCIBLE = BLOCK_ENTITY_TYPES.register(
             "crucible", () -> new BlockEntityType<>(TileCrucible::new, ModBlocks.CRUCIBLE.get()));
+
+    public static final Supplier<BlockEntityType<TileArcaneWorkbench>> ARCANE_WORKBENCH = BLOCK_ENTITY_TYPES.register(
+            "arcane_workbench", () -> new BlockEntityType<>(TileArcaneWorkbench::new, ModBlocks.ARCANE_WORKBENCH.get()));
 
     private ModBlockEntities() {}
 }

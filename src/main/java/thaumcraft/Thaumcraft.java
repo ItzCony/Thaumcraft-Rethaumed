@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModBlockEntities;
@@ -14,7 +15,9 @@ import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModCreativeTabs;
 import thaumcraft.init.ModDataComponents;
 import thaumcraft.init.ModDustTriggers;
+import thaumcraft.init.ModGameTests;
 import thaumcraft.init.ModItems;
+import thaumcraft.init.ModMenus;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.init.ModSounds;
 
@@ -34,6 +37,10 @@ public class Thaumcraft {
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
         ModDustTriggers.init();
+        if (!FMLEnvironment.isProduction()) {
+            ModGameTests.register(modEventBus);
+        }
     }
 }

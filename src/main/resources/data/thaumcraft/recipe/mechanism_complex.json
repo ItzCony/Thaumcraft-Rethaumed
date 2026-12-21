@@ -1,0 +1,22 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "BASEARTIFICE",
+  "vis": 50,
+  "crystals": {
+    "ignis": 1,
+    "aqua": 1
+  },
+  "pattern": [
+    " M ",
+    "TQT",
+    " M "
+  ],
+  "key": {
+    "T": "#c:plates/thaumium",
+    "Q": "minecraft:piston",
+    "M": "thaumcraft:mechanism_simple"
+  },
+  "result": {
+    "id": "thaumcraft:mechanism_complex"
+  }
+}

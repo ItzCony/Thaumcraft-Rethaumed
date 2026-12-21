@@ -1,0 +1,21 @@
+package thaumcraft.init;
+
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import thaumcraft.Thaumcraft;
+import thaumcraft.common.container.ContainerArcaneWorkbench;
+
+/** Port of the 1.12.2 GUI ids (ProxyGUI). */
+public final class ModMenus {
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Thaumcraft.MODID);
+
+    public static final Supplier<MenuType<ContainerArcaneWorkbench>> ARCANE_WORKBENCH = MENUS.register("arcane_workbench",
+            () -> new MenuType<>(ContainerArcaneWorkbench::new, FeatureFlags.DEFAULT_FLAGS));
+
+    private ModMenus() {}
+}

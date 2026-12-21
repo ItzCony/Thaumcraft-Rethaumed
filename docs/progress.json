@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "39 / 896 classes"
+      "label": "61 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "GameTest passing",
+      "label": "10 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -38,8 +38,8 @@
       "name": "Core & registries",
       "short": "Core",
       "weight": 11.1,
-      "progress": 0.27,
-      "notes": "Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers. Config, network packets and most events still to do."
+      "progress": 0.28,
+      "notes": "Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config, network packets and most events still to do."
     },
     {
       "id": "world",
@@ -47,7 +47,7 @@
       "short": "World",
       "weight": 5.1,
       "progress": 0.55,
-      "notes": "54 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."
+      "notes": "56 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."
     },
     {
       "id": "aspects",
@@ -55,7 +55,7 @@
       "short": "Aspects",
       "weight": 2.5,
       "progress": 0.8,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (385 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (387 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
     },
     {
       "id": "alchemy",
@@ -70,8 +70,8 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.05,
-      "notes": "Vanilla-style shaped/shapeless and smelting recipes done. Arcane workbench, infusion altar and their recipe types not started."
+      "progress": 0.15,
+      "notes": "Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (15 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do."
     },
     {
       "id": "research",
@@ -126,15 +126,15 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.05,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible water renderer. Other block entity renderers, GUIs and particles still to do."
+      "progress": 0.06,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible water renderer, arcane workbench GUI. Other block entity renderers, GUIs and particles still to do."
     }
   ],
   "metrics": [
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 54,
+      "done": 56,
       "total": 136
     },
     {

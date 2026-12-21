@@ -138,5 +138,9 @@
   "tc.aspect.permutatio": "貿易、交換",
   "tc.aspect.praecantatio": "法術、咒文、附魔",
   "tc.aspect.alkimia": "煉金術、化學",
-  "block.thaumcraft.crucible": "坩堝"
+  "block.thaumcraft.crucible": "坩堝",
+  "block.thaumcraft.arcane_workbench": "奧術工作台",
+  "block.thaumcraft.arcane_workbench_charger": "工作台充魔架",
+  "workbench.available": "可用",
+  "workbench.cost": "魔素"
 }

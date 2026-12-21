@@ -1,0 +1,22 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "BASEALCHEMY",
+  "vis": 50,
+  "crystals": {
+    "aer": 1,
+    "ignis": 1
+  },
+  "pattern": [
+    " G ",
+    "BSB",
+    " G "
+  ],
+  "key": {
+    "G": "#c:glass_panes",
+    "B": "#c:plates/brass",
+    "S": "thaumcraft:rare_earth"
+  },
+  "result": {
+    "id": "thaumcraft:morphic_resonator"
+  }
+}

@@ -138,5 +138,7 @@
   "tc.aspect.permutatio": "Обмен, Бартер",
   "tc.aspect.praecantatio": "Структурированная магия, Заклинания, Зачарование",
   "tc.aspect.alkimia": "Алхимия, Химия",
-  "block.thaumcraft.crucible": "Тигель"
+  "block.thaumcraft.crucible": "Тигель",
+  "block.thaumcraft.arcane_workbench": "Мистический верстак",
+  "block.thaumcraft.arcane_workbench_charger": "Заряжатель мистического верстака"
 }

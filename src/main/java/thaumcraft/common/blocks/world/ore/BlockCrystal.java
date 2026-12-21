@@ -112,7 +112,8 @@ public class BlockCrystal extends Block {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
-        BlockState updated = state.setValue(FACES.get(direction), drawAt(level, pos, direction));
+        // all faces at once: /setblock and features start from a state with no face set and update one side at a time
+        BlockState updated = withFaces(state, level, pos);
         // 1.12 neighborChanged: no longer touching rock -> break (updateOrDestroy drops the loot)
         return attached(updated) ? updated : Blocks.AIR.defaultBlockState();
     }

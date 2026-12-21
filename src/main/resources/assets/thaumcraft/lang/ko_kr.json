@@ -138,5 +138,9 @@
   "tc.aspect.permutatio": "변경, 교환",
   "tc.aspect.praecantatio": "마법, 주문, 마법부여",
   "tc.aspect.alkimia": "연금술, 화학",
-  "block.thaumcraft.crucible": "도가니"
+  "block.thaumcraft.crucible": "도가니",
+  "block.thaumcraft.arcane_workbench": "아케인 작업대",
+  "block.thaumcraft.arcane_workbench_charger": "아케인 작업대 충전기",
+  "workbench.available": "가능",
+  "workbench.cost": "비스"
 }

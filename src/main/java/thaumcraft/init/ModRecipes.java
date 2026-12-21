@@ -6,8 +6,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 
 /**
@@ -24,6 +27,14 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<CrucibleRecipe>> CRUCIBLE_SERIALIZER = RECIPE_SERIALIZERS.register("crucible",
             () -> new RecipeSerializer<>(CrucibleRecipe.MAP_CODEC, CrucibleRecipe.STREAM_CODEC));
     public static final Supplier<RecipeBookCategory> CRUCIBLE_CATEGORY = RECIPE_BOOK_CATEGORIES.register("crucible", RecipeBookCategory::new);
+
+    public static final Supplier<RecipeType<ArcaneRecipe>> ARCANE_TYPE = RECIPE_TYPES.register("arcane",
+            () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "arcane")));
+    public static final Supplier<RecipeSerializer<ArcaneRecipe>> ARCANE_SHAPED_SERIALIZER = RECIPE_SERIALIZERS.register("arcane_shaped",
+            () -> ArcaneRecipe.serializer(ShapedRecipe.SERIALIZER));
+    public static final Supplier<RecipeSerializer<ArcaneRecipe>> ARCANE_SHAPELESS_SERIALIZER = RECIPE_SERIALIZERS.register("arcane_shapeless",
+            () -> ArcaneRecipe.serializer(ShapelessRecipe.SERIALIZER));
+    public static final Supplier<RecipeBookCategory> ARCANE_CATEGORY = RECIPE_BOOK_CATEGORIES.register("arcane", RecipeBookCategory::new);
 
     private ModRecipes() {}
 }
