@@ -1,0 +1,20 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "BASEALCHEMY",
+  "group": "thaumcraft:viscrystalgroup",
+  "catalyst": "#c:nuggets/quartz",
+  "aspects": {
+    "victus": 2
+  },
+  "result": {
+    "id": "thaumcraft:crystal_essence",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "victus",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

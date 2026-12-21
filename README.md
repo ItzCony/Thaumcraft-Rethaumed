@@ -27,14 +27,14 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 9.1 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 10.5 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
-| 🚧 | **Core & registries** | `██░░░░░░░░` 25% | Mod entry point, deferred registries, data components, chunk attachments, client sync payload. Config, network packets and most events still to do. |
-| 🚧 | **World blocks & materials** | `██████░░░░` 55% | 53 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. |
+| 🚧 | **Core & registries** | `███░░░░░░░` 27% | Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers. Config, network packets and most events still to do. |
+| 🚧 | **World blocks & materials** | `██████░░░░` 55% | 54 blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. |
 | 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (385 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
-| ⬜ | **Alchemy & essentia** | `░░░░░░░░░░` 0% | Crucible, alchemical furnace, jars, tubes, essentia transport. |
+| 🚧 | **Alchemy & essentia** | `██░░░░░░░░` 25% | Crucible done: boiling over heat sources, dissolving items into aspects, crucible recipes (new thaumcraft:crucible recipe type, 46 recipes), flux spill into the aura, water renderer, sounds. Salis Mundus turns a cauldron into a crucible. Alchemical furnace, jars, tubes and essentia transport still to do. |
 | 🚧 | **Arcane crafting & infusion** | `░░░░░░░░░░` 5% | Vanilla-style shaped/shapeless and smelting recipes done. Arcane workbench, infusion altar and their recipe types not started. |
 | ⬜ | **Research & Thaumonomicon** | `░░░░░░░░░░` 0% | Knowledge, theorycrafting, research table, Thaumonomicon book. |
 | 🚧 | **Devices** | `░░░░░░░░░░` 1% | Only the paving stone barrier block entity so far. |
@@ -42,7 +42,7 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | ⬜ | **Entities & mobs** | `░░░░░░░░░░` 0% | Wisps, pechs, eldritch mobs, cultists, taint creatures, projectiles. |
 | ⬜ | **Worldgen & structures** | `░░░░░░░░░░` 0% | Ore and tree features, magical forests, obelisks, eldritch structures. |
-| 🚧 | **Rendering, GUI & FX** | `░░░░░░░░░░` 4% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab. Block entity renderers, GUIs and particles still to do. |
+| 🚧 | **Rendering, GUI & FX** | `░░░░░░░░░░` 5% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible water renderer. Other block entity renderers, GUIs and particles still to do. |
 <!-- progress:end -->
 
 ### What works right now

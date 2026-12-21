@@ -1,0 +1,32 @@
+{
+  "bubble": {
+    "sounds": [
+      "thaumcraft:bubble1",
+      "thaumcraft:bubble2",
+      "thaumcraft:bubble3",
+      "thaumcraft:bubble4"
+    ]
+  },
+  "spill": {
+    "sounds": [
+      {
+        "name": "thaumcraft:spill",
+        "stream": false
+      }
+    ]
+  },
+  "dust": {
+    "sounds": [
+      {
+        "name": "thaumcraft:dust",
+        "stream": false
+      }
+    ]
+  },
+  "poof": {
+    "sounds": [
+      "thaumcraft:poof1",
+      "thaumcraft:poof2"
+    ]
+  }
+}

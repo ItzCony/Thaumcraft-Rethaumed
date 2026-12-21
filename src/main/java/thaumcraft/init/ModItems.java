@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
+import thaumcraft.common.items.resources.ItemMagicDust;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -59,8 +60,8 @@ public final class ModItems {
     public static final DeferredItem<Item> PLATE_VOID = ITEMS.registerSimpleItem("plate_void");
     public static final DeferredItem<Item> FILTER = ITEMS.registerSimpleItem("filter");
     public static final DeferredItem<Item> MORPHIC_RESONATOR = ITEMS.registerSimpleItem("morphic_resonator");
-    // TODO(salis mundus): ItemMagicDust right-click transmutes bookshelf/table/cauldron/... (needs those blocks)
-    public static final DeferredItem<Item> SALIS_MUNDUS = ITEMS.registerSimpleItem("salis_mundus", p -> p.rarity(Rarity.UNCOMMON));
+    /** Salis Mundus; its transmutations are the {@link thaumcraft.api.crafting.IDustTrigger}s from ModDustTriggers. */
+    public static final DeferredItem<ItemMagicDust> SALIS_MUNDUS = ITEMS.registerItem("salis_mundus", ItemMagicDust::new, p -> p.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> MIRRORED_GLASS = ITEMS.registerSimpleItem("mirrored_glass");
     public static final DeferredItem<Item> VOID_SEED = ITEMS.registerSimpleItem("void_seed");
     public static final DeferredItem<Item> MIND_CLOCKWORK = ITEMS.registerSimpleItem("mind_clockwork");

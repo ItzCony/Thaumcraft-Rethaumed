@@ -9,8 +9,8 @@
   "block.thaumcraft.stone_ancient": "Antiek Steen",
   "block.thaumcraft.stone_ancient_tile": "Antiek Stenen Tegel",
   "block.thaumcraft.stone_ancient_rock": "Antiek Rotsblok",
-  "block.thaumcraft.stone_ancient_glyphed": "Steen met Hi\u00ebrogliephen",
-  "block.thaumcraft.stone_ancient_doorway": "Antieke Barri\u00e8re",
+  "block.thaumcraft.stone_ancient_glyphed": "Steen met Hiërogliephen",
+  "block.thaumcraft.stone_ancient_doorway": "Antieke Barrière",
   "block.thaumcraft.stone_eldritch_tile": "Eldritch Steen",
   "block.thaumcraft.stone_porous": "Poreuze Steen",
   "block.thaumcraft.amber_brick": "Amber Bakstenen",
@@ -42,7 +42,7 @@
   "block.thaumcraft.sapling_silverwood": "Zilverhouten Kiemplant",
   "block.thaumcraft.amber_block": "Amber Blok",
   "block.thaumcraft.paving_stone_travel": "Straatsteen van de Reis",
-  "block.thaumcraft.paving_stone_barrier": "Barri\u00e8re Steen",
+  "block.thaumcraft.paving_stone_barrier": "Barrière Steen",
   "block.thaumcraft.pillar_arcane": "Infusiepilaar",
   "block.thaumcraft.pillar_ancient": "Antieke Infusiepilaar",
   "block.thaumcraft.pillar_eldritch": "Eldritch Infusiepilaar",
@@ -137,5 +137,6 @@
   "tc.aspect.vinculum": "Trap, Imprison",
   "tc.aspect.permutatio": "Exchange, Barter",
   "tc.aspect.praecantatio": "Structured Magic, Spells, Enchantment",
-  "tc.aspect.alkimia": "Alchemy, Chemistry"
+  "tc.aspect.alkimia": "Alchemy, Chemistry",
+  "block.thaumcraft.crucible": "Ketel"
 }

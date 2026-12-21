@@ -17,6 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
+import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.basic.BlockPavingStoneBarrier;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.basic.BlockPlanksTC;
@@ -195,6 +196,11 @@ public final class ModBlocks {
     // ---- infusion matrix stabilisers ----
     public static final DeferredBlock<Block> MATRIX_SPEED = BLOCKS.registerSimpleBlock("matrix_speed", ModBlocks::stone);
     public static final DeferredBlock<Block> MATRIX_COST = BLOCKS.registerSimpleBlock("matrix_cost", ModBlocks::stone);
+
+    // ---- devices ----
+    /** 1.12 BlockCrucible (BlockTCDevice): Material.IRON, hardness 2, resistance 20. Made from a cauldron with Salis Mundus. */
+    public static final DeferredBlock<BlockCrucible> CRUCIBLE = BLOCKS.registerBlock("crucible", BlockCrucible::new,
+            p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion());
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {

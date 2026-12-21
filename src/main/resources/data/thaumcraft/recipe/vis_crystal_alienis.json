@@ -1,0 +1,20 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "BASEALCHEMY",
+  "group": "thaumcraft:viscrystalgroup",
+  "catalyst": "#c:nuggets/quartz",
+  "aspects": {
+    "alienis": 2
+  },
+  "result": {
+    "id": "thaumcraft:crystal_essence",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "alienis",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

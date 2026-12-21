@@ -137,5 +137,6 @@
   "tc.aspect.vinculum": "Trap, Imprison",
   "tc.aspect.permutatio": "Exchange, Barter",
   "tc.aspect.praecantatio": "Structured Magic, Spells, Enchantment",
-  "tc.aspect.alkimia": "Alchemy, Chemistry"
+  "tc.aspect.alkimia": "Alchemy, Chemistry",
+  "block.thaumcraft.crucible": "Crucible"
 }

@@ -1,5 +1,8 @@
 package thaumcraft.common.lib.crafting;
 
+import thaumcraft.init.ModRecipes;
+import thaumcraft.api.crafting.CrucibleRecipe;
+import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -102,6 +105,25 @@ public final class ThaumcraftCraftingManager {
     }
 
     // ------------------------------------------------------------------ queries
+
+    /**
+     * 1.12 findMatchingCrucibleRecipe: of the crucible recipes matching the dropped item and the dissolved aspects,
+     * the one that uses the most aspects (the most specific one); the first registered wins ties.
+     */
+    public static @Nullable CrucibleRecipe findMatchingCrucibleRecipe(ServerLevel level, @Nullable Player player, AspectList aspects, ItemStack lastDrop) {
+        CrucibleRecipe.Input input = new CrucibleRecipe.Input(lastDrop.copyWithCount(1), aspects);
+        CrucibleRecipe out = null;
+        int highest = 0;
+        for (RecipeHolder<CrucibleRecipe> holder : level.recipeAccess().recipeMap().byType(ModRecipes.CRUCIBLE_TYPE.get())) {
+            CrucibleRecipe recipe = holder.value();
+            // TODO(research): 1.12 also required ThaumcraftCapabilities.knowsResearchStrict(player, recipe.research())
+            if (recipe.matches(input, level) && recipe.aspects().visSize() > highest) {
+                highest = recipe.aspects().visSize();
+                out = recipe;
+            }
+        }
+        return out;
+    }
 
     /** 1.12 getObjectTags: the item's aspects plus the bonuses of this particular stack. Never null for a non-empty stack. */
     public static @Nullable AspectList getObjectTags(ItemStack stack) {

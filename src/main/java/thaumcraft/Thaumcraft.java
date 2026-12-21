@@ -13,7 +13,10 @@ import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModCreativeTabs;
 import thaumcraft.init.ModDataComponents;
+import thaumcraft.init.ModDustTriggers;
 import thaumcraft.init.ModItems;
+import thaumcraft.init.ModRecipes;
+import thaumcraft.init.ModSounds;
 
 @Mod(Thaumcraft.MODID)
 public class Thaumcraft {
@@ -27,5 +30,10 @@ public class Thaumcraft {
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModRecipes.RECIPE_TYPES.register(modEventBus);
+        ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
+        ModDustTriggers.init();
     }
 }
