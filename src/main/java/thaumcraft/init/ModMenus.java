@@ -1,17 +1,17 @@
 package thaumcraft.init;
 
 import java.util.function.Supplier;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSmelter;
+import thaumcraft.common.container.ContainerThaumatorium;
 
 /** Port of the 1.12.2 GUI ids (ProxyGUI). */
 public final class ModMenus {
@@ -25,6 +25,11 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerResearchTable>> RESEARCH_TABLE = MENUS.register("research_table",
             () -> IMenuTypeExtension.create(ContainerResearchTable::new));
+
+    public static final Supplier<MenuType<ContainerThaumatorium>> THAUMATORIUM = MENUS.register("thaumatorium",
+            () -> IMenuTypeExtension.create(ContainerThaumatorium::new));
+    public static final Supplier<MenuType<ContainerHandMirror>> HAND_MIRROR = MENUS.register("hand_mirror",
+            () -> new MenuType<>(ContainerHandMirror::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

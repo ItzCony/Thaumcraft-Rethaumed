@@ -192,5 +192,21 @@
       "thaumcraft:brain3",
       "thaumcraft:brain4"
     ]
+  },
+  "zap": {
+    "category": "master",
+    "sounds": [
+      "thaumcraft:zap1",
+      "thaumcraft:zap2"
+    ]
+  },
+  "hhon": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "thaumcraft:hhon",
+        "stream": false
+      }
+    ]
   }
 }

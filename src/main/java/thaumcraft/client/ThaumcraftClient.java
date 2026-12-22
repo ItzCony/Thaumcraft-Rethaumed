@@ -23,6 +23,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
@@ -31,9 +32,11 @@ import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.client.color.AspectItemTint;
 import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
+import thaumcraft.client.gui.GuiHandMirror;
 import thaumcraft.client.gui.GuiResearchBrowser;
 import thaumcraft.client.gui.GuiResearchTable;
 import thaumcraft.client.gui.GuiSmelter;
+import thaumcraft.client.gui.GuiThaumatorium;
 import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
@@ -44,8 +47,10 @@ import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
 import thaumcraft.client.renderers.tile.TileJarBrainRenderer;
+import thaumcraft.client.renderers.tile.TileMirrorRenderer;
 import thaumcraft.client.renderers.tile.TilePedestalRenderer;
 import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
+import thaumcraft.client.renderers.tile.TileThaumatoriumRenderer;
 import thaumcraft.client.renderers.tile.TileTubeRenderer;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
@@ -145,6 +150,9 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE.get(), TileCrucibleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JAR.get(), TileEssentiaStorageRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALEMBIC.get(), TileEssentiaStorageRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.THAUMATORIUM.get(), TileThaumatoriumRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MIRROR.get(), TileMirrorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MIRROR_ESSENTIA.get(), TileMirrorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JAR_BRAIN.get(), TileJarBrainRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BELLOWS.get(), TileBellowsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CENTRIFUGE.get(), TileCentrifugeRenderer::new);
@@ -159,8 +167,15 @@ public class ThaumcraftClient {
     }
 
     @SubscribeEvent
+    static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
+    }
+
+    @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
+        event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
+        event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);
         event.register(ModMenus.SMELTER.get(), GuiSmelter::new);
         event.register(ModMenus.RESEARCH_TABLE.get(), GuiResearchTable::new);
     }

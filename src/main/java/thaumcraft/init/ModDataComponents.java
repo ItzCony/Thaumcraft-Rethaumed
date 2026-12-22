@@ -3,6 +3,7 @@ package thaumcraft.init;
 import com.mojang.serialization.Codec;
 import java.util.function.Supplier;
 
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,6 +29,10 @@ public final class ModDataComponents {
     /** 1.12 NBT "xp" of a brain in a jar. */
     public static final Supplier<DataComponentType<Integer>> BRAIN_XP = DATA_COMPONENTS.registerComponentType("brain_xp",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "linkX" to "linkDim": the mirror that a mirror or a hand mirror leads to. */
+    public static final Supplier<DataComponentType<GlobalPos>> MIRROR_LINK = DATA_COMPONENTS.registerComponentType("mirror_link",
+            b -> b.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
 
     private ModDataComponents() {}
 }

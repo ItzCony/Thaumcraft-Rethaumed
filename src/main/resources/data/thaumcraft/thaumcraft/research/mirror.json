@@ -1,0 +1,44 @@
+{
+  "key": "MIRROR",
+  "name": "research.MIRROR.title",
+  "category": "ARTIFICE",
+  "location": [
+    -6,
+    0
+  ],
+  "icons": [
+    "thaumcraft:mirror"
+  ],
+  "parents": [
+    "BASEARTIFICE",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.MIRROR.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:ender_pearl",
+          "count": 1
+        },
+        {
+          "ingredient": "thaumcraft:mirrored_glass",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1",
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "f_TELEPORT"
+      ]
+    },
+    {
+      "text": "research.MIRROR.stage.2",
+      "recipes": [
+        "thaumcraft:mirror"
+      ]
+    }
+  ]
+}

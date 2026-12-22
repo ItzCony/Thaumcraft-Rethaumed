@@ -10,6 +10,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -47,6 +48,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -114,6 +116,7 @@ import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
@@ -121,6 +124,7 @@ import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -132,8 +136,13 @@ import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
+import thaumcraft.common.tiles.crafting.TileThaumatorium;
+import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
+import thaumcraft.common.tiles.devices.TileMirror;
+import thaumcraft.common.tiles.devices.TileMirrorBase;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -178,6 +187,10 @@ public final class ModGameTests {
         test("smelter_attachments", ModGameTests::smelterAttachments);
         test("bellows_speed_up_furnace", ModGameTests::bellowsFurnace);
         test("brain_jar_eats_experience", ModGameTests::brainJar);
+        test("thaumatorium_brews_alone", ModGameTests::thaumatorium);
+        test("mirrors_carry_items", ModGameTests::mirrors);
+        test("hand_mirror_sends_items", ModGameTests::handMirror);
+        test("essentia_mirror_reaches_jars", ModGameTests::essentiaMirror);
         test("label_recipes", ModGameTests::labelRecipes);
         test("alumentum_explodes", ModGameTests::alumentum);
         test("nitor_heats_crucible", ModGameTests::nitor);
@@ -648,9 +661,11 @@ public final class ModGameTests {
         filter.aspectFilter = Aspect.WATER;
         runDevices(helper, 200);
         helper.assertValueEqual(jar.amount, 0, "ignis through an aqua filter");
-        filter.aspectFilter = Aspect.FIRE;
 
         helper.setBlock(start.east().north(), Blocks.REDSTONE_BLOCK);
+        // the valve looks for redstone every 5 ticks only
+        runDevices(helper, 10);
+        filter.aspectFilter = Aspect.FIRE;
         runDevices(helper, 200);
         helper.assertFalse(valve.allowFlow, "redstone closes the valve");
         helper.assertValueEqual(jar.amount, 0, "ignis through a closed valve");
@@ -823,6 +838,185 @@ public final class ModGameTests {
         }
         helper.assertValueEqual(cooked[0], 6, "ingots without bellows");
         helper.assertValueEqual(cooked[1], 9, "ingots with bellows");
+        helper.succeed();
+    }
+
+    private static void thaumatorium(GameTestHelper helper) {
+        BlockPos base = TABLE.above(2);
+        ServerPlayer player = player(helper);
+        helper.setBlock(TABLE, Blocks.MAGMA_BLOCK);
+        helper.setBlock(base.below(), ModBlocks.CRUCIBLE.get());
+        helper.setBlock(base, ModBlocks.METAL_ALCHEMICAL.get());
+        helper.setBlock(base.above(), ModBlocks.METAL_ALCHEMICAL.get());
+        useFirst(helper, player, new ItemStack(ModItems.SALIS_MUNDUS.get()), base, Direction.NORTH);
+        helper.startSequence().thenWaitUntil(() -> {
+            helper.assertBlockProperty(base, BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+            helper.assertBlockProperty(base.above(), BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        }).thenExecute(() -> brew(helper, base, player)).thenSucceed();
+    }
+
+    private static void brew(GameTestHelper helper, BlockPos base, ServerPlayer player) {
+        TileThaumatorium tile = helper.getBlockEntity(base, TileThaumatorium.class);
+        TileAlembic energy = device(helper, base.east(), ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class);
+        TileAlembic fire = device(helper, base.above().west(), ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class);
+        TileAlembic entropy = device(helper, base.south(), ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class);
+        energy.addToContainer(Aspect.ENERGY, 25);
+        fire.addToContainer(Aspect.FIRE, 10);
+        entropy.addToContainer(Aspect.ENTROPY, 5);
+        helper.setBlock(base.north(), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(base.north(), ChestBlockEntity.class);
+        helper.getBlockEntity(base.above(), TileThaumatoriumTop.class).setTheItem(new ItemStack(Items.COAL, 3));
+        assertStack(helper, tile.getTheItem(), Items.COAL, 3, "put in at the top");
+
+        ResourceKey<Recipe<?>> alumentum = recipeKey("alumentum");
+        tile.toggleOrder(alumentum, novice(helper));
+        tile.toggleOrder(recipeKey("nitor"), player);
+        helper.assertTrue(tile.orders.isEmpty(), "neither unknown recipes nor those of other items");
+        List<RecipeHolder<CrucibleRecipe>> choices = tile.choices(
+                helper.getLevel().recipeAccess().recipeMap().byType(ModRecipes.CRUCIBLE_TYPE.get()), player);
+        helper.assertTrue(choices.stream().anyMatch(choice -> choice.id().equals(alumentum)), "alumentum is offered for coal");
+        tile.toggleOrder(alumentum, player);
+        helper.assertValueEqual(tile.orders.size(), 1, "chosen recipes");
+
+        runDevices(helper, 200);
+        assertStack(helper, chest.getItem(0), ModItems.ALUMENTUM.get(), 1, "goes into the chest");
+        assertStack(helper, tile.getTheItem(), Items.COAL, 2, "one is used up");
+        // by name: the next potentia has to wait for ignis
+        helper.assertValueEqual(energy.amount, 15, "potentia left");
+        helper.assertValueEqual(tile.essentia.visSize(), 0, "nothing for the next one yet");
+        helper.assertTrue(fire.amount == 0 && entropy.amount == 0, "ignis and perditio are used up");
+        helper.assertTrue(tile.getSuctionType(Direction.EAST) == Aspect.FIRE && tile.getSuctionAmount(Direction.EAST) == 128, "pulls ignis");
+
+        helper.setBlock(base.above(2), Blocks.REDSTONE_BLOCK);
+        fire.addToContainer(Aspect.FIRE, 10);
+        runDevices(helper, 100);
+        helper.assertValueEqual(fire.amount, 10, "stopped by redstone");
+        helper.setBlock(base.above(2), Blocks.AIR);
+
+        BlockPos box = base.above().east();
+        helper.setBlock(box, ModBlocks.BRAIN_BOX.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+        runDevices(helper, 41);
+        helper.assertValueEqual(tile.maxRecipes, 3, "recipes with a mnemonic matrix");
+        CompoundTag saved = tile.saveWithoutMetadata(helper.getLevel().registryAccess());
+        tile.orders.clear();
+        tile.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(tile.isOrdered(alumentum) && tile.getTheItem().getCount() == 2, "saved");
+
+        helper.setBlock(base.below(), Blocks.AIR);
+        helper.assertBlockPresent(ModBlocks.METAL_ALCHEMICAL.get(), base);
+        helper.assertBlockPresent(ModBlocks.METAL_ALCHEMICAL.get(), base.above());
+        helper.assertBlockPresent(Blocks.AIR, box);
+        helper.assertValueEqual(countItems(helper, base, Items.COAL), 2, "coal falls out");
+    }
+
+    private static ResourceKey<Recipe<?>> recipeKey(String name) {
+        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, name));
+    }
+
+    private static int countItems(GameTestHelper helper, BlockPos pos, Item item) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(pos)).inflate(1.5)).stream()
+                .map(ItemEntity::getItem).filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** A mirror that lies on a block of stone. */
+    private static <T extends TileMirrorBase> T mirror(GameTestHelper helper, BlockPos pos, Block block, Class<T> type) {
+        helper.setBlock(pos.below(), Blocks.STONE);
+        return device(helper, pos, block, Direction.UP, type);
+    }
+
+    private static void mirrors(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper);
+        BlockPos here = TABLE.above();
+        BlockPos there = here.east(5);
+        TileMirror first = mirror(helper, here, ModBlocks.MIRROR.get(), TileMirror.class);
+        helper.setBlock(there.below(), Blocks.STONE);
+
+        // clicked with another mirror that one leads here, and so does this one once it hangs
+        useFirst(helper, player, new ItemStack(ModBlocks.MIRROR.get(), 2), here, Direction.UP);
+        assertStack(helper, player.getMainHandItem(), ModBlocks.MIRROR.asItem(), 1, "one of two is linked");
+        ItemStack linked = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.has(ModDataComponents.MIRROR_LINK)).findFirst().orElseThrow();
+        BlockPos stone = helper.absolutePos(there.below());
+        linked.useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, linked,
+                new BlockHitResult(Vec3.atCenterOf(stone).add(0.0, 0.5, 0.0), Direction.UP, stone, false)));
+        TileMirror second = helper.getBlockEntity(there, TileMirror.class);
+        helper.assertTrue(first.isLinkValid() && second.isLinkValid(), "both are linked");
+        useFirst(helper, player, new ItemStack(ModBlocks.MIRROR.get()), here, Direction.UP);
+        assertStack(helper, player.getMainHandItem(), ModBlocks.MIRROR.asItem(), 1, "no third mirror");
+        helper.assertFalse(player.getMainHandItem().has(ModDataComponents.MIRROR_LINK), "no third link");
+
+        Vec3 glass = Vec3.atCenterOf(first.getBlockPos());
+        ItemEntity thrown = new ItemEntity(level, glass.x, glass.y, glass.z, new ItemStack(Items.DIAMOND, 3));
+        first.transport(thrown);
+        helper.assertTrue(thrown.isRemoved(), "swallowed");
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(first.itemHandler.insert(ItemResource.of(Items.EMERALD), 7, transaction), 7, "offered");
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            first.itemHandler.insert(ItemResource.of(Items.EMERALD), 5, transaction);
+            transaction.commit();
+        }
+        runDevices(helper, 20);
+        helper.assertValueEqual(countItems(helper, there, Items.DIAMOND) + countItems(helper, there, Items.EMERALD), 0, "not at once");
+        runDevices(helper, 20);
+        helper.assertValueEqual(countItems(helper, there, Items.DIAMOND), 3, "diamonds thrown in");
+        helper.assertValueEqual(countItems(helper, there, Items.EMERALD), 5, "emeralds piped in");
+        helper.assertValueEqual(countItems(helper, here, Items.EMERALD), 0, "nothing comes back");
+
+        ItemStack drop = Block.getDrops(second.getBlockState(), level, second.getBlockPos(), second).getFirst();
+        helper.assertValueEqual(drop.get(ModDataComponents.MIRROR_LINK), GlobalPos.of(level.dimension(), first.getBlockPos()), "the item keeps the link");
+        helper.setBlock(there, Blocks.AIR);
+        helper.assertFalse(first.linked, "the other end is gone");
+        helper.setBlock(here.below(), Blocks.AIR);
+        helper.assertBlockPresent(Blocks.AIR, here);
+        helper.succeed();
+    }
+
+    private static void handMirror(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos pos = TABLE.above();
+        TileMirror mirror = mirror(helper, pos, ModBlocks.MIRROR.get(), TileMirror.class);
+        useFirst(helper, player, new ItemStack(ModItems.HAND_MIRROR.get()), pos, Direction.UP);
+        ItemStack hand = player.getMainHandItem();
+        helper.assertValueEqual(hand.get(ModDataComponents.MIRROR_LINK).pos(), mirror.getBlockPos(), "link");
+
+        ContainerHandMirror menu = new ContainerHandMirror(1, player.getInventory(), hand);
+        menu.getSlot(0).set(new ItemStack(Items.GOLD_INGOT, 4));
+        helper.assertTrue(menu.getSlot(0).getItem().isEmpty(), "gone through the glass");
+        player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 2));
+        menu.quickMoveStack(player, 12);
+        helper.assertTrue(player.getInventory().getItem(20).isEmpty(), "shift click");
+        runDevices(helper, 40);
+        helper.assertValueEqual(countItems(helper, pos, Items.GOLD_INGOT), 6, "gold out of the mirror");
+
+        helper.setBlock(pos, Blocks.AIR);
+        menu.getSlot(0).set(new ItemStack(Items.GOLD_INGOT, 4));
+        helper.assertValueEqual(menu.getSlot(0).getItem().getCount(), 4, "stays without a mirror");
+        helper.assertFalse(hand.has(ModDataComponents.MIRROR_LINK), "the link is broken");
+        helper.succeed();
+    }
+
+    private static void essentiaMirror(GameTestHelper helper) {
+        BlockPos here = TABLE.above();
+        BlockPos there = here.above(30);
+        TileMirrorEssentia first = mirror(helper, here, ModBlocks.MIRROR_ESSENTIA.get(), TileMirrorEssentia.class);
+        TileMirrorEssentia second = mirror(helper, there, ModBlocks.MIRROR_ESSENTIA.get(), TileMirrorEssentia.class);
+        second.link = GlobalPos.of(helper.getLevel().dimension(), first.getBlockPos());
+        second.restoreLink();
+        helper.assertTrue(first.isLinkValid(), "linked");
+        helper.setBlock(there.above(2), ModBlocks.JAR_NORMAL.get());
+        TileJarFillable jar = helper.getBlockEntity(there.above(2), TileJarFillable.class);
+        jar.addToContainer(Aspect.EXCHANGE, 10);
+
+        TilePedestal device = pedestalAt(helper, helper.absolutePos(here.east(2)), ItemStack.EMPTY);
+        helper.assertTrue(EssentiaHandler.drainEssentia(device, Aspect.EXCHANGE, null, 8, 5), "drawn through the mirrors");
+        helper.assertValueEqual(jar.amount, 9, "taken from the jar");
+        helper.assertTrue(EssentiaHandler.findEssentia(device, Aspect.EXCHANGE, null, 8, false), "seen through the mirrors");
+        helper.assertFalse(EssentiaHandler.findEssentia(device, Aspect.EXCHANGE, null, 8, true), "not without them");
+        helper.assertValueEqual(first.addToContainer(Aspect.EXCHANGE, 1), 0, "taken in");
+        helper.assertValueEqual(jar.amount, 10, "put into the jar");
+        helper.setBlock(there, Blocks.AIR);
+        helper.assertFalse(first.takeFromContainer(Aspect.EXCHANGE, 1), "nothing without the other mirror");
         helper.succeed();
     }
 

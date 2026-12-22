@@ -102,7 +102,7 @@ public abstract class TileEssentiaTransfuser extends TileThaumcraft implements I
             if (ic.canOutputTo(facing) && ic.getEssentiaAmount(facing) > 0
                     && ic.getSuctionAmount(facing) < this.getSuctionAmount(facing) && this.getSuctionAmount(facing) >= ic.getMinimumSuction()) {
                 Aspect ta = ic.getEssentiaType(facing);
-                if (EssentiaHandler.addEssentia(this, ta, facing, RANGE, STREAM_LENGTH)) {
+                if (EssentiaHandler.addEssentia(this, ta, facing, RANGE, false, STREAM_LENGTH)) {
                     ic.takeEssentia(ta, 1, facing);
                 }
             }
@@ -133,7 +133,7 @@ public abstract class TileEssentiaTransfuser extends TileThaumcraft implements I
         protected void transfer(IEssentiaTransport ic, Direction facing) {
             Aspect ta = ic.getSuctionType(facing);
             if (ic.canInputFrom(facing) && ic.getSuctionAmount(facing) > 0 && ta != null) {
-                EssentiaHandler.drainEssentia(this, ta, facing, RANGE, STREAM_LENGTH, () -> ic.addEssentia(ta, 1, facing) > 0);
+                EssentiaHandler.drainEssentia(this, ta, facing, RANGE, false, STREAM_LENGTH, () -> ic.addEssentia(ta, 1, facing) > 0);
             }
         }
     }

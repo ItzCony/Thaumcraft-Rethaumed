@@ -10,8 +10,7 @@
     "thaumcraft:essentia_input"
   ],
   "parents": [
-    "CENTRIFUGE",
-    "ESSENTIASMELTERTHAUMIUM",
+    "THAUMATORIUM",
     "INFUSION"
   ],
   "stages": [

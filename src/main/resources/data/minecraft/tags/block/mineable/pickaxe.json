@@ -49,6 +49,11 @@
     "thaumcraft:smelter_aux",
     "thaumcraft:smelter_vent",
     "thaumcraft:essentia_input",
-    "thaumcraft:essentia_output"
+    "thaumcraft:essentia_output",
+    "thaumcraft:thaumatorium",
+    "thaumcraft:thaumatorium_top",
+    "thaumcraft:brain_box",
+    "thaumcraft:mirror",
+    "thaumcraft:mirror_essentia"
   ]
 }

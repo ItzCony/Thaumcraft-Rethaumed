@@ -1,0 +1,29 @@
+{
+  "key": "MIRRORHAND",
+  "name": "research.MIRRORHAND.title",
+  "category": "ARTIFICE",
+  "location": [
+    -7,
+    1
+  ],
+  "icons": [
+    "thaumcraft:hand_mirror"
+  ],
+  "parents": [
+    "MIRROR"
+  ],
+  "stages": [
+    {
+      "text": "research.MIRRORHAND.stage.1",
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.MIRRORHAND.stage.2",
+      "recipes": [
+        "thaumcraft:mirrorhand"
+      ]
+    }
+  ]
+}

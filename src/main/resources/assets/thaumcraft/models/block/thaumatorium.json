@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "thaumcraft:models/obj/thaumatorium.obj",
+  "mtl_override": "thaumcraft:models/obj/thaumatorium.mtl",
+  "textures": {
+    "texture": "thaumcraft:block/thaumatorium",
+    "particle": "thaumcraft:block/thaumatorium"
+  },
+  "emissive_ambient": false,
+  "display": {
+    "gui": {
+      "rotation": [
+        300,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        -4.0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}

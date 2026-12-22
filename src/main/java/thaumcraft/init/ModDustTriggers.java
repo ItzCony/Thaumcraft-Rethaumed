@@ -32,7 +32,7 @@ public final class ModDustTriggers {
     public static final TagKey<Block> MAKES_THAUMONOMICON = tag("salis_mundus/thaumonomicon");
 
     // TODO(triggers): the other multiblocks
-    //  (infernal furnace, thaumatorium, golem press) once those are ported.
+    //  (infernal furnace, golem press) once those are ported.
 
     /** The structures the Thaumonomicon shows, by the id its pages use. */
     public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new HashMap<>();
@@ -47,6 +47,10 @@ public final class ModDustTriggers {
         infusionAltar("infusionaltarancient", "INFUSIONANCIENT", ModBlocks.STONE_ANCIENT, ModBlocks.PILLAR_ANCIENT, ModBlocks.PEDESTAL_ANCIENT);
         infusionAltar("infusionaltareldritch", "INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("UNLOCKALCHEMY@1", MAKES_CRUCIBLE, ModBlocks.CRUCIBLE));
+        structure("thaumatorium", new DustTriggerMultiblock("THAUMATORIUM", new Part[][][] {
+                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM_TOP.get().defaultBlockState(), true)}},
+                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM.get().defaultBlockState(), true)}},
+                {{new Part(ModBlocks.CRUCIBLE, null)}}}));
     }
 
     private static TagKey<Block> tag(String path) {
@@ -65,6 +69,10 @@ public final class ModDustTriggers {
                         {null, centre, null},
                         {pillar(stone, pillar, Direction.SOUTH), null, pillar(stone, pillar, Direction.WEST)}}
         });
+        structure(id, trigger);
+    }
+
+    private static void structure(String id, DustTriggerMultiblock trigger) {
         IDustTrigger.registerDustTrigger(trigger);
         BLUEPRINTS.put(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, id), trigger);
     }

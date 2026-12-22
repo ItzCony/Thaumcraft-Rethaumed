@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -20,11 +21,12 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 
 /**
  * Port of 1.12.2 EssentiaHandler: devices that draw essentia through the air. The sources around a device are remembered, the
  * nearest first; when none of them has what it wants, they are looked for again, but not sooner than 10 s later.
- * TODO(mirrors): essentia mirrors as sources, and as devices.
+ * Essentia mirrors pass on what is around the mirror they are linked to.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class EssentiaHandler {
@@ -42,11 +44,15 @@ public final class EssentiaHandler {
      * @param extend    ticks by which the visible stream lasts longer
      */
     public static boolean drainEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend) {
-        return drainEssentia(tile, aspect, direction, range, extend, () -> true);
+        return drainEssentia(tile, aspect, direction, range, false, extend, () -> true);
     }
 
-    /** @param confirm asked once a source is found; the essentia stays there unless it returns true */
-    public static boolean drainEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend, BooleanSupplier confirm) {
+    /**
+     * @param ignoreMirrors leave essentia mirrors out, so that mirrors never look through each other
+     * @param confirm       asked once a source is found; the essentia stays there unless it returns true
+     */
+    public static boolean drainEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, boolean ignoreMirrors,
+            int extend, BooleanSupplier confirm) {
         if (!(tile.getLevel() instanceof ServerLevel level)) {
             return false;
         }
@@ -54,7 +60,7 @@ public final class EssentiaHandler {
             if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
                 break;
             }
-            if (!source.isBlocked() && source.doesContainerContainAmount(aspect, 1)) {
+            if (isUsable(source, ignoreMirrors) && source.doesContainerContainAmount(aspect, 1)) {
                 if (!confirm.getAsBoolean() || !source.takeFromContainer(aspect, 1)) {
                     return false;
                 }
@@ -67,7 +73,7 @@ public final class EssentiaHandler {
     }
 
     /** Puts one point of essentia into the nearest container that takes it, into an empty one only if there is no other. */
-    public static boolean addEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend) {
+    public static boolean addEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, boolean ignoreMirrors, int extend) {
         if (!(tile.getLevel() instanceof ServerLevel level)) {
             return false;
         }
@@ -77,7 +83,7 @@ public final class EssentiaHandler {
                 if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
                     break;
                 }
-                if (!source.isBlocked() && source.doesContainerAccept(aspect) && source.getAspects().visSize() == 0 == empty
+                if (isUsable(source, ignoreMirrors) && source.doesContainerAccept(aspect) && source.getAspects().visSize() == 0 == empty
                         && source.addToContainer(aspect, 1) <= 0) {
                     stream(level, tile, pos, tile.getBlockPos(), aspect, extend);
                     return true;
@@ -86,6 +92,34 @@ public final class EssentiaHandler {
         }
         forget(level, tile);
         return false;
+    }
+
+    /** Whether {@link #drainEssentia} would find the aspect. */
+    public static boolean findEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, boolean ignoreMirrors) {
+        return anySource(tile, direction, range, ignoreMirrors, source -> source.doesContainerContainAmount(aspect, 1));
+    }
+
+    /** Whether {@link #addEssentia} would find a place for the aspect. */
+    public static boolean canAcceptEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, boolean ignoreMirrors) {
+        return anySource(tile, direction, range, ignoreMirrors, source -> source.doesContainerAccept(aspect));
+    }
+
+    private static boolean anySource(BlockEntity tile, @Nullable Direction direction, int range, boolean ignoreMirrors, Predicate<IAspectSource> test) {
+        if (tile.getLevel() instanceof ServerLevel level) {
+            for (BlockPos pos : getSources(level, tile, direction, range)) {
+                if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
+                    break;
+                }
+                if (isUsable(source, ignoreMirrors) && test.test(source)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isUsable(IAspectSource source, boolean ignoreMirrors) {
+        return !source.isBlocked() && !(ignoreMirrors && source instanceof TileMirrorEssentia);
     }
 
     private static void stream(ServerLevel level, BlockEntity tile, BlockPos to, BlockPos from, Aspect aspect, int extend) {
@@ -131,7 +165,10 @@ public final class EssentiaHandler {
                         case Z -> key.pos().offset(a, b, c * way.getStepZ());
                         case X -> key.pos().offset(c * way.getStepX(), a, b);
                     };
-                    if (!pos.equals(key.pos()) && level.getBlockEntity(pos) instanceof IAspectSource) {
+                    if (!pos.equals(key.pos()) && level.getBlockEntity(pos) instanceof IAspectSource source
+                            // a mirror does not feed the one it is linked to
+                            && !(source instanceof TileMirrorEssentia mirror && key.equals(mirror.link)
+                                    && level.getBlockEntity(key.pos()) instanceof TileMirrorEssentia)) {
                         found.add(pos);
                     }
                 }

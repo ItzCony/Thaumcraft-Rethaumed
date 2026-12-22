@@ -11,8 +11,12 @@ import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
+import thaumcraft.common.tiles.crafting.TileThaumatorium;
+import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
+import thaumcraft.common.tiles.devices.TileMirror;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -82,6 +86,15 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileEssentiaTransfuser.Input::new, ModBlocks.ESSENTIA_INPUT.get()));
     public static final Supplier<BlockEntityType<TileEssentiaTransfuser.Output>> ESSENTIA_OUTPUT = BLOCK_ENTITY_TYPES.register("essentia_output",
             () -> new BlockEntityType<>(TileEssentiaTransfuser.Output::new, ModBlocks.ESSENTIA_OUTPUT.get()));
+
+    public static final Supplier<BlockEntityType<TileThaumatorium>> THAUMATORIUM = BLOCK_ENTITY_TYPES.register("thaumatorium",
+            () -> new BlockEntityType<>(TileThaumatorium::new, ModBlocks.THAUMATORIUM.get()));
+    public static final Supplier<BlockEntityType<TileThaumatoriumTop>> THAUMATORIUM_TOP = BLOCK_ENTITY_TYPES.register("thaumatorium_top",
+            () -> new BlockEntityType<>(TileThaumatoriumTop::new, ModBlocks.THAUMATORIUM_TOP.get()));
+    public static final Supplier<BlockEntityType<TileMirror>> MIRROR = BLOCK_ENTITY_TYPES.register("mirror",
+            () -> new BlockEntityType<>(TileMirror::new, ModBlocks.MIRROR.get()));
+    public static final Supplier<BlockEntityType<TileMirrorEssentia>> MIRROR_ESSENTIA = BLOCK_ENTITY_TYPES.register("mirror_essentia",
+            () -> new BlockEntityType<>(TileMirrorEssentia::new, ModBlocks.MIRROR_ESSENTIA.get()));
 
     private ModBlockEntities() {}
 }

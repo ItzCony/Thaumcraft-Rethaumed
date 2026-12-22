@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -29,8 +30,16 @@ public class DustTriggerMultiblock implements IDustTrigger {
     /** Blocks that wait for the sparkles to land; nobody may break them till then (1.12 ToolEvents.blockedBlocks). */
     private static final Set<GlobalPos> BLOCKED = ConcurrentHashMap.newKeySet();
 
-    /** A block of the structure and what it becomes; null when it stays. */
-    public record Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target) {}
+    /**
+     * A block of the structure and what it becomes; null when it stays.
+     *
+     * @param facePlayer turn the result to the side that was clicked, or to the player
+     */
+    public record Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer) {
+        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target) {
+            this(source, target, false);
+        }
+    }
 
     private final String research;
     /** [layer from the top][x][z] as it stands when it faces east, null where anything goes. */
@@ -113,7 +122,10 @@ public class DustTriggerMultiblock implements IDustTrigger {
             if (part.target() != null) {
                 GlobalPos at = GlobalPos.of(level.dimension(), p);
                 BLOCKED.add(at);
-                DustTriggerSimple.scheduleSwap(level, player, p, part.target(), false, () -> {}, () -> BLOCKED.remove(at));
+                Direction front = face.getAxis().isHorizontal() ? face : player.getDirection().getOpposite();
+                Supplier<BlockState> target = !part.facePlayer() ? part.target()
+                        : () -> part.target().get().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+                DustTriggerSimple.scheduleSwap(level, player, p, target, false, () -> {}, () -> BLOCKED.remove(at));
             }
             return true;
         });

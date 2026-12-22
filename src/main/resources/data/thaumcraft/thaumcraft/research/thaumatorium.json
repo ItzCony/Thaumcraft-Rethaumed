@@ -1,0 +1,35 @@
+{
+  "key": "THAUMATORIUM",
+  "name": "research.THAUMATORIUM.title",
+  "category": "ALCHEMY",
+  "location": [
+    10,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:thaumatorium"
+  ],
+  "parents": [
+    "CENTRIFUGE",
+    "ESSENTIASMELTERTHAUMIUM"
+  ],
+  "meta": [
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.THAUMATORIUM.stage.1",
+      "required_knowledge": [
+        "THEORY;ALCHEMY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.THAUMATORIUM.stage.2",
+      "recipes": [
+        "thaumcraft:thaumatorium",
+        "thaumcraft:mnemonicmatrix"
+      ]
+    }
+  ]
+}

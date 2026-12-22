@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "side": "thaumcraft:block/centrifuge"
+    "side": "thaumcraft:block/centrifuge",
+    "particle": "thaumcraft:block/centrifuge"
   },
   "elements": [
     {

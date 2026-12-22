@@ -34,6 +34,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CRYSTAL = register("crystal");
     public static final Supplier<SoundEvent> HEARTBEAT = register("heartbeat");
 
+    public static final Supplier<SoundEvent> ZAP = register("zap");
+    public static final Supplier<SoundEvent> HHON = register("hhon");
     public static final Supplier<SoundEvent> CREAK = register("creak");
     public static final Supplier<SoundEvent> SQUEEK = register("squeek");
     public static final Supplier<SoundEvent> TOOL = register("tool");

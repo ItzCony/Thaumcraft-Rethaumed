@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
+import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
@@ -26,6 +27,7 @@ import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemHandMirror;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.items.tools.ItemScribingTools;
 import thaumcraft.common.items.tools.ItemThaumometer;
@@ -40,9 +42,11 @@ public final class ModItems {
             if (ModBlocks.hasItem(block)) {
                 if (block == ModBlocks.JAR_NORMAL || block == ModBlocks.JAR_VOID) {
                     ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarItem(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
+                } else if (block == ModBlocks.MIRROR || block == ModBlocks.MIRROR_ESSENTIA) {
+                    ITEMS.registerItem(block.getId().getPath(), p -> new BlockMirror.Item(block.get(), p), p -> p.useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON));
                 } else if (block == ModBlocks.JAR_BRAIN) {
-                ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarBrain.Item(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
-            } else {
+                    ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarBrain.Item(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
+                } else {
                     ITEMS.registerSimpleBlockItem(block);
                 }
             }
@@ -114,6 +118,8 @@ public final class ModItems {
     public static final DeferredItem<ItemZombieBrain> BRAIN = ITEMS.registerItem("brain", ItemZombieBrain::new, p -> p
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.2F).build(), Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 30, 0), 0.8F)).build()));
+    public static final DeferredItem<ItemHandMirror> HAND_MIRROR = ITEMS.registerItem("hand_mirror", ItemHandMirror::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<ItemResonator> RESONATOR = ITEMS.registerItem("resonator", ItemResonator::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
 

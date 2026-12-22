@@ -2,13 +2,14 @@ package thaumcraft.init;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.items.ItemGenericEssentiaContainer;
+import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.items.consumables.ItemPhial;
 
 /** Port of 1.12.2 ConfigItems.TABTC. */
@@ -20,6 +21,10 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.AMBER.get().getDefaultInstance())
             .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
                 if (e == ModItems.THAUMONOMICON_CHEAT && !ModConfig.ALLOW_CHEAT_SHEET.get()) {
+                    return;
+                }
+                // 1.12 setCreativeTab(null): made in the world only
+                if (e.get() instanceof BlockItem item && item.getBlock() instanceof BlockThaumatorium) {
                     return;
                 }
                 // 1.12 getSubItems: essentia containers list one stack per aspect

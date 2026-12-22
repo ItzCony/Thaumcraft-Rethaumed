@@ -1,0 +1,29 @@
+{
+  "key": "MIRRORESSENTIA",
+  "name": "research.MIRRORESSENTIA.title",
+  "category": "ARTIFICE",
+  "location": [
+    -7,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:mirror_essentia"
+  ],
+  "parents": [
+    "MIRROR"
+  ],
+  "stages": [
+    {
+      "text": "research.MIRRORESSENTIA.stage.1",
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.MIRRORESSENTIA.stage.2",
+      "recipes": [
+        "thaumcraft:mirroressentia"
+      ]
+    }
+  ]
+}

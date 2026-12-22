@@ -36,8 +36,11 @@ import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
+import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.devices.BlockBellows;
+import thaumcraft.common.blocks.devices.BlockBrainBox;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
+import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockCentrifuge;
@@ -55,6 +58,8 @@ import thaumcraft.common.blocks.world.plants.BlockPlantCinderpearl;
 import thaumcraft.common.blocks.world.plants.BlockPlantShimmerleaf;
 import thaumcraft.common.blocks.world.plants.BlockPlantVishroom;
 import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
+import thaumcraft.common.tiles.devices.TileMirror;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
 import thaumcraft.common.tiles.essentia.TileTube;
 import thaumcraft.common.tiles.essentia.TileTubeBuffer;
@@ -347,10 +352,28 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockJar> JAR_VOID = BLOCKS.registerBlock("jar_void", BlockJar::new, ModBlocks::jar);
 
     public static final DeferredBlock<BlockJarBrain> JAR_BRAIN = BLOCKS.registerBlock("jar_brain", BlockJarBrain::new, ModBlocks::jar);
+    /** 1.12 BlockTCDevice: Material.IRON, hardness 2, resistance 20. Made from alchemical metal with Salis Mundus. */
+    public static final DeferredBlock<BlockThaumatorium> THAUMATORIUM = BLOCKS.registerBlock("thaumatorium",
+            p -> new BlockThaumatorium(false, p), ModBlocks::thaumatorium);
+    public static final DeferredBlock<BlockThaumatorium> THAUMATORIUM_TOP = BLOCKS.registerBlock("thaumatorium_top",
+            p -> new BlockThaumatorium(true, p), ModBlocks::thaumatorium);
+    public static final DeferredBlock<BlockBrainBox> BRAIN_BOX = BLOCKS.registerBlock("brain_box", BlockBrainBox::new, ModBlocks::machine);
+    public static final DeferredBlock<BlockMirror> MIRROR = BLOCKS.registerBlock("mirror",
+            p -> new BlockMirror(TileMirror::new, p), ModBlocks::mirror);
+    public static final DeferredBlock<BlockMirror> MIRROR_ESSENTIA = BLOCKS.registerBlock("mirror_essentia",
+            p -> new BlockMirror(TileMirrorEssentia::new, p), ModBlocks::mirror);
     public static final DeferredBlock<BlockEssentiaTransport> ESSENTIA_INPUT = BLOCKS.registerBlock("essentia_input",
             p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Input::new, p), ModBlocks::machine);
     public static final DeferredBlock<BlockEssentiaTransport> ESSENTIA_OUTPUT = BLOCKS.registerBlock("essentia_output",
             p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Output::new, p), ModBlocks::machine);
+
+    private static Properties thaumatorium(Properties p) {
+        return p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion();
+    }
+
+    private static Properties mirror(Properties p) {
+        return p.mapColor(MapColor.METAL).strength(0.1F, 12.0F).sound(ModSounds.JAR_TYPE).noOcclusion();
+    }
 
     private static Properties jar(Properties p) {
         return p.mapColor(MapColor.NONE).strength(0.3F, 12.0F).sound(ModSounds.JAR_TYPE).noOcclusion();

@@ -1,0 +1,20 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "MIRRORESSENTIA",
+  "instability": 2,
+  "aspects": {
+    "motus": 25,
+    "aqua": 25,
+    "permutatio": 25
+  },
+  "central": "thaumcraft:mirrored_glass",
+  "components": [
+    "#c:ingots/iron",
+    "#c:ingots/iron",
+    "#c:ingots/iron",
+    "minecraft:ender_pearl"
+  ],
+  "result": {
+    "id": "thaumcraft:mirror_essentia"
+  }
+}
