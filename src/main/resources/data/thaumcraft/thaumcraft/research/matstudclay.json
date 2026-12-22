@@ -1,0 +1,26 @@
+{
+  "key": "MATSTUDCLAY",
+  "name": "research.MATSTUDCLAY.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -4,
+    0
+  ],
+  "icons": [
+    "minecraft:terracotta"
+  ],
+  "parents": [
+    "MATSTUDIRON"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDCLAY.stage.1",
+      "required_research": [
+        "f_MATCLAY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "key": "MATSTUDTHAUMIUM",
+  "name": "research.MATSTUDTHAUMIUM.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -5,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:plate_thaumium"
+  ],
+  "parents": [
+    "MATSTUDBRASS",
+    "METALLURGY@3"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDTHAUMIUM.stage.1",
+      "required_research": [
+        "f_MATTHAUMIUM"
+      ]
+    }
+  ]
+}

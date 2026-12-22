@@ -1,0 +1,42 @@
+{
+  "key": "INFUSIONELDRITCH",
+  "name": "research.INFUSIONELDRITCH.title",
+  "category": "INFUSION",
+  "location": [
+    -2,
+    6
+  ],
+  "icons": [
+    "thaumcraft:stone_eldritch_tile"
+  ],
+  "parents": [
+    "INFUSIONBOOST",
+    "!ORBLOCK2"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSIONELDRITCH.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:stone_eldritch_tile",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1"
+      ]
+    },
+    {
+      "text": "research.INFUSIONELDRITCH.stage.2",
+      "recipes": [
+        "thaumcraft:eldritchpedestal",
+        "thaumcraft:infusionaltareldritch"
+      ],
+      "warp": 2
+    }
+  ]
+}

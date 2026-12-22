@@ -15,6 +15,12 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.common.lib.events.ServerTasks;
 import thaumcraft.init.ModSounds;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Port of 1.12.2 DustTriggerSimple / DustTriggerOre: Salis Mundus turns a block from {@code targets} into
@@ -26,9 +32,10 @@ public class DustTriggerSimple implements IDustTrigger {
 
     private final String research;
     private final TagKey<Block> targets;
-    private final Supplier<? extends Block> result;
+    /** A block, or an item that drops where the block was. */
+    private final Supplier<? extends ItemLike> result;
 
-    public DustTriggerSimple(String research, TagKey<Block> targets, Supplier<? extends Block> result) {
+    public DustTriggerSimple(String research, TagKey<Block> targets, Supplier<? extends ItemLike> result) {
         this.research = research;
         this.targets = targets;
         this.result = result;
@@ -40,18 +47,22 @@ public class DustTriggerSimple implements IDustTrigger {
 
     @Override
     public @Nullable Placement getValidFace(Level level, Player player, BlockPos pos, Direction face) {
-        // TODO(research): 1.12 also required the player to know this.research
-        return level.getBlockState(pos).is(this.targets) ? new Placement(0, 0, 0, null) : null;
+        return level.getBlockState(pos).is(this.targets) && ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(this.research) ? new Placement(0, 0, 0, null) : null;
     }
 
     @Override
     public void execute(ServerLevel level, Player player, BlockPos pos, Placement placement, Direction face) {
-        // TODO(events): 1.12 fired the player crafting event for the result here
-        scheduleSwap(level, player, pos, () -> this.result.get().defaultBlockState());
+        ItemStack made = new ItemStack(this.result.get());
+        EventHooks.firePlayerCraftingEvent(player, made, new SimpleContainer(0));
+        if (this.result.get() instanceof Block block) {
+            scheduleSwap(level, player, pos, block::defaultBlockState, () -> {});
+        } else {
+            scheduleSwap(level, player, pos, Blocks.AIR::defaultBlockState, () -> Block.popResource(level, pos, made));
+        }
     }
 
     /** Turn the block into {@code target} once the sparkles have landed, if nobody has touched it by then. */
-    static void scheduleSwap(ServerLevel level, Player player, BlockPos pos, Supplier<BlockState> target) {
+    static void scheduleSwap(ServerLevel level, Player player, BlockPos pos, Supplier<BlockState> target, Runnable then) {
         BlockState source = level.getBlockState(pos);
         ServerTasks.schedule(level, SWAP_DELAY, () -> {
             BlockState now = level.getBlockState(pos);
@@ -59,6 +70,7 @@ public class DustTriggerSimple implements IDustTrigger {
                 return;
             }
             level.setBlock(pos, target.get(), Block.UPDATE_ALL);
+            then.run();
             // 1.12 PacketFXBlockBamf: a puff of smoke and a poof
             level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
             level.playSound(null, pos, ModSounds.POOF.get(), SoundSource.BLOCKS, 0.4F, 1.0F + (float) level.getRandom().nextGaussian() * 0.05F);

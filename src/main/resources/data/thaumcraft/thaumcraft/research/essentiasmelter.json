@@ -1,0 +1,293 @@
+{
+  "key": "ESSENTIASMELTER",
+  "name": "research.ESSENTIASMELTER.title",
+  "category": "ALCHEMY",
+  "location": [
+    4,
+    0
+  ],
+  "icons": [
+    "thaumcraft:smelter_basic"
+  ],
+  "parents": [
+    "ALUMENTUM",
+    "METALLURGY@2"
+  ],
+  "siblings": [
+    "WARDEDJARS"
+  ],
+  "meta": [
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.ESSENTIASMELTER.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aer",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "terra",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "ignis",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aqua",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "ordo",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "perditio",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ESSENTIASMELTER.stage.2",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vacuos",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "lux",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "motus",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "gelum",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vitreus",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "metallum",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "victus",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "mortuus",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "potentia",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "permutatio",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ESSENTIASMELTER.stage.3",
+      "recipes": [
+        "thaumcraft:essentiasmelter"
+      ],
+      "required_craft": [
+        "thaumcraft:smelter_basic"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;3"
+      ]
+    },
+    {
+      "text": "research.ESSENTIASMELTER.stage.4",
+      "recipes": [
+        "thaumcraft:essentiasmelter",
+        "thaumcraft:alembic"
+      ]
+    }
+  ]
+}

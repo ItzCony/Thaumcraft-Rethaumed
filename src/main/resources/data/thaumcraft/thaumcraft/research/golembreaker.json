@@ -1,0 +1,36 @@
+{
+  "key": "GOLEMBREAKER",
+  "name": "research.GOLEMBREAKER.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -8,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/misc/golem/arms_breakers.png"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMBREAKER.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:diamond",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:piston",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ]
+    },
+    {
+      "text": "research.GOLEMBREAKER.stage.2"
+    }
+  ]
+}

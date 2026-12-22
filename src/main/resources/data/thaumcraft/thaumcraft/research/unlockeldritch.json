@@ -1,0 +1,36 @@
+{
+  "key": "UNLOCKELDRITCH",
+  "name": "research.UNLOCKELDRITCH.title",
+  "category": "BASICS",
+  "location": [
+    -4,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_eldritch.png"
+  ],
+  "parents": [
+    "UNLOCKAUROMANCY"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKELDRITCH.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1",
+        "OBSERVATION;ELDRITCH;1"
+      ],
+      "required_research": [
+        "f_VOIDSEED"
+      ],
+      "warp": 5
+    },
+    {
+      "text": "research.UNLOCKELDRITCH.stage.2"
+    }
+  ]
+}

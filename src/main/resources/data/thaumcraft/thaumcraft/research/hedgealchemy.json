@@ -1,0 +1,146 @@
+{
+  "key": "HEDGEALCHEMY",
+  "name": "research.HEDGEALCHEMY.title",
+  "category": "ALCHEMY",
+  "location": [
+    -2,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/item/tallow.png"
+  ],
+  "parents": [
+    "BASEALCHEMY"
+  ],
+  "stages": [
+    {
+      "text": "research.HEDGEALCHEMY.stage.1",
+      "recipes": [
+        "thaumcraft:hedge_tallow",
+        "thaumcraft:hedge_leather"
+      ],
+      "required_craft": [
+        "thaumcraft:tallow"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.HEDGEALCHEMY.stage.2",
+      "recipes": [
+        "thaumcraft:hedge_tallow",
+        [
+          "thaumcraft:tallowcandle",
+          "thaumcraft:tallowcandleblack",
+          "thaumcraft:tallowcandleblue",
+          "thaumcraft:tallowcandlebrown",
+          "thaumcraft:tallowcandlecyan",
+          "thaumcraft:tallowcandlegray",
+          "thaumcraft:tallowcandlegreen",
+          "thaumcraft:tallowcandlelight_blue",
+          "thaumcraft:tallowcandlelight_gray",
+          "thaumcraft:tallowcandlelime",
+          "thaumcraft:tallowcandlemagenta",
+          "thaumcraft:tallowcandleorange",
+          "thaumcraft:tallowcandlepink",
+          "thaumcraft:tallowcandlepurple",
+          "thaumcraft:tallowcandlered",
+          "thaumcraft:tallowcandlewhite",
+          "thaumcraft:tallowcandleyellow"
+        ],
+        "thaumcraft:hedge_leather",
+        "thaumcraft:hedge_gunpowder",
+        "thaumcraft:hedge_slime",
+        "thaumcraft:hedge_dye",
+        "thaumcraft:hedge_glowstone"
+      ],
+      "required_craft": [
+        "minecraft:gunpowder",
+        "minecraft:slime_ball",
+        "minecraft:ink_sac",
+        "minecraft:glowstone_dust"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.HEDGEALCHEMY.stage.3",
+      "recipes": [
+        "thaumcraft:hedge_tallow",
+        [
+          "thaumcraft:tallowcandle",
+          "thaumcraft:tallowcandleblack",
+          "thaumcraft:tallowcandleblue",
+          "thaumcraft:tallowcandlebrown",
+          "thaumcraft:tallowcandlecyan",
+          "thaumcraft:tallowcandlegray",
+          "thaumcraft:tallowcandlegreen",
+          "thaumcraft:tallowcandlelight_blue",
+          "thaumcraft:tallowcandlelight_gray",
+          "thaumcraft:tallowcandlelime",
+          "thaumcraft:tallowcandlemagenta",
+          "thaumcraft:tallowcandleorange",
+          "thaumcraft:tallowcandlepink",
+          "thaumcraft:tallowcandlepurple",
+          "thaumcraft:tallowcandlered",
+          "thaumcraft:tallowcandlewhite",
+          "thaumcraft:tallowcandleyellow"
+        ],
+        "thaumcraft:hedge_leather",
+        "thaumcraft:hedge_gunpowder",
+        "thaumcraft:hedge_slime",
+        "thaumcraft:hedge_dye",
+        "thaumcraft:hedge_glowstone",
+        "thaumcraft:hedge_clay",
+        "thaumcraft:hedge_string",
+        "thaumcraft:hedge_web",
+        "thaumcraft:hedge_lava"
+      ],
+      "required_craft": [
+        "minecraft:clay_ball",
+        "minecraft:string",
+        "minecraft:cobweb",
+        "minecraft:lava_bucket"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.HEDGEALCHEMY.stage.4",
+      "recipes": [
+        "thaumcraft:hedge_tallow",
+        [
+          "thaumcraft:tallowcandle",
+          "thaumcraft:tallowcandleblack",
+          "thaumcraft:tallowcandleblue",
+          "thaumcraft:tallowcandlebrown",
+          "thaumcraft:tallowcandlecyan",
+          "thaumcraft:tallowcandlegray",
+          "thaumcraft:tallowcandlegreen",
+          "thaumcraft:tallowcandlelight_blue",
+          "thaumcraft:tallowcandlelight_gray",
+          "thaumcraft:tallowcandlelime",
+          "thaumcraft:tallowcandlemagenta",
+          "thaumcraft:tallowcandleorange",
+          "thaumcraft:tallowcandlepink",
+          "thaumcraft:tallowcandlepurple",
+          "thaumcraft:tallowcandlered",
+          "thaumcraft:tallowcandlewhite",
+          "thaumcraft:tallowcandleyellow"
+        ],
+        "thaumcraft:hedge_leather",
+        "thaumcraft:hedge_gunpowder",
+        "thaumcraft:hedge_slime",
+        "thaumcraft:hedge_dye",
+        "thaumcraft:hedge_glowstone",
+        "thaumcraft:hedge_clay",
+        "thaumcraft:hedge_string",
+        "thaumcraft:hedge_web",
+        "thaumcraft:hedge_lava"
+      ]
+    }
+  ]
+}

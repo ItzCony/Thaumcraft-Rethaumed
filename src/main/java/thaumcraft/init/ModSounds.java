@@ -25,6 +25,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> INFUSERSTART = register("infuserstart");
     public static final Supplier<SoundEvent> INFUSER = register("infuser");
     public static final Supplier<SoundEvent> WAND = register("wand");
+    public static final Supplier<SoundEvent> SCAN = register("scan");
+    public static final Supplier<SoundEvent> LEARN = register("learn");
+    public static final Supplier<SoundEvent> WRITE = register("write");
+    public static final Supplier<SoundEvent> CLACK = register("clack");
 
     /** 1.12 SoundsTC.JAR */
     public static final SoundType JAR_TYPE = new DeferredSoundType(0.5F, 1.0F, JAR, JAR, JAR, JAR, JAR);

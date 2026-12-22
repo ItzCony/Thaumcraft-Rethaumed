@@ -16,6 +16,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -35,10 +36,17 @@ public class FXGeneric extends SingleQuadParticle {
     private final Layer layer;
     /** Run through this many sprites over and over, one per tick; 0 runs through them once per life. */
     private int loopFrames;
+    /** The first of the looped sprites, and how many there are in all when that is more than one loop. */
+    private int firstFrame;
+    private int frames;
     /** One of the three sparks of 8 frames, -1 for the other particles. */
     private int sparkRow = -1;
     /** Fade in over the first third of the life and out over the last. */
     private boolean fade;
+    /** Opacity at even intervals of the life, in place of the start and end value. */
+    private float @Nullable [] alphas;
+    /** Ticks before the life begins. */
+    private int delay;
     private boolean glowing;
     private float startScale = 1.0F;
     private float endScale = 1.0F;
@@ -69,6 +77,9 @@ public class FXGeneric extends SingleQuadParticle {
 
     @Override
     public void tick() {
+        if (this.delay-- > 0) {
+            return;
+        }
         super.tick();
         this.xd += this.random.nextGaussian() * this.randomX;
         this.yd += this.random.nextGaussian() * this.randomY;
@@ -80,13 +91,18 @@ public class FXGeneric extends SingleQuadParticle {
         if (this.sparkRow >= 0) {
             this.setSprite(this.sprites.get(this.sparkRow * 8 + Math.min(this.age * 8 / this.lifetime, 7), 23));
         } else if (this.loopFrames > 0) {
-            this.setSprite(this.sprites.get(this.age % this.loopFrames, this.loopFrames - 1));
+            this.setSprite(this.sprites.get(this.firstFrame + this.age % this.loopFrames, Math.max(this.frames, this.loopFrames) - 1));
         } else {
             this.setSpriteFromAge(this.sprites);
         }
 
         float life = (float) this.age / this.lifetime;
         this.alpha = Mth.lerp(life, this.startAlpha, this.endAlpha);
+        if (this.alphas != null) {
+            float at = Math.min(life, 1.0F) * (this.alphas.length - 1);
+            int i = Math.min((int) at, this.alphas.length - 2);
+            this.alpha = Mth.lerp(at - i, this.alphas[i], this.alphas[i + 1]);
+        }
         if (this.fade) {
             this.alpha *= Mth.clamp(3.0F * Math.min(life, 1.0F - life), 0.0F, 1.0F);
         }
@@ -168,6 +184,28 @@ public class FXGeneric extends SingleQuadParticle {
             fx.loopFrames = 16;
             fx.setScale(1.0F, 0.5F);
             fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    /** 1.12 drawSimpleSparkle with the values of scanHighlight. */
+    public static ParticleProvider<ColorParticleOption> sparkle(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
+            fx.setLifetime(16 + random.nextInt(4));
+            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            fx.alphas = new float[6 + random.nextInt(fx.lifetime / 3)];
+            for (int i = 1; i < fx.alphas.length - 1; i++) {
+                fx.alphas[i] = random.nextFloat();
+            }
+            fx.loopFrames = 16;
+            fx.frames = 32;
+            fx.firstFrame = random.nextFloat() < 0.2F ? 16 : 0;
+            fx.delay = random.nextInt(10);
+            float size = 0.4F + (float) random.nextGaussian() * 0.1F;
+            fx.setScale(size, size * 2.0F);
+            fx.setRandomMovementScale(5.0E-4F, 0.001F, 5.0E-4F);
             fx.updateSprite();
             return fx;
         };

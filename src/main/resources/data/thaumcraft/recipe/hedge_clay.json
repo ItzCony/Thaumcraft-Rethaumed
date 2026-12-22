@@ -1,0 +1,11 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "HEDGEALCHEMY@3",
+  "catalyst": "minecraft:dirt",
+  "aspects": {
+    "aqua": 5
+  },
+  "result": {
+    "id": "minecraft:clay_ball"
+  }
+}

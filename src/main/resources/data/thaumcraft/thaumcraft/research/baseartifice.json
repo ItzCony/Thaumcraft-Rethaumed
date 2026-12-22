@@ -1,0 +1,30 @@
+{
+  "key": "BASEARTIFICE",
+  "name": "research.BASEARTIFICE.title",
+  "category": "ARTIFICE",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_artifice.png"
+  ],
+  "parents": [
+    "UNLOCKARTIFICE"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEARTIFICE.stage.1",
+      "recipes": [
+        "thaumcraft:mechanism_simple",
+        "thaumcraft:mechanism_complex",
+        "thaumcraft:mirrorglass",
+        "thaumcraft:ironplate"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "key": "INFUSIONANCIENT",
+  "name": "research.INFUSIONANCIENT.title",
+  "category": "INFUSION",
+  "location": [
+    0,
+    6
+  ],
+  "icons": [
+    "thaumcraft:stone_ancient"
+  ],
+  "parents": [
+    "INFUSIONBOOST",
+    "!ORBLOCK1"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSIONANCIENT.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:stone_ancient",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.INFUSIONANCIENT.stage.2",
+      "recipes": [
+        "thaumcraft:ancientpedestal",
+        "thaumcraft:infusionaltarancient"
+      ]
+    }
+  ]
+}

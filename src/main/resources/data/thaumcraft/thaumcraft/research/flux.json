@@ -1,0 +1,27 @@
+{
+  "key": "FLUX",
+  "name": "research.FLUX.title",
+  "category": "BASICS",
+  "location": [
+    -2,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_flux.png"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.FLUX.stage.1",
+      "required_research": [
+        "f_toomuchflux"
+      ]
+    },
+    {
+      "text": "research.FLUX.stage.1"
+    }
+  ]
+}

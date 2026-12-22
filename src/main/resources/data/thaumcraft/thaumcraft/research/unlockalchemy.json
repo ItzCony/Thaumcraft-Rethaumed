@@ -1,0 +1,43 @@
+{
+  "key": "UNLOCKALCHEMY",
+  "name": "research.UNLOCKALCHEMY.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_alchemy.png"
+  ],
+  "parents": [
+    "FIRSTSTEPS"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKALCHEMY.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "OBSERVATION;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.UNLOCKALCHEMY.stage.2",
+      "required_craft": [
+        "thaumcraft:crucible"
+      ]
+    },
+    {
+      "text": "research.UNLOCKALCHEMY.stage.3",
+      "recipes": [
+        "thaumcraft:nitor"
+      ],
+      "required_craft": [
+        "thaumcraft:nitor_yellow"
+      ]
+    }
+  ]
+}

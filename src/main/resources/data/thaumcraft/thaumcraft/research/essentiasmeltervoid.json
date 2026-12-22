@@ -1,0 +1,37 @@
+{
+  "key": "ESSENTIASMELTERVOID",
+  "name": "research.ESSENTIASMELTERVOID.title",
+  "category": "ALCHEMY",
+  "location": [
+    12,
+    0
+  ],
+  "icons": [
+    "thaumcraft:smelter_void"
+  ],
+  "parents": [
+    "ESSENTIASMELTERTHAUMIUM",
+    "BASEELDRITCH"
+  ],
+  "stages": [
+    {
+      "text": "research.ESSENTIASMELTERVOID.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:plate_void",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;2",
+        "OBSERVATION;ELDRITCH;2"
+      ]
+    },
+    {
+      "text": "research.ESSENTIASMELTERVOID.stage.2",
+      "recipes": [
+        "thaumcraft:essentiasmeltervoid"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "key": "ALUMENTUM",
+  "name": "research.ALUMENTUM.title",
+  "category": "ALCHEMY",
+  "location": [
+    2,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:textures/item/alumentum.png"
+  ],
+  "parents": [
+    "BASEALCHEMY"
+  ],
+  "stages": [
+    {
+      "text": "research.ALUMENTUM.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.ALUMENTUM.stage.2",
+      "recipes": [
+        "thaumcraft:alumentum"
+      ]
+    }
+  ]
+}

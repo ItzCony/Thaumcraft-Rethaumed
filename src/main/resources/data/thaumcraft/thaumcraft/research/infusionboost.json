@@ -1,0 +1,34 @@
+{
+  "key": "INFUSIONBOOST",
+  "name": "research.INFUSIONBOOST.title",
+  "category": "INFUSION",
+  "location": [
+    -1,
+    4
+  ],
+  "icons": [
+    "thaumcraft:matrix_cost",
+    "thaumcraft:matrix_speed"
+  ],
+  "parents": [
+    "INFUSION"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSIONBOOST.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;4"
+      ]
+    },
+    {
+      "text": "research.INFUSIONBOOST.stage.2",
+      "recipes": [
+        "thaumcraft:matrixmotion",
+        "thaumcraft:matrixcost"
+      ]
+    }
+  ]
+}

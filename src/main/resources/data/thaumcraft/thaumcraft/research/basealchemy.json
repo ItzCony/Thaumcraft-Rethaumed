@@ -1,0 +1,87 @@
+{
+  "key": "BASEALCHEMY",
+  "name": "research.BASEALCHEMY.title",
+  "category": "ALCHEMY",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_alchemy.png"
+  ],
+  "parents": [
+    "UNLOCKALCHEMY"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEALCHEMY.stage.1",
+      "recipes": [
+        "thaumcraft:nitor",
+        [
+          "thaumcraft:nitordyeblack",
+          "thaumcraft:nitordyeblue",
+          "thaumcraft:nitordyebrown",
+          "thaumcraft:nitordyecyan",
+          "thaumcraft:nitordyegray",
+          "thaumcraft:nitordyegreen",
+          "thaumcraft:nitordyelight_blue",
+          "thaumcraft:nitordyelight_gray",
+          "thaumcraft:nitordyelime",
+          "thaumcraft:nitordyemagenta",
+          "thaumcraft:nitordyeorange",
+          "thaumcraft:nitordyepink",
+          "thaumcraft:nitordyepurple",
+          "thaumcraft:nitordyered",
+          "thaumcraft:nitordyewhite",
+          "thaumcraft:nitordyeyellow"
+        ],
+        [
+          "thaumcraft:vis_crystal_aer",
+          "thaumcraft:vis_crystal_alienis",
+          "thaumcraft:vis_crystal_alkimia",
+          "thaumcraft:vis_crystal_aqua",
+          "thaumcraft:vis_crystal_auram",
+          "thaumcraft:vis_crystal_aversio",
+          "thaumcraft:vis_crystal_bestia",
+          "thaumcraft:vis_crystal_cognitio",
+          "thaumcraft:vis_crystal_desiderium",
+          "thaumcraft:vis_crystal_exanimis",
+          "thaumcraft:vis_crystal_fabrico",
+          "thaumcraft:vis_crystal_gelum",
+          "thaumcraft:vis_crystal_herba",
+          "thaumcraft:vis_crystal_humanus",
+          "thaumcraft:vis_crystal_ignis",
+          "thaumcraft:vis_crystal_instrumentum",
+          "thaumcraft:vis_crystal_lux",
+          "thaumcraft:vis_crystal_machina",
+          "thaumcraft:vis_crystal_metallum",
+          "thaumcraft:vis_crystal_mortuus",
+          "thaumcraft:vis_crystal_motus",
+          "thaumcraft:vis_crystal_ordo",
+          "thaumcraft:vis_crystal_perditio",
+          "thaumcraft:vis_crystal_permutatio",
+          "thaumcraft:vis_crystal_potentia",
+          "thaumcraft:vis_crystal_praecantatio",
+          "thaumcraft:vis_crystal_praemunio",
+          "thaumcraft:vis_crystal_sensus",
+          "thaumcraft:vis_crystal_spiritus",
+          "thaumcraft:vis_crystal_tenebrae",
+          "thaumcraft:vis_crystal_terra",
+          "thaumcraft:vis_crystal_vacuos",
+          "thaumcraft:vis_crystal_victus",
+          "thaumcraft:vis_crystal_vinculum",
+          "thaumcraft:vis_crystal_vitium",
+          "thaumcraft:vis_crystal_vitreus",
+          "thaumcraft:vis_crystal_volatus"
+        ],
+        "thaumcraft:phial",
+        "thaumcraft:filter",
+        "thaumcraft:morphicresonator"
+      ]
+    }
+  ]
+}

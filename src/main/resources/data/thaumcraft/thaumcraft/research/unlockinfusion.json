@@ -1,0 +1,37 @@
+{
+  "key": "UNLOCKINFUSION",
+  "name": "research.UNLOCKINFUSION.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_infusion.png"
+  ],
+  "parents": [
+    "UNLOCKALCHEMY"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKINFUSION.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;1"
+      ],
+      "required_research": [
+        "!auram",
+        "!praecantatio"
+      ]
+    },
+    {
+      "text": "research.UNLOCKINFUSION.stage.2",
+      "recipes": [
+        "thaumcraft:enchantedfabric"
+      ]
+    }
+  ]
+}

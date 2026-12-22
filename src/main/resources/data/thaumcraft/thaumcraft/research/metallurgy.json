@@ -1,0 +1,64 @@
+{
+  "key": "METALLURGY",
+  "name": "research.METALLURGY.title",
+  "category": "ALCHEMY",
+  "location": [
+    2,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/item/ingot_brass.png"
+  ],
+  "parents": [
+    "BASEALCHEMY"
+  ],
+  "stages": [
+    {
+      "text": "research.METALLURGY.stage.1",
+      "recipes": [
+        "thaumcraft:brassingot"
+      ],
+      "required_craft": [
+        "thaumcraft:ingot_brass"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.METALLURGY.stage.2",
+      "recipes": [
+        "thaumcraft:brassingot",
+        [
+          "thaumcraft:brassingotstoblock",
+          "thaumcraft:brassblocktoingots",
+          "thaumcraft:brassplate"
+        ],
+        "thaumcraft:thaumiumingot"
+      ],
+      "required_craft": [
+        "thaumcraft:ingot_thaumium"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;2"
+      ]
+    },
+    {
+      "text": "research.METALLURGY.stage.3",
+      "recipes": [
+        "thaumcraft:brassingot",
+        [
+          "thaumcraft:brassingotstoblock",
+          "thaumcraft:brassblocktoingots",
+          "thaumcraft:brassplate"
+        ],
+        "thaumcraft:thaumiumingot",
+        [
+          "thaumcraft:thaumiumingotstoblock",
+          "thaumcraft:thaumiumblocktoingots",
+          "thaumcraft:thaumiumplate"
+        ]
+      ]
+    }
+  ]
+}

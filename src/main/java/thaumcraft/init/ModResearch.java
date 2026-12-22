@@ -1,0 +1,205 @@
+package thaumcraft.init;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.LlamaSpit;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import org.jspecify.annotations.Nullable;
+import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectHelper;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
+import thaumcraft.api.research.IScanThing;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchCategory;
+import thaumcraft.api.research.ScanningManager;
+import thaumcraft.common.lib.research.ResearchManager;
+
+/** Port of 1.12.2 ConfigResearch: the Thaumonomicon's tabs and what the Thaumometer recognises. */
+public final class ModResearch {
+    public static void init() {
+        initCategories();
+        initScannables();
+    }
+
+    private static void initCategories() {
+        category("BASICS", null, texture("item/thaumonomicon_cheat"), 1, new AspectList().add(Aspect.PLANT, 5).add(Aspect.ORDER, 5)
+                .add(Aspect.ENTROPY, 5).add(Aspect.AIR, 5).add(Aspect.FIRE, 5).add(Aspect.EARTH, 3).add(Aspect.WATER, 5));
+        category("AUROMANCY", 2, new AspectList().add(Aspect.AURA, 20).add(Aspect.MAGIC, 20).add(Aspect.FLUX, 15)
+                .add(Aspect.CRYSTAL, 5).add(Aspect.COLD, 5).add(Aspect.AIR, 5));
+        category("ALCHEMY", 3, new AspectList().add(Aspect.ALCHEMY, 30).add(Aspect.FLUX, 10).add(Aspect.MAGIC, 10)
+                .add(Aspect.LIFE, 5).add(Aspect.AVERSION, 5).add(Aspect.DESIRE, 5).add(Aspect.WATER, 5));
+        category("ARTIFICE", 4, new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.CRAFT, 10).add(Aspect.METAL, 10)
+                .add(Aspect.TOOL, 10).add(Aspect.ENERGY, 10).add(Aspect.LIGHT, 5).add(Aspect.FLIGHT, 5).add(Aspect.TRAP, 5).add(Aspect.FIRE, 5));
+        category("INFUSION", 7, new AspectList().add(Aspect.MAGIC, 30).add(Aspect.PROTECT, 10).add(Aspect.TOOL, 10)
+                .add(Aspect.FLUX, 5).add(Aspect.CRAFT, 5).add(Aspect.SOUL, 5).add(Aspect.EARTH, 3));
+        category("GOLEMANCY", 5, new AspectList().add(Aspect.MAN, 20).add(Aspect.MOTION, 10).add(Aspect.MIND, 10)
+                .add(Aspect.MECHANISM, 10).add(Aspect.EXCHANGE, 5).add(Aspect.SENSES, 5).add(Aspect.BEAST, 5).add(Aspect.ORDER, 5));
+        category("ELDRITCH", 6, new AspectList().add(Aspect.ELDRITCH, 20).add(Aspect.DARKNESS, 10).add(Aspect.MAGIC, 5)
+                .add(Aspect.MIND, 5).add(Aspect.VOID, 5).add(Aspect.DEATH, 5).add(Aspect.UNDEAD, 5).add(Aspect.ENTROPY, 5));
+    }
+
+    private static void category(String key, int background, AspectList formula) {
+        category(key, "UNLOCK" + key, texture("research/cat_" + key.toLowerCase(Locale.ROOT)), background, formula);
+    }
+
+    private static void category(String key, @Nullable String research, Identifier icon, int background, AspectList formula) {
+        ResearchCategories.register(new ResearchCategory(key, research, formula, icon,
+                texture("gui/gui_research_back_" + background), texture("gui/gui_research_back_over")));
+    }
+
+    private static Identifier texture(String path) {
+        return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
+    }
+
+    // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (f_BRAIN), the eldritch, cultist, golem and taint
+    //  mobs, !FluxRift (f_toomuchflux), !Pechwand and PRIMPEARL once they are ported.
+    // TODO(research): 1.12 also scanned enchantments and potions, which nothing asked for, and the sky (celestial notes).
+    private static void initScannables() {
+        ScanningManager.addScannableThing(new ScanGeneric());
+        for (Aspect aspect : Aspect.aspects.values()) {
+            ScanningManager.addScannableThing(new ScanAspect(aspect));
+        }
+
+        entity("f_golem", e -> e instanceof AbstractGolem);
+        entity("f_SPIDER", e -> e instanceof Spider);
+        entity("f_BAT", e -> e instanceof Bat);
+        entity("f_FLY", e -> e instanceof Bat || e instanceof Parrot || e instanceof Ghast || e instanceof Blaze);
+        entity("f_TELEPORT", e -> e instanceof EnderMan);
+        entity("f_arrow", e -> e instanceof AbstractArrow);
+        entity("f_fireball", e -> e instanceof AbstractHurtingProjectile);
+        entity("f_spit", e -> e instanceof LlamaSpit);
+
+        ItemLike[] crystals = {ModBlocks.CRYSTAL_AER, ModBlocks.CRYSTAL_IGNIS, ModBlocks.CRYSTAL_AQUA, ModBlocks.CRYSTAL_TERRA,
+                ModBlocks.CRYSTAL_ORDO, ModBlocks.CRYSTAL_PERDITIO, ModBlocks.CRYSTAL_VITIUM};
+        things("!ORBLOCK1", ModBlocks.STONE_ANCIENT, ModBlocks.STONE_ANCIENT_TILE);
+        things("!ORBLOCK2", ModBlocks.STONE_ELDRITCH_TILE);
+        things("!ORBLOCK3", ModBlocks.STONE_ANCIENT_GLYPHED);
+        things("ORE", ModBlocks.ORE_AMBER, ModBlocks.ORE_CINNABAR);
+        things("ORE", crystals);
+        things("!OREAMBER", ModBlocks.ORE_AMBER);
+        things("!ORECINNABAR", ModBlocks.ORE_CINNABAR);
+        things("!ORECRYSTAL", crystals);
+
+        ItemLike[] wood = {ModBlocks.LOG_GREATWOOD, ModBlocks.LOG_SILVERWOOD, ModBlocks.SAPLING_GREATWOOD, ModBlocks.SAPLING_SILVERWOOD};
+        things("PLANTS", wood);
+        things("PLANTS", ModBlocks.CINDERPEARL, ModBlocks.SHIMMERLEAF, ModBlocks.VISHROOM);
+        things("!PLANTWOOD", wood);
+        things("!PLANTCINDERPEARL", ModBlocks.CINDERPEARL);
+        things("!PLANTSHIMMERLEAF", ModBlocks.SHIMMERLEAF);
+        things("!PLANTVISHROOM", ModBlocks.VISHROOM);
+
+        things("!DRAGONBREATH", Items.DRAGON_BREATH);
+        things("!TOTEMUNDYING", Items.TOTEM_OF_UNDYING);
+        things("f_TELEPORT", Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Items.ENDER_PEARL);
+        things("f_DISPENSER", Blocks.DISPENSER);
+        things("f_arrow", Items.ARROW);
+        things("f_VOIDSEED", ModItems.VOID_SEED);
+        things("f_MATCLAY", Blocks.CLAY, Items.CLAY_BALL);
+        tags("f_MATCLAY", "minecraft:terracotta");
+        tags("f_MATIRON", "c:ores/iron", "c:ingots/iron", "c:storage_blocks/iron", "c:plates/iron");
+        tags("f_MATBRASS", "c:ingots/brass", "c:storage_blocks/brass", "c:plates/brass");
+        tags("f_MATTHAUMIUM", "c:ingots/thaumium", "c:storage_blocks/thaumium", "c:plates/thaumium");
+        tags("f_MATVOID", "c:ingots/void", "c:storage_blocks/void", "c:plates/void");
+    }
+
+    /** 1.12 ScanEntity. */
+    private static void entity(String key, Predicate<Entity> test) {
+        ScanningManager.addScannableThing((player, obj) -> obj instanceof Entity entity && test.test(entity) ? key : null);
+    }
+
+    /** 1.12 ScanBlock and ScanItem: the blocks where they stand, and everything as an item. */
+    private static void things(String key, ItemLike... things) {
+        ScanningManager.addScannableThing((player, obj) -> {
+            Block block = obj instanceof BlockPos pos ? player.level().getBlockState(pos).getBlock() : null;
+            Item item = ScanningManager.getItemFromParms(player, obj).getItem();
+            for (ItemLike thing : things) {
+                Item asItem = thing.asItem();
+                if (block != null && thing == block || asItem == item && item != Items.AIR) {
+                    return key;
+                }
+            }
+            return null;
+        });
+    }
+
+    /** 1.12 ScanOreDictionary. */
+    private static void tags(String key, String... tags) {
+        List<TagKey<Item>> keys = Arrays.stream(tags).map(t -> TagKey.create(Registries.ITEM, Identifier.parse(t))).toList();
+        ScanningManager.addScannableThing((player, obj) -> {
+            ItemStack stack = ScanningManager.getItemFromParms(player, obj);
+            return keys.stream().anyMatch(stack::is) ? key : null;
+        });
+    }
+
+    private static @Nullable AspectList aspects(Player player, @Nullable Object obj) {
+        AspectList list = obj instanceof Entity entity && !(obj instanceof ItemEntity)
+                ? AspectHelper.getEntityAspects(entity) : AspectHelper.getObjectAspects(ScanningManager.getItemFromParms(player, obj));
+        return list == null || list.size() == 0 ? null : list;
+    }
+
+    /** 1.12 ScanGeneric: everything with aspects teaches something about the categories they belong to, once. */
+    private static final class ScanGeneric implements IScanThing {
+        @Override
+        public @Nullable String getResearchKey(Player player, @Nullable Object obj) {
+            if (aspects(player, obj) == null) {
+                return null;
+            }
+            return "!" + (obj instanceof Entity entity && !(obj instanceof ItemEntity)
+                    ? BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())
+                    : BuiltInRegistries.ITEM.getKey(ScanningManager.getItemFromParms(player, obj).getItem()));
+        }
+
+        @Override
+        public void onSuccess(Player player, @Nullable Object obj) {
+            AspectList list = aspects(player, obj);
+            for (ResearchCategory category : ResearchCategories.CATEGORIES.values()) {
+                ResearchManager.addKnowledge((ServerPlayer) player, KnowledgeType.OBSERVATION, category.key(), category.applyFormula(list));
+            }
+        }
+    }
+
+    /** 1.12 ScanAspect: the first thing with an aspect discovers it. */
+    private record ScanAspect(Aspect aspect) implements IScanThing {
+        @Override
+        public @Nullable String getResearchKey(Player player, @Nullable Object obj) {
+            AspectList list = aspects(player, obj);
+            return list != null && list.getAmount(this.aspect) > 0 ? "!" + this.aspect.getTag() : null;
+        }
+
+        @Override
+        public void onSuccess(Player player, @Nullable Object obj) {
+            ResearchManager.addKnowledge((ServerPlayer) player, KnowledgeType.OBSERVATION, "AUROMANCY", 1);
+            ResearchManager.addKnowledge((ServerPlayer) player, KnowledgeType.OBSERVATION, "ALCHEMY", 1);
+        }
+    }
+
+    private ModResearch() {}
+}

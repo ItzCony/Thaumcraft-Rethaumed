@@ -38,6 +38,9 @@ public final class ModParticles {
     public static final Supplier<ParticleType<ColorParticleOption>> BLOCK_RUNES = colored("block_runes");
     public static final Supplier<ParticleType<ColorParticleOption>> SPARK = colored("spark");
 
+    /** Twinkles in place. */
+    public static final Supplier<ParticleType<ColorParticleOption>> SPARKLE = colored("sparkle");
+
     public static ColorParticleOption colored(Supplier<ParticleType<ColorParticleOption>> type, float r, float g, float b) {
         return ColorParticleOption.create(type.get(), r, g, b);
     }

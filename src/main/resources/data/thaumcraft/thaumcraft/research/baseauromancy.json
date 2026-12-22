@@ -1,0 +1,45 @@
+{
+  "key": "BASEAUROMANCY",
+  "name": "research.BASEAUROMANCY.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_auromancy.png"
+  ],
+  "parents": [
+    "UNLOCKAUROMANCY"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEAUROMANCY.stage.1",
+      "recipes": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ]
+    },
+    {
+      "text": "research.BASEAUROMANCY.stage.2",
+      "recipes": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ],
+      "required_research": [
+        "f_onfire"
+      ]
+    },
+    {
+      "text": "research.BASEAUROMANCY.stage.3",
+      "recipes": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ]
+    }
+  ]
+}

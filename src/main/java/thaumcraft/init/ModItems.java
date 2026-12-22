@@ -15,6 +15,8 @@ import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemThaumometer;
+import thaumcraft.common.items.curios.ItemThaumonomicon;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -85,8 +87,13 @@ public final class ModItems {
     public static final DeferredItem<ItemPhial> PHIAL = ITEMS.registerItem("phial", ItemPhial::new);
     public static final DeferredItem<ItemLabel> LABEL = ITEMS.registerItem("label", ItemLabel::new);
 
-    /** TODO(research): scanning. So far only the main part of the gauntlet. */
-    public static final DeferredItem<Item> THAUMOMETER = ITEMS.registerSimpleItem("thaumometer", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemThaumometer> THAUMOMETER = ITEMS.registerItem("thaumometer", ItemThaumometer::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemThaumonomicon> THAUMONOMICON = ITEMS.registerItem("thaumonomicon",
+            p -> new ItemThaumonomicon(p, false), p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    /** 1.12 damage value 1, only shown with a config option. */
+    public static final DeferredItem<ItemThaumonomicon> THAUMONOMICON_CHEAT = ITEMS.registerItem("thaumonomicon_cheat",
+            p -> new ItemThaumonomicon(p, true), p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
 

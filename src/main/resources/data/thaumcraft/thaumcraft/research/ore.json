@@ -1,0 +1,41 @@
+{
+  "key": "ORE",
+  "name": "research.ORE.title",
+  "category": "BASICS",
+  "location": [
+    -4,
+    0
+  ],
+  "icons": [
+    "minecraft:iron_pickaxe"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.ORE.stage.1"
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.ORE.amber",
+      "required_research": [
+        "!OREAMBER"
+      ]
+    },
+    {
+      "text": "research.ORE.cinnabar",
+      "required_research": [
+        "!ORECINNABAR"
+      ]
+    },
+    {
+      "text": "research.ORE.crystal",
+      "required_research": [
+        "!ORECRYSTAL"
+      ]
+    }
+  ]
+}

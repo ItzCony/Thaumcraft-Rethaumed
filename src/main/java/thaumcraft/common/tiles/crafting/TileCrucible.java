@@ -27,6 +27,8 @@ import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModSounds;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.SimpleContainer;
 
 /**
  * Port of 1.12.2 TileCrucible. Holds up to 1000 mB of water; heated from below (see {@link #HEAT_SOURCES}) it
@@ -163,7 +165,7 @@ public class TileCrucible extends TileThaumcraft {
             CrucibleRecipe rc = ThaumcraftCraftingManager.findMatchingCrucibleRecipe(level, player, this.aspects, item);
             if (rc != null && this.water > 0) {
                 ItemStack out = rc.getRecipeOutput();
-                // TODO(events): 1.12 fired the player crafting event for the output here
+                EventHooks.firePlayerCraftingEvent(player, out, new SimpleContainer(item));
                 this.aspects = rc.removeMatching(this.aspects);
                 this.water = Math.max(0, this.water - 50);
                 this.ejectItem(out);

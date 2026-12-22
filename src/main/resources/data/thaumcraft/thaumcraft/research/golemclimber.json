@@ -1,0 +1,35 @@
+{
+  "key": "GOLEMCLIMBER",
+  "name": "research.GOLEMCLIMBER.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -4,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/misc/golem/legs_climber.png"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMCLIMBER.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:flint",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ],
+      "required_research": [
+        "f_SPIDER"
+      ]
+    },
+    {
+      "text": "research.GOLEMCLIMBER.stage.2"
+    }
+  ]
+}

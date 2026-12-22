@@ -1,0 +1,24 @@
+{
+  "key": "BASEGOLEMANCY",
+  "name": "research.BASEGOLEMANCY.title",
+  "category": "GOLEMANCY",
+  "location": [
+    0,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_golemancy.png"
+  ],
+  "parents": [
+    "UNLOCKGOLEMANCY"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEGOLEMANCY.stage.1"
+    }
+  ]
+}

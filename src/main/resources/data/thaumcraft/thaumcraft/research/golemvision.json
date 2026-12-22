@@ -1,0 +1,38 @@
+{
+  "key": "GOLEMVISION",
+  "name": "research.GOLEMVISION.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -2,
+    2
+  ],
+  "icons": [
+    "thaumcraft:module_vision"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMVISION.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:fermented_spider_eye",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ],
+      "required_research": [
+        "!sensus"
+      ]
+    },
+    {
+      "text": "research.GOLEMVISION.stage.2",
+      "recipes": [
+        "thaumcraft:modvision"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "key": "ESSENTIASMELTERTHAUMIUM",
+  "name": "research.ESSENTIASMELTERTHAUMIUM.title",
+  "category": "ALCHEMY",
+  "location": [
+    8,
+    0
+  ],
+  "icons": [
+    "thaumcraft:smelter_thaumium"
+  ],
+  "parents": [
+    "WARDEDJARS",
+    "METALLURGY@3"
+  ],
+  "stages": [
+    {
+      "text": "research.ESSENTIASMELTERTHAUMIUM.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:plate_thaumium",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;2"
+      ]
+    },
+    {
+      "text": "research.ESSENTIASMELTERTHAUMIUM.stage.2",
+      "recipes": [
+        "thaumcraft:essentiasmelterthaumium"
+      ]
+    }
+  ]
+}

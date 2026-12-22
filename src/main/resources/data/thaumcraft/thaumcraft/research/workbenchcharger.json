@@ -1,0 +1,29 @@
+{
+  "key": "WORKBENCHCHARGER",
+  "name": "research.WORKBENCHCHARGER.title",
+  "category": "AUROMANCY",
+  "location": [
+    -3,
+    4
+  ],
+  "icons": [
+    "thaumcraft:arcane_workbench_charger"
+  ],
+  "parents": [
+    "BASEAUROMANCY"
+  ],
+  "stages": [
+    {
+      "text": "research.WORKBENCHCHARGER.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;3"
+      ]
+    },
+    {
+      "text": "research.WORKBENCHCHARGER.stage.2",
+      "recipes": [
+        "thaumcraft:workbenchcharger"
+      ]
+    }
+  ]
+}

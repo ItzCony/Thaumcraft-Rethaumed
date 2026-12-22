@@ -1,0 +1,40 @@
+{
+  "key": "UNLOCKGOLEMANCY",
+  "name": "research.UNLOCKGOLEMANCY.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_golemancy.png"
+  ],
+  "parents": [
+    "UNLOCKARTIFICE",
+    "UNLOCKAUROMANCY",
+    "UNLOCKINFUSION"
+  ],
+  "siblings": [
+    "BASEGOLEMANCY"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKGOLEMANCY.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1",
+        "OBSERVATION;BASICS;1"
+      ],
+      "required_research": [
+        "f_golem"
+      ]
+    },
+    {
+      "text": "research.UNLOCKGOLEMANCY.stage.2"
+    }
+  ]
+}

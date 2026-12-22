@@ -1,0 +1,33 @@
+{
+  "key": "SEALGUARD",
+  "name": "research.SEALGUARD.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -12,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_guard.png"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALGUARD.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ],
+      "required_research": [
+        "!mortuus"
+      ]
+    },
+    {
+      "text": "research.SEALGUARD.stage.2",
+      "recipes": [
+        "thaumcraft:modaggression"
+      ],
+      "warp": 1
+    }
+  ]
+}

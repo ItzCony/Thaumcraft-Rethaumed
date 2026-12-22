@@ -87,7 +87,6 @@ public class Aspect {
         this.image = image;
         this.blend = blend;
         aspects.put(tag, this);
-        // TODO(research): ScanningManager.addScannableThing(new ScanAspect("!" + tag, this));
         if (components != null) {
             int h = (components[0].getTag() + components[1].getTag()).hashCode();
             mixList.put(h, this);

@@ -1,0 +1,29 @@
+{
+  "key": "GOLEMDIRECT",
+  "name": "research.GOLEMDIRECT.title",
+  "category": "GOLEMANCY",
+  "location": [
+    1,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/misc/golem/head_basic.png"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMDIRECT.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ]
+    },
+    {
+      "text": "research.GOLEMDIRECT.stage.2"
+    }
+  ]
+}

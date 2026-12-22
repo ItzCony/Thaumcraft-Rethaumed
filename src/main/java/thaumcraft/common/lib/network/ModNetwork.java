@@ -5,6 +5,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import net.minecraft.server.level.ServerPlayer;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.capabilities.PlayerKnowledge.ResearchFlag;
+import thaumcraft.common.lib.research.ResearchManager;
 
 /** Payload registration (replaces the 1.12 SimpleNetworkWrapper in PacketHandler). */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
@@ -13,7 +17,18 @@ public final class ModNetwork {
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1")
                 .playToClient(SyncAspectsPayload.TYPE, SyncAspectsPayload.STREAM_CODEC,
-                        (payload, context) -> ThaumcraftCraftingManager.setObjectTags(payload.tags()));
+                        (payload, context) -> ThaumcraftCraftingManager.setObjectTags(payload.tags()))
+                // their client handlers are in ThaumcraftClient
+                .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
+                .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)
+                .playToClient(AuraPayload.TYPE, AuraPayload.STREAM_CODEC)
+                .playToServer(ResearchProgressPayload.TYPE, ResearchProgressPayload.STREAM_CODEC,
+                        (payload, context) -> ResearchManager.advanceFromBook((ServerPlayer) context.player(), payload.key()))
+                .playToServer(ResearchSeenPayload.TYPE, ResearchSeenPayload.STREAM_CODEC, (payload, context) -> {
+                    for (ResearchFlag flag : ResearchFlag.values()) {
+                        ThaumcraftCapabilities.getKnowledge(context.player()).clearResearchFlag(payload.key(), flag);
+                    }
+                });
     }
 
     private ModNetwork() {}

@@ -1,0 +1,51 @@
+{
+  "key": "MINDCLOCKWORK",
+  "name": "research.MINDCLOCKWORK.title",
+  "category": "GOLEMANCY",
+  "location": [
+    0,
+    3
+  ],
+  "icons": [
+    "thaumcraft:mind_clockwork"
+  ],
+  "parents": [
+    "BASEGOLEMANCY",
+    "ESSENTIASMELTER",
+    "HEDGEALCHEMY"
+  ],
+  "siblings": [
+    "MATSTUDWOOD"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.MINDCLOCKWORK.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!cognitio",
+        "!victus"
+      ]
+    },
+    {
+      "text": "research.MINDCLOCKWORK.stage.2",
+      "recipes": [
+        "thaumcraft:mindclockwork"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;2",
+        "OBSERVATION;GOLEMANCY;2"
+      ]
+    },
+    {
+      "text": "research.MINDCLOCKWORK.stage.3",
+      "recipes": [
+        "thaumcraft:mindclockwork"
+      ]
+    }
+  ]
+}

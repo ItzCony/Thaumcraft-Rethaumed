@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "113 / 896 classes"
+      "label": "137 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "36 GameTests passing",
+      "label": "41 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -38,8 +38,8 @@
       "name": "Core & registries",
       "short": "Core",
       "weight": 11.1,
-      "progress": 0.28,
-      "notes": "Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config, network packets and most events still to do."
+      "progress": 0.33,
+      "notes": "Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config and many events still to do."
     },
     {
       "id": "world",
@@ -54,8 +54,8 @@
       "name": "Aspects & aura",
       "short": "Aspects",
       "weight": 2.5,
-      "progress": 0.8,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
+      "progress": 0.85,
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer. Flux effects missing."
     },
     {
       "id": "alchemy",
@@ -63,7 +63,7 @@
       "short": "Alchemy",
       "weight": 3.9,
       "progress": 0.5,
-      "notes": "Crucible (48 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do."
+      "notes": "Crucible (56 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do."
     },
     {
       "id": "infusion",
@@ -78,8 +78,8 @@
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.0,
-      "notes": "Knowledge, theorycrafting, research table, Thaumonomicon book."
+      "progress": 0.35,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning, Thaumonomicon with browser, pages, recipes and search, 46 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table and theorycrafting, warp and celestial notes still to do."
     },
     {
       "id": "devices",
@@ -94,8 +94,8 @@
       "name": "Tools, armor & casting",
       "short": "Gear",
       "weight": 7.8,
-      "progress": 0.01,
-      "notes": "Caster's gauntlet starts the infusion altar and the thaumometer can be crafted; no casting or scanning yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do."
+      "progress": 0.02,
+      "notes": "Thaumometer scans and shows the aura; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do."
     },
     {
       "id": "golems",
@@ -126,8 +126,8 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.1,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum, infusion). Other block entity renderers, GUIs and particles still to do."
+      "progress": 0.22,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do."
     }
   ],
   "metrics": [
@@ -140,7 +140,7 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 27,
+      "done": 28,
       "total": 108
     },
     {

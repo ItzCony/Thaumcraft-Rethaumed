@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 
 /**
  * Port of 1.12.2 DustTriggerMultiblock: Salis Mundus on any block of a finished structure turns it into a device.
@@ -29,6 +30,10 @@ public class DustTriggerMultiblock implements IDustTrigger {
     public DustTriggerMultiblock(String research, @Nullable Part[][][] blueprint) {
         this.research = research;
         this.blueprint = blueprint;
+    }
+
+    public Part[][][] blueprint() {
+        return this.blueprint;
     }
 
     public String research() {
@@ -62,7 +67,9 @@ public class DustTriggerMultiblock implements IDustTrigger {
 
     @Override
     public @Nullable Placement getValidFace(Level level, Player player, BlockPos pos, Direction face) {
-        // TODO(research): 1.12 also required the player to know this.research
+        if (!ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(this.research)) {
+            return null;
+        }
         for (int y = -this.blueprint.length; y <= 0; y++) {
             for (int x = -this.blueprint[0].length; x <= 0; x++) {
                 for (int z = -this.blueprint[0][0].length; z <= 0; z++) {
@@ -79,7 +86,7 @@ public class DustTriggerMultiblock implements IDustTrigger {
     public void execute(ServerLevel level, Player player, BlockPos pos, Placement placement, Direction face) {
         this.forEachPart(corner(pos, placement), (p, part) -> {
             if (part.target() != null) {
-                DustTriggerSimple.scheduleSwap(level, player, p, part.target());
+                DustTriggerSimple.scheduleSwap(level, player, p, part.target(), () -> {});
             }
             return true;
         });

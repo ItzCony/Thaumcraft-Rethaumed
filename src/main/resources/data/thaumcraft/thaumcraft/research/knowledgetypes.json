@@ -1,0 +1,21 @@
+{
+  "key": "KNOWLEDGETYPES",
+  "name": "research.KNOWLEDGETYPES.title",
+  "category": "BASICS",
+  "location": [
+    2,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/knowledge_theory.png"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.KNOWLEDGETYPES.stage.1"
+    }
+  ]
+}

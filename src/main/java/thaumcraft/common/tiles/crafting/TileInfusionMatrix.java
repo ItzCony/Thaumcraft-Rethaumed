@@ -51,6 +51,13 @@ import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.init.ModSounds;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.lib.research.ResearchManager;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.SimpleContainer;
+import net.neoforged.neoforge.event.EventHooks;
+import java.util.UUID;
 
 /**
  * Port of 1.12.2 TileInfusionMatrix. A caster wakes the altar up and a second click starts a recipe: every cycle takes one
@@ -71,6 +78,8 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
     private ItemStack recipeInput = ItemStack.EMPTY;
     private ItemStack recipeOutput = ItemStack.EMPTY;
     private int recipeInstability;
+    /** Who started the infusion; credited with crafting the result. */
+    private @Nullable UUID recipePlayer;
     /** Pedestal whose item is being taken apart; 1.12 told the clients with PacketFXInfusionSource. */
     private @Nullable BlockPos draining;
 
@@ -153,7 +162,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         if (level.isClientSide()) {
             this.checkSurroundings |= this.active && !this.crafting;
         } else if (this.active && !this.crafting) {
-            this.craftingStart((ServerLevel) level);
+            this.craftingStart((ServerLevel) level, player);
         } else if (!this.active && this.validLocation()) {
             this.active = true;
             this.playSound(ModSounds.CRAFTSTART.get(), 0.5F, 1.0F);
@@ -171,7 +180,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         return this.level.getBlockEntity(this.worldPosition.below(2)) instanceof TilePedestal pedestal ? pedestal : null;
     }
 
-    private void craftingStart(ServerLevel level) {
+    private void craftingStart(ServerLevel level, Player player) {
         if (!this.validLocation()) {
             this.active = false;
             this.sync();
@@ -189,9 +198,8 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             return;
         }
         InfusionRecipe.Input recipeInput = new InfusionRecipe.Input(input, components);
-        // TODO(research): 1.12 also required the player to know the research of the recipe
         InfusionRecipe recipe = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), recipeInput, level)
-                .map(holder -> holder.value()).orElse(null);
+                .map(holder -> holder.value()).filter(r -> ThaumcraftCapabilities.knowsResearchStrict(player, r.research())).orElse(null);
         if (recipe == null) {
             return;
         }
@@ -206,6 +214,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         this.recipeIngredients = components;
         this.recipeOutput = recipe.assemble(recipeInput);
         this.recipeInstability = recipe.instability();
+        this.recipePlayer = player.getUUID();
         this.recipeEssentia = essentia;
         this.itemCount = 0;
         this.crafting = true;
@@ -227,7 +236,11 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         if (!valid || this.stability < 0.0F && rand.nextInt(1500) <= Math.abs(this.stability)) {
             this.instabilityEvent(level, rand.nextInt(24));
             this.stability += 5.0F + rand.nextFloat() * 5.0F;
-            // TODO(research): 1.12 inResAdd: a hint about instability for players nearby
+            for (ServerPlayer near : level.getEntitiesOfClass(ServerPlayer.class, new AABB(this.worldPosition).inflate(10.0))) {
+                if (ResearchManager.addResearch(near, "!INSTABILITY")) {
+                    ResearchManager.purpleMessage(near, "got.instability");
+                }
+            }
             if (valid) {
                 return;
             }
@@ -297,7 +310,10 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             result.setDamageValue((int) (result.getMaxDamage() * ((float) input.getDamageValue() / input.getMaxDamage())));
         }
         central.setTheItem(result);
-        // TODO(events): 1.12 fired the player crafting event for the result here
+        Player player = this.recipePlayer == null ? null : level.getPlayerByUUID(this.recipePlayer);
+        if (player != null) {
+            EventHooks.firePlayerCraftingEvent(player, result, new SimpleContainer(input));
+        }
         this.bamf(level, central.getBlockPos().above());
         this.playSound(ModSounds.WAND.get(), 0.5F, 1.0F);
         this.craftingEnd();
@@ -557,6 +573,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         output.putBoolean("crafting", this.crafting);
         output.putFloat("stability", this.stability);
         output.putInt("recipeinst", this.recipeInstability);
+        output.storeNullable("recipeplayer", UUIDUtil.CODEC, this.recipePlayer);
         output.store("aspects", AspectList.CODEC, this.recipeEssentia);
         output.store("recipein", ItemStack.CODEC.listOf(), this.recipeIngredients);
         output.store("recipeinput", ItemStack.OPTIONAL_CODEC, this.recipeInput);
@@ -571,6 +588,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         this.crafting = input.getBooleanOr("crafting", false);
         this.stability = input.getFloatOr("stability", 0.0F);
         this.recipeInstability = input.getIntOr("recipeinst", 0);
+        this.recipePlayer = input.read("recipeplayer", UUIDUtil.CODEC).orElse(null);
         this.recipeEssentia = input.read("aspects", AspectList.CODEC).orElseGet(AspectList::new);
         this.recipeIngredients = new ArrayList<>(input.read("recipein", ItemStack.CODEC.listOf()).orElse(List.of()));
         this.recipeInput = input.read("recipeinput", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);

@@ -1,0 +1,56 @@
+{
+  "key": "FIRSTSTEPS",
+  "name": "research.FIRSTSTEPS.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/item/thaumonomicon.png"
+  ],
+  "parents": [
+    "!gotthaumonomicon"
+  ],
+  "siblings": [
+    "KNOWLEDGETYPES",
+    "!gotdream"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.FIRSTSTEPS.stage.1",
+      "recipes": [
+        "thaumcraft:salis_mundus"
+      ],
+      "required_craft": [
+        "thaumcraft:arcane_workbench"
+      ]
+    },
+    {
+      "text": "research.FIRSTSTEPS.stage.2",
+      "recipes": [
+        "thaumcraft:thaumometer",
+        "thaumcraft:salis_mundus"
+      ],
+      "required_craft": [
+        "thaumcraft:thaumometer"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.FIRSTSTEPS.stage.3",
+      "recipes": [
+        "thaumcraft:thaumometer",
+        "thaumcraft:salis_mundus",
+        "thaumcraft:stonearcane",
+        "thaumcraft:brickarcane"
+      ]
+    }
+  ]
+}

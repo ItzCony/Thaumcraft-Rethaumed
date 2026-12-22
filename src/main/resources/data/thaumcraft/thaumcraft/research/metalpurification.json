@@ -1,0 +1,29 @@
+{
+  "key": "METALPURIFICATION",
+  "name": "research.METALPURIFICATION.title",
+  "category": "ALCHEMY",
+  "location": [
+    2,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/cluster_iron.png"
+  ],
+  "parents": [
+    "METALLURGY@3"
+  ],
+  "stages": [
+    {
+      "text": "research.METALPURIFICATION.stage.1",
+      "recipes": [
+        "thaumcraft:metal_purification_iron",
+        "thaumcraft:metal_purification_gold",
+        "thaumcraft:metal_purification_cinnabar",
+        "thaumcraft:metal_purification_copper"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;4"
+      ]
+    }
+  ]
+}

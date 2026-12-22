@@ -34,12 +34,58 @@ import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModMenus;
 import thaumcraft.init.ModParticles;
+import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.client.gui.BookRecipes;
+import thaumcraft.client.gui.GuiResearchBrowser;
+import thaumcraft.client.gui.HudHandler;
+import thaumcraft.client.gui.ResearchToast;
+import thaumcraft.common.items.curios.ItemThaumonomicon;
+import thaumcraft.common.lib.network.AuraPayload;
+import thaumcraft.common.lib.network.KnowledgeGainPayload;
+import thaumcraft.common.lib.network.ResearchCompletePayload;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
 @Mod(value = Thaumcraft.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 public class ThaumcraftClient {
     public ThaumcraftClient(ModContainer container) {
+        ItemThaumonomicon.openScreen = () -> Minecraft.getInstance().setScreen(new GuiResearchBrowser());
+    }
+
+    @SubscribeEvent
+    static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(ResearchCompletePayload.TYPE, (payload, context) -> {
+            ResearchEntry entry = ResearchCategories.getResearch(context.player(), payload.key());
+            if (entry != null) {
+                Minecraft.getInstance().getToastManager().addToast(new ResearchToast(entry));
+            }
+        });
+        event.register(KnowledgeGainPayload.TYPE, (payload, context) -> HudHandler.onGain(payload));
+        event.register(AuraPayload.TYPE, (payload, context) -> HudHandler.aura = payload);
+    }
+
+    @SubscribeEvent
+    static void registerHud(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "hud"), HudHandler::render);
+    }
+
+    @SubscribeEvent
+    static void onRecipes(RecipesReceivedEvent event) {
+        BookRecipes.recipes = event.getRecipeMap();
+    }
+
+    @SubscribeEvent
+    static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && !mc.isPaused()) {
+            HudHandler.tick(mc.player);
+        }
     }
 
     /** 1.12 ColorHandler itemEssentiaColourHandler -> item model tint "thaumcraft:aspect". */
@@ -96,6 +142,7 @@ public class ThaumcraftClient {
         event.registerSpriteSet(ModParticles.ALUMENTUM_SPARK.get(), FXGeneric::alumentumSpark);
         event.registerSpriteSet(ModParticles.WISPY_MOTE.get(), FXGeneric::wispyMote);
         event.registerSpriteSet(ModParticles.SPARK.get(), FXGeneric::spark);
+        event.registerSpriteSet(ModParticles.SPARKLE.get(), FXGeneric::sparkle);
         event.registerSpriteSet(ModParticles.INFUSION_SPARKLE.get(), FXBore::sparkle);
         event.registerSpecial(ModParticles.INFUSION_ITEM.get(), new FXBore.ItemProvider());
         event.registerSpriteSet(ModParticles.BLOCK_RUNES.get(), FXBlockRunes::provider);

@@ -1,0 +1,41 @@
+{
+  "key": "BASEELDRITCH",
+  "name": "research.BASEELDRITCH.title",
+  "category": "ELDRITCH",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:void_seed"
+  ],
+  "parents": [
+    "METALLURGY",
+    "UNLOCKELDRITCH"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEELDRITCH.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;BASICS;2",
+        "OBSERVATION;ALCHEMY;2",
+        "OBSERVATION;ELDRITCH;2"
+      ],
+      "warp": 2
+    },
+    {
+      "text": "research.BASEELDRITCH.stage.2",
+      "recipes": [
+        "thaumcraft:voidingot",
+        [
+          "thaumcraft:voidingotstoblock",
+          "thaumcraft:voidblocktoingots",
+          "thaumcraft:voidplate"
+        ]
+      ]
+    }
+  ]
+}

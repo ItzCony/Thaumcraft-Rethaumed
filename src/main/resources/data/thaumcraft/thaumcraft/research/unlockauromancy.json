@@ -1,0 +1,46 @@
+{
+  "key": "UNLOCKAUROMANCY",
+  "name": "research.UNLOCKAUROMANCY.title",
+  "category": "BASICS",
+  "location": [
+    -2,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_auromancy.png"
+  ],
+  "parents": [
+    "UNLOCKALCHEMY"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKAUROMANCY.stage.1",
+      "required_research": [
+        "m_deepdown",
+        "m_uphigh"
+      ]
+    },
+    {
+      "text": "research.UNLOCKAUROMANCY.stage.2",
+      "recipes": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ],
+      "required_craft": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ]
+    },
+    {
+      "text": "research.UNLOCKAUROMANCY.stage.3",
+      "recipes": [
+        "thaumcraft:vis_resonator",
+        "thaumcraft:caster_basic"
+      ]
+    }
+  ]
+}

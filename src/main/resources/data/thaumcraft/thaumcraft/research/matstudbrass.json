@@ -1,0 +1,29 @@
+{
+  "key": "MATSTUDBRASS",
+  "name": "research.MATSTUDBRASS.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -4,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:plate_brass"
+  ],
+  "parents": [
+    "MATSTUDIRON",
+    "METALLURGY@2"
+  ],
+  "meta": [
+    "REVERSE",
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDBRASS.stage.1",
+      "required_research": [
+        "f_MATBRASS"
+      ]
+    }
+  ]
+}

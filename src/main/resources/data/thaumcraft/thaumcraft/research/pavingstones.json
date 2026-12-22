@@ -1,0 +1,34 @@
+{
+  "key": "PAVINGSTONES",
+  "name": "research.PAVINGSTONES.title",
+  "category": "INFUSION",
+  "location": [
+    0,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:paving_stone_barrier",
+    "thaumcraft:paving_stone_travel"
+  ],
+  "parents": [
+    "BASEINFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.PAVINGSTONES.stage.1",
+      "required_craft": [
+        "thaumcraft:stone_arcane"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.PAVINGSTONES.stage.2",
+      "recipes": [
+        "thaumcraft:pavebarrier",
+        "thaumcraft:pavetravel"
+      ]
+    }
+  ]
+}

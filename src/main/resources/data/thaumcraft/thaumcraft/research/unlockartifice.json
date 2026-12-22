@@ -1,0 +1,35 @@
+{
+  "key": "UNLOCKARTIFICE",
+  "name": "research.UNLOCKARTIFICE.title",
+  "category": "BASICS",
+  "location": [
+    2,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_artifice.png"
+  ],
+  "parents": [
+    "UNLOCKALCHEMY",
+    "METALLURGY@2"
+  ],
+  "meta": [
+    "ROUND",
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.UNLOCKARTIFICE.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!sensus",
+        "!machina"
+      ]
+    },
+    {
+      "text": "research.UNLOCKARTIFICE.stage.2"
+    }
+  ]
+}

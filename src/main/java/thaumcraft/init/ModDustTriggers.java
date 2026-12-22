@@ -14,6 +14,8 @@ import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Part;
 import thaumcraft.common.lib.crafting.DustTriggerSimple;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Port of the 1.12.2 {@code ConfigRecipes.initializeAlchemyRecipes} dust triggers (what Salis Mundus transmutes).
@@ -26,17 +28,24 @@ public final class ModDustTriggers {
     /** 1.12 target Blocks.CRAFTING_TABLE and the "workbench" ore dictionary entry. */
     public static final TagKey<Block> MAKES_ARCANE_WORKBENCH = tag("salis_mundus/arcane_workbench");
 
-    // TODO(triggers): bookshelf -> Thaumonomicon and the other multiblocks
+    /** 1.12 target Blocks.BOOKSHELF. */
+    public static final TagKey<Block> MAKES_THAUMONOMICON = tag("salis_mundus/thaumonomicon");
+
+    // TODO(triggers): the other multiblocks
     //  (infernal furnace, thaumatorium, golem press) once those are ported.
+
+    /** The structures the Thaumonomicon shows, by the id its pages use. */
+    public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new HashMap<>();
 
     private ModDustTriggers() {}
 
     public static void init() {
+        IDustTrigger.registerDustTrigger(new DustTriggerSimple("!gotdream", MAKES_THAUMONOMICON, ModItems.THAUMONOMICON));
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("FIRSTSTEPS@1", MAKES_ARCANE_WORKBENCH, ModBlocks.ARCANE_WORKBENCH));
-        infusionAltar("INFUSION", ModBlocks.STONE_ARCANE, ModBlocks.PILLAR_ARCANE, ModBlocks.PEDESTAL_ARCANE);
+        infusionAltar("infusionaltar", "INFUSION", ModBlocks.STONE_ARCANE, ModBlocks.PILLAR_ARCANE, ModBlocks.PEDESTAL_ARCANE);
         // 1.12 asked for a pedestal with a redstone charge of 2 and 1 here, left over from when the pedestals shared one block
-        infusionAltar("INFUSIONANCIENT", ModBlocks.STONE_ANCIENT, ModBlocks.PILLAR_ANCIENT, ModBlocks.PEDESTAL_ANCIENT);
-        infusionAltar("INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
+        infusionAltar("infusionaltarancient", "INFUSIONANCIENT", ModBlocks.STONE_ANCIENT, ModBlocks.PILLAR_ANCIENT, ModBlocks.PEDESTAL_ANCIENT);
+        infusionAltar("infusionaltareldritch", "INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("UNLOCKALCHEMY@1", MAKES_CRUCIBLE, ModBlocks.CRUCIBLE));
     }
 
@@ -45,17 +54,19 @@ public final class ModDustTriggers {
     }
 
     /** The runic matrix over a pedestal, with two blocks of stone on each corner that become a pillar. */
-    private static void infusionAltar(String research, Supplier<Block> stone, Supplier<BlockPillar> pillar, Supplier<BlockPedestal> pedestal) {
+    private static void infusionAltar(String id, String research, Supplier<Block> stone, Supplier<BlockPillar> pillar, Supplier<BlockPedestal> pedestal) {
         Part matrix = new Part(ModBlocks.INFUSION_MATRIX, null);
         Part top = new Part(stone, Blocks.AIR::defaultBlockState);
         Part centre = new Part(pedestal, null);
-        IDustTrigger.registerDustTrigger(new DustTriggerMultiblock(research, new Part[][][] {
+        DustTriggerMultiblock trigger = new DustTriggerMultiblock(research, new Part[][][] {
                 {{null, null, null}, {null, matrix, null}, {null, null, null}},
                 {{top, null, top}, {null, null, null}, {top, null, top}},
                 {{pillar(stone, pillar, Direction.NORTH), null, pillar(stone, pillar, Direction.WEST)},
                         {null, centre, null},
                         {pillar(stone, pillar, Direction.EAST), null, pillar(stone, pillar, Direction.SOUTH)}}
-        }));
+        });
+        IDustTrigger.registerDustTrigger(trigger);
+        BLUEPRINTS.put(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, id), trigger);
     }
 
     private static Part pillar(Supplier<Block> stone, Supplier<BlockPillar> pillar, Direction facing) {

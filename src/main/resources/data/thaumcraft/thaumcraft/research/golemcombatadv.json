@@ -1,0 +1,40 @@
+{
+  "key": "GOLEMCOMBATADV",
+  "name": "research.GOLEMCOMBATADV.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -12,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/misc/golem/addon_fighter.png"
+  ],
+  "parents": [
+    "SEALGUARD"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMCOMBATADV.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:arrow",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:shears",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;2"
+      ],
+      "required_research": [
+        "!aversio",
+        "f_DISPENSER"
+      ]
+    },
+    {
+      "text": "research.GOLEMCOMBATADV.stage.2"
+    }
+  ]
+}

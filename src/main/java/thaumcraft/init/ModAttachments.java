@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.common.world.aura.AuraChunk;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
@@ -20,6 +21,11 @@ public final class ModAttachments {
      */
     public static final Supplier<AttachmentType<AuraChunk>> AURA = ATTACHMENT_TYPES.register("aura",
             () -> AttachmentType.builder(() -> new AuraChunk((short) 0, 0.0F, 0.0F)).serialize(AuraChunk.CODEC).build());
+
+    /** 1.12 IPlayerKnowledge capability. Only the player it belongs to hears about it. */
+    public static final Supplier<AttachmentType<PlayerKnowledge>> KNOWLEDGE = ATTACHMENT_TYPES.register("knowledge", () ->
+            AttachmentType.builder(() -> new PlayerKnowledge()).serialize(PlayerKnowledge.CODEC).copyOnDeath()
+                    .sync((holder, to) -> holder == to, PlayerKnowledge.STREAM_CODEC).build());
 
     private ModAttachments() {}
 }

@@ -1,0 +1,54 @@
+{
+  "key": "PLANTS",
+  "name": "research.PLANTS.title",
+  "category": "BASICS",
+  "location": [
+    -3,
+    0
+  ],
+  "icons": [
+    "thaumcraft:sapling_greatwood",
+    "thaumcraft:sapling_silverwood"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.PLANTS.stage.1"
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.PLANTS.greatwood",
+      "required_research": [
+        "!PLANTWOOD"
+      ]
+    },
+    {
+      "text": "research.PLANTS.silverwood",
+      "required_research": [
+        "!PLANTWOOD"
+      ]
+    },
+    {
+      "text": "research.PLANTS.cinderpearl",
+      "required_research": [
+        "!PLANTCINDERPEARL"
+      ]
+    },
+    {
+      "text": "research.PLANTS.shimmerleaf",
+      "required_research": [
+        "!PLANTSHIMMERLEAF"
+      ]
+    },
+    {
+      "text": "research.PLANTS.vishroom",
+      "required_research": [
+        "!PLANTVISHROOM"
+      ]
+    }
+  ]
+}

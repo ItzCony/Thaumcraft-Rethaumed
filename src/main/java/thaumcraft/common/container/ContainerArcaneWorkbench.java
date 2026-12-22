@@ -26,6 +26,7 @@ import thaumcraft.common.container.slot.SlotCrystal;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.init.ModMenus;
 import thaumcraft.init.ModRecipes;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 
 /**
  * Port of 1.12.2 ContainerArcaneWorkbench. 26.1 clients do not know the recipes, so vis cost and needed crystals are
@@ -124,8 +125,9 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu {
         ServerLevel level = serverPlayer.level();
         ItemStack result = ItemStack.EMPTY;
         ArcaneRecipe.Input input = this.craftMatrix.asArcaneInput();
-        // TODO(research): 1.12 also required the recipe's research; TODO(casters): vis discount from worn gear
-        RecipeHolder<ArcaneRecipe> arcane = level.recipeAccess().getRecipeFor(ModRecipes.ARCANE_TYPE.get(), input, level).orElse(null);
+        // TODO(casters): vis discount from worn gear
+        RecipeHolder<ArcaneRecipe> arcane = level.recipeAccess().getRecipeFor(ModRecipes.ARCANE_TYPE.get(), input, level)
+                .filter(h -> ThaumcraftCapabilities.knowsResearchStrict(serverPlayer, h.value().research())).orElse(null);
         this.arcaneRecipe = arcane == null ? null : arcane.value();
         if (arcane != null) {
             this.craftResult.setRecipeUsed(arcane);

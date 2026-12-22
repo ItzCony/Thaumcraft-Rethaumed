@@ -1,0 +1,27 @@
+{
+  "key": "MATSTUDIRON",
+  "name": "research.MATSTUDIRON.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -3,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:plate_iron"
+  ],
+  "parents": [
+    "MATSTUDWOOD"
+  ],
+  "meta": [
+    "REVERSE",
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDIRON.stage.1",
+      "required_research": [
+        "f_MATIRON"
+      ]
+    }
+  ]
+}

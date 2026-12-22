@@ -1,0 +1,139 @@
+{
+  "key": "CRYSTALFARMER",
+  "name": "research.CRYSTALFARMER.title",
+  "category": "BASICS",
+  "location": [
+    -5,
+    1
+  ],
+  "icons": [
+    "thaumcraft:crystal_aer",
+    "thaumcraft:crystal_ignis",
+    "thaumcraft:crystal_aqua",
+    "thaumcraft:crystal_terra",
+    "thaumcraft:crystal_ordo",
+    "thaumcraft:crystal_perditio"
+  ],
+  "parents": [
+    "ORE",
+    "INFUSION",
+    "!ORECRYSTAL"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.CRYSTALFARMER.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aer",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "terra",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "ignis",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aqua",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "ordo",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "perditio",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "OBSERVATION;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.CRYSTALFARMER.stage.2",
+      "recipes": [
+        "thaumcraft:crystalclusterair",
+        "thaumcraft:crystalclusterfire",
+        "thaumcraft:crystalclusterwater",
+        "thaumcraft:crystalclusterearth",
+        "thaumcraft:crystalclusterorder",
+        "thaumcraft:crystalclusterentropy",
+        "thaumcraft:crystalclusterflux"
+      ]
+    }
+  ]
+}

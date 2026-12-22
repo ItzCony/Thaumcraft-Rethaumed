@@ -1,0 +1,41 @@
+{
+  "key": "GRAPPLEGUN",
+  "name": "research.GRAPPLEGUN.title",
+  "category": "ARTIFICE",
+  "location": [
+    2,
+    3
+  ],
+  "icons": [
+    "thaumcraft:grapple_gun_spool"
+  ],
+  "parents": [
+    "BASEARTIFICE",
+    "BASEAUROMANCY"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.GRAPPLEGUN.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:rare_earth",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;2",
+        "OBSERVATION;BASICS;2"
+      ]
+    },
+    {
+      "text": "research.GRAPPLEGUN.stage.2",
+      "recipes": [
+        "thaumcraft:grappleguntip",
+        "thaumcraft:grapplegunspool"
+      ]
+    }
+  ]
+}

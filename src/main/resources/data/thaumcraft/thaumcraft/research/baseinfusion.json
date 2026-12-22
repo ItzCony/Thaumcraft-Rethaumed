@@ -1,0 +1,24 @@
+{
+  "key": "BASEINFUSION",
+  "name": "research.BASEINFUSION.title",
+  "category": "INFUSION",
+  "location": [
+    0,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/cat_infusion.png"
+  ],
+  "parents": [
+    "UNLOCKINFUSION"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BASEINFUSION.stage.1"
+    }
+  ]
+}

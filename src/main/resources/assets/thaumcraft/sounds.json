@@ -89,5 +89,38 @@
       "thaumcraft:wand2",
       "thaumcraft:wand3"
     ]
+  },
+  "learn": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "thaumcraft:learn",
+        "stream": false
+      }
+    ]
+  },
+  "write": {
+    "category": "master",
+    "sounds": [
+      "thaumcraft:write1",
+      "thaumcraft:write2"
+    ]
+  },
+  "scan": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "thaumcraft:scan",
+        "stream": false
+      }
+    ]
+  },
+  "clack": {
+    "category": "ambient",
+    "sounds": [
+      "thaumcraft:clack1",
+      "thaumcraft:clack2",
+      "thaumcraft:clack3"
+    ]
   }
 }

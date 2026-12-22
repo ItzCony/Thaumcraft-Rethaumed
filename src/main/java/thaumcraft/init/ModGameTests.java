@@ -85,6 +85,24 @@ import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.capabilities.PlayerKnowledge;
+import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
+import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ItemRef;
+import thaumcraft.api.research.ScanningManager;
+import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.items.curios.ItemThaumonomicon;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import thaumcraft.api.crafting.ArcaneRecipe;
+import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
 public final class ModGameTests {
@@ -127,6 +145,14 @@ public final class ModGameTests {
         FUNCTIONS.register("infusion_survives_reload", () -> ModGameTests::infusionReload);
         FUNCTIONS.register("pedestal_holds_one_item", () -> ModGameTests::pedestal);
         FUNCTIONS.register("flux_taint_hurts_the_living", () -> ModGameTests::fluxTaint);
+    }
+
+    static {
+        FUNCTIONS.register("research_entries_are_sound", () -> ModGameTests::researchEntries);
+        FUNCTIONS.register("research_locks_recipes", () -> ModGameTests::researchLocks);
+        FUNCTIONS.register("research_goes_through_stages", () -> ModGameTests::researchStages);
+        FUNCTIONS.register("thaumometer_scans", () -> ModGameTests::scanning);
+        FUNCTIONS.register("bookshelf_becomes_thaumonomicon", () -> ModGameTests::thaumonomicon);
     }
 
     private ModGameTests() {}
@@ -175,7 +201,17 @@ public final class ModGameTests {
                 ModItems.CRYSTAL_ESSENCE.get().makeStack(aspect).copyWithCount(count));
     }
 
+    /** A player who knows all the research, so that nothing is locked. */
     private static ServerPlayer player(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        ResearchManager.addResearch(player, "!gotdream");
+        for (ResearchEntry entry : ResearchCategories.getResearch(player)) {
+            ItemThaumonomicon.learnWithParents(player, entry.key());
+        }
+        return player;
+    }
+
+    private static ServerPlayer novice(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
     }
 
@@ -1116,5 +1152,154 @@ public final class ModGameTests {
         assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 1.0, "damage to a cow");
         assertClose(helper, zombie.getMaxHealth() - zombie.getHealth(), 0.0, "damage to a zombie");
         helper.succeed();
+    }
+
+    // ------------------------------------------------------------------------- research
+
+    /** Everything the generated entries refer to exists, and all of them can be finished. */
+    private static void researchEntries(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        RecipeMap recipes = helper.getLevel().recipeAccess().recipeMap();
+        helper.assertTrue(ResearchCategories.getResearch(player).size() >= 46, "entries loaded");
+        for (ResearchEntry entry : ResearchCategories.getResearch(player)) {
+            String key = entry.key();
+            helper.assertTrue(ResearchCategories.CATEGORIES.containsKey(entry.category()), key + ": category");
+            helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, key), key + ": can not be finished");
+            for (ResearchEntry.Stage stage : entry.stages()) {
+                for (List<Identifier> group : stage.recipes()) {
+                    for (Identifier id : group) {
+                        helper.assertTrue(ModDustTriggers.BLUEPRINTS.containsKey(id)
+                                || recipes.byKey(ResourceKey.create(Registries.RECIPE, id)) != null, key + ": no recipe " + id);
+                    }
+                }
+                stage.requiredItems().forEach(i -> helper.assertTrue(!i.ingredient().isEmpty(), key + ": required item"));
+                stage.requiredCraft().forEach(c -> helper.assertTrue(!ItemRef.stacks(c).isEmpty()
+                        && ItemRef.stacks(c).stream().noneMatch(ItemStack::isEmpty), key + ": required craft " + c));
+            }
+        }
+        // and nothing is locked behind research that does not exist
+        for (RecipeHolder<?> holder : recipes.values()) {
+            String research = switch (holder.value()) {
+                case ArcaneRecipe r -> r.research();
+                case CrucibleRecipe r -> r.research();
+                case InfusionRecipe r -> r.research();
+                default -> "";
+            };
+            helper.assertTrue(ThaumcraftCapabilities.knowsResearchStrict(player, research), holder.id() + ": locked behind " + research);
+        }
+        helper.succeed();
+    }
+
+    private static void researchLocks(GameTestHelper helper) {
+        ServerPlayer novice = novice(helper);
+        TileArcaneWorkbench tile = placeTable(helper, 100);
+        fillMechanism(tile, 1);
+        helper.assertTrue(open(tile, novice).getSlot(0).getItem().isEmpty(), "arcane recipe without its research");
+        ItemThaumonomicon.learnWithParents(novice, "BASEARTIFICE");
+        assertStack(helper, open(tile, novice).getSlot(0).getItem(), ModItems.MECHANISM_SIMPLE.get(), 1, "arcane recipe after research");
+
+        AspectList aspects = new AspectList().add(Aspect.MAGIC, 50).add(Aspect.EARTH, 50);
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        ServerPlayer other = novice(helper);
+        helper.assertTrue(ThaumcraftCraftingManager.findMatchingCrucibleRecipe(helper.getLevel(), other, aspects, iron) == null, "crucible recipe without research");
+        helper.assertTrue(ThaumcraftCraftingManager.findMatchingCrucibleRecipe(helper.getLevel(), null, aspects, iron) == null, "crucible recipe without a player");
+        ItemThaumonomicon.learnWithParents(other, "METALLURGY");
+        helper.assertTrue(ThaumcraftCraftingManager.findMatchingCrucibleRecipe(helper.getLevel(), other, aspects, iron) != null, "crucible recipe after research");
+        helper.succeed();
+    }
+
+    private static void researchStages(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertTrue(!knowledge.isResearchKnown("FIRSTSTEPS"), "begun without having the book");
+        ResearchManager.addResearch(player, "!gotthaumonomicon");
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertValueEqual(knowledge.getResearchStage("FIRSTSTEPS"), 1, "stage after opening the entry");
+
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertValueEqual(knowledge.getResearchStage("FIRSTSTEPS"), 1, "stage without a workbench");
+        EventHooks.firePlayerCraftingEvent(player, new ItemStack(ModBlocks.ARCANE_WORKBENCH), new SimpleContainer(0));
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertValueEqual(knowledge.getResearchStage("FIRSTSTEPS"), 2, "stage after crafting it");
+
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertValueEqual(knowledge.getResearchStage("FIRSTSTEPS"), 2, "stage without observations");
+        ResearchManager.addKnowledge(player, KnowledgeType.OBSERVATION, "BASICS", 20);
+        EventHooks.firePlayerCraftingEvent(player, new ItemStack(ModItems.THAUMOMETER.get()), new SimpleContainer(0));
+        ResearchManager.advanceFromBook(player, "FIRSTSTEPS");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "FIRSTSTEPS"), "finished");
+        helper.assertValueEqual(knowledge.getKnowledgeRaw(KnowledgeType.OBSERVATION, "BASICS"), 4, "observations left");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "KNOWLEDGETYPES"), "sibling finished along with it");
+
+        // items are handed in
+        ItemThaumonomicon.learnWithParents(player, "UNLOCKINFUSION");
+        for (String key : List.of("ORE", "!ORECRYSTAL")) ResearchManager.addResearch(player, key);
+        ItemThaumonomicon.learnWithParents(player, "ORE");
+        ItemThaumonomicon.learnWithParents(player, "INFUSION");
+        ResearchManager.advanceFromBook(player, "CRYSTALFARMER");
+        ResearchManager.addKnowledge(player, KnowledgeType.OBSERVATION, "BASICS", 64);
+        ResearchManager.addKnowledge(player, KnowledgeType.OBSERVATION, "AUROMANCY", 64);
+        for (Aspect aspect : Aspect.getPrimalAspects()) {
+            player.getInventory().add(ModItems.CRYSTAL_ESSENCE.get().makeStack(aspect).copyWithCount(2));
+        }
+        ResearchManager.advanceFromBook(player, "CRYSTALFARMER");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "CRYSTALFARMER"), "crystal farmer finished");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.CRYSTAL_ESSENCE.get()), 6, "crystals left");
+
+        // saved with the player
+        var saved = PlayerKnowledge.CODEC.codec().encodeStart(NbtOps.INSTANCE, knowledge).getOrThrow();
+        PlayerKnowledge loaded = PlayerKnowledge.CODEC.codec().parse(NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertValueEqual(loaded.getResearchList(), knowledge.getResearchList(), "research after loading");
+        helper.assertValueEqual(loaded.getResearchStage("FIRSTSTEPS"), knowledge.getResearchStage("FIRSTSTEPS"), "stage after loading");
+        helper.assertTrue(loaded.addResearch("something else") && loaded.addKnowledge(KnowledgeType.THEORY, "BASICS", 1), "loaded knowledge can change");
+        helper.succeed();
+    }
+
+    private static void scanning(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
+        BlockPos stone = new BlockPos(1, 1, 1);
+        helper.setBlock(stone, Blocks.STONE);
+        helper.assertTrue(ScanningManager.isThingStillScannable(player, helper.absolutePos(stone)), "stone is new");
+        ScanningManager.scanTheThing(player, helper.absolutePos(stone));
+        helper.assertTrue(knowledge.isResearchKnown("!minecraft:stone") && knowledge.isResearchKnown("!terra"), "stone and its aspect");
+        int basics = knowledge.getKnowledgeRaw(KnowledgeType.OBSERVATION, "BASICS");
+        helper.assertTrue(basics > 0, "observations");
+        ScanningManager.scanTheThing(player, helper.absolutePos(stone));
+        helper.assertValueEqual(knowledge.getKnowledgeRaw(KnowledgeType.OBSERVATION, "BASICS"), basics, "nothing the second time");
+        helper.assertTrue(!ScanningManager.isThingStillScannable(player, helper.absolutePos(stone)), "stone is known");
+
+        ScanningManager.scanTheThing(player, helper.spawnWithNoFreeWill(EntityType.SPIDER, new BlockPos(2, 1, 2)));
+        helper.assertTrue(knowledge.isResearchKnown("f_SPIDER") && knowledge.isResearchKnown("!minecraft:spider"), "spider");
+        ScanningManager.scanTheThing(player, null);
+
+        // a chest is looked into, and an ore opens its page
+        BlockPos chest = new BlockPos(3, 1, 1);
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.getBlockEntity(chest, ChestBlockEntity.class).setItem(4, new ItemStack(ModBlocks.ORE_AMBER));
+        ScanningManager.scanTheThing(player, helper.absolutePos(chest));
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "ORE") && knowledge.isResearchKnown("!OREAMBER"), "amber in a chest");
+        helper.succeed();
+    }
+
+    private static void thaumonomicon(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        BlockPos shelf = new BlockPos(1, 1, 1);
+        helper.setBlock(shelf, Blocks.BOOKSHELF);
+        BlockPos pos = helper.absolutePos(shelf);
+        player.setPos(Vec3.atCenterOf(pos.above(2)));
+        ItemStack dust = new ItemStack(ModItems.SALIS_MUNDUS.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dust);
+        UseOnContext context = new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        dust.onItemUseFirst(context);
+        helper.assertValueEqual(dust.getCount(), 2, "dust before the dream");
+        ResearchManager.addResearch(player, "!gotdream");
+        dust.onItemUseFirst(context);
+        helper.assertValueEqual(dust.getCount(), 1, "dust after the dream");
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, shelf);
+            helper.assertItemEntityPresent(ModItems.THAUMONOMICON.get(), shelf, 2.0);
+        });
     }
 }

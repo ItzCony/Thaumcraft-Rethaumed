@@ -1,0 +1,68 @@
+{
+  "key": "INFUSION",
+  "name": "research.INFUSION.title",
+  "category": "INFUSION",
+  "location": [
+    0,
+    2
+  ],
+  "icons": [
+    "thaumcraft:infusion_matrix"
+  ],
+  "parents": [
+    "BASEINFUSION"
+  ],
+  "meta": [
+    "SPIKY"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSION.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:feather",
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aer",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;3"
+      ]
+    },
+    {
+      "text": "research.INFUSION.stage.2",
+      "recipes": [
+        "thaumcraft:infusionmatrix"
+      ],
+      "required_craft": [
+        "thaumcraft:infusion_matrix"
+      ]
+    },
+    {
+      "text": "research.INFUSION.stage.3",
+      "recipes": [
+        "thaumcraft:infusionmatrix",
+        "thaumcraft:arcanepedestal",
+        "thaumcraft:infusionaltar"
+      ]
+    }
+  ]
+}

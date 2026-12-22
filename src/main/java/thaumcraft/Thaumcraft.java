@@ -30,6 +30,9 @@ import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.init.ModSounds;
+import thaumcraft.init.ModResearch;
+import thaumcraft.api.research.ResearchEntry;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
 @Mod(Thaumcraft.MODID)
 public class Thaumcraft {
@@ -60,6 +63,9 @@ public class Thaumcraft {
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });
         ModDustTriggers.init();
+        ModResearch.init();
+        modEventBus.addListener(DataPackRegistryEvent.NewRegistry.class,
+                event -> event.dataPackRegistry(ResearchEntry.REGISTRY, ResearchEntry.CODEC, ResearchEntry.CODEC));
         if (!FMLEnvironment.isProduction()) {
             ModGameTests.register(modEventBus);
         }

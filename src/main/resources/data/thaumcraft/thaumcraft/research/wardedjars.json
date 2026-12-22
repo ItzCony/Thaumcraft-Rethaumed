@@ -1,0 +1,29 @@
+{
+  "key": "WARDEDJARS",
+  "name": "research.WARDEDJARS.title",
+  "category": "ALCHEMY",
+  "location": [
+    4,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:jar_normal"
+  ],
+  "parents": [
+    "ESSENTIASMELTER"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.WARDEDJARS.stage.1",
+      "recipes": [
+        "thaumcraft:wardedjar",
+        "thaumcraft:jarvoid",
+        "thaumcraft:brassbrace",
+        "thaumcraft:jarlabel"
+      ]
+    }
+  ]
+}

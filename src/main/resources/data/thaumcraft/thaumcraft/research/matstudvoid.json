@@ -1,0 +1,28 @@
+{
+  "key": "MATSTUDVOID",
+  "name": "research.MATSTUDVOID.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -6,
+    0
+  ],
+  "icons": [
+    "thaumcraft:plate_void"
+  ],
+  "parents": [
+    "MATSTUDTHAUMIUM",
+    "BASEELDRITCH"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDVOID.stage.1",
+      "required_research": [
+        "f_MATVOID"
+      ]
+    }
+  ]
+}

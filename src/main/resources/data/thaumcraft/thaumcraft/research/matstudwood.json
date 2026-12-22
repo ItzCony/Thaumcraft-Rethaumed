@@ -1,0 +1,22 @@
+{
+  "key": "MATSTUDWOOD",
+  "name": "research.MATSTUDWOOD.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -2,
+    0
+  ],
+  "icons": [
+    "thaumcraft:log_greatwood"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE",
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.MATSTUDWOOD.stage.1"
+    }
+  ]
+}
