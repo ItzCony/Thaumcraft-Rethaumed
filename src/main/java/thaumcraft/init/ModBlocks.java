@@ -74,6 +74,7 @@ import thaumcraft.common.blocks.misc.BlockEffect;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
 import thaumcraft.common.blocks.misc.BlockFluidPure;
 import thaumcraft.common.blocks.misc.BlockGlimmer;
+import thaumcraft.common.blocks.misc.BlockHole;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.misc.BlockPlaceholder;
 import thaumcraft.common.blocks.world.BlockLoot;
@@ -552,9 +553,13 @@ public final class ModBlocks {
                 .pushReaction(PushReaction.DESTROY);
     }
 
+    /** 1.12 BlockHole: Material.ROCK, unbreakable, light 0.7. Made by the rift focus. */
+    public static final DeferredBlock<BlockHole> HOLE = BLOCKS.registerBlock("hole", BlockHole::new,
+            p -> rock(p).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL).lightLevel(s -> 10).noCollision().noOcclusion().noLootTable());
+
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {
-        return block != BARRIER && block != PURIFYING_FLUID && block != LIQUID_DEATH && block != FLUX_GOO;
+        return block != BARRIER && block != HOLE && block != PURIFYING_FLUID && block != LIQUID_DEATH && block != FLUX_GOO;
     }
 
     private ModBlocks() {}

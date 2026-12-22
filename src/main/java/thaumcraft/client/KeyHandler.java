@@ -1,6 +1,7 @@
 package thaumcraft.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -17,7 +18,7 @@ import thaumcraft.common.lib.network.BaublesInventoryPayload;
 import thaumcraft.common.lib.network.FocusChangePayload;
 import thaumcraft.common.lib.network.ItemKeyPayload;
 
-/** Port of 1.12.2 KeyHandler. TODO(casters): the area of the plan focus. TODO(golems): the bell. */
+/** Port of 1.12.2 KeyHandler. TODO(golems): the bell. */
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 public final class KeyHandler {
     /** Whether the ring of foci is wanted; locked once something was chosen, until the key goes down again. */
@@ -45,7 +46,9 @@ public final class KeyHandler {
     static void onTick(ClientTickEvent.Pre event) {
         tickFocusKey(Minecraft.getInstance());
         while (MISC_TOGGLE.consumeClick()) {
-            ClientPacketDistributor.sendToServer(new ItemKeyPayload(ItemKeyPayload.MISC_TOGGLE));
+            Window window = Minecraft.getInstance().getWindow();
+            int mod = InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL) ? 1 : InputConstants.isKeyDown(window, InputConstants.KEY_LSHIFT) ? 2 : 0;
+            ClientPacketDistributor.sendToServer(new ItemKeyPayload(ItemKeyPayload.MISC_TOGGLE, mod));
         }
         while (BAUBLES.consumeClick()) {
             ClientPacketDistributor.sendToServer(new BaublesInventoryPayload(true));

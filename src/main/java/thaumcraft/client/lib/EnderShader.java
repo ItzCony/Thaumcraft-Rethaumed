@@ -7,12 +7,14 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
@@ -68,6 +70,17 @@ public final class EnderShader {
     /** @param at relative to the camera */
     public static void vertex(VertexConsumer buffer, Vector3f at) {
         buffer.addVertex(at.x, at.y, at.z).setUv(time(), 0.0F).setColor(-1).setLight(LightCoordsUtil.FULL_BRIGHT);
+    }
+
+    /** A rectangle on one side of a cube around a point at height {@code y}. */
+    public static void window(PoseStack.Pose pose, VertexConsumer buffer, Direction face, float y, float distance, float halfWidth, float halfHeight) {
+        Vector3f wide = (face.getAxis() == Direction.Axis.X ? new Vector3f(0.0F, 0.0F, 1.0F) : new Vector3f(1.0F, 0.0F, 0.0F)).mul(halfWidth);
+        Vector3f high = (face.getAxis() == Direction.Axis.Y ? new Vector3f(0.0F, 0.0F, 1.0F) : new Vector3f(0.0F, 1.0F, 0.0F)).mul(halfHeight);
+        Vector3f centre = face.step().mul(distance).add(0.5F, y, 0.5F);
+        for (int[] corner : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {
+            Vector3f at = new Vector3f(centre).add(new Vector3f(wide).mul(corner[0])).add(new Vector3f(high).mul(corner[1]));
+            vertex(buffer, pose.pose().transformPosition(at));
+        }
     }
 
     private EnderShader() {}

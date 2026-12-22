@@ -1,0 +1,36 @@
+{
+  "key": "FOCUSSPELLBAT",
+  "name": "research.FOCUSSPELLBAT.title",
+  "category": "AUROMANCY",
+  "location": [
+    7,
+    4
+  ],
+  "icons": [
+    "focus:thaumcraft.SPELLBAT"
+  ],
+  "parents": [
+    "FOCUSMINE",
+    "f_BAT",
+    "!Firebat"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSSPELLBAT.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1",
+        "THEORY;ELDRITCH;1"
+      ],
+      "required_research": [
+        "!bestia"
+      ]
+    },
+    {
+      "text": "research.FOCUSSPELLBAT.stage.2",
+      "warp": 2
+    }
+  ]
+}

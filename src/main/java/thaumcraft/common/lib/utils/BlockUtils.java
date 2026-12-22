@@ -1,5 +1,6 @@
 package thaumcraft.common.lib.utils;
 
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -61,6 +62,18 @@ public final class BlockUtils {
         return part.clip(from, from.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()))).isPresent();
     }
 
+    /** Whether at least one side is open. */
+    public static boolean isBlockExposed(Level level, BlockPos pos) {
+        return Arrays.stream(Direction.values()).anyMatch(side -> !level.getBlockState(pos.relative(side)).isSolidRender());
+    }
+
+    /** Whether the block is still {@code source}. The connections of panes and fences were not part of the state in 1.12, so they may differ. */
+    public static boolean isUnchanged(Level level, BlockPos pos, BlockState source) {
+        BlockState now = level.getBlockState(pos);
+        return now == source || now.is(source.getBlock())
+                && Block.updateFromNeighbourShapes(now, level, pos) == Block.updateFromNeighbourShapes(source, level, pos);
+    }
+
     public static boolean isWoodLog(BlockState state) {
         return state.is(BlockTags.LOGS);
     }
@@ -103,20 +116,26 @@ public final class BlockUtils {
         }
         state.getBlock().destroy(level, pos, state);
         if (harvest) {
-            HolderLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            Holder<Enchantment> fortunate = enchantments.getOrThrow(Enchantments.FORTUNE);
-            if (silk || fortune > tool.getEnchantmentLevel(fortunate)) {
-                ItemEnchantments.Mutable better = new ItemEnchantments.Mutable(tool.getEnchantments());
-                better.upgrade(fortunate, fortune);
-                if (silk) {
-                    better.upgrade(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
-                }
-                tool = alwaysDrop || tool.isEmpty() ? new ItemStack(ModItems.ENCHANTED_PLACEHOLDER.get()) : tool;
-                tool.set(DataComponents.ENCHANTMENTS, better.toImmutable());
-            }
-            state.getBlock().playerDestroy(level, player, pos, state, tile, tool);
+            state.getBlock().playerDestroy(level, player, pos, state, tile, enchantedTool(level, tool, alwaysDrop, silk, fortune));
         }
         return true;
+    }
+
+    /** The tool with at least these enchantments, or something in its place that has them. */
+    public static ItemStack enchantedTool(ServerLevel level, ItemStack tool, boolean replace, boolean silk, int fortune) {
+        HolderLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        Holder<Enchantment> fortunate = enchantments.getOrThrow(Enchantments.FORTUNE);
+        if (!silk && fortune <= tool.getEnchantmentLevel(fortunate)) {
+            return tool;
+        }
+        ItemEnchantments.Mutable better = new ItemEnchantments.Mutable(tool.getEnchantments());
+        better.upgrade(fortunate, fortune);
+        if (silk) {
+            better.upgrade(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        }
+        ItemStack enchanted = replace || tool.isEmpty() ? new ItemStack(ModItems.ENCHANTED_PLACEHOLDER.get()) : tool;
+        enchanted.set(DataComponents.ENCHANTMENTS, better.toImmutable());
+        return enchanted;
     }
 
     /**

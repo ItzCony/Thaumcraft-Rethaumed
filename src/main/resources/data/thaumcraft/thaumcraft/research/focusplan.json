@@ -1,0 +1,30 @@
+{
+  "key": "FOCUSPLAN",
+  "name": "research.FOCUSPLAN.title",
+  "category": "AUROMANCY",
+  "location": [
+    3,
+    2
+  ],
+  "icons": [
+    "focus:thaumcraft.PLAN"
+  ],
+  "parents": [
+    "FOCUSEXCHANGE",
+    "FOCUSPROJECTILE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSPLAN.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!fabrico"
+      ]
+    },
+    {
+      "text": "research.FOCUSPLAN.stage.2"
+    }
+  ]
+}

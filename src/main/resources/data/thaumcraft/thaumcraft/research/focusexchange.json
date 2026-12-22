@@ -1,0 +1,29 @@
+{
+  "key": "FOCUSEXCHANGE",
+  "name": "research.FOCUSEXCHANGE.title",
+  "category": "AUROMANCY",
+  "location": [
+    2,
+    4
+  ],
+  "icons": [
+    "focus:thaumcraft.EXCHANGE"
+  ],
+  "parents": [
+    "FOCUSFLUX"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSEXCHANGE.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!permutatio"
+      ]
+    },
+    {
+      "text": "research.FOCUSEXCHANGE.stage.2"
+    }
+  ]
+}

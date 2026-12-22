@@ -362,6 +362,7 @@ public final class ModItems {
         spawnEgg("giant_brainy_zombie", ModEntities.GIANT_BRAINY_ZOMBIE);
         spawnEgg("wisp", ModEntities.WISP);
         spawnEgg("firebat", ModEntities.FIREBAT);
+        spawnEgg("spellbat", ModEntities.SPELL_BAT);
         spawnEgg("pech", ModEntities.PECH);
         spawnEgg("mind_spider", ModEntities.MIND_SPIDER);
         spawnEgg("thaum_slime", ModEntities.THAUM_SLIME);

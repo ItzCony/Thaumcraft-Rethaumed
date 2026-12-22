@@ -19,4 +19,7 @@ public interface ICaster {
     ItemStack getFocusStack(ItemStack stack);
 
     void setFocus(ItemStack stack, ItemStack focus);
+
+    /** The block that an {@link IFocusBlockPicker} works with, empty when there is none. */
+    ItemStack getPickedBlock(ItemStack stack);
 }

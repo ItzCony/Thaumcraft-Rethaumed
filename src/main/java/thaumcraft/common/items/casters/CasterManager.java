@@ -1,5 +1,8 @@
 package thaumcraft.common.items.casters;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,6 +10,8 @@ import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,12 +20,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import thaumcraft.api.baubles.BaublesApi;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.ICaster;
 import thaumcraft.api.items.IVisDiscountGear;
+import thaumcraft.init.ModDataComponents;
 import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModSounds;
 
-/** Port of 1.12.2 CasterManager. TODO(casters): the size of what the plan focus covers. */
+/** Port of 1.12.2 CasterManager. */
 public final class CasterManager {
     /** Asks for the focus to be put away instead of changed. */
     public static final String REMOVE = "REMOVE";
@@ -154,6 +162,46 @@ public final class CasterManager {
             total -= (Math.max(exhaust == null ? 0 : exhaust.getAmplifier(), infectious == null ? 0 : infectious.getAmplifier()) + 1) * 10;
         }
         return total / 100.0F;
+    }
+
+    // ------------------------------------------------------------------ the plan focus
+
+    /**
+     * How many blocks it reaches from the middle along each axis.
+     *
+     * @param dim which of them the key changes: 1 is x, 2 is z, 3 is y and 0 all of them
+     */
+    public record Area(int x, int y, int z, int dim) {
+        /** 1.12 could have been 6 with a potency that it never asked for. */
+        private static final int MAX = 3;
+        private static final Area DEFAULT = new Area(MAX, MAX, MAX, 0);
+        private static final Codec<Integer> SIZE = Codec.intRange(0, MAX);
+        public static final Codec<Area> CODEC = RecordCodecBuilder.create(i -> i.group(SIZE.fieldOf("x").forGetter(Area::x),
+                SIZE.fieldOf("y").forGetter(Area::y), SIZE.fieldOf("z").forGetter(Area::z), SIZE.fieldOf("dim").forGetter(Area::dim)).apply(i, Area::new));
+        public static final StreamCodec<ByteBuf, Area> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Area::x, ByteBufCodecs.VAR_INT, Area::y,
+                ByteBufCodecs.VAR_INT, Area::z, ByteBufCodecs.VAR_INT, Area::dim, Area::new);
+
+        private int next(int size, int dim) {
+            return this.dim != 0 && this.dim != dim ? size : size >= MAX ? 0 : size + 1;
+        }
+    }
+
+    public static Area getArea(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.AREA.get(), Area.DEFAULT);
+    }
+
+    /** @param mod 0 for another size, 1 for the next axis; with anything else nothing happens */
+    public static void toggleMisc(ItemStack stack, int mod) {
+        FocusPackage pack = stack.getItem() instanceof ICaster caster ? ItemFocus.getPackage(caster.getFocusStack(stack)) : null;
+        if (pack == null || !FocusEngine.doesPackageContainElement(pack, "thaumcraft.PLAN")) {
+            return;
+        }
+        Area area = getArea(stack);
+        if (mod == 0) {
+            stack.set(ModDataComponents.AREA.get(), new Area(area.next(area.x, 1), area.next(area.y, 3), area.next(area.z, 2), area.dim));
+        } else if (mod == 1) {
+            stack.set(ModDataComponents.AREA.get(), new Area(area.x, area.y, area.z, (area.dim + 1) % 4));
+        }
     }
 
     private CasterManager() {}

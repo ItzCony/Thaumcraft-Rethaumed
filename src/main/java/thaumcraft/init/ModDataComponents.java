@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 
 
@@ -82,6 +83,14 @@ public final class ModDataComponents {
     /** 1.12 NBT "focus" of a gauntlet. */
     public static final Supplier<DataComponentType<ItemStackTemplate>> FOCUS = DATA_COMPONENTS.registerComponentType("focus",
             b -> b.persistent(ItemStackTemplate.CODEC).networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
+    /** 1.12 NBT "picked" of a gauntlet: the block that its exchange focus lays. */
+    public static final Supplier<DataComponentType<ItemStackTemplate>> PICKED = DATA_COMPONENTS.registerComponentType("picked",
+            b -> b.persistent(ItemStackTemplate.CODEC).networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
+    /** 1.12 NBT "areax", "areay", "areaz" and "aread" of a gauntlet: the reach of its plan focus. */
+    public static final Supplier<DataComponentType<CasterManager.Area>> AREA = DATA_COMPONENTS.registerComponentType("area",
+            b -> b.persistent(CasterManager.Area.CODEC).networkSynchronized(CasterManager.Area.STREAM_CODEC));
 
     /** What is in a focus pouch. */
     public static final Supplier<DataComponentType<ItemContainerContents>> FOCI = DATA_COMPONENTS.registerComponentType("foci",

@@ -42,10 +42,15 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumCloud;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.potions.Incurable;
@@ -380,11 +385,29 @@ public class EntityFluxRift extends Entity {
                 return !targets.isEmpty();
             }
             case FLUX_CLOUD -> {
-                return false; // TODO(casters): a cloud of flux at the nearest player within 16 blocks; sic: costs nothing in 1.12
+                Player target = level.getNearestPlayer(this, 16.0);
+                if (target != null) {
+                    this.castFluxCloud(target);
+                }
+                return false; // sic: it costs nothing
             }
             case COLLAPSE -> this.setCollapse(true);
         }
         return false;
+    }
+
+    /** A cloud of flux at the player, who counts as its caster. */
+    public void castFluxCloud(LivingEntity target) {
+        FocusMediumRoot root = new FocusMediumRoot();
+        root.setupFromCasterToTarget(target, target, 0.5);
+        FocusMediumCloud cloud = new FocusMediumCloud();
+        cloud.getSetting("radius").setValue(Mth.nextInt(this.random, 1, 3));
+        cloud.getSetting("duration").setValue(Mth.nextInt(this.random, Math.min(this.getRiftSize() / 2, 30), Math.min(this.getRiftSize(), 120)));
+        FocusPackage pack = new FocusPackage(target);
+        pack.addNode(root);
+        pack.addNode(cloud);
+        pack.addNode(new FocusEffectFlux());
+        FocusEngine.castFocusPackage(target, pack, true);
     }
 
     private void completeCollapse(ServerLevel level) {

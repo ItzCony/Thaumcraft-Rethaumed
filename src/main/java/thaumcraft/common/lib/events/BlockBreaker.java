@@ -63,7 +63,7 @@ public final class BlockBreaker {
         Queue<BreakData> queue = queue(level);
         for (int i = queue.size(); i > 0; i--) {
             BreakData data = queue.remove();
-            if (level.getBlockState(data.pos()) != data.source()) {
+            if (!BlockUtils.isUnchanged(level, data.pos(), data.source())) {
                 if (data.fx()) {
                     progress(level, data, -1);
                 }

@@ -1,0 +1,36 @@
+{
+  "key": "FOCUSMINE",
+  "name": "research.FOCUSMINE.title",
+  "category": "AUROMANCY",
+  "location": [
+    5,
+    2
+  ],
+  "icons": [
+    "focus:thaumcraft.MINE"
+  ],
+  "parents": [
+    "FOCUSPROJECTILE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSMINE.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:tripwire_hook",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1",
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!vinculum"
+      ]
+    },
+    {
+      "text": "research.FOCUSMINE.stage.2"
+    }
+  ]
+}

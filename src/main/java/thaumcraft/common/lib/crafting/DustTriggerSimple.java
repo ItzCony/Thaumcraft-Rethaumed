@@ -23,6 +23,7 @@ import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.lib.events.ServerTasks;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
+import thaumcraft.common.lib.utils.BlockUtils;
 
 /**
  * Port of 1.12.2 DustTriggerSimple / DustTriggerOre: Salis Mundus turns a block from {@code targets} into
@@ -79,10 +80,7 @@ public class DustTriggerSimple implements IDustTrigger {
         ServerTasks.schedule(level, SWAP_DELAY, () -> {
             last.run();
             BlockState now = level.getBlockState(pos);
-            // the connections of iron bars were not part of the state in 1.12
-            boolean changed = now != source && Block.updateFromNeighbourShapes(now, level, pos)
-                    != Block.updateFromNeighbourShapes(source, level, pos);
-            if (changed || now.getDestroySpeed(level, pos) < 0.0F || !level.mayInteract(player, pos)
+            if (!BlockUtils.isUnchanged(level, pos, source) || now.getDestroySpeed(level, pos) < 0.0F || !level.mayInteract(player, pos)
                     || EventHooks.onBlockPlace(player, BlockSnapshot.create(level.dimension(), level, pos), Direction.UP)) {
                 return;
             }

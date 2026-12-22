@@ -1,0 +1,40 @@
+{
+  "key": "FOCUSCLOUD",
+  "name": "research.FOCUSCLOUD.title",
+  "category": "AUROMANCY",
+  "location": [
+    7,
+    2
+  ],
+  "icons": [
+    "focus:thaumcraft.CLOUD"
+  ],
+  "parents": [
+    "FOCUSMINE",
+    "!DRAGONBREATH"
+  ],
+  "meta": [
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSCLOUD.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:dragon_breath",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;ALCHEMY;1",
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!alkimia"
+      ]
+    },
+    {
+      "text": "research.FOCUSCLOUD.stage.2"
+    }
+  ]
+}

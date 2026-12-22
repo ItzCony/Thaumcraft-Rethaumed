@@ -55,7 +55,7 @@ public final class TaintHelper {
         SEEDS.remove(level.dimension());
     }
 
-    private static List<BlockPos> seeds(Level level) {
+    public static List<BlockPos> seeds(Level level) {
         return SEEDS.getOrDefault(level.dimension(), new CopyOnWriteArrayList<>());
     }
 

@@ -1,0 +1,35 @@
+{
+  "key": "FOCUSRIFT",
+  "name": "research.FOCUSRIFT.title",
+  "category": "AUROMANCY",
+  "location": [
+    4,
+    5
+  ],
+  "icons": [
+    "focus:thaumcraft.RIFT"
+  ],
+  "parents": [
+    "FOCUSBREAK",
+    "FOCUSEXCHANGE"
+  ],
+  "meta": [
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSRIFT.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1",
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!vacuos"
+      ],
+      "warp": 2
+    },
+    {
+      "text": "research.FOCUSRIFT.stage.2"
+    }
+  ]
+}

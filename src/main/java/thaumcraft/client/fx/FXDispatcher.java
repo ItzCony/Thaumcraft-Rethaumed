@@ -161,6 +161,28 @@ public class FXDispatcher {
     }
 
     /** A spark of vis flies from one block into another. */
+    public void sparkle(float x, float y, float z, float r, float g, float b) {
+        if (this.rand.nextInt(6) < 4) {
+            this.drawGenericParticles(x, y, z, 0.0, 0.0, 0.0, r, g, b, 0.9F, true, 320, 16, 1, 6 + this.rand.nextInt(4), 0,
+                    0.6F + this.rand.nextFloat() * 0.2F, 0.0F, 0);
+        }
+    }
+
+    public void drawFocusCloudParticle(double x, double y, double z, double mx, double my, double mz, int color) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, mx, my, mz);
+        fb.setMaxAge(20 + this.rand.nextInt(10));
+        fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+        fb.setAlpha(0.0F, 0.66F, 0.0F);
+        fb.setGridSize(16);
+        fb.setParticles(56 + this.rand.nextInt(4), 1, 1);
+        fb.setScale(5.0F + this.rand.nextFloat(), 10.0F + this.rand.nextFloat());
+        fb.setLayer(0);
+        fb.setSlowDown(0.99);
+        fb.setWind(0.001);
+        fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -0.25F : 0.25F);
+        ParticleEngine.addEffect(fb);
+    }
+
     public void visSparkle(int x, int y, int z, int x2, int y2, int z2, int color) {
         FXVisSparkle fb = new FXVisSparkle(this.level(), x + this.rand.nextFloat(), y + this.rand.nextFloat(), z + this.rand.nextFloat(),
                 x2 + 0.4 + this.rand.nextFloat() * 0.2F, y2 + 0.4 + this.rand.nextFloat() * 0.2F, z2 + 0.4 + this.rand.nextFloat() * 0.2F);

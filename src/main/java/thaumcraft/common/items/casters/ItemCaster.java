@@ -1,10 +1,12 @@
 package thaumcraft.common.items.casters;
 
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -22,22 +24,25 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.casters.CasterTriggerRegistry;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.ICaster;
+import thaumcraft.api.casters.IFocusBlockPicker;
 import thaumcraft.api.casters.IInteractWithCaster;
+import thaumcraft.api.items.IArchitect;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.world.aura.AuraChunk;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModDataComponents;
 
 /**
- * Port of 1.12.2 ItemCaster (the gauntlets). TODO(casters): what the plan and exchange foci need of it.
+ * Port of 1.12.2 ItemCaster (the gauntlets).
  */
-public class ItemCaster extends Item implements ICaster {
+public class ItemCaster extends Item implements ICaster, IArchitect {
     public ItemCaster(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -75,6 +80,45 @@ public class ItemCaster extends Item implements ICaster {
         stack.set(ModDataComponents.FOCUS.get(), focus.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(focus));
     }
 
+    // ------------------------------------------------------------------ what some foci need
+
+    /** The first element of the focus of that kind. */
+    private <T> @Nullable T element(ItemStack stack, Class<T> kind) {
+        FocusPackage pack = ItemFocus.getPackage(this.getFocusStack(stack));
+        return pack == null ? null : pack.nodes.stream().filter(kind::isInstance).map(kind::cast).findFirst().orElse(null);
+    }
+
+    @Override
+    public ItemStack getPickedBlock(ItemStack stack) {
+        ItemStackTemplate picked = stack.get(ModDataComponents.PICKED.get());
+        return picked == null || this.element(stack, IFocusBlockPicker.class) == null ? ItemStack.EMPTY : picked.create();
+    }
+
+    @Override
+    public @Nullable HitResult getArchitectMOP(ItemStack stack, Level level, Player player) {
+        IArchitect architect = this.element(stack, IArchitect.class);
+        return architect == null ? null : architect.getArchitectMOP(stack, level, player);
+    }
+
+    @Override
+    public boolean useBlockHighlight(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public List<BlockPos> getArchitectBlocks(ItemStack stack, Level level, BlockPos pos, Direction side, Player player) {
+        IArchitect architect = this.element(stack, IArchitect.class);
+        return architect == null ? List.of() : architect.getArchitectBlocks(stack, level, pos, side, player);
+    }
+
+    @Override
+    public boolean showAxis(ItemStack stack, Level level, Player player, Direction side, Direction.Axis axis) {
+        IArchitect architect = this.element(stack, IArchitect.class);
+        return architect != null && architect.showAxis(stack, level, player, side, axis);
+    }
+
+    // ------------------------------------------------------------------ use
+
     @Override
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
@@ -111,6 +155,9 @@ public class ItemCaster extends Item implements ICaster {
         }
         CasterManager.setCooldown(player, ItemFocus.getActivationTime(focus));
         FocusPackage pack = ItemFocus.getPackage(focus);
+        if (player.isShiftKeyDown() && this.element(stack, IFocusBlockPicker.class) != null) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -143,6 +190,11 @@ public class ItemCaster extends Item implements ICaster {
         if (CasterTriggerRegistry.hasTrigger(state)) {
             return CasterTriggerRegistry.performTrigger(context.getLevel(), stack, player, pos, context.getClickedFace(), state)
                     ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        }
+        if (player.isShiftKeyDown() && this.element(stack, IFocusBlockPicker.class) != null && context.getLevel().getBlockEntity(pos) == null) {
+            ItemStack picked = new ItemStack(state.getBlock());
+            stack.set(ModDataComponents.PICKED.get(), picked.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(picked));
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }

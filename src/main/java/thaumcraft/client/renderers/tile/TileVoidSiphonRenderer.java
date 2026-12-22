@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.client.lib.EnderShader;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
@@ -47,13 +46,7 @@ public class TileVoidSiphonRenderer implements BlockEntityRenderer<TileVoidSipho
     /** A rectangle on each side of a cube around a point at height {@code y}. */
     private static void windows(PoseStack.Pose pose, VertexConsumer buffer, float y, float distance, float halfWidth, float halfHeight) {
         for (Direction face : Direction.values()) {
-            Vector3f wide = (face.getAxis() == Direction.Axis.X ? new Vector3f(0.0F, 0.0F, 1.0F) : new Vector3f(1.0F, 0.0F, 0.0F)).mul(halfWidth);
-            Vector3f high = (face.getAxis() == Direction.Axis.Y ? new Vector3f(0.0F, 0.0F, 1.0F) : new Vector3f(0.0F, 1.0F, 0.0F)).mul(halfHeight);
-            Vector3f centre = face.step().mul(distance).add(0.5F, y, 0.5F);
-            for (int[] corner : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {
-                Vector3f at = new Vector3f(centre).add(new Vector3f(wide).mul(corner[0])).add(new Vector3f(high).mul(corner[1]));
-                EnderShader.vertex(buffer, pose.pose().transformPosition(at));
-            }
+            EnderShader.window(pose, buffer, face, y, distance, halfWidth, halfHeight);
         }
     }
 }

@@ -48,6 +48,7 @@ import thaumcraft.common.tiles.essentia.TileTubeOneway;
 import thaumcraft.common.tiles.essentia.TileTubeRestrict;
 import thaumcraft.common.tiles.essentia.TileTubeValve;
 import thaumcraft.common.tiles.misc.TileBarrierStone;
+import thaumcraft.common.tiles.misc.TileHole;
 import thaumcraft.common.tiles.misc.TileNitor;
 
 /** Port of the 1.12.2 tile entity registrations (GameRegistry.registerTileEntity). */
@@ -64,6 +65,8 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<TileArcaneWorkbench>> ARCANE_WORKBENCH = BLOCK_ENTITY_TYPES.register(
             "arcane_workbench", () -> new BlockEntityType<>(TileArcaneWorkbench::new, ModBlocks.ARCANE_WORKBENCH.get()));
 
+    public static final Supplier<BlockEntityType<TileHole>> HOLE = BLOCK_ENTITY_TYPES.register("hole",
+            () -> new BlockEntityType<>(TileHole::new, ModBlocks.HOLE.get()));
     public static final Supplier<BlockEntityType<TileNitor>> NITOR = BLOCK_ENTITY_TYPES.register("nitor",
             () -> new BlockEntityType<>(TileNitor::new, ModBlocks.NITOR.values().stream().map(b -> (Block) b.get()).toArray(Block[]::new)));
     public static final Supplier<BlockEntityType<TileSmelter>> SMELTER = BLOCK_ENTITY_TYPES.register("smelter",

@@ -21,6 +21,7 @@ import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.entities.monster.EntityPech;
+import thaumcraft.common.entities.monster.EntitySpellBat;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
@@ -32,6 +33,8 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityFocusCloud;
+import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 
 /** Port of 1.12.2 ConfigEntities. */
@@ -40,6 +43,10 @@ public final class ModEntities {
 
     public static final Supplier<EntityType<EntityFocusProjectile>> FOCUS_PROJECTILE = ENTITY_TYPES.registerEntityType("focus_projectile",
             EntityFocusProjectile::new, MobCategory.MISC, b -> b.sized(0.15F, 0.15F).noLootTable().clientTrackingRange(4).updateInterval(20));
+    public static final Supplier<EntityType<EntityFocusCloud>> FOCUS_CLOUD = ENTITY_TYPES.registerEntityType("focus_cloud",
+            EntityFocusCloud::new, MobCategory.MISC, b -> b.sized(1.0F, 0.5F).noLootTable().clientTrackingRange(4).updateInterval(20));
+    public static final Supplier<EntityType<EntityFocusMine>> FOCUS_MINE = ENTITY_TYPES.registerEntityType("focus_mine",
+            EntityFocusMine::new, MobCategory.MISC, b -> b.sized(0.15F, 0.15F).noLootTable().clientTrackingRange(4).updateInterval(20));
     public static final Supplier<EntityType<EntityAlumentum>> ALUMENTUM = ENTITY_TYPES.registerEntityType("alumentum",
             EntityAlumentum::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
 
@@ -67,6 +74,8 @@ public final class ModEntities {
             EntityWisp::new, MobCategory.MONSTER, b -> b.sized(0.9F, 0.9F).noLootTable().clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityFireBat>> FIREBAT = ENTITY_TYPES.registerEntityType("firebat",
             EntityFireBat::new, MobCategory.MONSTER, b -> b.sized(0.5F, 0.9F).fireImmune().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntitySpellBat>> SPELL_BAT = ENTITY_TYPES.registerEntityType("spellbat",
+            EntitySpellBat::new, MobCategory.MONSTER, b -> b.sized(0.5F, 0.9F).noLootTable().clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityPech>> PECH = ENTITY_TYPES.registerEntityType("pech",
             EntityPech::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).eyeHeight(1.188F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityMindSpider>> MIND_SPIDER = ENTITY_TYPES.registerEntityType("mind_spider",
@@ -91,6 +100,7 @@ public final class ModEntities {
         event.put(GIANT_BRAINY_ZOMBIE.get(), EntityGiantBrainyZombie.createAttributes().build());
         event.put(WISP.get(), EntityWisp.createAttributes().build());
         event.put(FIREBAT.get(), EntityFireBat.createAttributes().build());
+        event.put(SPELL_BAT.get(), EntitySpellBat.createAttributes().build());
         event.put(PECH.get(), EntityPech.createAttributes().build());
         event.put(MIND_SPIDER.get(), EntityMindSpider.createAttributes().build());
         event.put(THAUM_SLIME.get(), Monster.createMonsterAttributes().build());

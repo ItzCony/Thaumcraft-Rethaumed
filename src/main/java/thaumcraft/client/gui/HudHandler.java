@@ -8,6 +8,7 @@ import java.util.Random;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -279,9 +280,30 @@ public final class HudHandler {
             }
         }
         g.pose().popMatrix();
-        if (!focus.isEmpty()) {
+        ItemStack picked = caster.getPickedBlock(stack);
+        if (!picked.isEmpty()) {
+            renderPicked(g, player, picked);
+        } else if (!focus.isEmpty()) {
             g.fakeItem(focus, 8, 8);
         }
+        g.pose().popMatrix();
+    }
+
+    /** 1.12 renderWandTradeHud: the block that the exchange focus lays, and how many of it there are. */
+    private static void renderPicked(GuiGraphicsExtractor g, LocalPlayer player, ItemStack picked) {
+        g.fakeItem(picked, 8, 8);
+        int amount = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(picked.getItem())).mapToInt(ItemStack::getCount).sum();
+        String text = Integer.toString(amount);
+        Font font = Minecraft.getInstance().font;
+        g.nextStratum();
+        g.pose().pushMatrix();
+        g.pose().translate(16.0F, 16.0F - font.lineHeight);
+        g.pose().scale(0.5F);
+        int left = 16 - font.width(text);
+        for (int[] edge : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+            g.text(font, text, left + edge[0], 24 + edge[1], 0xFF000000, false);
+        }
+        g.text(font, text, left, 24, GuiUtil.WHITE, false);
         g.pose().popMatrix();
     }
 

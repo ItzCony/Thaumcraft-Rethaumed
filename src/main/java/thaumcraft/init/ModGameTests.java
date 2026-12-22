@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -142,6 +143,7 @@ import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusMediumRoot;
 import thaumcraft.api.casters.FocusModSplit;
 import thaumcraft.api.casters.FocusNode;
@@ -191,6 +193,7 @@ import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.entities.monster.EntityPech;
+import thaumcraft.common.entities.monster.EntitySpellBat;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
@@ -201,6 +204,8 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityFocusCloud;
+import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -213,11 +218,17 @@ import thaumcraft.common.items.casters.foci.FocusEffectAir;
 import thaumcraft.common.items.casters.foci.FocusEffectBreak;
 import thaumcraft.common.items.casters.foci.FocusEffectCurse;
 import thaumcraft.common.items.casters.foci.FocusEffectEarth;
+import thaumcraft.common.items.casters.foci.FocusEffectExchange;
 import thaumcraft.common.items.casters.foci.FocusEffectFire;
 import thaumcraft.common.items.casters.foci.FocusEffectFlux;
 import thaumcraft.common.items.casters.foci.FocusEffectFrost;
 import thaumcraft.common.items.casters.foci.FocusEffectHeal;
+import thaumcraft.common.items.casters.foci.FocusEffectRift;
 import thaumcraft.common.items.casters.foci.FocusMediumBolt;
+import thaumcraft.common.items.casters.foci.FocusMediumCloud;
+import thaumcraft.common.items.casters.foci.FocusMediumMine;
+import thaumcraft.common.items.casters.foci.FocusMediumPlan;
+import thaumcraft.common.items.casters.foci.FocusMediumSpellBat;
 import thaumcraft.common.items.casters.foci.FocusMediumTouch;
 import thaumcraft.common.items.casters.foci.FocusModScatter;
 import thaumcraft.common.items.casters.foci.FocusModSplitTarget;
@@ -410,6 +421,12 @@ public final class ModGameTests {
         test("focus_pouch", ModGameTests::focusPouch);
         test("focus_tree_builds_plans", ModGameTests::focusTree);
         test("focal_manipulator_makes_a_focus", ModGameTests::focalManipulator);
+        test("focus_plan_covers_an_area", ModGameTests::focusPlan);
+        test("focus_rift_opens_a_tunnel", ModGameTests::focusRift);
+        test("focus_exchange_swaps_blocks", ModGameTests::focusExchange);
+        test("focus_cloud_lingers", ModGameTests::focusCloud);
+        test("focus_mine_waits", ModGameTests::focusMine);
+        test("spell_bat_bites", ModGameTests::spellBat);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -465,6 +482,7 @@ public final class ModGameTests {
                         List<Entity> left = new ArrayList<>();
                         level.getAllEntities().forEach(left::add);
                         left.stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
+                    TaintHelper.seeds(level).clear();
                         test.accept(helper);
                     });
         });
@@ -3373,11 +3391,13 @@ public final class ModGameTests {
                 ItemStack egg = new ItemStack(entry.get());
                 EntityType<?> type = SpawnEggItem.getType(egg);
                 helper.assertValueEqual(egg.getHoverName().getString(), "Spawn " + type.getDescription().getString(), "name of an egg");
-                helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get() || type == ModEntities.WISP.get(), // a wisp picks its own in its first tick
+                helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get()
+                        || type == ModEntities.WISP.get() // a wisp picks its own in its first tick
+                        || type == ModEntities.SPELL_BAT.get(), // 1.12 forgot this one
                         "aspects of " + type);
             }
         }
-        helper.assertValueEqual(eggs, 12, "eggs");
+        helper.assertValueEqual(eggs, 13, "eggs");
         clearTaint(helper);
         helper.succeed();
     }
@@ -4107,6 +4127,14 @@ public final class ModGameTests {
         return gauntlet.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
     }
 
+    /** For what looks for its caster in the world, where the players of the tests are not. */
+    private static EntityPech castByPech(GameTestHelper helper, BlockPos from, FocusNode... nodes) {
+        EntityPech pech = target(helper.getLevel(), ModEntities.PECH.get(), from);
+        pech.setInvulnerable(true);
+        FocusEngine.castFocusPackage(pech, focusPack(nodes));
+        return pech;
+    }
+
     private static <T extends Mob> T target(ServerLevel level, EntityType<T> type, BlockPos pos) {
         T mob = spawn(level, type, pos);
         mob.setNoAi(true);
@@ -4454,6 +4482,222 @@ public final class ModGameTests {
         menu.quickMoveStack(player, 0);
         helper.assertTrue(tile.vis == 0.0F && tile.tree.isEmpty(), "nothing goes on without a focus");
         helper.succeed();
+    }
+
+    private static void focusPlan(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = fluidFloor(helper).below();
+        clearItems(helper);
+        setVis(helper, 100.0F);
+        ItemCaster caster = ModItems.CASTER_BASIC.get();
+        ItemStack gauntlet = new ItemStack(caster);
+        caster.setFocus(gauntlet, focus(new FocusMediumPlan(), node(new FocusEffectBreak(), "power", 5)));
+        ServerPlayer player = digger(helper, floor.above(), gauntlet);
+        IntSupplier size = () -> caster.getArchitectBlocks(gauntlet, level, floor, Direction.UP, player).size();
+        CasterManager.toggleMisc(gauntlet, 0);
+        helper.assertValueEqual(size.getAsInt(), 1, "after the largest comes the smallest");
+        CasterManager.toggleMisc(gauntlet, 0);
+        helper.assertValueEqual(size.getAsInt(), 18, "3x3x3 without the air below");
+        helper.assertTrue(caster.showAxis(gauntlet, level, player, Direction.UP, Direction.Axis.Y), "all axes at first");
+        CasterManager.toggleMisc(gauntlet, 1);
+        CasterManager.toggleMisc(gauntlet, 0);
+        helper.assertValueEqual(size.getAsInt(), 30, "wider along x");
+        helper.assertTrue(caster.showAxis(gauntlet, level, player, Direction.UP, Direction.Axis.X)
+                && !caster.showAxis(gauntlet, level, player, Direction.UP, Direction.Axis.Z), "only the arrows of x");
+
+        FocusMediumPlan surface = (FocusMediumPlan) node(new FocusMediumPlan(), "method", 1);
+        helper.assertValueEqual(surface.getArchitectBlocks(gauntlet, level, floor, Direction.UP, player).size(), 15, "surface");
+        level.setBlockAndUpdate(floor.east(2).above(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(floor.west(2), Blocks.DIRT.defaultBlockState());
+        helper.assertValueEqual(surface.getArchitectBlocks(gauntlet, level, floor, Direction.UP, player).size(), 13, "neither covered nor other blocks");
+
+        // a pane is the same one after its neighbour is gone
+        BlockPos pane = floor.above(2).north(4);
+        level.setBlockAndUpdate(pane, Blocks.GLASS_PANE.defaultBlockState());
+        level.setBlockAndUpdate(pane.east(), Blocks.GLASS_PANE.defaultBlockState());
+        BlockState connected = Block.updateFromNeighbourShapes(level.getBlockState(pane), level, pane);
+        level.setBlockAndUpdate(pane.east(), Blocks.AIR.defaultBlockState());
+        helper.assertTrue(connected != level.getBlockState(pane) && BlockUtils.isUnchanged(level, pane, connected), "the same pane");
+        level.setBlockAndUpdate(pane, Blocks.AIR.defaultBlockState());
+        helper.assertFalse(BlockUtils.isUnchanged(level, pane, connected), "no pane");
+
+        player.setXRot(90.0F);
+        gauntlet.use(level, player, InteractionHand.MAIN_HAND);
+        helper.runAfterDelay(70, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-2, -1, -1), floor.offset(2, 0, 1))) {
+                helper.assertTrue(level.getBlockState(pos).isAir(), "broken at " + pos.subtract(floor));
+            }
+            helper.assertFalse(level.getBlockState(floor.south(2)).isAir(), "no further along z");
+            clearItems(helper);
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void focusRift(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        setVis(helper, 100.0F);
+        BlockPos wall = centre.east(2);
+        for (BlockPos pos : BlockPos.betweenClosed(wall.north(2), wall.offset(3, 2, 2))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        BlockPos chest = wall.offset(1, 0, 0);
+        BlockPos fence = wall.offset(2, 1, 0);
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(wall.offset(0, 2, 1), Blocks.PISTON.defaultBlockState());
+        level.setBlockAndUpdate(fence, Blocks.OAK_FENCE.defaultBlockState());
+        level.setBlockAndUpdate(fence.south(), Blocks.OAK_FENCE.defaultBlockState());
+        cast(helper, centre, 0.0F, new FocusMediumTouch(), node(new FocusEffectRift(), "depth", 8, "duration", 2));
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(level.getBlockState(chest).is(Blocks.CHEST) && level.getBlockState(wall.offset(0, 2, 1)).is(Blocks.PISTON), "not these");
+            helper.assertTrue(level.getBlockState(wall.north(2).above()).is(Blocks.STONE), "3 wide");
+            for (int x = 0; x < 4; x++) {
+                helper.assertTrue(level.getBlockState(wall.offset(x, 1, 0)).is(ModBlocks.HOLE) && level.getBlockState(wall.offset(x, 0, -1)).is(ModBlocks.HOLE),
+                        "open at " + x);
+            }
+            helper.assertTrue(level.getBlockState(fence).getCollisionShape(level, fence).isEmpty(), "open to walk through");
+        });
+        helper.runAfterDelay(60, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(centre.north(4), centre.offset(7, 1, 4))) {
+                helper.assertFalse(level.getBlockState(pos).is(ModBlocks.HOLE), "closed again");
+            }
+            helper.assertTrue(level.getBlockState(wall.above()).is(Blocks.STONE), "stone is back");
+            helper.assertTrue(level.getBlockState(fence).getValue(BlockStateProperties.SOUTH)
+                    && level.getBlockState(fence.south()).getValue(BlockStateProperties.NORTH), "connected fences");
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void focusExchange(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos stone = centre.east(2).above();
+        // the same all around, so that no vis flows in
+        for (int x = -16; x <= 16; x += 16) {
+            for (int z = -16; z <= 16; z += 16) {
+                AuraHelper.drainVis(level, stone.offset(x, 0, z), Float.MAX_VALUE, false);
+                AuraHelper.addVis(level, stone.offset(x, 0, z), 100.0F);
+            }
+        }
+        BlockPos planks = centre.west(2);
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(planks, Blocks.OAK_PLANKS.defaultBlockState());
+        ItemCaster caster = ModItems.CASTER_BASIC.get();
+        ItemStack gauntlet = new ItemStack(caster);
+        FocusEffectExchange exchange = (FocusEffectExchange) node(new FocusEffectExchange(), "silk", 1);
+        helper.assertValueEqual(exchange.getComplexity(), 3, "complexity as in 1.12");
+        caster.setFocus(gauntlet, focus(new FocusMediumTouch(), exchange));
+        ServerPlayer player = digger(helper, centre, gauntlet);
+        player.setShiftKeyDown(true);
+        caster.onItemUseFirst(gauntlet, new UseOnContext(level, player, InteractionHand.MAIN_HAND, gauntlet,
+                new BlockHitResult(planks.getCenter(), Direction.UP, planks, false)));
+        helper.assertTrue(caster.getPickedBlock(gauntlet).is(Items.OAK_PLANKS), "picked planks");
+        helper.assertValueEqual(gauntlet.use(level, player, InteractionHand.MAIN_HAND), InteractionResult.PASS, "sneaking does not cast");
+
+        // another one, since that has to cool down now
+        ServerPlayer caster2 = digger(helper, centre, gauntlet);
+        caster2.setYRot(-90.0F);
+        caster2.getInventory().setItem(5, new ItemStack(Items.OAK_PLANKS, 2));
+        gauntlet.use(level, caster2, InteractionHand.MAIN_HAND);
+        float before = AuraHelper.getVis(level, stone);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(level.getBlockState(stone).is(Blocks.OAK_PLANKS), "planks in place of the stone");
+            helper.assertValueEqual(caster2.getInventory().countItem(Items.OAK_PLANKS), 1, "one plank less");
+            helper.assertValueEqual(caster2.getInventory().countItem(Items.STONE), 1, "stone by silk touch");
+            // 0.5, of which the aura may have regained up to 0.25
+            helper.assertTrue(before - AuraHelper.getVis(level, stone) > 0.2F, "vis for the block");
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void focusCloud(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        setVis(helper, 100.0F);
+        Cow cow = target(level, EntityType.COW, centre.east());
+        EntityPech pech = castByPech(helper, centre, node(new FocusMediumCloud(), "radius", 2, "duration", 5), node(new FocusEffectEarth(), "power", 1));
+        AABB around = new AABB(centre).inflate(6.0);
+        EntityFocusCloud cloud = level.getEntitiesOfClass(EntityFocusCloud.class, around).getFirst();
+        assertClose(helper, cloud.getBbWidth(), 4.0, "as wide as it reaches");
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        cloud.saveWithoutId(saved);
+        EntityFocusCloud loaded = new EntityFocusCloud(ModEntities.FOCUS_CLOUD.get(), level);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        helper.assertTrue(loaded.getRadius() == 2.0F && loaded.getDuration() == 5, "the same after loading");
+        float[] first = new float[1];
+        helper.runAfterDelay(8, () -> {
+            first[0] = cow.getHealth();
+            helper.assertTrue(first[0] < cow.getMaxHealth(), "hurt in the cloud");
+        });
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(cow.getHealth() < first[0], "again within two seconds, as in 1.12");
+            cow.discard();
+        });
+        helper.runAfterDelay(110, () -> {
+            helper.assertTrue(cloud.isRemoved(), "gone after five seconds");
+            EntityFluxRift rift = rift(helper, TABLE.above(8), 50);
+            rift.castFluxCloud(pech);
+            List<EntityFocusCloud> clouds = level.getEntitiesOfClass(EntityFocusCloud.class, new AABB(centre).inflate(20.0));
+            helper.assertTrue(clouds.size() == 1 && clouds.getFirst().getDuration() >= 25 && clouds.getFirst().getDuration() <= 30, "a cloud of the rift");
+            clouds.getFirst().discard();
+            rift.discard();
+            pech.discard();
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void focusMine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        setVis(helper, 100.0F);
+        Cow cow = target(level, EntityType.COW, centre);
+        EntityPech pech = castByPech(helper, centre, node(new FocusMediumMine(), "target", 1), node(new FocusEffectEarth(), "power", 3));
+        pech.setPos(Vec3.atBottomCenterOf(centre.west(4))); // a friend of its own mine
+        EntityPech other = castByPech(helper, centre.east(4), new FocusMediumMine(), node(new FocusEffectEarth(), "power", 3));
+        List<EntityFocusMine> mines = level.getEntitiesOfClass(EntityFocusMine.class, new AABB(centre).inflate(6.0));
+        helper.assertValueEqual(mines.size(), 2, "mines");
+        helper.assertFalse(mines.get(1).isArmed(), "not armed in the air");
+        helper.runAfterDelay(90, () -> {
+            helper.assertTrue(cow.getHealth() == cow.getMaxHealth() && mines.stream().allMatch(mine -> mine.isAlive() && mine.isArmed()),
+                    "a cow is no friend, and the other mine is too far away");
+            helper.assertTrue(mines.stream().allMatch(mine -> mine.getY() > centre.getY() - 0.2 && mine.getY() < centre.getY() + 0.5), "they hover above the ground");
+            cow.setPos(Vec3.atBottomCenterOf(centre.east(4)));
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "the mine went off");
+            helper.assertValueEqual(mines.stream().filter(Entity::isRemoved).count(), 1L, "once");
+            mines.forEach(Entity::discard);
+            pech.discard();
+            other.discard();
+            cow.discard();
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void spellBat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        setVis(helper, 100.0F);
+        Cow cow = target(level, EntityType.COW, centre.east(4));
+        EntityPech pech = castByPech(helper, centre, new FocusMediumSpellBat(), node(new FocusEffectEarth(), "power", 1));
+        EntitySpellBat bat = level.getEntitiesOfClass(EntitySpellBat.class, new AABB(centre).inflate(6.0)).getFirst();
+        helper.assertFalse(bat.isFriendly(), "after enemies");
+        helper.startSequence().thenWaitUntil(() -> {
+            helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "bitten");
+            helper.assertTrue(bat.getHealth() <= bat.getMaxHealth() - 1.0F, "a bite costs it some life");
+        }).thenExecute(() -> {
+            bat.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, bat.getBoundingBox().inflate(3.0)).isEmpty(), "no drops");
+            bat.discard();
+            pech.discard();
+            cow.discard();
+            fluidFloor(helper);
+        }).thenSucceed();
     }
 
     private static void gearNumbers(GameTestHelper helper) {
