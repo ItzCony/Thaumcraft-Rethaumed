@@ -420,6 +420,12 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    public void drawVentParticles(double x, double y, double z, double x2, double y2, double z2, int color) {
+        FXVent fb = new FXVent(this.level(), x, y, z, x2, y2, z2, color, 1.0F);
+        fb.setAlpha(0.4F);
+        ParticleEngine.addEffect(fb);
+    }
+
     public void spark(double d, double e, double f, float size, float r, float g, float b, float a) {
         FXGeneric fb = new FXGeneric(this.level(), d, e, f, 0.0, 0.0, 0.0);
         fb.setMaxAge(5 + this.rand.nextInt(5));

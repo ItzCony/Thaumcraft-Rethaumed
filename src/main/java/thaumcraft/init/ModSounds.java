@@ -34,6 +34,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CRYSTAL = register("crystal");
     public static final Supplier<SoundEvent> HEARTBEAT = register("heartbeat");
 
+    public static final Supplier<SoundEvent> CREAK = register("creak");
+    public static final Supplier<SoundEvent> SQUEEK = register("squeek");
+    public static final Supplier<SoundEvent> TOOL = register("tool");
+    public static final Supplier<SoundEvent> PUMP = register("pump");
+    public static final Supplier<SoundEvent> BRAIN = register("brain");
+
     /** 1.12 SoundsTC.CRYSTAL */
     public static final SoundType CRYSTAL_TYPE = new DeferredSoundType(0.5F, 1.0F, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL);
     /** 1.12 SoundsTC.JAR */

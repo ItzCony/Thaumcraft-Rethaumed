@@ -1,9 +1,11 @@
 package thaumcraft.init;
 
+import com.mojang.serialization.Codec;
 import java.util.function.Supplier;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
@@ -22,6 +24,10 @@ public final class ModDataComponents {
     /** 1.12 NBT "AspectFilter" of a labelled jar. */
     public static final Supplier<DataComponentType<Aspect>> ASPECT_FILTER = DATA_COMPONENTS.registerComponentType("aspect_filter",
             b -> b.persistent(Aspect.CODEC).networkSynchronized(Aspect.STREAM_CODEC));
+
+    /** 1.12 NBT "xp" of a brain in a jar. */
+    public static final Supplier<DataComponentType<Integer>> BRAIN_XP = DATA_COMPONENTS.registerComponentType("brain_xp",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {}
 }

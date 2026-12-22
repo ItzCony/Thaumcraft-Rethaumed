@@ -1,0 +1,99 @@
+{
+  "key": "TUBES",
+  "name": "research.TUBES.title",
+  "category": "ALCHEMY",
+  "location": [
+    6,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:tube"
+  ],
+  "parents": [
+    "WARDEDJARS"
+  ],
+  "stages": [
+    {
+      "text": "research.TUBES.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vitium",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vinculum",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "alienis",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "alkimia",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.TUBES.stage.2",
+      "recipes": [
+        "thaumcraft:resonator",
+        "thaumcraft:tube",
+        "thaumcraft:tubevalve",
+        "thaumcraft:tubefilter",
+        "thaumcraft:tuberestrict",
+        "thaumcraft:tubeoneway",
+        "thaumcraft:tubebuffer",
+        "thaumcraft:alchemicalconstruct"
+      ]
+    }
+  ]
+}

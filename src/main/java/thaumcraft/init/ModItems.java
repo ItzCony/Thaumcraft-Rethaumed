@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
@@ -25,6 +26,7 @@ import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.items.tools.ItemScribingTools;
 import thaumcraft.common.items.tools.ItemThaumometer;
 
@@ -38,7 +40,9 @@ public final class ModItems {
             if (ModBlocks.hasItem(block)) {
                 if (block == ModBlocks.JAR_NORMAL || block == ModBlocks.JAR_VOID) {
                     ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarItem(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
-                } else {
+                } else if (block == ModBlocks.JAR_BRAIN) {
+                ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarBrain.Item(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
+            } else {
                     ITEMS.registerSimpleBlockItem(block);
                 }
             }
@@ -110,6 +114,9 @@ public final class ModItems {
     public static final DeferredItem<ItemZombieBrain> BRAIN = ITEMS.registerItem("brain", ItemZombieBrain::new, p -> p
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.2F).build(), Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 30, 0), 0.8F)).build()));
+    public static final DeferredItem<ItemResonator> RESONATOR = ITEMS.registerItem("resonator", ItemResonator::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
     /** Shows the warp of whoever holds it: see HudHandler. */
     public static final DeferredItem<Item> SANITY_CHECKER = ITEMS.registerSimpleItem("sanity_checker", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
 

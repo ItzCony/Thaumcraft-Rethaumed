@@ -1949,6 +1949,18 @@
     "thaumcraft:phial": {
       "vacuos": 3
     },
+    "thaumcraft:table_wood": {
+      "aspects": {
+        "instrumentum": 1
+      },
+      "generate": true
+    },
+    "thaumcraft:table_stone": {
+      "aspects": {
+        "instrumentum": 1
+      },
+      "generate": true
+    },
     "thaumcraft:arcane_workbench": {
       "base": "minecraft:crafting_table",
       "aspects": {
@@ -2099,6 +2111,17 @@
       "terra": 5,
       "vacuos": 5
     },
+    "thaumcraft:research_table": {
+      "base": "thaumcraft:table_wood",
+      "aspects": {
+        "cognitio": 5
+      }
+    },
+    "thaumcraft:brain": {
+      "victus": 5,
+      "cognitio": 20,
+      "exanimis": 10
+    },
     "thaumcraft:salis_mundus": {
       "praecantatio": 5,
       "potentia": 5
@@ -2206,6 +2229,12 @@
       },
       "generate": true
     },
+    "thaumcraft:thaumonomicon": {
+      "base": "minecraft:bookshelf",
+      "aspects": {
+        "praecantatio": 10
+      }
+    },
     "thaumcraft:pedestal_arcane": {
       "aspects": {
         "praecantatio": 3,
@@ -2298,64 +2327,6 @@
       "cognitio": 5,
       "tenebrae": 5,
       "lux": 5
-    },
-    "thaumcraft:curio_arcane": {
-      "cognitio": 15,
-      "praecantatio": 15
-    },
-    "thaumcraft:curio_preserved": {
-      "cognitio": 15,
-      "bestia": 15
-    },
-    "thaumcraft:curio_ancient": {
-      "cognitio": 15,
-      "mortuus": 15
-    },
-    "thaumcraft:curio_eldritch": {
-      "cognitio": 15,
-      "alienis": 15
-    },
-    "thaumcraft:curio_knowledge": {
-      "cognitio": 30
-    },
-    "thaumcraft:curio_twisted": {
-      "cognitio": 15,
-      "vitium": 15
-    },
-    "thaumcraft:curio_rites": {
-      "cognitio": 15,
-      "alienis": 5,
-      "spiritus": 5,
-      "praecantatio": 5
-    },
-    "thaumcraft:brain": {
-      "victus": 5,
-      "cognitio": 20,
-      "exanimis": 10
-    },
-    "thaumcraft:table_wood": {
-      "aspects": {
-        "instrumentum": 1
-      },
-      "generate": true
-    },
-    "thaumcraft:table_stone": {
-      "aspects": {
-        "instrumentum": 1
-      },
-      "generate": true
-    },
-    "thaumcraft:research_table": {
-      "base": "thaumcraft:table_wood",
-      "aspects": {
-        "cognitio": 5
-      }
-    },
-    "thaumcraft:thaumonomicon": {
-      "base": "minecraft:bookshelf",
-      "aspects": {
-        "praecantatio": 10
-      }
     }
   }
 }

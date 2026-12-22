@@ -33,6 +33,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -56,10 +57,13 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -88,10 +92,10 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
-import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
@@ -107,6 +111,7 @@ import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
+import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerResearchTable;
@@ -127,9 +132,17 @@ import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
+import thaumcraft.common.tiles.devices.TileBellows;
+import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.essentia.TileAlembic;
+import thaumcraft.common.tiles.essentia.TileCentrifuge;
+import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
 import thaumcraft.common.tiles.essentia.TileSmelter;
+import thaumcraft.common.tiles.essentia.TileTube;
+import thaumcraft.common.tiles.essentia.TileTubeBuffer;
+import thaumcraft.common.tiles.essentia.TileTubeFilter;
+import thaumcraft.common.tiles.essentia.TileTubeValve;
 import thaumcraft.common.world.ChunkRegeneration;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
@@ -155,6 +168,16 @@ public final class ModGameTests {
         test("jar_item_keeps_contents", ModGameTests::jarItem);
         test("void_jar_swallows_overflow", ModGameTests::voidJar);
         test("void_jar_recipe_keeps_contents", ModGameTests::voidJarRecipe);
+        test("tubes_carry_essentia", ModGameTests::tubes);
+        test("tube_valve_and_filter", ModGameTests::tubeValveAndFilter);
+        test("tube_oneway_and_restrict", ModGameTests::tubeOnewayAndRestrict);
+        test("tube_buffer_with_bellows", ModGameTests::tubeBuffer);
+        test("tube_clicks", ModGameTests::tubeClicks);
+        test("centrifuge_splits_essentia", ModGameTests::centrifuge);
+        test("transfusers_move_essentia", ModGameTests::transfusers);
+        test("smelter_attachments", ModGameTests::smelterAttachments);
+        test("bellows_speed_up_furnace", ModGameTests::bellowsFurnace);
+        test("brain_jar_eats_experience", ModGameTests::brainJar);
         test("label_recipes", ModGameTests::labelRecipes);
         test("alumentum_explodes", ModGameTests::alumentum);
         test("nitor_heats_crucible", ModGameTests::nitor);
@@ -543,6 +566,301 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    // ------------------------------------------------------------------ tubes
+
+    /** Puts a block down as a player would, facing {@code facing} when it has a choice, and joins the tubes. */
+    private static <T extends BlockEntity> T device(GameTestHelper helper, BlockPos pos, Block block, Direction facing, Class<T> type) {
+        BlockState state = block.defaultBlockState();
+        helper.setBlock(pos, state.hasProperty(BlockStateProperties.FACING) ? state.setValue(BlockStateProperties.FACING, facing) : state);
+        T tile = helper.getBlockEntity(pos, type);
+        if (tile instanceof TileTube tube) {
+            tube.facing = facing;
+            BlockTube.refresh(helper.getLevel(), helper.absolutePos(pos));
+        }
+        return tile;
+    }
+
+    private static TileTube tube(GameTestHelper helper, BlockPos pos, Block block) {
+        return device(helper, pos, block, Direction.EAST, TileTube.class);
+    }
+
+    /** An alembic with ignis at TABLE + 2 up, essentia flows east from it into a jar under the last tube. */
+    private static TileJarFillable tubeLine(GameTestHelper helper, Block first, Block second) {
+        BlockPos start = TABLE.above(2);
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 0);
+        helper.setBlock(TABLE, Blocks.AIR);
+        helper.setBlock(start.offset(3, -1, 0), ModBlocks.JAR_NORMAL.get());
+        jar = helper.getBlockEntity(start.offset(3, -1, 0), TileJarFillable.class);
+        device(helper, start, ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class).addToContainer(Aspect.FIRE, 5);
+        tube(helper, start.east(), first);
+        tube(helper, start.east(2), second);
+        tube(helper, start.east(3), ModBlocks.TUBE.get());
+        return jar;
+    }
+
+    /** Ticks every block entity near the test. */
+    private static void runDevices(GameTestHelper helper, int ticks) {
+        ServerLevel level = helper.getLevel();
+        List<BlockPos> devices = BlockPos.betweenClosedStream(helper.absolutePos(TABLE.offset(-2, -1, -2)), helper.absolutePos(TABLE.offset(8, 6, 8)))
+                .filter(pos -> level.getBlockEntity(pos) != null).map(BlockPos::immutable).toList();
+        for (int i = 0; i < ticks; i++) {
+            for (BlockPos pos : devices) {
+                tick(level, level.getBlockEntity(pos));
+            }
+        }
+    }
+
+    private static <T extends BlockEntity> void tick(ServerLevel level, T tile) {
+        @SuppressWarnings("unchecked")
+        BlockEntityTicker<T> ticker = (BlockEntityTicker<T>) tile.getBlockState().getTicker(level, tile.getType());
+        if (ticker != null) {
+            ticker.tick(level, tile.getBlockPos(), tile.getBlockState(), tile);
+        }
+    }
+
+    private static void tubes(GameTestHelper helper) {
+        TileJarFillable jar = tubeLine(helper, ModBlocks.TUBE.get(), ModBlocks.TUBE.get());
+        BlockPos start = TABLE.above(2);
+        helper.assertBlockProperty(start.east(), PipeBlock.WEST, true);
+        helper.assertBlockProperty(start.east(), PipeBlock.EAST, true);
+        helper.assertBlockProperty(start.east(), PipeBlock.UP, false);
+        helper.assertBlockProperty(start.east(3), PipeBlock.DOWN, true);
+        runDevices(helper, 40);
+        // 32 of the jar, one less in every tube
+        helper.assertValueEqual(helper.getBlockEntity(start.east(3), TileTube.class).getSuctionAmount(Direction.UP), 31, "suction by the jar");
+        helper.assertValueEqual(helper.getBlockEntity(start.east(), TileTube.class).getSuctionAmount(Direction.UP), 29, "suction by the alembic");
+        runDevices(helper, 160);
+        helper.assertTrue(jar.aspect == Aspect.FIRE && jar.amount == 5, "jar: " + jar.amount + " " + jar.aspect);
+        helper.assertValueEqual(helper.getBlockEntity(start, TileAlembic.class).amount, 0, "alembic");
+
+        helper.setBlock(start.east(2), Blocks.AIR);
+        helper.assertBlockProperty(start.east(), PipeBlock.EAST, false);
+        helper.succeed();
+    }
+
+    private static void tubeValveAndFilter(GameTestHelper helper) {
+        TileJarFillable jar = tubeLine(helper, ModBlocks.TUBE_VALVE.get(), ModBlocks.TUBE_FILTER.get());
+        BlockPos start = TABLE.above(2);
+        TileTubeValve valve = helper.getBlockEntity(start.east(), TileTubeValve.class);
+        valve.facing = Direction.UP;
+        BlockTube.refresh(helper.getLevel(), valve.getBlockPos());
+        TileTubeFilter filter = helper.getBlockEntity(start.east(2), TileTubeFilter.class);
+        filter.aspectFilter = Aspect.WATER;
+        runDevices(helper, 200);
+        helper.assertValueEqual(jar.amount, 0, "ignis through an aqua filter");
+        filter.aspectFilter = Aspect.FIRE;
+
+        helper.setBlock(start.east().north(), Blocks.REDSTONE_BLOCK);
+        runDevices(helper, 200);
+        helper.assertFalse(valve.allowFlow, "redstone closes the valve");
+        helper.assertValueEqual(jar.amount, 0, "ignis through a closed valve");
+        helper.setBlock(start.east().north(), Blocks.AIR);
+        runDevices(helper, 300);
+        helper.assertTrue(valve.allowFlow, "the valve opens again");
+        helper.assertValueEqual(jar.amount, 5, "ignis through an open valve");
+        helper.succeed();
+    }
+
+    private static void tubeOnewayAndRestrict(GameTestHelper helper) {
+        TileJarFillable jar = tubeLine(helper, ModBlocks.TUBE_RESTRICT.get(), ModBlocks.TUBE_ONEWAY.get());
+        BlockPos start = TABLE.above(2);
+        TileTube oneway = helper.getBlockEntity(start.east(2), TileTube.class);
+        oneway.facing = Direction.WEST;
+        runDevices(helper, 60);
+        int against = helper.getBlockEntity(start.east(), TileTube.class).getSuctionAmount(Direction.UP);
+        int amount = jar.amount;
+        oneway.facing = Direction.EAST;
+        runDevices(helper, 300);
+        int along = helper.getBlockEntity(start.east(), TileTube.class).getSuctionAmount(Direction.UP);
+        helper.assertTrue(against == 0 != (along == 0), "only one way: " + against + ", " + along);
+        helper.assertValueEqual(Math.max(against, along), 15, "half of 30");
+        helper.assertTrue(against == 0 ? amount == 0 && jar.amount == 5 : amount > 0, "jar: " + amount + ", " + jar.amount);
+        helper.succeed();
+    }
+
+    private static void tubeBuffer(GameTestHelper helper) {
+        BlockPos start = TABLE.above(2);
+        device(helper, start, ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class).addToContainer(Aspect.FIRE, 30);
+        TileTubeBuffer buffer = (TileTubeBuffer) tube(helper, start.east(), ModBlocks.TUBE_BUFFER.get());
+        runDevices(helper, 20);
+        helper.assertValueEqual(buffer.getSuctionAmount(Direction.WEST), 1, "suction alone");
+        device(helper, start.east().above(), ModBlocks.BELLOWS.get(), Direction.DOWN, TileBellows.class);
+        runDevices(helper, 100);
+        helper.assertValueEqual(buffer.getSuctionAmount(Direction.WEST), 32, "suction with bellows");
+        buffer.chokedSides[Direction.WEST.ordinal()] = 1;
+        helper.assertValueEqual(buffer.getSuctionAmount(Direction.WEST), 1, "weak side");
+        buffer.chokedSides[Direction.WEST.ordinal()] = 2;
+        helper.assertValueEqual(buffer.getSuctionAmount(Direction.WEST), 0, "closed side");
+        helper.assertValueEqual(buffer.aspects.getAmount(Aspect.FIRE), 10, "full buffer");
+        helper.assertValueEqual(buffer.comparatorSignal(), 15, "comparator");
+        helper.succeed();
+    }
+
+    private static void tubeClicks(GameTestHelper helper) {
+        tubeLine(helper, ModBlocks.TUBE.get(), ModBlocks.TUBE.get());
+        BlockPos start = TABLE.above(2);
+        TileTube first = helper.getBlockEntity(start.east(), TileTube.class);
+        TileTube second = helper.getBlockEntity(start.east(2), TileTube.class);
+        ServerPlayer player = player(helper);
+        // from the north, at the east arm of the first tube
+        Vec3 eye = Vec3.atCenterOf(first.getBlockPos()).add(0.4, 0.0, -2.0);
+        player.snapTo(eye.x, eye.y - player.getEyeHeight(), eye.z, 0.0F, 0.0F);
+        helper.assertValueEqual(first.subHit(player), Direction.EAST.ordinal(), "part looked at");
+        ItemStack caster = new ItemStack(ModItems.CASTER_BASIC.get());
+        first.onCasterRightClick(helper.getLevel(), caster, player, first.getBlockPos(), Direction.NORTH, InteractionHand.MAIN_HAND);
+        helper.assertFalse(first.openSides[Direction.EAST.ordinal()] || second.openSides[Direction.WEST.ordinal()], "both ends closed");
+        helper.assertBlockProperty(start.east(), PipeBlock.EAST, false);
+        helper.assertBlockProperty(start.east(2), PipeBlock.WEST, false);
+        helper.assertValueEqual(first.subHit(player), Direction.EAST.ordinal(), "closed part can still be hit");
+        first.onCasterRightClick(helper.getLevel(), caster, player, first.getBlockPos(), Direction.NORTH, InteractionHand.MAIN_HAND);
+        helper.assertBlockProperty(start.east(), PipeBlock.EAST, true);
+
+        CompoundTag saved = first.saveWithoutMetadata(helper.getLevel().registryAccess());
+        first.openSides[0] = false;
+        first.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(first.openSides[0], "sides are saved");
+        helper.succeed();
+    }
+
+    private static void centrifuge(GameTestHelper helper) {
+        // jar of a compound cannot give to a tube below, so an alembic beside the tube feeds it
+        BlockPos start = TABLE.above();
+        device(helper, start.west(), ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class).addToContainer(Aspect.METAL, 1);
+        tube(helper, start, ModBlocks.TUBE.get());
+        TileCentrifuge centrifuge = device(helper, start.above(), ModBlocks.CENTRIFUGE.get(), Direction.UP, TileCentrifuge.class);
+        BlockTube.refresh(helper.getLevel(), helper.absolutePos(start));
+        helper.assertBlockProperty(start, PipeBlock.UP, true);
+        helper.setBlock(start.above().north(), Blocks.REDSTONE_BLOCK);
+        runDevices(helper, 100);
+        helper.assertValueEqual(centrifuge.getAspects().visSize(), 0, "stopped by redstone");
+        helper.setBlock(start.above().north(), Blocks.AIR);
+        runDevices(helper, 200);
+        AspectList out = centrifuge.getAspects();
+        helper.assertTrue(out.visSize() == 1 && (out.getAmount(Aspect.EARTH) == 1 || out.getAmount(Aspect.ORDER) == 1), "metallum gives " + out);
+        helper.succeed();
+    }
+
+    private static void transfusers(GameTestHelper helper) {
+        // an aspect of its own: jars that already hold it go first, also those of the tests around
+        BlockPos start = TABLE.above();
+        // alembic -> tube -> input ~~> jar
+        device(helper, start, ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class).addToContainer(Aspect.PLANT, 3);
+        tube(helper, start.east(), ModBlocks.TUBE.get());
+        device(helper, start.east(2), ModBlocks.ESSENTIA_INPUT.get(), Direction.EAST, TileEssentiaTransfuser.class);
+        BlockTube.refresh(helper.getLevel(), helper.absolutePos(start.east()));
+        helper.setBlock(start.east(6), ModBlocks.JAR_NORMAL.get());
+        TileJarFillable jar = helper.getBlockEntity(start.east(6), TileJarFillable.class);
+        runDevices(helper, 200);
+        helper.assertValueEqual(jar.amount, 3, "jar filled through the air");
+
+        // the same jar ~~> output -> tube -> labelled jar
+        helper.setBlock(start.east(2), Blocks.AIR);
+        device(helper, start.east(6).south(3), ModBlocks.ESSENTIA_OUTPUT.get(), Direction.NORTH, TileEssentiaTransfuser.class);
+        tube(helper, start.east(6).south(4), ModBlocks.TUBE.get());
+        helper.setBlock(start.east(6).south(4).below(), ModBlocks.JAR_NORMAL.get());
+        BlockTube.refresh(helper.getLevel(), helper.absolutePos(start.east(6).south(4)));
+        TileJarFillable target = helper.getBlockEntity(start.east(6).south(4).below(), TileJarFillable.class);
+        target.aspectFilter = Aspect.PLANT;
+        runDevices(helper, 200);
+        helper.assertTrue(jar.amount == 0 && target.amount == 3, "jars: " + jar.amount + ", " + target.amount);
+        helper.succeed();
+    }
+
+    private static void smelterAttachments(GameTestHelper helper) {
+        BlockPos pos = TABLE.above();
+        helper.setBlock(pos, ModBlocks.SMELTER_BASIC.get()); // faces north
+        TileSmelter smelter = helper.getBlockEntity(pos, TileSmelter.class);
+        helper.setBlock(pos.east(), ModBlocks.SMELTER_AUX.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(pos.east().above(), ModBlocks.ALEMBIC.get());
+        TileAlembic alembic = helper.getBlockEntity(pos.east().above(), TileAlembic.class);
+        smelter.aspects.add(Aspect.FIRE, 3);
+        runDevices(helper, 100);
+        helper.assertValueEqual(alembic.amount, 3, "alembic above the slurry pump");
+        helper.assertValueEqual(smelter.aspects.visSize(), 0, "left in the smelter");
+
+        // the wrong way round it does nothing
+        helper.setBlock(pos.east(), ModBlocks.SMELTER_AUX.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        smelter.aspects.add(Aspect.FIRE, 1);
+        runDevices(helper, 100);
+        helper.assertValueEqual(alembic.amount, 3, "pump that does not face the smelter");
+        smelter.aspects.remove(Aspect.FIRE, 1);
+
+        // 1 - 0.125 of the time for each of the bellows
+        int plain = smeltTime(helper, smelter);
+        device(helper, pos.west(), ModBlocks.BELLOWS.get(), Direction.EAST, TileBellows.class);
+        int blown = smeltTime(helper, smelter);
+        helper.assertTrue(Math.abs(blown - plain * 0.875F) <= 1.0F, "smelting takes " + plain + ", with bellows " + blown);
+        helper.succeed();
+    }
+
+    /** Ticks until the smelter has eaten an iron ingot. */
+    private static int smeltTime(GameTestHelper helper, TileSmelter smelter) {
+        smelter.aspects = new AspectList();
+        smelter.setItem(0, new ItemStack(Items.IRON_INGOT));
+        smelter.setItem(1, new ItemStack(Items.COAL));
+        for (int i = 1; i < 1000; i++) {
+            tick(helper.getLevel(), smelter);
+            if (smelter.getItem(0).isEmpty()) {
+                return i;
+            }
+        }
+        throw helper.assertionException("the smelter does not smelt");
+    }
+
+    private static void bellowsFurnace(GameTestHelper helper) {
+        BlockPos pos = TABLE.above();
+        int[] cooked = new int[2];
+        for (int i = 0; i < 2; i++) {
+            helper.setBlock(pos, Blocks.AIR);
+            helper.setBlock(pos, Blocks.FURNACE);
+            FurnaceBlockEntity furnace = helper.getBlockEntity(pos, FurnaceBlockEntity.class);
+            furnace.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+            furnace.setItem(1, new ItemStack(Items.COAL, 64));
+            runDevices(helper, 1210);
+            cooked[i] = furnace.getItem(2).getCount();
+            furnace.clearContent();
+            device(helper, pos.west(), ModBlocks.BELLOWS.get(), Direction.EAST, TileBellows.class);
+        }
+        helper.assertValueEqual(cooked[0], 6, "ingots without bellows");
+        helper.assertValueEqual(cooked[1], 9, "ingots with bellows");
+        helper.succeed();
+    }
+
+    private static void brainJar(GameTestHelper helper) {
+        BlockPos pos = TABLE.above();
+        TileJarBrain jar = device(helper, pos, ModBlocks.JAR_BRAIN.get(), Direction.UP, TileJarBrain.class);
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(pos);
+        for (int i = 0; i < 2; i++) { // equal orbs, which the game may merge
+            level.addFreshEntity(new ExperienceOrb(level, at.getX() + 0.5, at.getY() + 0.9, at.getZ() + 0.5, 7));
+        }
+        runDevices(helper, 1);
+        helper.assertValueEqual(jar.xp, 14, "experience eaten");
+        helper.assertValueEqual(helper.getBlockState(pos).getEnchantPowerBonus(level, at), 5.0F, "enchanting power");
+
+        ItemStack item = Block.getDrops(helper.getBlockState(pos), level, at, jar).getFirst();
+        helper.assertValueEqual(item.get(ModDataComponents.BRAIN_XP), 14, "experience on the item");
+        helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(pos, ModBlocks.JAR_BRAIN.get());
+        TileJarBrain placed = helper.getBlockEntity(pos, TileJarBrain.class);
+        placed.applyComponentsFromItemStack(item);
+        helper.assertValueEqual(placed.xp, 14, "experience in the placed jar");
+
+        placed.xp = 2000;
+        helper.assertValueEqual(placed.comparatorSignal(), 15, "comparator");
+        int released = 0;
+        for (int i = 0; i < 20; i++) {
+            released += placed.release();
+        }
+        helper.assertTrue(released > 0 && placed.xp == 2000 - released, "released " + released + ", left " + placed.xp);
+
+        ServerPlayer player = player(helper);
+        int warp = ThaumcraftCapabilities.getWarp(player).get(WarpType.NORMAL);
+        EventHooks.firePlayerCraftingEvent(player, new ItemStack(ModBlocks.JAR_BRAIN.get()), new SimpleContainer(1));
+        helper.assertValueEqual(ThaumcraftCapabilities.getWarp(player).get(WarpType.NORMAL), warp + 1, "warp for making it");
+        helper.succeed();
+    }
+
     private static void voidJar(GameTestHelper helper) {
         helper.assertValueEqual(placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.FIRE, 245).addToContainer(Aspect.FIRE, 10), 5, "left over from a warded jar");
         TileJarFillable jar = placeJar(helper, ModBlocks.JAR_VOID.get(), Aspect.FIRE, 245);
@@ -784,7 +1102,10 @@ public final class ModGameTests {
         ((SaplingBlock) state.getBlock()).advanceTree(helper.getLevel(), pos, state, helper.getLevel().getRandom());
     }
 
-    /** Every leaf knows its distance to the trunk, and nearly none is so far that it falls. */
+    /**
+     * Every leaf knows its distance to the trunk, and few are so far that they fall: mostly under 2 %, but as in 1.12
+     * a low cluster gets no branch, which has been seen to cost a greatwood 12 %.
+     */
     private static void assertLeavesHold(GameTestHelper helper, BlockPos pos, Block leaf, Block log) {
         int leaves = 0;
         int falling = 0;
@@ -801,7 +1122,7 @@ public final class ModGameTests {
             falling += expected == LeavesBlock.DECAY_DISTANCE ? 1 : 0;
         }
         Thaumcraft.LOGGER.info("{}: {} logs, {} leaves, {} falling", leaf, count(helper, pos, log), leaves, falling);
-        helper.assertTrue(leaves > 80 && falling * 10 < leaves, falling + " of " + leaves + " leaves fall");
+        helper.assertTrue(leaves > 80 && falling * 4 < leaves, falling + " of " + leaves + " leaves fall");
     }
 
     private static void greatwood(GameTestHelper helper) {

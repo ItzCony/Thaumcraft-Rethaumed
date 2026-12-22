@@ -3,8 +3,12 @@ package thaumcraft.common.tiles.essentia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,6 +19,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -23,15 +28,19 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
+import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
 import thaumcraft.common.container.ContainerSmelter;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
 /**
  * Port of 1.12.2 TileSmelter: burns fuel to melt items down into essentia, which then drips into the alembics on top.
- * TODO(tubes): bellows (faster smelting), slurry pumps (alembics at the sides) and venting ports (catch the flux).
+ * On every side but the front, bellows make it faster, slurry pumps fill more alembics and venting ports catch flux.
  */
 public class TileSmelter extends BaseContainerBlockEntity implements WorldlyContainer {
     public static final int MAX_VIS = 256;
@@ -93,6 +102,18 @@ public class TileSmelter extends BaseContainerBlockEntity implements WorldlyCont
                     break;
                 }
             }
+            for (Direction face : tile.sides()) {
+                if (!tile.hasAttachment(face, ModBlocks.SMELTER_AUX.get())) {
+                    continue;
+                }
+                for (Aspect aspect : tile.aspects.getAspects()) {
+                    if (TileAlembic.processAlembics(level, pos.relative(face), aspect)) {
+                        tile.aspects.remove(aspect, 1);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
         }
 
         boolean canSmelt = tile.canSmelt();
@@ -146,7 +167,7 @@ public class TileSmelter extends BaseContainerBlockEntity implements WorldlyCont
             return false;
         }
 
-        this.smeltTime = al.visSize() * 2;
+        this.smeltTime = (int) (al.visSize() * 2 * (1.0F - 0.125F * TileBellows.getBellows(this.level, this.worldPosition, this.sides())));
         return true;
     }
 
@@ -170,11 +191,62 @@ public class TileSmelter extends BaseContainerBlockEntity implements WorldlyCont
             }
         }
 
-        if (flux > 0) {
-            AuraHelper.polluteAura(level, this.worldPosition, flux, true);
+        int leaked = 0;
+        for (int i = 0; i < flux; i++) {
+            if (!this.vent()) {
+                leaked++;
+            }
+        }
+        if (leaked > 0) {
+            AuraHelper.polluteAura(level, this.worldPosition, leaked, true);
         }
 
         this.items.get(0).shrink(1);
+    }
+
+    /** All horizontal sides but the front. */
+    private Direction[] sides() {
+        Direction front = this.getBlockState().getValue(BlockSmelter.FACING);
+        return Direction.Plane.HORIZONTAL.stream().filter(face -> face != front).toArray(Direction[]::new);
+    }
+
+    private boolean hasAttachment(Direction face, Block kind) {
+        BlockState state = this.level.getBlockState(this.worldPosition.relative(face));
+        return state.is(kind) && state.getValue(BlockSmelterAttachment.FACING) == face.getOpposite();
+    }
+
+    /** Each venting port has a chance of one in three to catch a point of flux. */
+    private boolean vent() {
+        for (Direction face : this.sides()) {
+            if (this.hasAttachment(face, ModBlocks.SMELTER_VENT.get()) && this.level.getRandom().nextFloat() < 0.333F) {
+                this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), 1, face.ordinal());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (id != 1) {
+            return super.triggerEvent(id, param);
+        }
+        if (this.level.isClientSide()) {
+            RandomSource random = this.level.getRandom();
+            Vec3i face = Direction.values()[param % 6].getUnitVec3i();
+            double x = this.worldPosition.getX() + 0.5 + face.getX();
+            double y = this.worldPosition.getY() + 0.5;
+            double z = this.worldPosition.getZ() + 0.5 + face.getZ();
+            this.level.playLocalSound(x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.25F,
+                    2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, true);
+            for (int a = 0; a < 4; a++) {
+                FXDispatcher.INSTANCE.drawVentParticles(
+                        x + 0.1 - random.nextFloat() * 0.2, y + 0.1 - random.nextFloat() * 0.2, z + 0.1 - random.nextFloat() * 0.2,
+                        face.getX() / 4.0 + 0.1 - random.nextFloat() * 0.2, 0.1 - random.nextFloat() * 0.2,
+                        face.getZ() / 4.0 + 0.1 - random.nextFloat() * 0.2, 0xAAAAAA);
+            }
+        }
+        return true;
     }
 
     public static int burnTime(Level level, ItemStack stack) {

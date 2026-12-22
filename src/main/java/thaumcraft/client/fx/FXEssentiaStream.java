@@ -9,13 +9,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.essentia.BlockEssentiaTransport;
 
 /**
  * Port of 1.12.2 FXEssentiaStream: a stream of essentia that feels its way to a target and then runs dry. The tube is what the
@@ -54,7 +57,11 @@ public class FXEssentiaStream extends FXParticle {
         this.target = new Vector3d(tx, ty, tz);
         BlockPos from = BlockPos.containing(x, y, z);
         BlockPos to = BlockPos.containing(tx, ty, tz);
-        // TODO(tubes): a stream from an essentia input or output starts 0.05 further out of it
+        BlockState state = level.getBlockState(from);
+        if (state.getBlock() instanceof BlockEssentiaTransport) {
+            Vec3i face = state.getValue(BlockEssentiaTransport.FACING).getUnitVec3i();
+            this.setPos(this.x + face.getX() * 0.05F, this.y + face.getY() * 0.05F, this.z + face.getZ() * 0.05F);
+        }
         this.start = new Vector3d(this.x, this.y, this.z);
         this.lifetime = Math.max(1, (int) (Mth.sqrt((float) this.start.distanceSquared(this.target)) * 21.0F));
         this.key = from.asLong() + "" + to.asLong() + color;

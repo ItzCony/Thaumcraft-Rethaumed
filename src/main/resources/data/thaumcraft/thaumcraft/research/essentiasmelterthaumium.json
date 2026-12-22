@@ -10,7 +10,7 @@
     "thaumcraft:smelter_thaumium"
   ],
   "parents": [
-    "WARDEDJARS",
+    "TUBES",
     "METALLURGY@3"
   ],
   "stages": [

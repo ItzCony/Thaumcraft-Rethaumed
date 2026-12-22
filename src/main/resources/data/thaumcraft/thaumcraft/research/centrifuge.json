@@ -1,0 +1,29 @@
+{
+  "key": "CENTRIFUGE",
+  "name": "research.CENTRIFUGE.title",
+  "category": "ALCHEMY",
+  "location": [
+    7,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:centrifuge"
+  ],
+  "parents": [
+    "TUBES"
+  ],
+  "stages": [
+    {
+      "text": "research.CENTRIFUGE.stage.1",
+      "required_knowledge": [
+        "THEORY;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.CENTRIFUGE.stage.2",
+      "recipes": [
+        "thaumcraft:centrifuge"
+      ]
+    }
+  ]
+}

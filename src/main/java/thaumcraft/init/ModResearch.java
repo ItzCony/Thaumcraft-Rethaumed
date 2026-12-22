@@ -64,6 +64,7 @@ import thaumcraft.common.lib.research.theorycraft.AidBasicAlchemy;
 import thaumcraft.common.lib.research.theorycraft.AidBasicArtifice;
 import thaumcraft.common.lib.research.theorycraft.AidBasicInfusion;
 import thaumcraft.common.lib.research.theorycraft.AidBeacon;
+import thaumcraft.common.lib.research.theorycraft.AidBrainInAJar;
 import thaumcraft.common.lib.research.theorycraft.AidEnchantmentTable;
 import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
 import thaumcraft.common.lib.research.theorycraft.AidPortal;
@@ -118,12 +119,12 @@ public final class ModResearch {
     }
 
     /** 1.12 ConfigResearch.initTheorycraft. It never registered CardDragonEgg, CardTruth and the aid of the dragon egg. */
-    // TODO(devices, mobs): AidBrainInAJar, AidPortalCrimson, AidBasicAuromancy, AidBasicGolemancy and AidBasicEldritch
+    // TODO(devices, mobs): AidPortalCrimson, AidBasicAuromancy, AidBasicGolemancy and AidBasicEldritch
     private static void initTheorycraft() {
         List<ITheorycraftAid> aids = List.of(
                 new AidBookshelf(), new AidGlyphedStone(), new AidPortal.AidPortalEnd(), new AidPortal.AidPortalNether(),
                 new AidBasicAlchemy(), new AidBasicArtifice(), new AidBasicInfusion(), new AidEnchantmentTable(),
-                new AidBeacon());
+                new AidBeacon(), new AidBrainInAJar());
         aids.forEach(TheorycraftManager::registerAid);
         List<Class<? extends TheorycraftCard>> cards = List.of(
                 CardStudy.class, CardAnalyze.class, CardBalance.class, CardNotation.class, CardPonder.class,

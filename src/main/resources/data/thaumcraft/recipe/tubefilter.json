@@ -1,0 +1,12 @@
+{
+  "type": "thaumcraft:arcane_shapeless",
+  "research": "TUBES",
+  "vis": 10,
+  "ingredients": [
+    "thaumcraft:tube",
+    "thaumcraft:filter"
+  ],
+  "result": {
+    "id": "thaumcraft:tube_filter"
+  }
+}

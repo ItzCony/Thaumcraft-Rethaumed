@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -41,32 +42,76 @@ public final class EssentiaHandler {
      * @param extend    ticks by which the visible stream lasts longer
      */
     public static boolean drainEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend) {
+        return drainEssentia(tile, aspect, direction, range, extend, () -> true);
+    }
+
+    /** @param confirm asked once a source is found; the essentia stays there unless it returns true */
+    public static boolean drainEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend, BooleanSupplier confirm) {
         if (!(tile.getLevel() instanceof ServerLevel level)) {
             return false;
         }
+        for (BlockPos pos : getSources(level, tile, direction, range)) {
+            if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
+                break;
+            }
+            if (!source.isBlocked() && source.doesContainerContainAmount(aspect, 1)) {
+                if (!confirm.getAsBoolean() || !source.takeFromContainer(aspect, 1)) {
+                    return false;
+                }
+                stream(level, tile, tile.getBlockPos(), pos, aspect, extend);
+                return true;
+            }
+        }
+        forget(level, tile);
+        return false;
+    }
+
+    /** Puts one point of essentia into the nearest container that takes it, into an empty one only if there is no other. */
+    public static boolean addEssentia(BlockEntity tile, Aspect aspect, @Nullable Direction direction, int range, int extend) {
+        if (!(tile.getLevel() instanceof ServerLevel level)) {
+            return false;
+        }
+        List<BlockPos> sources = getSources(level, tile, direction, range);
+        for (boolean empty : new boolean[] {false, true}) {
+            for (BlockPos pos : sources) {
+                if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
+                    break;
+                }
+                if (!source.isBlocked() && source.doesContainerAccept(aspect) && source.getAspects().visSize() == 0 == empty
+                        && source.addToContainer(aspect, 1) <= 0) {
+                    stream(level, tile, pos, tile.getBlockPos(), aspect, extend);
+                    return true;
+                }
+            }
+        }
+        forget(level, tile);
+        return false;
+    }
+
+    private static void stream(ServerLevel level, BlockEntity tile, BlockPos to, BlockPos from, Aspect aspect, int extend) {
+        BlockPos pos = tile.getBlockPos();
+        PacketDistributor.sendToPlayersNear(level, null, pos.getX(), pos.getY(), pos.getZ(), 32.0,
+                new EssentiaSourcePayload(to, from, aspect.getColor(), extend));
+    }
+
+    private static List<BlockPos> getSources(ServerLevel level, BlockEntity tile, @Nullable Direction direction, int range) {
         GlobalPos key = GlobalPos.of(level.dimension(), tile.getBlockPos());
         List<BlockPos> sources = SOURCES.get(key);
         if (sources == null) {
             sources = findSources(level, key, direction, range);
-            if (sources.isEmpty()) {
-                return false;
-            }
-            SOURCES.put(key, sources);
-        }
-        for (BlockPos pos : sources) {
-            if (!(level.getBlockEntity(pos) instanceof IAspectSource source)) {
-                break;
-            }
-            if (!source.isBlocked() && source.takeFromContainer(aspect, 1)) {
-                BlockPos to = tile.getBlockPos();
-                PacketDistributor.sendToPlayersNear(level, null, to.getX(), to.getY(), to.getZ(), 32.0,
-                        new EssentiaSourcePayload(to, pos, aspect.getColor(), extend));
-                return true;
+            if (!sources.isEmpty()) {
+                SOURCES.put(key, sources);
             }
         }
-        SOURCES.remove(key);
-        SOURCES_DELAY.put(key, System.currentTimeMillis() + DELAY);
-        return false;
+        return sources;
+    }
+
+    /** None of the sources would do: look for others after a while. */
+    private static void forget(ServerLevel level, BlockEntity tile) {
+        GlobalPos key = GlobalPos.of(level.dimension(), tile.getBlockPos());
+        if (SOURCES.remove(key) != null) {
+            SOURCES_DELAY.put(key, System.currentTimeMillis() + DELAY);
+        }
     }
 
     private static List<BlockPos> findSources(ServerLevel level, GlobalPos key, @Nullable Direction direction, int range) {

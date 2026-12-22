@@ -9,6 +9,6 @@ import net.minecraft.world.level.Level;
 
 /** Port of 1.12.2 IInteractWithCaster: a block entity that reacts to a right click with a casting tool. */
 public interface IInteractWithCaster {
-    /** Called on both sides. */
-    void onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand);
+    /** Called on both sides. Returns whether the click did something. */
+    boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand);
 }

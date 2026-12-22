@@ -1,0 +1,30 @@
+{
+  "key": "IMPROVEDSMELTING2",
+  "name": "research.IMPROVEDSMELTING2.title",
+  "category": "ALCHEMY",
+  "location": [
+    3,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:smelter_vent"
+  ],
+  "parents": [
+    "IMPROVEDSMELTING"
+  ],
+  "stages": [
+    {
+      "text": "research.IMPROVEDSMELTING2.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.IMPROVEDSMELTING2.stage.2",
+      "recipes": [
+        "thaumcraft:smeltervent"
+      ]
+    }
+  ]
+}

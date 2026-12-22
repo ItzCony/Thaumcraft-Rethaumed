@@ -3,6 +3,8 @@ package thaumcraft.client.renderers.tile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -27,11 +29,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.common.tiles.essentia.TileEssentiaStorage;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
 import thaumcraft.init.ModConfig;
 
-/** Port of 1.12.2 TileJarRenderer and TileAlembicRenderer: the label, and for a jar the contents and the brace. */
+/** Port of 1.12.2 TileJarRenderer and TileAlembicRenderer: the label, for a jar the contents, the brace and
+ * the neck under a tube, and for an alembic the nozzles into tubes.
+ */
 public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
         implements BlockEntityRenderer<T, TileEssentiaStorageRenderer.State> {
     private static final Identifier TEX_LABEL = Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/label.png");
@@ -41,10 +46,16 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
 
     private final TextureAtlasSprite glow;
     private final ModelPart brace;
+    private final ModelPart neck;
+    private final NozzleModel nozzle = new NozzleModel();
 
     public static class State extends BlockEntityRenderState {
         boolean jar;
         boolean blocked;
+        /** A jar with a tube on top. */
+        boolean connected;
+        /** Sides on which an alembic fills a tube. */
+        final List<Direction> nozzles = new ArrayList<>();
         /** Height of the contents in blocks, 0 when empty. */
         float level;
         int color;
@@ -59,6 +70,9 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("lid", CubeListBuilder.create().texOffs(32, 24).addBox(-3.0F, 12.0F, -3.0F, 6.0F, 2.0F, 6.0F), PartPose.ZERO);
         this.brace = LayerDefinition.create(mesh, 64, 32).bakeRoot();
+        mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 23).addBox(-2.0F, -16.0F, -2.0F, 4.0F, 2.0F, 4.0F), PartPose.ZERO);
+        this.neck = LayerDefinition.create(mesh, 64, 32).bakeRoot();
     }
 
     @Override
@@ -74,6 +88,16 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
         state.facing = tile.facing;
         state.jar = tile instanceof TileJarFillable;
         state.blocked = tile instanceof TileJarFillable jar && jar.blocked;
+        state.connected = state.jar && IEssentiaTransport.connectable(tile.getLevel(), tile.getBlockPos(), Direction.UP) != null;
+        state.nozzles.clear();
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (!state.jar && tile.canOutputTo(dir)) {
+                IEssentiaTransport tube = IEssentiaTransport.connectable(tile.getLevel(), tile.getBlockPos(), dir);
+                if (tube != null && tube.canInputFrom(dir.getOpposite())) {
+                    state.nozzles.add(dir);
+                }
+            }
+        }
         state.level = state.jar && tile.aspect != null ? 0.625F * tile.amount / tile.capacity : 0.0F;
         state.color = tile.aspect == null ? -1 : ARGB.opaque(tile.aspect.getColor());
         state.roll = state.jar && state.label != null && ModConfig.CROOKED.get()
@@ -82,6 +106,9 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        for (Direction dir : state.nozzles) {
+            this.nozzle.submit(poseStack, collector, dir, state.lightCoords);
+        }
         poseStack.pushPose();
         poseStack.translate(0.5F, state.jar ? 0.01F : 0.0F, 0.5F);
         if (state.level > 0.0F) {
@@ -92,6 +119,13 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
             collector.submitModelPart(this.brace, poseStack, RenderTypes.entityCutout(TEX_BRINE), state.lightCoords, OverlayTexture.NO_OVERLAY, null);
         }
 
+        if (state.connected) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+            poseStack.scale(0.9F, 1.0F, 0.9F);
+            collector.submitModelPart(this.neck, poseStack, RenderTypes.entityCutout(TEX_BRINE), state.lightCoords, OverlayTexture.NO_OVERLAY, null);
+            poseStack.popPose();
+        }
         if (state.label != null) {
             poseStack.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
             poseStack.translate(0.0F, state.jar ? 0.4F : 0.5F, state.jar ? 0.315F : 0.376F);

@@ -290,5 +290,13 @@
         "thaumcraft:alembic"
       ]
     }
+  ],
+  "addenda": [
+    {
+      "text": "research.ESSENTIASMELTER.bellows",
+      "required_research": [
+        "BELLOWS"
+      ]
+    }
   ]
 }

@@ -1,0 +1,42 @@
+{
+  "key": "JARBRAIN",
+  "name": "research.JARBRAIN.title",
+  "category": "GOLEMANCY",
+  "location": [
+    2,
+    1
+  ],
+  "icons": [
+    "thaumcraft:jar_brain"
+  ],
+  "parents": [
+    "BASEGOLEMANCY",
+    "WARDEDJARS",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.JARBRAIN.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:brain",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1",
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "f_BRAIN"
+      ]
+    },
+    {
+      "text": "research.JARBRAIN.stage.2",
+      "recipes": [
+        "thaumcraft:jarbrain"
+      ],
+      "warp": 3
+    }
+  ]
+}

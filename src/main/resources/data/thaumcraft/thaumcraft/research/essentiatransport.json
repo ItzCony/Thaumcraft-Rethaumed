@@ -1,0 +1,33 @@
+{
+  "key": "ESSENTIATRANSPORT",
+  "name": "research.ESSENTIATRANSPORT.title",
+  "category": "ALCHEMY",
+  "location": [
+    12,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:essentia_input"
+  ],
+  "parents": [
+    "CENTRIFUGE",
+    "ESSENTIASMELTERTHAUMIUM",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.ESSENTIATRANSPORT.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.ESSENTIATRANSPORT.stage.2",
+      "recipes": [
+        "thaumcraft:essentiatransportin",
+        "thaumcraft:essentiatransportout"
+      ]
+    }
+  ]
+}

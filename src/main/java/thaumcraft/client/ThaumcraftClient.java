@@ -2,10 +2,14 @@ package thaumcraft.client;
 
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -34,15 +38,20 @@ import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.renderers.item.JarFillProperty;
+import thaumcraft.client.renderers.tile.TileBellowsRenderer;
+import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
+import thaumcraft.client.renderers.tile.TileJarBrainRenderer;
 import thaumcraft.client.renderers.tile.TilePedestalRenderer;
 import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
+import thaumcraft.client.renderers.tile.TileTubeRenderer;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
+import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
@@ -111,6 +120,19 @@ public class ThaumcraftClient {
         for (var candle : ModBlocks.CANDLES.values()) {
             event.register(List.of(BlockTintSources.constant(0xFF000000 | candle.get().dye.getMapColor().col)), candle.get());
         }
+        // 1.12 tubeFilterColourHandler: tint index 1 = colour of the filtered aspect
+        event.register(List.of(BlockTintSources.constant(-1), new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return -1;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return level.getBlockEntity(pos) instanceof TileTubeFilter filter && filter.aspectFilter != null
+                        ? 0xFF000000 | filter.aspectFilter.getColor() : -1;
+            }
+        }), ModBlocks.TUBE_FILTER.get());
         // 1.12 CrystalModel: tint index 0 = aspect colour
         for (var crystal : List.of(ModBlocks.CRYSTAL_AER, ModBlocks.CRYSTAL_IGNIS, ModBlocks.CRYSTAL_AQUA, ModBlocks.CRYSTAL_TERRA,
                 ModBlocks.CRYSTAL_ORDO, ModBlocks.CRYSTAL_PERDITIO, ModBlocks.CRYSTAL_VITIUM)) {
@@ -123,6 +145,12 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE.get(), TileCrucibleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JAR.get(), TileEssentiaStorageRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALEMBIC.get(), TileEssentiaStorageRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.JAR_BRAIN.get(), TileJarBrainRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BELLOWS.get(), TileBellowsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CENTRIFUGE.get(), TileCentrifugeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TUBE_ONEWAY.get(), TileTubeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TUBE_VALVE.get(), TileTubeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TUBE_BUFFER.get(), TileTubeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);

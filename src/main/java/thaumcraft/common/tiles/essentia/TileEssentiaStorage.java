@@ -11,10 +11,11 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
+import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.common.tiles.TileThaumcraft;
 
 /** The part 1.12.2 TileJarFillable and TileAlembic had in common: one kind of essentia and an optional label. */
-public abstract class TileEssentiaStorage extends TileThaumcraft implements IAspectContainer {
+public abstract class TileEssentiaStorage extends TileThaumcraft implements IAspectContainer, IEssentiaTransport {
     public final int capacity;
     public @Nullable Aspect aspect;
     /** Aspect on the label; nothing else is accepted while it is there. */
@@ -79,6 +80,24 @@ public abstract class TileEssentiaStorage extends TileThaumcraft implements IAsp
 
         this.sync();
         return true;
+    }
+
+    @Override
+    public void setSuction(@Nullable Aspect aspect, int amount) {}
+
+    @Override
+    public @Nullable Aspect getEssentiaType(@Nullable Direction face) {
+        return this.aspect;
+    }
+
+    @Override
+    public int getEssentiaAmount(@Nullable Direction face) {
+        return this.amount;
+    }
+
+    @Override
+    public int takeEssentia(@Nullable Aspect aspect, int amount, Direction face) {
+        return this.canOutputTo(face) && this.takeFromContainer(aspect, amount) ? amount : 0;
     }
 
     public int comparatorSignal() {

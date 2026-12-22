@@ -22,7 +22,7 @@ public class ItemCaster extends Item {
         if (player == null || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof IInteractWithCaster device)) {
             return InteractionResult.PASS;
         }
-        device.onCasterRightClick(context.getLevel(), stack, player, context.getClickedPos(), context.getClickedFace(), context.getHand());
-        return InteractionResult.SUCCESS;
+        return device.onCasterRightClick(context.getLevel(), stack, player, context.getClickedPos(), context.getClickedFace(), context.getHand())
+                ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 }

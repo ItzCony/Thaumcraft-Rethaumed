@@ -2,8 +2,10 @@ package thaumcraft.common.blocks.essentia;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +54,7 @@ public abstract class BlockEssentiaStorage extends BaseEntityBlock implements IL
 
         tile.facing = facing;
         tile.sync();
+        BlockTube.refresh(level, pos);
         this.playLabelSound(level, pos);
         return true;
     }
@@ -69,6 +72,7 @@ public abstract class BlockEssentiaStorage extends BaseEntityBlock implements IL
             if (!level.isClientSide()) {
                 tile.aspectFilter = null;
                 tile.sync();
+                BlockTube.refresh(level, pos);
                 level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5 + side.getStepX() / 3.0, pos.getY() + 0.5,
                         pos.getZ() + 0.5 + side.getStepZ() / 3.0, new ItemStack(ModItems.LABEL.get())));
             }
@@ -93,5 +97,10 @@ public abstract class BlockEssentiaStorage extends BaseEntityBlock implements IL
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return level.getBlockEntity(pos) instanceof TileEssentiaStorage tile ? tile.comparatorSignal() : 0;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 }

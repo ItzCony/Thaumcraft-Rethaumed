@@ -1,0 +1,46 @@
+{
+  "key": "BELLOWS",
+  "name": "research.BELLOWS.title",
+  "category": "ARTIFICE",
+  "location": [
+    5,
+    -3
+  ],
+  "icons": [
+    "thaumcraft:bellows"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.BELLOWS.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:crystal_essence",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "aer",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1"
+      ]
+    },
+    {
+      "text": "research.BELLOWS.stage.2",
+      "recipes": [
+        "thaumcraft:bellows"
+      ]
+    }
+  ]
+}

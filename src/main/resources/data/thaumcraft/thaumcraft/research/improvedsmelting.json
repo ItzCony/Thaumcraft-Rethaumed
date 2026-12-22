@@ -1,0 +1,31 @@
+{
+  "key": "IMPROVEDSMELTING",
+  "name": "research.IMPROVEDSMELTING.title",
+  "category": "ALCHEMY",
+  "location": [
+    5,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:smelter_aux"
+  ],
+  "parents": [
+    "TUBES",
+    "BELLOWS"
+  ],
+  "stages": [
+    {
+      "text": "research.IMPROVEDSMELTING.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.IMPROVEDSMELTING.stage.2",
+      "recipes": [
+        "thaumcraft:smelteraux"
+      ]
+    }
+  ]
+}

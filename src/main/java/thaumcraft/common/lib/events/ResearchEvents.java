@@ -25,10 +25,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
+import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModItems;
 
@@ -94,6 +96,10 @@ public final class ResearchEvents {
     @SubscribeEvent
     static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !event.getCrafting().isEmpty()) {
+            // 1.12 ConfigResearch.initWarp: the only thing whose making alone gives warp
+            if (event.getCrafting().is(ModBlocks.JAR_BRAIN.asItem()) && !ModConfig.WUSS_MODE.get()) {
+                WarpEvents.addWarp(player, PlayerWarp.WarpType.NORMAL, 1);
+            }
             ResearchManager.onCrafted(player, event.getCrafting());
         }
     }

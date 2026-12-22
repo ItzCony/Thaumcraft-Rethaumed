@@ -1,21 +1,29 @@
 package thaumcraft.init;
 
 import java.util.function.Supplier;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
+import thaumcraft.common.tiles.devices.TileBellows;
+import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.essentia.TileAlembic;
+import thaumcraft.common.tiles.essentia.TileCentrifuge;
+import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
 import thaumcraft.common.tiles.essentia.TileSmelter;
+import thaumcraft.common.tiles.essentia.TileTube;
+import thaumcraft.common.tiles.essentia.TileTubeBuffer;
+import thaumcraft.common.tiles.essentia.TileTubeFilter;
+import thaumcraft.common.tiles.essentia.TileTubeOneway;
+import thaumcraft.common.tiles.essentia.TileTubeRestrict;
+import thaumcraft.common.tiles.essentia.TileTubeValve;
 import thaumcraft.common.tiles.misc.TileBarrierStone;
 import thaumcraft.common.tiles.misc.TileNitor;
 
@@ -51,6 +59,29 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<TileResearchTable>> RESEARCH_TABLE = BLOCK_ENTITY_TYPES.register("research_table",
             () -> new BlockEntityType<>(TileResearchTable::new, ModBlocks.RESEARCH_TABLE.get()));
+
+    public static final Supplier<BlockEntityType<TileCentrifuge>> CENTRIFUGE = BLOCK_ENTITY_TYPES.register("centrifuge",
+            () -> new BlockEntityType<>(TileCentrifuge::new, ModBlocks.CENTRIFUGE.get()));
+    public static final Supplier<BlockEntityType<TileBellows>> BELLOWS = BLOCK_ENTITY_TYPES.register("bellows",
+            () -> new BlockEntityType<>(TileBellows::new, ModBlocks.BELLOWS.get()));
+    public static final Supplier<BlockEntityType<TileTube>> TUBE = BLOCK_ENTITY_TYPES.register("tube",
+            () -> new BlockEntityType<>(TileTube::new, ModBlocks.TUBE.get()));
+    public static final Supplier<BlockEntityType<TileTubeValve>> TUBE_VALVE = BLOCK_ENTITY_TYPES.register("tube_valve",
+            () -> new BlockEntityType<>(TileTubeValve::new, ModBlocks.TUBE_VALVE.get()));
+    public static final Supplier<BlockEntityType<TileTubeRestrict>> TUBE_RESTRICT = BLOCK_ENTITY_TYPES.register("tube_restrict",
+            () -> new BlockEntityType<>(TileTubeRestrict::new, ModBlocks.TUBE_RESTRICT.get()));
+    public static final Supplier<BlockEntityType<TileTubeOneway>> TUBE_ONEWAY = BLOCK_ENTITY_TYPES.register("tube_oneway",
+            () -> new BlockEntityType<>(TileTubeOneway::new, ModBlocks.TUBE_ONEWAY.get()));
+    public static final Supplier<BlockEntityType<TileTubeFilter>> TUBE_FILTER = BLOCK_ENTITY_TYPES.register("tube_filter",
+            () -> new BlockEntityType<>(TileTubeFilter::new, ModBlocks.TUBE_FILTER.get()));
+    public static final Supplier<BlockEntityType<TileTubeBuffer>> TUBE_BUFFER = BLOCK_ENTITY_TYPES.register("tube_buffer",
+            () -> new BlockEntityType<>(TileTubeBuffer::new, ModBlocks.TUBE_BUFFER.get()));
+    public static final Supplier<BlockEntityType<TileJarBrain>> JAR_BRAIN = BLOCK_ENTITY_TYPES.register("jar_brain",
+            () -> new BlockEntityType<>(TileJarBrain::new, ModBlocks.JAR_BRAIN.get()));
+    public static final Supplier<BlockEntityType<TileEssentiaTransfuser.Input>> ESSENTIA_INPUT = BLOCK_ENTITY_TYPES.register("essentia_input",
+            () -> new BlockEntityType<>(TileEssentiaTransfuser.Input::new, ModBlocks.ESSENTIA_INPUT.get()));
+    public static final Supplier<BlockEntityType<TileEssentiaTransfuser.Output>> ESSENTIA_OUTPUT = BLOCK_ENTITY_TYPES.register("essentia_output",
+            () -> new BlockEntityType<>(TileEssentiaTransfuser.Output::new, ModBlocks.ESSENTIA_OUTPUT.get()));
 
     private ModBlockEntities() {}
 }

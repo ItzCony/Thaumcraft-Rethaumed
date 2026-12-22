@@ -1,0 +1,12 @@
+{
+  "type": "thaumcraft:arcane_shapeless",
+  "research": "TUBES",
+  "vis": 10,
+  "ingredients": [
+    "thaumcraft:tube",
+    "minecraft:lever"
+  ],
+  "result": {
+    "id": "thaumcraft:tube_valve"
+  }
+}

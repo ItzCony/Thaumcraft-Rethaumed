@@ -1,0 +1,20 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "TUBES",
+  "vis": 10,
+  "pattern": [
+    " Q ",
+    "IGI",
+    " B "
+  ],
+  "key": {
+    "I": "#c:plates/iron",
+    "B": "#c:nuggets/brass",
+    "G": "#c:glass_blocks",
+    "Q": "#c:nuggets/quicksilver"
+  },
+  "result": {
+    "id": "thaumcraft:tube",
+    "count": 8
+  }
+}

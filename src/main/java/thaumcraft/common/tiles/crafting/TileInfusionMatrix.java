@@ -192,7 +192,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
     }
 
     @Override
-    public void onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+    public boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
         if (level.isClientSide()) {
             this.checkSurroundings |= this.active && !this.crafting;
         } else if (this.active && !this.crafting) {
@@ -202,6 +202,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             this.playSound(ModSounds.CRAFTSTART.get(), 0.5F, 1.0F);
             this.sync();
         }
+        return true;
     }
 
     private void playSound(SoundEvent sound, float volume, float pitch) {

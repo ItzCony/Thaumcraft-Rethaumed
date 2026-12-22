@@ -1,15 +1,17 @@
 package thaumcraft.common.tiles.essentia;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.init.ModBlockEntities;
 
-/** Port of 1.12.2 TileAlembic. TODO(tubes): output into tubes on the unlabelled sides, with the nozzle model. */
+/** Port of 1.12.2 TileAlembic. Tubes connect to every side but the bottom and the one with the label. */
 public class TileAlembic extends TileEssentiaStorage {
     public TileAlembic(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ALEMBIC.get(), pos, state, 128);
@@ -30,6 +32,43 @@ public class TileAlembic extends TileEssentiaStorage {
         }
 
         return false;
+    }
+
+    // ---------------------------------------------------------------- transport
+
+    @Override
+    public boolean isConnectable(Direction face) {
+        return face != Direction.DOWN && (this.aspectFilter == null || face != this.facing);
+    }
+
+    @Override
+    public boolean canInputFrom(Direction face) {
+        return false;
+    }
+
+    @Override
+    public boolean canOutputTo(Direction face) {
+        return this.isConnectable(face);
+    }
+
+    @Override
+    public @Nullable Aspect getSuctionType(@Nullable Direction face) {
+        return null;
+    }
+
+    @Override
+    public int getSuctionAmount(@Nullable Direction face) {
+        return 0;
+    }
+
+    @Override
+    public int addEssentia(@Nullable Aspect aspect, int amount, Direction face) {
+        return 0;
+    }
+
+    @Override
+    public int getMinimumSuction() {
+        return 0;
     }
 
     @Override

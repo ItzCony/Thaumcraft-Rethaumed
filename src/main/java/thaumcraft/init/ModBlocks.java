@@ -2,51 +2,66 @@ package thaumcraft.init;
 
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.world.item.DyeColor;
+import java.util.function.BiFunction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import thaumcraft.api.aspects.Aspect;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.blocks.basic.BlockCandle;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
-import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
-import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
-import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.basic.BlockPavingStoneBarrier;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.basic.BlockPlanksTC;
 import thaumcraft.common.blocks.basic.BlockSlabTC;
 import thaumcraft.common.blocks.basic.BlockStairsTC;
 import thaumcraft.common.blocks.basic.BlockTable;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
+import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
+import thaumcraft.common.blocks.devices.BlockBellows;
+import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
+import thaumcraft.common.blocks.essentia.BlockCentrifuge;
+import thaumcraft.common.blocks.essentia.BlockEssentiaTransport;
 import thaumcraft.common.blocks.essentia.BlockJar;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
+import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
+import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
+import thaumcraft.common.blocks.world.plants.BlockLogsTC;
 import thaumcraft.common.blocks.world.plants.BlockPlantCinderpearl;
 import thaumcraft.common.blocks.world.plants.BlockPlantShimmerleaf;
 import thaumcraft.common.blocks.world.plants.BlockPlantVishroom;
-import thaumcraft.common.blocks.world.plants.BlockLogsTC;
 import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
+import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
+import thaumcraft.common.tiles.essentia.TileTube;
+import thaumcraft.common.tiles.essentia.TileTubeBuffer;
+import thaumcraft.common.tiles.essentia.TileTubeFilter;
+import thaumcraft.common.tiles.essentia.TileTubeOneway;
+import thaumcraft.common.tiles.essentia.TileTubeRestrict;
+import thaumcraft.common.tiles.essentia.TileTubeValve;
 
 /**
  * Port of 1.12.2 ConfigBlocks / BlocksTC. Registration order follows ConfigBlocks (= creative tab order).
@@ -290,6 +305,11 @@ public final class ModBlocks {
     }
 
     /** 1.12: basic loses 20 % of the essentia as flux, thaumium 10 %, void metal 5 %. */
+    public static final DeferredBlock<BlockCentrifuge> CENTRIFUGE = BLOCKS.registerBlock("centrifuge",
+            BlockCentrifuge::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockBellows> BELLOWS = BLOCKS.registerBlock("bellows",
+            BlockBellows::new, p -> planks(p).strength(1.0F, 12.0F).noOcclusion());
+
     public static final DeferredBlock<BlockSmelter> SMELTER_BASIC = smelter("smelter_basic", 0.8F, 15);
     public static final DeferredBlock<BlockSmelter> SMELTER_THAUMIUM = smelter("smelter_thaumium", 0.9F, 10);
     public static final DeferredBlock<BlockSmelter> SMELTER_VOID = smelter("smelter_void", 0.95F, 15);
@@ -300,10 +320,37 @@ public final class ModBlocks {
                         .lightLevel(s -> s.getValue(BlockSmelter.ENABLED) ? 13 : 0));
     }
 
+    public static final DeferredBlock<BlockSmelterAttachment> SMELTER_AUX = BLOCKS.registerBlock("smelter_aux",
+            p -> new BlockSmelterAttachment(Block.box(3, 2, 0, 13, 14, 14), p), ModBlocks::machine);
+    public static final DeferredBlock<BlockSmelterAttachment> SMELTER_VENT = BLOCKS.registerBlock("smelter_vent",
+            p -> new BlockSmelterAttachment(Block.box(2, 2, 0, 14, 14, 8), p), ModBlocks::machine);
+
     public static final DeferredBlock<BlockAlembic> ALEMBIC = BLOCKS.registerBlock("alembic",
             BlockAlembic::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockTube> TUBE = tube("tube", TileTube::new);
+    public static final DeferredBlock<BlockTube> TUBE_VALVE = tube("tube_valve", TileTubeValve::new);
+    public static final DeferredBlock<BlockTube> TUBE_RESTRICT = tube("tube_restrict", TileTubeRestrict::new);
+    public static final DeferredBlock<BlockTube> TUBE_ONEWAY = tube("tube_oneway", TileTubeOneway::new);
+    public static final DeferredBlock<BlockTube> TUBE_FILTER = tube("tube_filter", TileTubeFilter::new);
+    public static final DeferredBlock<BlockTube> TUBE_BUFFER = tube("tube_buffer", TileTubeBuffer::new);
+
+    private static DeferredBlock<BlockTube> tube(String name, BiFunction<BlockPos, BlockState, TileTube> tile) {
+        return BLOCKS.registerBlock(name, p -> new BlockTube(tile, p), p -> machine(p).strength(0.5F, 3.0F));
+    }
+
+    /** 1.12: Material.IRON, hardness 1, resistance 10, drops without a pickaxe too. */
+    private static Properties machine(Properties p) {
+        return p.mapColor(MapColor.METAL).strength(1.0F, 6.0F).sound(SoundType.METAL).noOcclusion();
+    }
+
     public static final DeferredBlock<BlockJar> JAR_NORMAL = BLOCKS.registerBlock("jar_normal", BlockJar::new, ModBlocks::jar);
     public static final DeferredBlock<BlockJar> JAR_VOID = BLOCKS.registerBlock("jar_void", BlockJar::new, ModBlocks::jar);
+
+    public static final DeferredBlock<BlockJarBrain> JAR_BRAIN = BLOCKS.registerBlock("jar_brain", BlockJarBrain::new, ModBlocks::jar);
+    public static final DeferredBlock<BlockEssentiaTransport> ESSENTIA_INPUT = BLOCKS.registerBlock("essentia_input",
+            p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Input::new, p), ModBlocks::machine);
+    public static final DeferredBlock<BlockEssentiaTransport> ESSENTIA_OUTPUT = BLOCKS.registerBlock("essentia_output",
+            p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Output::new, p), ModBlocks::machine);
 
     private static Properties jar(Properties p) {
         return p.mapColor(MapColor.NONE).strength(0.3F, 12.0F).sound(ModSounds.JAR_TYPE).noOcclusion();

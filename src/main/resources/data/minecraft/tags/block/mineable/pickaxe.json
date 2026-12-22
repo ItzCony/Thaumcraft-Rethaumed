@@ -39,6 +39,16 @@
     "thaumcraft:stone_arcane_brick",
     "thaumcraft:stone_eldritch_tile",
     "thaumcraft:stone_porous",
-    "thaumcraft:table_stone"
+    "thaumcraft:table_stone",
+    "thaumcraft:tube",
+    "thaumcraft:tube_valve",
+    "thaumcraft:tube_restrict",
+    "thaumcraft:tube_oneway",
+    "thaumcraft:tube_filter",
+    "thaumcraft:tube_buffer",
+    "thaumcraft:smelter_aux",
+    "thaumcraft:smelter_vent",
+    "thaumcraft:essentia_input",
+    "thaumcraft:essentia_output"
   ]
 }

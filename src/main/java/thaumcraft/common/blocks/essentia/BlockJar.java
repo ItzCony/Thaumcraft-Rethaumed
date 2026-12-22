@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -24,13 +26,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
+import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
 /** Port of 1.12.2 BlockJar for the warded and the void jar. The loot table keeps the contents and the label. */
 public class BlockJar extends BlockEssentiaStorage {
     private static final MapCodec<BlockJar> CODEC = simpleCodec(BlockJar::new);
-    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
+    public static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
 
     public BlockJar(Properties properties) {
         super(properties);
@@ -44,6 +47,11 @@ public class BlockJar extends BlockEssentiaStorage {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TileJarFillable(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.JAR.get(), TileJarFillable::serverTick);
     }
 
     @Override
