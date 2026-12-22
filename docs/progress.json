@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "230 / 896 classes"
+      "label": "240 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "81 GameTests passing",
+      "label": "86 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -70,24 +70,24 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.48,
-      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (49 of 74 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do."
+      "progress": 0.5,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (55 of 74 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments and runic shielding still to do."
     },
     {
       "id": "research",
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.76,
-      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 71 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The creatures warp calls still to do."
+      "progress": 0.77,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 75 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The creatures warp calls still to do."
     },
     {
       "id": "devices",
       "name": "Devices",
       "short": "Devices",
       "weight": 6.3,
-      "progress": 0.4,
-      "notes": "Paving stone barrier, arcane bellows, the brain in a jar, magic and essentia mirrors (also between dimensions), the arcane lamp and the lamps of growth and fertility, arcane levitator, recharge pedestal. Void siphon with GUI. Everything else still to do."
+      "progress": 0.59,
+      "notes": "Paving stone barrier, arcane bellows, the brain in a jar, magic and essentia mirrors (also between dimensions), the arcane lamp and the lamps of growth and fertility, arcane levitator, recharge pedestal, vis battery, vis generator, flux condenser with its lattice. Void siphon with GUI. Everything else still to do."
     },
     {
       "id": "gear",
@@ -126,7 +126,7 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.44,
+      "progress": 0.45,
       "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, research table and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains. Other block entity renderers, GUIs and effects still to do."
     }
   ],
@@ -134,7 +134,7 @@
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 104,
+      "done": 111,
       "total": 136
     },
     {

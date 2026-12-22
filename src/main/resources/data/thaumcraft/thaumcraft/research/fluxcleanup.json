@@ -1,0 +1,52 @@
+{
+  "key": "FLUXCLEANUP",
+  "name": "research.FLUXCLEANUP.title",
+  "category": "BASICS",
+  "location": [
+    -2,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:condenser"
+  ],
+  "parents": [
+    "FLUX",
+    "f_toomuchflux",
+    "VISBATTERY"
+  ],
+  "stages": [
+    {
+      "text": "research.FLUXCLEANUP.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vitium",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;2",
+        "OBSERVATION;ARTIFICE;1",
+        "OBSERVATION;BASICS;1",
+        "THEORY;AUROMANCY;2"
+      ]
+    },
+    {
+      "text": "research.FLUXCLEANUP.stage.2",
+      "recipes": [
+        "thaumcraft:condenser",
+        "thaumcraft:condenserlattice"
+      ]
+    }
+  ]
+}

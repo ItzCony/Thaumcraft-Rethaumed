@@ -11,7 +11,7 @@
 <image x="40" y="36" width="40" height="40" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
 <text x="104.0" y="54.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#e6edf3" text-anchor="start">Thaumcraft — Rethaumed</text>
 <text x="104.0" y="78.0" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="400" fill="#8b90a8" text-anchor="start">Thaumcraft 6.1.BETA26 · MC 1.12.2  →  NeoForge 26.1.2</text>
-<text x="928" y="66" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" fill="#e6edf3" text-anchor="end"><tspan font-size="44" font-weight="800">40.9</tspan><tspan font-size="22" font-weight="600" fill="#8b90a8" dx="2">%</tspan></text>
+<text x="928" y="66" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" fill="#e6edf3" text-anchor="end"><tspan font-size="44" font-weight="800">42.6</tspan><tspan font-size="22" font-weight="600" fill="#8b90a8" dx="2">%</tspan></text>
 <text x="928.0" y="88.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#8b90a8" text-anchor="end">Ported</text>
 <rect x="32" y="106" width="128.6" height="26" rx="13" fill="none" stroke="#f0883e" stroke-width="1.5"/>
 <text x="96.3" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#f0883e" text-anchor="middle">NeoForge 26.1.2</text>
@@ -23,9 +23,9 @@
 <text x="454.0" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6e7681" text-anchor="middle">Forge 1.12.2</text>
 <line x1="410.91999999999996" y1="119" x2="497.0" y2="119" stroke="#6e7681" stroke-width="1.5"/>
 <rect x="744.7" y="106" width="183.3" height="26" rx="13" fill="#3fb950" fill-opacity=".14"/>
-<text x="836.3" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3fb950" text-anchor="middle">✓  81 GameTests passing</text>
+<text x="836.3" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3fb950" text-anchor="middle">✓  86 GameTests passing</text>
 <rect x="565.0" y="106" width="169.6" height="26" rx="13" fill="#1c1f2c"/>
-<text x="649.9" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="middle">{}  230 / 896 classes</text>
+<text x="649.9" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="middle">{}  240 / 896 classes</text>
 <g clip-path="url(#barclip)">
 <rect x="32.0" y="150" width="95.7" height="14" fill="#262a3b"/>
 <rect x="32.0" y="150" width="40.2" height="14" fill="url(#bar)"/>
@@ -36,11 +36,11 @@
 <rect x="202.2" y="150" width="33.6" height="14" fill="#262a3b"/>
 <rect x="202.2" y="150" width="33.3" height="14" fill="url(#bar)"/>
 <rect x="238.8" y="150" width="81.0" height="14" fill="#262a3b"/>
-<rect x="238.8" y="150" width="38.9" height="14" fill="url(#bar)"/>
+<rect x="238.8" y="150" width="40.5" height="14" fill="url(#bar)"/>
 <rect x="322.9" y="150" width="74.1" height="14" fill="#262a3b"/>
-<rect x="322.9" y="150" width="56.3" height="14" fill="url(#bar)"/>
+<rect x="322.9" y="150" width="57.1" height="14" fill="url(#bar)"/>
 <rect x="400.0" y="150" width="54.3" height="14" fill="#262a3b"/>
-<rect x="400.0" y="150" width="21.7" height="14" fill="url(#bar)"/>
+<rect x="400.0" y="150" width="32.0" height="14" fill="url(#bar)"/>
 <rect x="457.3" y="150" width="67.2" height="14" fill="#262a3b"/>
 <rect x="457.3" y="150" width="6.1" height="14" fill="url(#bar)"/>
 <rect x="527.6" y="150" width="69.0" height="14" fill="#262a3b"/>
@@ -49,7 +49,7 @@
 <rect x="689.6" y="150" width="25.9" height="14" fill="#262a3b"/>
 <rect x="689.6" y="150" width="8.0" height="14" fill="url(#bar)"/>
 <rect x="718.5" y="150" width="209.5" height="14" fill="#262a3b"/>
-<rect x="718.5" y="150" width="92.2" height="14" fill="url(#bar)"/>
+<rect x="718.5" y="150" width="94.3" height="14" fill="url(#bar)"/>
 </g>
 <circle cx="37.0" cy="192" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="37.0" cy="192" r="4.5" fill="#4c8dff"/>
 <text x="49.0" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Core<tspan fill="#8b90a8" dx="6">42%</tspan></text>
@@ -60,11 +60,11 @@
 <circle cx="485.0" cy="192" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="485.0" cy="192" r="4.5" fill="#4c8dff"/>
 <text x="497.0" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Alchemy<tspan fill="#8b90a8" dx="6">99%</tspan></text>
 <circle cx="634.3" cy="192" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="634.3" cy="192" r="4.5" fill="#4c8dff"/>
-<text x="646.3" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Infusion<tspan fill="#8b90a8" dx="6">48%</tspan></text>
+<text x="646.3" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Infusion<tspan fill="#8b90a8" dx="6">50%</tspan></text>
 <circle cx="783.7" cy="192" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="783.7" cy="192" r="4.5" fill="#4c8dff"/>
-<text x="795.7" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Research<tspan fill="#8b90a8" dx="6">76%</tspan></text>
+<text x="795.7" y="196" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Research<tspan fill="#8b90a8" dx="6">77%</tspan></text>
 <circle cx="37.0" cy="216" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="37.0" cy="216" r="4.5" fill="#4c8dff"/>
-<text x="49.0" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Devices<tspan fill="#8b90a8" dx="6">40%</tspan></text>
+<text x="49.0" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Devices<tspan fill="#8b90a8" dx="6">59%</tspan></text>
 <circle cx="186.3" cy="216" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="186.3" cy="216" r="4.5" fill="#4c8dff"/>
 <text x="198.3" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Gear<tspan fill="#8b90a8" dx="6">9%</tspan></text>
 <circle cx="335.7" cy="216" r="4.5" fill="none" stroke="#8b90a8" stroke-width="1.5"/>
@@ -74,12 +74,12 @@
 <circle cx="634.3" cy="216" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="634.3" cy="216" r="4.5" fill="#4c8dff"/>
 <text x="646.3" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Worldgen<tspan fill="#8b90a8" dx="6">31%</tspan></text>
 <circle cx="783.7" cy="216" r="7.5" fill="#4c8dff" fill-opacity=".25"/><circle cx="783.7" cy="216" r="4.5" fill="#4c8dff"/>
-<text x="795.7" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Client<tspan fill="#8b90a8" dx="6">44%</tspan></text>
+<text x="795.7" y="220" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#e6edf3">Client<tspan fill="#8b90a8" dx="6">45%</tspan></text>
 <line x1="32" y1="240" x2="928" y2="240" stroke="#262a3b"/>
 <text x="32.0" y="266.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start"><tspan fill="#4c8dff">▣</tspan>  Blocks</text>
-<text x="309.3" y="266.0" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="400" fill="#8b90a8" text-anchor="end">104 / 136</text>
+<text x="309.3" y="266.0" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="400" fill="#8b90a8" text-anchor="end">111 / 136</text>
 <rect x="32.0" y="278" width="277.3" height="6" rx="3" fill="#262a3b"/>
-<rect x="32.0" y="278" width="212.1" height="6" rx="3" fill="url(#mini)"/>
+<rect x="32.0" y="278" width="226.4" height="6" rx="3" fill="url(#mini)"/>
 <text x="341.3" y="266.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start"><tspan fill="#4c8dff">◆</tspan>  Item types</text>
 <text x="618.7" y="266.0" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="400" fill="#8b90a8" text-anchor="end">33 / 108</text>
 <rect x="341.3" y="278" width="277.3" height="6" rx="3" fill="#262a3b"/>

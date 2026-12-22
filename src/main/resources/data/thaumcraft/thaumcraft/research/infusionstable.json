@@ -1,0 +1,58 @@
+{
+  "key": "INFUSIONSTABLE",
+  "name": "research.INFUSIONSTABLE.title",
+  "category": "INFUSION",
+  "location": [
+    1,
+    4
+  ],
+  "icons": [
+    "thaumcraft:stabilizer"
+  ],
+  "parents": [
+    "INFUSION",
+    "METALLURGY@3",
+    "!INSTABILITY"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSIONSTABLE.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:redstone",
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "neoforge:components",
+            "items": "thaumcraft:phial",
+            "components": {
+              "thaumcraft:aspects": [
+                {
+                  "key": "vitium",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;1",
+        "THEORY;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.INFUSIONSTABLE.stage.2",
+      "recipes": [
+        "thaumcraft:redstoneinlay",
+        "thaumcraft:stabilizer"
+      ]
+    }
+  ]
+}

@@ -14,10 +14,11 @@ import net.minecraft.world.level.Level;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaTransport;
+import thaumcraft.common.tiles.devices.TileCondenser;
 import thaumcraft.common.tiles.essentia.TileTube;
 import thaumcraft.common.tiles.essentia.TileTubeBuffer;
 
-/** Port of 1.12.2 ItemResonator: tells the essentia and the suction of a tube or device. TODO(condenser): its cost. */
+/** Port of 1.12.2 ItemResonator: tells the essentia and the suction of a tube or device. */
 public class ItemResonator extends Item {
     public ItemResonator(Properties properties) {
         super(properties);
@@ -54,6 +55,10 @@ public class ItemResonator extends Item {
         player.sendSystemMessage(Component.translatable("tc.resonator2", transport.getSuctionAmount(side),
                 wanted == null ? Component.translatable("tc.resonator3") : wanted.getName()));
         level.playSound(null, pos, SoundEvents.SHIELD_BLOCK.value(), SoundSource.BLOCKS, 0.5F, 1.9F + level.getRandom().nextFloat() * 0.1F);
+        if (transport instanceof TileCondenser condenser) {
+            player.sendSystemMessage(Component.translatable("tc.condenser1", condenser.cost));
+            player.sendSystemMessage(Component.translatable("tc.condenser2", condenser.interval, condenser.interval / 20));
+        }
         return InteractionResult.SUCCESS;
     }
 

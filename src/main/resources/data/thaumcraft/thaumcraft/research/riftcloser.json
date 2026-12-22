@@ -12,8 +12,7 @@
   "parents": [
     "FLUXRIFT",
     "INFUSION",
-    "RECHARGEPEDESTAL",
-    "CRYSTALFARMER"
+    "VISBATTERY"
   ],
   "stages": [
     {

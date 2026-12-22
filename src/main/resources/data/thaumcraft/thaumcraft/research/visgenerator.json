@@ -1,0 +1,43 @@
+{
+  "key": "VISGENERATOR",
+  "name": "research.VISGENERATOR.title",
+  "category": "ARTIFICE",
+  "location": [
+    2,
+    -3
+  ],
+  "icons": [
+    "thaumcraft:vis_generator"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.VISGENERATOR.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:redstone_block",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:piston",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;BASICS;1",
+        "THEORY;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!potentia"
+      ]
+    },
+    {
+      "text": "research.VISGENERATOR.stage.2",
+      "recipes": [
+        "thaumcraft:visgenerator"
+      ]
+    }
+  ]
+}

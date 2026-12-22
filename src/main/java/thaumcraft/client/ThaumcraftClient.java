@@ -1,6 +1,7 @@
 package thaumcraft.client;
 
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.block.BlockTintSources;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -56,10 +58,12 @@ import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
 import thaumcraft.client.renderers.tile.TileThaumatoriumRenderer;
 import thaumcraft.client.renderers.tile.TileTubeRenderer;
 import thaumcraft.client.renderers.tile.TileVoidSiphonRenderer;
+import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
+import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
@@ -142,6 +146,29 @@ public class ThaumcraftClient {
                         ? 0xFF000000 | filter.aspectFilter.getColor() : -1;
             }
         }), ModBlocks.TUBE_FILTER.get());
+        // 1.12 inlayColourHandler and stabilizerColourHandler: the brighter the more charge or energy
+        event.register(List.of(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return BlockInlay.color(state.getValue(BlockInlay.CHARGE));
+            }
+
+            @Override
+            public Set<Property<?>> relevantProperties() {
+                return Set.of(BlockInlay.CHARGE);
+            }
+        }), ModBlocks.INLAY.get());
+        event.register(List.of(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return BlockInlay.color(0);
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return BlockInlay.color(level.getBlockEntity(pos) instanceof TileStabilizer stabilizer ? stabilizer.getEnergy() : 0);
+            }
+        }), ModBlocks.STABILIZER.get());
         // 1.12 CrystalModel: tint index 0 = aspect colour
         for (var crystal : List.of(ModBlocks.CRYSTAL_AER, ModBlocks.CRYSTAL_IGNIS, ModBlocks.CRYSTAL_AQUA, ModBlocks.CRYSTAL_TERRA,
                 ModBlocks.CRYSTAL_ORDO, ModBlocks.CRYSTAL_PERDITIO, ModBlocks.CRYSTAL_VITIUM)) {

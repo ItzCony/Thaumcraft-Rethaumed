@@ -509,6 +509,36 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    public void blockRunes2(double x, double y, double z, float r, float g, float b, int dur, float grav) {
+        FXBlockRunes fb = new FXBlockRunes(this.level(), x + 0.5, y + 0.5, z + 0.5, r, g, b, dur);
+        fb.setGravity(grav);
+        fb.setScale((float) (0.5 + this.rand.nextGaussian() * 0.1F));
+        fb.setOffsetX(0.0);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawPedestalShield(BlockPos pos) {
+        Minecraft.getInstance().particleEngine.add(
+                new FXShieldRunes(this.level(), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 8, 0.0F, 90.0F));
+    }
+
+    public void drawLineSparkle(RandomSource random, double x, double y, double z, double x2, double y2, double z2, float scale,
+            float r, float g, float b, int delay, float decay, float grav, int baseAge) {
+        boolean star = random.nextFloat() < 0.2;
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(baseAge * 4 + this.rand.nextInt(baseAge));
+        fb.setColor(r, g, b);
+        fb.setAlpha(0.0F, 1.0F, 0.0F);
+        fb.setParticles(star ? 320 : 512, 16, 1);
+        fb.setLoop(true);
+        fb.setGravity(grav);
+        fb.setScale(scale, scale * 2.0F, scale);
+        fb.setLayer(0);
+        fb.setSlowDown(decay);
+        fb.setRandomMovementScale(5.0E-5F, 0.0F, 5.0E-5F);
+        ParticleEngine.addEffectWithDelay(fb, delay);
+    }
+
     public void blockRunes(double x, double y, double z, float r, float g, float b, int dur, float grav) {
         FXBlockRunes fb = new FXBlockRunes(this.level(), x + 0.5, y + 0.5, z + 0.5, r, g, b, dur);
         fb.setGravity(grav);

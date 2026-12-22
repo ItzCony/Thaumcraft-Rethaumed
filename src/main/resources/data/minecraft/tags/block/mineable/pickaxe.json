@@ -62,6 +62,12 @@
     "thaumcraft:void_siphon",
     "thaumcraft:loot_urn_common",
     "thaumcraft:loot_urn_uncommon",
-    "thaumcraft:loot_urn_rare"
+    "thaumcraft:loot_urn_rare",
+    "thaumcraft:inlay",
+    "thaumcraft:stabilizer",
+    "thaumcraft:vis_battery",
+    "thaumcraft:condenser",
+    "thaumcraft:condenser_lattice",
+    "thaumcraft:condenser_lattice_dirty"
   ]
 }

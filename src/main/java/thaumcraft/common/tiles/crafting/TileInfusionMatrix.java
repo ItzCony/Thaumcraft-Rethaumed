@@ -50,6 +50,7 @@ import thaumcraft.api.crafting.IInfusionStabiliser;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.WarpEvents;
@@ -58,6 +59,7 @@ import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.tiles.TileThaumcraft;
+import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModMobEffects;
@@ -431,7 +433,13 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             if (!(level.getBlockEntity(pos) instanceof TilePedestal pedestal) || pedestal.isEmpty()) {
                 continue;
             }
-            // TODO(inlay): an infusion stabilizer connected to the pedestal could prevent this
+            BlockPos stabilizer = BlockInlay.findStabilizer(level, pos);
+            if (stabilizer != null && level.getBlockEntity(stabilizer) instanceof TileStabilizer tile && tile.mitigate(Mth.nextInt(rand, 5, 10))) {
+                level.blockEvent(pos, level.getBlockState(pos).getBlock(), 5, 0);
+                this.arc(level, pos.above(), new BlockArcPayload(this.worldPosition, Vec3.atCenterOf(pos.above()), this.shade(rand), 0.0F, this.shade(rand)));
+                this.arc(level, stabilizer, new BlockArcPayload(pos.above(), Vec3.atCenterOf(stabilizer), this.shade(rand), 0.0F, this.shade(rand)));
+                return;
+            }
             // 1.12 tested "type > 3" here, so the item survives type 3 although goo covers it
             ItemStack item = pedestal.removeTheItem();
             if (type != 4) {

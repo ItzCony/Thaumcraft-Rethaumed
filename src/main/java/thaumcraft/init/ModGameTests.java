@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -53,6 +54,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
@@ -87,6 +89,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
@@ -95,6 +98,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -122,6 +126,9 @@ import thaumcraft.api.research.theorycraft.ResearchTableData;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.devices.BlockInlay;
+import thaumcraft.common.blocks.devices.BlockVisBattery;
+import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
@@ -158,6 +165,7 @@ import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 import thaumcraft.common.tiles.devices.TileBellows;
+import thaumcraft.common.tiles.devices.TileCondenser;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
 import thaumcraft.common.tiles.devices.TileLampFertility;
@@ -167,6 +175,8 @@ import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorBase;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
+import thaumcraft.common.tiles.devices.TileStabilizer;
+import thaumcraft.common.tiles.devices.TileVisGenerator;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -185,6 +195,8 @@ import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 public final class ModGameTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, Thaumcraft.MODID);
     private static final BlockPos TABLE = BlockPos.ZERO;
+    /** Takes energy in every lodestone: vanilla has nothing that does. */
+    private static final SimpleEnergyHandler MACHINE = new SimpleEnergyHandler(1_000_000);
 
     static {
         test("arcane_craft_spends_vis_and_crystals", ModGameTests::arcaneCraft);
@@ -248,6 +260,11 @@ public final class ModGameTests {
         test("void_siphon_makes_seeds", ModGameTests::voidSiphon);
         test("loot_bags_and_urns", ModGameTests::loot);
         test("flux_sponge_drains", ModGameTests::fluxSponge);
+        test("inlay_carries_charge", ModGameTests::inlay);
+        test("stabilizer_holds_item", ModGameTests::stabilizer);
+        test("vis_battery_follows_aura", ModGameTests::visBattery);
+        test("vis_generator_feeds_machine", ModGameTests::visGenerator);
+        test("condenser_drains_flux", ModGameTests::condenser);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -293,6 +310,8 @@ public final class ModGameTests {
 
     public static void register(IEventBus modEventBus) {
         FUNCTIONS.register(modEventBus);
+        modEventBus.addListener(RegisterCapabilitiesEvent.class, event ->
+                event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, tile, side) -> MACHINE, Blocks.LODESTONE));
         modEventBus.addListener(RegisterGameTestsEvent.class, event -> {
             // one batch each: the tests share the chunk aura
             for (DeferredHolder<Consumer<GameTestHelper>, ? extends Consumer<GameTestHelper>> function : FUNCTIONS.getEntries()) {
@@ -2176,6 +2195,185 @@ public final class ModGameTests {
         player.setShiftKeyDown(true);
         ModItems.CREATIVE_FLUX_SPONGE.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(rifts(helper).isEmpty(), "sneaking removes rifts");
+        helper.succeed();
+    }
+
+    /** With the connections that a player would get. */
+    private static void place(GameTestHelper helper, BlockPos pos, Block block) {
+        BlockPos absolute = helper.absolutePos(pos);
+        helper.getLevel().setBlockAndUpdate(absolute, Block.updateFromNeighbourShapes(block.defaultBlockState(), helper.getLevel(), absolute));
+    }
+
+    private static void inlay(GameTestHelper helper) {
+        BlockPos row = TABLE.above();
+        BlockPos pedestal = helper.absolutePos(row.east(4));
+        for (int x = 0; x <= 4; x++) {
+            helper.setBlock(TABLE.east(x), Blocks.STONE);
+        }
+        TileStabilizer stabilizer = device(helper, row, ModBlocks.STABILIZER.get(), Direction.UP, TileStabilizer.class);
+        for (int x = 1; x <= 3; x++) {
+            place(helper, row.east(x), ModBlocks.INLAY.get());
+        }
+        place(helper, row.east(4), ModBlocks.PEDESTAL_ARCANE.get());
+        BlockState first = helper.getBlockState(row.east());
+        helper.assertTrue(first.getValue(BlockInlay.SIDES.get(Direction.WEST)) == BlockInlay.Attachment.EXT
+                && first.getValue(BlockInlay.SIDES.get(Direction.EAST)) == BlockInlay.Attachment.SIDE
+                && first.getValue(BlockInlay.SIDES.get(Direction.NORTH)) == BlockInlay.Attachment.NONE, "connections: " + first);
+        helper.assertValueEqual(charges(helper, row), List.of(0, 0, 0, 0), "charge without energy");
+
+        runDevices(helper, 320);
+        helper.assertValueEqual(stabilizer.getEnergy(), 15, "energy, one a second");
+        helper.assertValueEqual(charges(helper, row), List.of(15, 14, 13, 12), "charge");
+        helper.assertValueEqual(BlockInlay.findStabilizer(helper.getLevel(), pedestal), helper.absolutePos(row), "found from the pedestal");
+        helper.setBlock(row.east(2), Blocks.AIR);
+        helper.assertValueEqual(charges(helper, row), List.of(15, 0, 0, 0), "charge after a cut");
+        helper.assertTrue(BlockInlay.findStabilizer(helper.getLevel(), pedestal) == null, "cut off");
+        place(helper, row.east(2), ModBlocks.INLAY.get());
+        helper.assertValueEqual(charges(helper, row), List.of(15, 14, 13, 12), "charge after the repair");
+        helper.assertTrue(stabilizer.mitigate(12) && !stabilizer.mitigate(12), "all or nothing");
+        helper.assertValueEqual(charges(helper, row), List.of(3, 2, 1, 0), "charge follows the energy");
+
+        helper.setBlock(TABLE.east(2), Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(row.east(2)).isAir(), "needs a floor");
+        helper.assertItemEntityCountIs(ModBlocks.INLAY.asItem(), row, 6.0, 1);
+        clearItems(helper);
+        setFlux(helper, 0.0F);
+        helper.succeed();
+    }
+
+    private static List<Integer> charges(GameTestHelper helper, BlockPos row) {
+        return IntStream.rangeClosed(1, 4).mapToObj(x -> helper.getBlockState(row.east(x)).getValueOrElse(BlockInlay.CHARGE, 0)).toList();
+    }
+
+    private static void stabilizer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        EntityFluxRift rift = rift(helper, TABLE.above(4), 10);
+        rift.setRiftStability(-10.0F);
+        TileStabilizer calming = device(helper, TABLE, ModBlocks.STABILIZER.get(), Direction.UP, TileStabilizer.class);
+        runDevices(helper, 20);
+        helper.assertValueEqual(calming.getEnergy(), 0, "energy spent on the rift");
+        assertClose(helper, rift.getRiftStability(), -9.875, "stability of the rift");
+        rift.discard();
+        helper.setBlock(TABLE, Blocks.AIR);
+
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        TilePedestal pedestal = pedestalAt(helper, centre.offset(4, 0, 0), new ItemStack(Items.STICK));
+        BlockPos pos = centre.offset(5, 0, 0);
+        level.setBlockAndUpdate(pos, ModBlocks.STABILIZER.get().defaultBlockState());
+        TileStabilizer stabilizer = (TileStabilizer) level.getBlockEntity(pos);
+        for (int i = 0; i < 320; i++) {
+            TileStabilizer.tick(level, pos, stabilizer.getBlockState(), stabilizer);
+        }
+        run(helper, look(helper, centre), 1);
+        matrix(helper, centre).instabilityEvent(level, 0);
+        helper.assertFalse(pedestal.isEmpty(), "the stabilizer holds the item");
+        helper.assertTrue(stabilizer.getEnergy() >= 5 && stabilizer.getEnergy() <= 10, "for 5 to 10 energy, left " + stabilizer.getEnergy());
+        stabilizer.mitigate(stabilizer.getEnergy());
+        matrix(helper, centre).instabilityEvent(level, 0);
+        helper.assertTrue(pedestal.isEmpty(), "nothing left to hold it");
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0)).forEach(Entity::discard);
+        setFlux(helper, 0.0F);
+        helper.succeed();
+    }
+
+    private static void visBattery(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE);
+        int base = AuraHelper.getAuraBase(level, pos);
+        helper.assertTrue(base > 20, "aura base " + base);
+        helper.setBlock(TABLE, ModBlocks.VIS_BATTERY.get());
+        for (int i = 0; i < 12; i++) {
+            setVis(helper, base);
+            level.getBlockState(pos).tick(level, pos, level.getRandom());
+            assertClose(helper, AuraHelper.getVis(level, pos), i < 10 ? base - 1 : base, "vis after charging " + i);
+        }
+        BlockState full = level.getBlockState(pos);
+        helper.assertTrue(full.getValue(BlockVisBattery.CHARGE) == 10 && full.getLightEmission() == 10
+                && full.getAnalogOutputSignal(level, pos, Direction.UP) == 10, "full: " + full);
+        setVis(helper, base * 0.8F);
+        full.tick(level, pos, level.getRandom());
+        helper.assertValueEqual(level.getBlockState(pos).getValue(BlockVisBattery.CHARGE), 10, "keeps it in between");
+        setVis(helper, base * 0.5F);
+        full.tick(level, pos, level.getRandom());
+        helper.assertValueEqual(level.getBlockState(pos).getValue(BlockVisBattery.CHARGE), 9, "gives back");
+        assertClose(helper, AuraHelper.getVis(level, pos), base * 0.5F + 1.0F, "vis given back");
+        setVis(helper, base);
+        helper.setBlock(TABLE.east(), Blocks.REDSTONE_BLOCK);
+        level.getBlockState(pos).tick(level, pos, level.getRandom());
+        helper.assertValueEqual(level.getBlockState(pos).getValue(BlockVisBattery.CHARGE), 8, "emptied by redstone");
+        helper.succeed();
+    }
+
+    private static void visGenerator(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE);
+        MACHINE.set(0);
+        helper.setBlock(TABLE.east(), Blocks.LODESTONE);
+        BlockState placed = ModBlocks.VIS_GENERATOR.get().getStateForPlacement(new BlockPlaceContext(player(helper), InteractionHand.MAIN_HAND,
+                new ItemStack(ModBlocks.VIS_GENERATOR.get()), new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        helper.assertValueEqual(placed.getValue(BlockVisGenerator.FACING), Direction.EAST, "turns to the machine");
+        helper.assertValueEqual(MACHINE.getAmountAsInt(), 0, "only asked");
+        TileVisGenerator tile = device(helper, TABLE, ModBlocks.VIS_GENERATOR.get(), Direction.EAST, TileVisGenerator.class);
+        setVis(helper, 5.0F);
+        runDevices(helper, 1);
+        helper.assertValueEqual(tile.energy.getAmountAsInt(), 980, "energy left of one vis");
+        assertClose(helper, AuraHelper.getVis(level, pos), 4.0, "vis");
+        runDevices(helper, 49);
+        helper.assertValueEqual(MACHINE.getAmountAsInt(), 1000, "energy in the machine");
+        assertClose(helper, AuraHelper.getVis(level, pos), 4.0, "vis lasts for 50 ticks");
+        helper.assertTrue(level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.EAST) != null
+                && level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.UP) == null, "energy on the front only");
+        helper.setBlock(TABLE.above(), Blocks.REDSTONE_BLOCK);
+        runDevices(helper, 10);
+        helper.assertValueEqual(MACHINE.getAmountAsInt(), 1000, "stopped by redstone");
+        helper.succeed();
+    }
+
+    private static void condenser(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = TABLE.above(2); // the same chunk as the flux of setFlux
+        place(helper, pos.above(), ModBlocks.CONDENSER_LATTICE.get());
+        helper.assertTrue(helper.getBlockState(pos.above()).isAir(), "no lattice without a condenser");
+        TileAlembic alembic = device(helper, pos.west(), ModBlocks.ALEMBIC.get(), Direction.EAST, TileAlembic.class);
+        alembic.addToContainer(Aspect.FIRE, 30);
+        TileCondenser tile = device(helper, pos, ModBlocks.CONDENSER.get(), Direction.UP, TileCondenser.class);
+        for (int i = 1; i <= 9; i++) {
+            place(helper, pos.above(i), ModBlocks.CONDENSER_LATTICE.get());
+        }
+        helper.assertTrue(helper.getBlockState(pos.above(8)).is(ModBlocks.CONDENSER_LATTICE) && helper.getBlockState(pos.above(9)).isAir(), "8 blocks high");
+        helper.setBlock(pos.above(4), Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(pos.above(8)).isAir(), "the rest falls off");
+
+        // 0.85 for the condenser and the first piece, 0.7 for the second, nothing for the last
+        setFlux(helper, 50.0F);
+        runDevices(helper, 564);
+        helper.assertTrue(tile.interval == 564 && tile.cost == 5, "3 pieces: " + tile.interval + " ticks, " + tile.cost + " essentia");
+        helper.assertValueEqual(alembic.amount, 0, "essentia left in the alembic");
+        assertClose(helper, AuraHelper.getFlux(level, helper.absolutePos(pos)), 49.0, "flux in the aura");
+        helper.assertTrue(tile.takeEssentia(Aspect.FLUX, 1, Direction.UP) == 0 && tile.takeEssentia(Aspect.FLUX, 5, Direction.DOWN) == 1, "one flux, from below");
+
+        for (int i = 1; i <= 3; i++) { // one in 50 clogs a piece
+            place(helper, pos.above(i), i == 1 ? ModBlocks.CONDENSER_LATTICE_DIRTY.get() : ModBlocks.CONDENSER_LATTICE.get());
+        }
+        runDevices(helper, 1);
+        helper.assertValueEqual(tile.interval, 0, "stopped by the clogged first piece");
+        ServerPlayer player = player(helper);
+        ItemStack filters = new ItemStack(ModItems.FILTER.get(), 2);
+        BlockPos dirty = helper.absolutePos(pos.above());
+        player.setItemInHand(InteractionHand.MAIN_HAND, filters);
+        level.getBlockState(dirty).useItemOn(filters, level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(dirty), Direction.EAST, dirty, false));
+        BlockState cleaned = level.getBlockState(dirty);
+        helper.assertTrue(cleaned.is(ModBlocks.CONDENSER_LATTICE) && cleaned.getValue(BlockStateProperties.DOWN) && cleaned.getValue(BlockStateProperties.UP)
+                && filters.getCount() == 1, "cleaned with a filter: " + cleaned);
+        runDevices(helper, 1);
+        helper.assertValueEqual(tile.interval, 564, "works again");
+        clearItems(helper);
+        helper.setBlock(pos, Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(pos.above()).isAir() && helper.getBlockState(pos.above(3)).isAir(), "falls off without the condenser");
+        helper.assertItemEntityCountIs(ModBlocks.CONDENSER_LATTICE.asItem(), pos, 8.0, 3);
+        clearItems(helper);
+        setFlux(helper, 0.0F);
+        helper.setBlock(pos.west(), Blocks.AIR);
         helper.succeed();
     }
 

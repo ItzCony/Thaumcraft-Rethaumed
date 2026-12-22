@@ -1,0 +1,6 @@
+{
+  "parent": "thaumcraft:block/vis_battery",
+  "textures": {
+    "all": "thaumcraft:block/vis_battery_1"
+  }
+}

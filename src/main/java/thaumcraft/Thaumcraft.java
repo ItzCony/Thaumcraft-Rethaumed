@@ -15,6 +15,7 @@ import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.slf4j.Logger;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.world.OreCountPlacement;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModBlockEntities;
@@ -57,6 +58,8 @@ public class Thaumcraft {
                 event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.ALUMENTUM)));
         modEventBus.addListener(RegisterCapabilitiesEvent.class,
                 event -> {
+                    event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.VIS_GENERATOR.get(),
+                            (tile, side) -> side == tile.getBlockState().getValue(BlockVisGenerator.FACING) ? tile.energy : null);
                     event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.CRUCIBLE.get(), (tile, side) -> tile.tank);
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SMELTER.get(), WorldlyContainerWrapper::new);
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.THAUMATORIUM.get(), (tile, side) -> VanillaContainerWrapper.of(tile));

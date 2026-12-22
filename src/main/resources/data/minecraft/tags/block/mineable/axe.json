@@ -18,6 +18,7 @@
     "thaumcraft:levitator",
     "thaumcraft:loot_crate_common",
     "thaumcraft:loot_crate_uncommon",
-    "thaumcraft:loot_crate_rare"
+    "thaumcraft:loot_crate_rare",
+    "thaumcraft:vis_generator"
   ]
 }

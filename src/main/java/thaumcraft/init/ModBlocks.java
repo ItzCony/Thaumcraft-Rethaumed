@@ -40,12 +40,18 @@ import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.crafting.BlockVoidSiphon;
 import thaumcraft.common.blocks.devices.BlockBellows;
 import thaumcraft.common.blocks.devices.BlockBrainBox;
+import thaumcraft.common.blocks.devices.BlockCondenser;
+import thaumcraft.common.blocks.devices.BlockCondenserLattice;
+import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockLamp;
 import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.devices.BlockRechargePedestal;
+import thaumcraft.common.blocks.devices.BlockStabilizer;
+import thaumcraft.common.blocks.devices.BlockVisBattery;
+import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockCentrifuge;
 import thaumcraft.common.blocks.essentia.BlockEssentiaTransport;
@@ -410,6 +416,23 @@ public final class ModBlocks {
             p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Output::new, p), ModBlocks::machine);
 
     public static final DeferredBlock<BlockVoidSiphon> VOID_SIPHON = BLOCKS.registerBlock("void_siphon", BlockVoidSiphon::new, ModBlocks::metalDevice);
+
+    /** 1.12 BlockInlay: Material.IRON, hardness 0.5, resistance 7.5, light 1. */
+    public static final DeferredBlock<BlockInlay> INLAY = BLOCKS.registerBlock("inlay", BlockInlay::new,
+            p -> metal(p).strength(0.5F, 1.5F).lightLevel(s -> 1).noCollision());
+    public static final DeferredBlock<BlockStabilizer> STABILIZER = BLOCKS.registerBlock("stabilizer", BlockStabilizer::new,
+            p -> device(p).lightLevel(s -> 4));
+    /** 1.12 BlockVisBattery: Material.ROCK, hardness 0.5, shines with its charge. */
+    public static final DeferredBlock<BlockVisBattery> VIS_BATTERY = BLOCKS.registerBlock("vis_battery", BlockVisBattery::new,
+            p -> rock(p).requiresCorrectToolForDrops().strength(0.5F).sound(SoundType.STONE).randomTicks().lightLevel(s -> s.getValue(BlockVisBattery.CHARGE)));
+    public static final DeferredBlock<BlockVisGenerator> VIS_GENERATOR = BLOCKS.registerBlock("vis_generator", BlockVisGenerator::new,
+            p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockCondenser> CONDENSER = BLOCKS.registerBlock("condenser", BlockCondenser::new, ModBlocks::metalDevice);
+    /** 1.12 BlockCondenserLattice: Material.IRON, hardness 0.5, resistance 15, light 0.33 unless it is clogged. */
+    public static final DeferredBlock<BlockCondenserLattice> CONDENSER_LATTICE = BLOCKS.registerBlock("condenser_lattice", BlockCondenserLattice::new,
+            p -> metal(p).strength(0.5F, 3.0F).lightLevel(s -> 4).noOcclusion());
+    public static final DeferredBlock<BlockCondenserLattice> CONDENSER_LATTICE_DIRTY = BLOCKS.registerBlock("condenser_lattice_dirty",
+            BlockCondenserLattice::new, p -> metal(p).strength(0.5F, 3.0F).noOcclusion());
 
     private static Properties metalDevice(Properties p) {
         return p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion();

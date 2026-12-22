@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
-import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModSounds;
@@ -51,16 +49,6 @@ public class BlockLevitator extends BlockDevice {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, ModBlockEntities.LEVITATOR.get(), TileLevitator::tick);
-    }
-
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Player player = context.getPlayer();
-        if (player == null) {
-            return this.defaultBlockState().setValue(FACING, context.getClickedFace());
-        }
-        Direction facing = BlockUtils.directionFromEntity(context.getClickedPos(), player);
-        return this.defaultBlockState().setValue(FACING, player.isShiftKeyDown() ? facing.getOpposite() : facing);
     }
 
     @Override

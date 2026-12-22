@@ -15,6 +15,7 @@ import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 import thaumcraft.common.tiles.devices.TileBellows;
+import thaumcraft.common.tiles.devices.TileCondenser;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
 import thaumcraft.common.tiles.devices.TileLampFertility;
@@ -23,6 +24,8 @@ import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
+import thaumcraft.common.tiles.devices.TileStabilizer;
+import thaumcraft.common.tiles.devices.TileVisGenerator;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -115,6 +118,13 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<TileVoidSiphon>> VOID_SIPHON = BLOCK_ENTITY_TYPES.register("void_siphon",
             () -> new BlockEntityType<>(TileVoidSiphon::new, ModBlocks.VOID_SIPHON.get()));
+
+    public static final Supplier<BlockEntityType<TileStabilizer>> STABILIZER = BLOCK_ENTITY_TYPES.register("stabilizer",
+            () -> new BlockEntityType<>(TileStabilizer::new, ModBlocks.STABILIZER.get()));
+    public static final Supplier<BlockEntityType<TileVisGenerator>> VIS_GENERATOR = BLOCK_ENTITY_TYPES.register("vis_generator",
+            () -> new BlockEntityType<>(TileVisGenerator::new, ModBlocks.VIS_GENERATOR.get()));
+    public static final Supplier<BlockEntityType<TileCondenser>> CONDENSER = BLOCK_ENTITY_TYPES.register("condenser",
+            () -> new BlockEntityType<>(TileCondenser::new, ModBlocks.CONDENSER.get()));
 
     private ModBlockEntities() {}
 }
