@@ -35,6 +35,7 @@ public final class ModNetwork {
                 .playToClient(MiscEventPayload.TYPE, MiscEventPayload.STREAM_CODEC)
                 .playToServer(ResearchProgressPayload.TYPE, ResearchProgressPayload.STREAM_CODEC,
                         (payload, context) -> ResearchManager.advanceFromBook((ServerPlayer) context.player(), payload.key()))
+                .playToServer(StartTheoryPayload.TYPE, StartTheoryPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(ResearchSeenPayload.TYPE, ResearchSeenPayload.STREAM_CODEC, (payload, context) -> {
                     for (ResearchFlag flag : ResearchFlag.values()) {
                         ThaumcraftCapabilities.getKnowledge(context.player()).clearResearchFlag(payload.key(), flag);

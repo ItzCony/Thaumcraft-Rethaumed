@@ -43,6 +43,11 @@
       "thaumcraft:page2"
     ]
   },
+  "pageturn": {
+    "sounds": [
+      "thaumcraft:pageturn"
+    ]
+  },
   "key": {
     "sounds": [
       {

@@ -279,7 +279,8 @@
         "thaumcraft:smelter_basic"
       ],
       "required_knowledge": [
-        "OBSERVATION;ALCHEMY;3"
+        "OBSERVATION;ALCHEMY;1",
+        "THEORY;ALCHEMY;1"
       ]
     },
     {

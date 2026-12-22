@@ -19,6 +19,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> POOF = register("poof");
     public static final Supplier<SoundEvent> JAR = register("jar");
     public static final Supplier<SoundEvent> PAGE = register("page");
+    public static final Supplier<SoundEvent> PAGETURN = register("pageturn");
     public static final Supplier<SoundEvent> KEY = register("key");
     public static final Supplier<SoundEvent> CRAFTSTART = register("craftstart");
     public static final Supplier<SoundEvent> CRAFTFAIL = register("craftfail");

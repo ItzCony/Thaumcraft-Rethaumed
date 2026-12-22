@@ -12,6 +12,7 @@ import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
+import thaumcraft.common.tiles.crafting.TileResearchTable;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
 import thaumcraft.common.tiles.essentia.TileSmelter;
@@ -47,6 +48,9 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<TilePedestal>> PEDESTAL = BLOCK_ENTITY_TYPES.register("pedestal",
             () -> new BlockEntityType<>(TilePedestal::new, ModBlocks.PEDESTAL_ARCANE.get(), ModBlocks.PEDESTAL_ANCIENT.get(),
                     ModBlocks.PEDESTAL_ELDRITCH.get()));
+
+    public static final Supplier<BlockEntityType<TileResearchTable>> RESEARCH_TABLE = BLOCK_ENTITY_TYPES.register("research_table",
+            () -> new BlockEntityType<>(TileResearchTable::new, ModBlocks.RESEARCH_TABLE.get()));
 
     private ModBlockEntities() {}
 }

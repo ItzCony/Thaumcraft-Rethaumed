@@ -2332,6 +2332,30 @@
       "victus": 5,
       "cognitio": 20,
       "exanimis": 10
+    },
+    "thaumcraft:table_wood": {
+      "aspects": {
+        "instrumentum": 1
+      },
+      "generate": true
+    },
+    "thaumcraft:table_stone": {
+      "aspects": {
+        "instrumentum": 1
+      },
+      "generate": true
+    },
+    "thaumcraft:research_table": {
+      "base": "thaumcraft:table_wood",
+      "aspects": {
+        "cognitio": 5
+      }
+    },
+    "thaumcraft:thaumonomicon": {
+      "base": "minecraft:bookshelf",
+      "aspects": {
+        "praecantatio": 10
+      }
     }
   }
 }

@@ -44,7 +44,8 @@
         }
       ],
       "required_knowledge": [
-        "OBSERVATION;INFUSION;3"
+        "OBSERVATION;INFUSION;1",
+        "THEORY;INFUSION;1"
       ]
     },
     {

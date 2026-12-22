@@ -37,8 +37,8 @@
         "thaumcraft:mindclockwork"
       ],
       "required_knowledge": [
-        "OBSERVATION;ARTIFICE;2",
-        "OBSERVATION;GOLEMANCY;2"
+        "THEORY;ARTIFICE;1",
+        "THEORY;GOLEMANCY;1"
       ]
     },
     {

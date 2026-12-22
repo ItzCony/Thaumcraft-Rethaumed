@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.items.IScribeTools;
 import thaumcraft.api.research.IScanThing;
 import thaumcraft.init.ModItems;
 
@@ -40,7 +41,7 @@ public class ScanSky implements IScanThing {
         }
         List.copyOf(knowledge.getResearchList()).stream()
                 .filter(key -> key.startsWith(PREFIX) && !key.startsWith(today)).forEach(knowledge::removeResearch);
-        if (player.getInventory().contains(stack -> stack.is(ModItems.SCRIBING_TOOLS))
+        if (player.getInventory().contains(stack -> stack.getItem() instanceof IScribeTools)
                 && player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.PAPER), 1, player.inventoryMenu.getCraftSlots()) > 0) {
             player.getInventory().placeItemBackInInventory(ModItems.CELESTIAL_NOTES.get(target).toStack());
             ResearchManager.addResearch(observer, today + target);

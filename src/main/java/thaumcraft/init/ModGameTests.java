@@ -1,67 +1,13 @@
 package thaumcraft.init;
 
-import thaumcraft.common.world.ChunkRegeneration;
-import thaumcraft.common.lib.potions.Incurable;
-import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
-import thaumcraft.api.crafting.IDustTrigger;
-import java.util.Set;
-import java.util.concurrent.locks.LockSupport;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.level.material.Fluids;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
-
 import com.mojang.authlib.GameProfile;
-
 import java.util.ArrayList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import thaumcraft.common.blocks.basic.BlockPillar;
-import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
-import thaumcraft.common.tiles.crafting.TilePedestal;
-import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
-import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import thaumcraft.common.blocks.world.ore.BlockCrystal;
-import thaumcraft.common.lib.crafting.RecipeMagicDust;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
-import thaumcraft.api.aspects.AspectList;
-import thaumcraft.common.blocks.essentia.BlockSmelter;
-import thaumcraft.common.entities.projectile.EntityAlumentum;
-import thaumcraft.common.tiles.crafting.TileCrucible;
-import thaumcraft.common.tiles.essentia.TileAlembic;
-import thaumcraft.common.tiles.essentia.TileJarFillable;
-import thaumcraft.common.tiles.essentia.TileSmelter;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -70,59 +16,123 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
+import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.common.container.ContainerArcaneWorkbench;
-import thaumcraft.common.container.InventoryArcaneWorkbench;
-import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
-import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
-import thaumcraft.api.research.ResearchEntry;
-import thaumcraft.api.research.ResearchCategories;
-import thaumcraft.api.research.ItemRef;
-import thaumcraft.api.research.ScanningManager;
-import thaumcraft.common.lib.research.ResearchManager;
-import thaumcraft.common.items.curios.ItemThaumonomicon;
-import net.neoforged.neoforge.event.EventHooks;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.world.item.crafting.RecipeMap;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import thaumcraft.api.crafting.ArcaneRecipe;
-import thaumcraft.api.crafting.CrucibleRecipe;
-import thaumcraft.api.crafting.InfusionRecipe;
-import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.crafting.ArcaneRecipe;
+import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.research.ItemRef;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.api.research.ScanningManager;
+import thaumcraft.api.research.theorycraft.AidBookshelf;
+import thaumcraft.api.research.theorycraft.ResearchTableData;
+import thaumcraft.api.research.theorycraft.TheorycraftCard;
+import thaumcraft.api.research.theorycraft.TheorycraftManager;
+import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.essentia.BlockSmelter;
+import thaumcraft.common.blocks.world.ore.BlockCrystal;
+import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerResearchTable;
+import thaumcraft.common.container.InventoryArcaneWorkbench;
+import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.items.curios.ItemThaumonomicon;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.common.lib.crafting.RecipeMagicDust;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.events.WarpEvents;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.locale.Language;
+import thaumcraft.common.lib.potions.Incurable;
+import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
+import thaumcraft.common.lib.research.theorycraft.CardSculpting;
+import thaumcraft.common.lib.utils.InventoryUtils;
+import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
+import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.common.tiles.crafting.TilePedestal;
+import thaumcraft.common.tiles.crafting.TileResearchTable;
+import thaumcraft.common.tiles.essentia.TileAlembic;
+import thaumcraft.common.tiles.essentia.TileJarFillable;
+import thaumcraft.common.tiles.essentia.TileSmelter;
+import thaumcraft.common.world.ChunkRegeneration;
+import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
+import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
 public final class ModGameTests {
@@ -182,6 +192,10 @@ public final class ModGameTests {
         test("dust_finds_turned_structures", ModGameTests::turnedStructure);
         test("old_chunks_regenerate", ModGameTests::regeneration);
         test("bookshelf_becomes_thaumonomicon", ModGameTests::thaumonomicon);
+        test("table_becomes_research_table", ModGameTests::tableToResearchTable);
+        test("research_table_makes_theories", ModGameTests::theory);
+        test("theorycraft_cards_work", ModGameTests::theorycraftCards);
+        test("theory_totals_and_penalty", ModGameTests::finishTheory);
     }
 
     private ModGameTests() {}
@@ -1541,5 +1555,182 @@ public final class ModGameTests {
     private static long crystalsIn(ServerLevel level, BlockPos corner) {
         return BlockPos.betweenClosedStream(corner.offset(-1, 0, -1), corner.offset(16, 110, 16))
                 .filter(p -> level.getBlockState(p).getBlock() instanceof BlockCrystal).count();
+    }
+
+    // ------------------------------------------------------------------ research table
+
+    private static void tableToResearchTable(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        ItemStack tools = ModItems.SCRIBING_TOOLS.toStack();
+        tools.setDamageValue(7);
+        helper.setBlock(TABLE, ModBlocks.TABLE_STONE.get());
+        use(helper, player, tools);
+        helper.assertBlockPresent(ModBlocks.TABLE_STONE.get(), TABLE);
+        helper.setBlock(TABLE, ModBlocks.TABLE_WOOD.get());
+        use(helper, player, new ItemStack(Items.STICK));
+        helper.assertBlockPresent(ModBlocks.TABLE_WOOD.get(), TABLE);
+        use(helper, player, tools);
+        TileResearchTable table = helper.getBlockEntity(TABLE, TileResearchTable.class);
+        helper.assertValueEqual(table.getItem(0).getDamageValue(), 7, "the same tools lie on the table");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "tools left the hand");
+        helper.assertTrue(ResearchManager.hasCrafted(player, "thaumcraft:research_table"), "counts as crafted");
+        helper.destroyBlock(TABLE);
+        helper.assertItemEntityPresent(ModItems.SCRIBING_TOOLS.get(), TABLE, 2.0);
+        helper.succeed();
+    }
+
+    private static void use(GameTestHelper helper, ServerPlayer player, ItemStack stack) {
+        BlockPos pos = helper.absolutePos(TABLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        helper.getLevel().getBlockState(pos).useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static TileResearchTable researchTable(GameTestHelper helper) {
+        helper.setBlock(TABLE, ModBlocks.RESEARCH_TABLE.get());
+        TileResearchTable table = helper.getBlockEntity(TABLE, TileResearchTable.class);
+        table.setItem(0, ModItems.SCRIBING_TOOLS.toStack());
+        table.setItem(1, new ItemStack(Items.PAPER, 64));
+        return table;
+    }
+
+    /** A whole theory through the buttons of the menu. */
+    private static void theory(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        TileResearchTable table = researchTable(helper);
+        helper.setBlock(TABLE.offset(2, 1, 0), Blocks.BOOKSHELF);
+        helper.setBlock(TABLE.offset(0, 0, 3), ModBlocks.STONE_ANCIENT_GLYPHED.get());
+        helper.setBlock(TABLE.offset(0, 2, 0), Blocks.BEACON); // too high
+        Set<String> aids = table.checkSurroundingAids();
+        helper.assertValueEqual(aids, Set.of(AidBookshelf.class.getName(), AidGlyphedStone.class.getName()), "aids");
+
+        ContainerResearchTable menu = new ContainerResearchTable(1, player.getInventory(), table);
+        helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.DRAW_TWO), "nothing to draw without a theory");
+        table.startNewTheory(player, aids);
+        int start = ResearchTableData.getAvailableInspiration(player);
+        helper.assertTrue(start > 5 && start <= 15, "inspiration of someone who knows everything: " + start);
+        helper.assertValueEqual(table.data.inspiration, start - 2, "inspiration after two aids");
+        helper.assertValueEqual(table.data.aidCards.size(), 7, "cards of the aids");
+        helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.COMPLETE), "not complete yet");
+
+        menu.clickMenuButton(player, ContainerResearchTable.DRAW_THREE);
+        helper.assertValueEqual(table.data.cardChoices.size(), 2, "cards without a bonus draw");
+        table.data.bonusDraws = 1;
+        menu.clickMenuButton(player, ContainerResearchTable.DRAW_THREE);
+        helper.assertValueEqual(table.data.cardChoices.size(), 3, "cards with a bonus draw");
+        helper.assertValueEqual(table.data.bonusDraws, 0, "bonus draws left");
+        helper.assertValueEqual(table.getItem(1).getCount(), 62, "paper left");
+
+        // a card that needs what the player lacks, then one that works
+        CardSculpting sculpting = new CardSculpting();
+        sculpting.setSeed(42L);
+        table.data.cardChoices.set(0, new ResearchTableData.CardChoice(CardSculpting.class.getName(), sculpting, false, false));
+        helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.FIRST_CARD), "no clay");
+        player.getInventory().add(new ItemStack(Items.CLAY_BALL, 3));
+        helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.FIRST_CARD), "too soon after the last try");
+        helper.runAfterDelay(1, () -> {
+            waitForNextCard();
+            helper.assertTrue(menu.clickMenuButton(player, ContainerResearchTable.FIRST_CARD), "card played");
+            helper.assertValueEqual(player.getInventory().countItem(Items.CLAY_BALL), 2, "clay left");
+            helper.assertValueEqual(table.getItem(0).getDamageValue(), 1, "ink used");
+            helper.assertValueEqual(table.data.inspiration, start - 3, "inspiration used");
+            helper.assertValueEqual(table.data.getTotal("GOLEMANCY"), 20, "progress");
+            waitForNextCard();
+            helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.FIRST_CARD), "one card of a hand");
+
+            // what the table saves and sends to the clients
+            CompoundTag saved = table.getUpdateTag(helper.getLevel().registryAccess());
+            TileResearchTable copy = new TileResearchTable(table.getBlockPos(), table.getBlockState());
+            copy.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+            helper.assertValueEqual(copy.data.categoryTotals, table.data.categoryTotals, "totals after loading");
+            helper.assertValueEqual(copy.data.aidCards, table.data.aidCards, "aid cards after loading");
+            helper.assertValueEqual(copy.data.cardChoices.size(), 3, "choices after loading");
+            helper.assertTrue(copy.data.cardChoices.get(0).selected, "choice after loading");
+            helper.assertValueEqual(copy.data.cardChoices.get(0).card.getSeed(), sculpting.getSeed(), "seed after loading");
+
+            menu.clickMenuButton(player, ContainerResearchTable.CARD_DONE);
+            helper.assertTrue(table.data.lastDraw.card == sculpting && table.data.cardChoices.isEmpty(), "card put aside");
+            table.data.inspiration = 0;
+            helper.assertFalse(menu.clickMenuButton(player, ContainerResearchTable.SCRAP), "a complete theory is not scrapped");
+            int before = ThaumcraftCapabilities.getKnowledge(player).getKnowledgeRaw(KnowledgeType.THEORY, "GOLEMANCY");
+            helper.assertTrue(menu.clickMenuButton(player, ContainerResearchTable.COMPLETE), "theory finished");
+            helper.assertValueEqual(ThaumcraftCapabilities.getKnowledge(player).getKnowledgeRaw(KnowledgeType.THEORY, "GOLEMANCY") - before, 6,
+                    "twenty per cent of a theory");
+            helper.assertTrue(table.data == null, "the table is free again");
+            helper.succeed();
+        });
+    }
+
+    /** The table takes one card in a third of a second, in real time. A parked thread may wake up early. */
+    private static void waitForNextCard() {
+        for (long end = System.nanoTime() + 400_000_000L; System.nanoTime() < end;) {
+            LockSupport.parkNanos(end - System.nanoTime());
+        }
+    }
+
+    /** Every card can be made, drawn, sent, shown and played. */
+    private static void theorycraftCards(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        TileResearchTable table = researchTable(helper);
+        helper.assertValueEqual(TheorycraftManager.cards.size(), 33, "cards");
+        List<String> neverDrawn = new ArrayList<>();
+        for (Map.Entry<String, Class<? extends TheorycraftCard>> entry : TheorycraftManager.cards.entrySet()) {
+            String name = entry.getValue().getSimpleName();
+            table.startNewTheory(player, Set.of());
+            table.data.inspiration = 5;
+            table.data.categoryTotals.putAll(Map.of("BASICS", 10, "ALCHEMY", 30, "ARTIFICE", 20, "INFUSION", 5));
+            player.getInventory().clearContent();
+            player.getInventory().add(ModItems.CURIO_ANCIENT.toStack());
+            player.setExperienceLevels(30);
+            try {
+                TheorycraftCard card = entry.getValue().getDeclaredConstructor().newInstance();
+                card.setSeed(name.hashCode());
+                if (!card.initialize(player, table.data)) {
+                    neverDrawn.add(name);
+                    continue;
+                }
+                TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+                card.serialize(out);
+                TheorycraftCard copy = entry.getValue().getDeclaredConstructor().newInstance();
+                copy.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
+                String text = card.getLocalizedName() + card.getLocalizedText();
+                helper.assertValueEqual(copy.getLocalizedName() + copy.getLocalizedText(), text, name + " after loading");
+                helper.assertFalse(text.contains("card.") || text.contains("tc.") || text.contains("%"), name + " has its texts: " + text);
+                ItemStack[] items = card.getRequiredItems();
+                if (items != null) {
+                    helper.assertValueEqual(card.getRequiredItemsConsumed().length, items.length, name + " consumes");
+                    for (ItemStack item : items) {
+                        helper.assertFalse(item.isEmpty(), name + " asks for something");
+                        player.getInventory().add(item.copy());
+                        helper.assertTrue(InventoryUtils.consumePlayerItem(player, item, true), name + " takes " + item);
+                    }
+                }
+                Map<String, Integer> before = Map.copyOf(table.data.categoryTotals);
+                int bonus = table.data.bonusDraws;
+                helper.assertTrue(card.activate(player, table.data), name + " can be played");
+                helper.assertTrue(!before.equals(table.data.categoryTotals) || table.data.bonusDraws > bonus, name + " does something");
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(name, e);
+            }
+        }
+        helper.assertValueEqual(neverDrawn, List.of("CardAnalyze"), "never drawn, as in 1.12");
+        helper.succeed();
+    }
+
+    private static void finishTheory(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        TileResearchTable table = researchTable(helper);
+        table.startNewTheory(player, Set.of());
+        helper.assertValueEqual(table.data.inspirationStart, 5, "inspiration of a novice");
+        helper.assertValueEqual(table.data.getAvailableCategories(player), List.of("BASICS"), "categories of a novice");
+        table.data.penaltyStart = 1;
+        table.data.categoryTotals.putAll(Map.of("BASICS", 50, "ALCHEMY", 100, "INFUSION", 25, "GOLEMANCY", 1));
+        table.finishTheory(player);
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
+        helper.assertValueEqual(knowledge.getKnowledge(KnowledgeType.THEORY, "ALCHEMY"), 1, "a whole theory");
+        helper.assertValueEqual(knowledge.getKnowledgeRaw(KnowledgeType.THEORY, "BASICS"), 16, "half a theory");
+        helper.assertValueEqual(knowledge.getKnowledgeRaw(KnowledgeType.THEORY, "INFUSION"), 5, "a quarter with the penalty");
+        helper.assertValueEqual(knowledge.getKnowledgeRaw(KnowledgeType.THEORY, "GOLEMANCY"), 1, "at least one point");
+        helper.succeed();
     }
 }

@@ -178,6 +178,23 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    /** A letter that sinks to the open book of a research table (1.12 BlockResearchTable.randomDisplayTick). */
+    public void researchTableRune(BlockPos pos, RandomSource rand) {
+        double xx = rand.nextGaussian() / 2.0;
+        double zz = rand.nextGaussian() / 2.0;
+        double yy = 1.5 + rand.nextFloat();
+        int a = 40 + rand.nextInt(20);
+        FXGeneric fb = new FXGeneric(this.level(), pos.getX() + 0.5 + xx, pos.getY() + yy, pos.getZ() + 0.5 + zz,
+                -xx / a, -(yy - 0.85) / a, -zz / a);
+        fb.setMaxAge(a);
+        fb.setColor(0.5F + rand.nextFloat() * 0.5F, 0.5F + rand.nextFloat() * 0.5F, 0.5F + rand.nextFloat() * 0.5F);
+        fb.setAlpha(0.0F, 0.25F, 0.5F, 0.75F, 0.0F);
+        fb.setParticles(384 + rand.nextInt(16), 1, 1);
+        fb.setScale(0.8F + rand.nextFloat() * 0.3F, 0.3F);
+        fb.setLayer(0);
+        ParticleEngine.addEffect(fb);
+    }
+
     public void crucibleBubble(float x, float y, float z, float cr, float cg, float cb) {
         FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
         fb.setMaxAge(15 + this.rand.nextInt(10));

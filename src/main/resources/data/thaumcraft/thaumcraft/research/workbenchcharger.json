@@ -16,7 +16,8 @@
     {
       "text": "research.WORKBENCHCHARGER.stage.1",
       "required_knowledge": [
-        "OBSERVATION;AUROMANCY;3"
+        "OBSERVATION;AUROMANCY;1",
+        "THEORY;AUROMANCY;1"
       ]
     },
     {

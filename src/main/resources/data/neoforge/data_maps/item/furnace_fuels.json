@@ -3,11 +3,23 @@
     "thaumcraft:alumentum": {
       "burn_time": 4800
     },
+    "thaumcraft:arcane_workbench": {
+      "burn_time": 300
+    },
+    "thaumcraft:arcane_workbench_charger": {
+      "burn_time": 300
+    },
     "thaumcraft:log_greatwood": {
       "burn_time": 500
     },
     "thaumcraft:log_silverwood": {
       "burn_time": 400
+    },
+    "thaumcraft:research_table": {
+      "burn_time": 300
+    },
+    "thaumcraft:table_wood": {
+      "burn_time": 300
     }
   }
 }

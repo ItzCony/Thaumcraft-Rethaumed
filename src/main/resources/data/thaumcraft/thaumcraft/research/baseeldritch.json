@@ -20,9 +20,9 @@
     {
       "text": "research.BASEELDRITCH.stage.1",
       "required_knowledge": [
-        "OBSERVATION;BASICS;2",
-        "OBSERVATION;ALCHEMY;2",
-        "OBSERVATION;ELDRITCH;2"
+        "THEORY;BASICS;1",
+        "THEORY;ALCHEMY;1",
+        "THEORY;ELDRITCH;1"
       ],
       "warp": 2
     },

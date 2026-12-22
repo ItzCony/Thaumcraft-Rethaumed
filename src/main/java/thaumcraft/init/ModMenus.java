@@ -5,10 +5,12 @@ import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSmelter;
 
 /** Port of the 1.12.2 GUI ids (ProxyGUI). */
@@ -20,6 +22,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerSmelter>> SMELTER = MENUS.register("smelter",
             () -> new MenuType<>(ContainerSmelter::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final Supplier<MenuType<ContainerResearchTable>> RESEARCH_TABLE = MENUS.register("research_table",
+            () -> IMenuTypeExtension.create(ContainerResearchTable::new));
 
     private ModMenus() {}
 }

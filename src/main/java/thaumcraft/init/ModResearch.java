@@ -1,17 +1,20 @@
 package thaumcraft.init;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.parrot.Parrot;
@@ -27,6 +30,8 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingPr
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,18 +45,57 @@ import thaumcraft.api.research.IScanThing;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.api.research.ScanningManager;
+import thaumcraft.api.research.theorycraft.AidBookshelf;
+import thaumcraft.api.research.theorycraft.CardAnalyze;
+import thaumcraft.api.research.theorycraft.CardBalance;
+import thaumcraft.api.research.theorycraft.CardExperimentation;
+import thaumcraft.api.research.theorycraft.CardInspired;
+import thaumcraft.api.research.theorycraft.CardNotation;
+import thaumcraft.api.research.theorycraft.CardPonder;
+import thaumcraft.api.research.theorycraft.CardReject;
+import thaumcraft.api.research.theorycraft.CardRethink;
+import thaumcraft.api.research.theorycraft.CardStudy;
+import thaumcraft.api.research.theorycraft.ITheorycraftAid;
+import thaumcraft.api.research.theorycraft.TheorycraftCard;
+import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.lib.research.ResearchManager;
-import java.util.ArrayList;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import thaumcraft.common.lib.research.ScanSky;
+import thaumcraft.common.lib.research.theorycraft.AidBasicAlchemy;
+import thaumcraft.common.lib.research.theorycraft.AidBasicArtifice;
+import thaumcraft.common.lib.research.theorycraft.AidBasicInfusion;
+import thaumcraft.common.lib.research.theorycraft.AidBeacon;
+import thaumcraft.common.lib.research.theorycraft.AidEnchantmentTable;
+import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
+import thaumcraft.common.lib.research.theorycraft.AidPortal;
+import thaumcraft.common.lib.research.theorycraft.CardAwareness;
+import thaumcraft.common.lib.research.theorycraft.CardBeacon;
+import thaumcraft.common.lib.research.theorycraft.CardCalibrate;
+import thaumcraft.common.lib.research.theorycraft.CardCelestial;
+import thaumcraft.common.lib.research.theorycraft.CardChannel;
+import thaumcraft.common.lib.research.theorycraft.CardConcentrate;
+import thaumcraft.common.lib.research.theorycraft.CardCurio;
+import thaumcraft.common.lib.research.theorycraft.CardDarkWhispers;
+import thaumcraft.common.lib.research.theorycraft.CardEnchantment;
+import thaumcraft.common.lib.research.theorycraft.CardFocus;
+import thaumcraft.common.lib.research.theorycraft.CardGlyphs;
+import thaumcraft.common.lib.research.theorycraft.CardInfuse;
+import thaumcraft.common.lib.research.theorycraft.CardMeasure;
+import thaumcraft.common.lib.research.theorycraft.CardMindOverMatter;
+import thaumcraft.common.lib.research.theorycraft.CardPortal;
+import thaumcraft.common.lib.research.theorycraft.CardReactions;
+import thaumcraft.common.lib.research.theorycraft.CardRealization;
+import thaumcraft.common.lib.research.theorycraft.CardRevelation;
+import thaumcraft.common.lib.research.theorycraft.CardScripting;
+import thaumcraft.common.lib.research.theorycraft.CardSculpting;
+import thaumcraft.common.lib.research.theorycraft.CardSpellbinding;
+import thaumcraft.common.lib.research.theorycraft.CardSynergy;
+import thaumcraft.common.lib.research.theorycraft.CardSynthesis;
+import thaumcraft.common.lib.research.theorycraft.CardTinker;
 
 /** Port of 1.12.2 ConfigResearch: the Thaumonomicon's tabs and what the Thaumometer recognises. */
 public final class ModResearch {
     public static void init() {
+        initTheorycraft();
         initCategories();
         initScannables();
     }
@@ -71,6 +115,25 @@ public final class ModResearch {
                 .add(Aspect.MECHANISM, 10).add(Aspect.EXCHANGE, 5).add(Aspect.SENSES, 5).add(Aspect.BEAST, 5).add(Aspect.ORDER, 5));
         category("ELDRITCH", 6, new AspectList().add(Aspect.ELDRITCH, 20).add(Aspect.DARKNESS, 10).add(Aspect.MAGIC, 5)
                 .add(Aspect.MIND, 5).add(Aspect.VOID, 5).add(Aspect.DEATH, 5).add(Aspect.UNDEAD, 5).add(Aspect.ENTROPY, 5));
+    }
+
+    /** 1.12 ConfigResearch.initTheorycraft. It never registered CardDragonEgg, CardTruth and the aid of the dragon egg. */
+    // TODO(devices, mobs): AidBrainInAJar, AidPortalCrimson, AidBasicAuromancy, AidBasicGolemancy and AidBasicEldritch
+    private static void initTheorycraft() {
+        List<ITheorycraftAid> aids = List.of(
+                new AidBookshelf(), new AidGlyphedStone(), new AidPortal.AidPortalEnd(), new AidPortal.AidPortalNether(),
+                new AidBasicAlchemy(), new AidBasicArtifice(), new AidBasicInfusion(), new AidEnchantmentTable(),
+                new AidBeacon());
+        aids.forEach(TheorycraftManager::registerAid);
+        List<Class<? extends TheorycraftCard>> cards = List.of(
+                CardStudy.class, CardAnalyze.class, CardBalance.class, CardNotation.class, CardPonder.class,
+                CardRethink.class, CardReject.class, CardExperimentation.class, CardCurio.class, CardInspired.class,
+                CardEnchantment.class, CardBeacon.class, CardCelestial.class, CardConcentrate.class, CardReactions.class,
+                CardSynthesis.class, CardCalibrate.class, CardMindOverMatter.class, CardTinker.class, CardMeasure.class,
+                CardChannel.class, CardInfuse.class, CardFocus.class, CardAwareness.class, CardSpellbinding.class,
+                CardSculpting.class, CardScripting.class, CardSynergy.class, CardDarkWhispers.class, CardGlyphs.class,
+                CardPortal.class, CardRevelation.class, CardRealization.class);
+        cards.forEach(TheorycraftManager::registerCard);
     }
 
     private static void category(String key, int background, AspectList formula) {

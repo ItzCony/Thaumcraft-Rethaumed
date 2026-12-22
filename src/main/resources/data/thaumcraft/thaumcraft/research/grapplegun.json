@@ -26,8 +26,8 @@
         }
       ],
       "required_knowledge": [
-        "OBSERVATION;ARTIFICE;2",
-        "OBSERVATION;BASICS;2"
+        "THEORY;ARTIFICE;1",
+        "THEORY;BASICS;1"
       ]
     },
     {

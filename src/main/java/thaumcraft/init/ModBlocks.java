@@ -31,7 +31,9 @@ import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.basic.BlockPlanksTC;
 import thaumcraft.common.blocks.basic.BlockSlabTC;
 import thaumcraft.common.blocks.basic.BlockStairsTC;
+import thaumcraft.common.blocks.basic.BlockTable;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
+import thaumcraft.common.blocks.crafting.BlockResearchTable;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockJar;
@@ -233,6 +235,16 @@ public final class ModBlocks {
     /** 1.12 BlockTCDevice: Material.WOOD, hardness 2, resistance 20. Made from a crafting table with Salis Mundus. */
     public static final DeferredBlock<BlockArcaneWorkbench> ARCANE_WORKBENCH = BLOCKS.registerBlock("arcane_workbench", BlockArcaneWorkbench::new,
             p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+    /** 1.12 BlockTable: hardness 2 and 2.5, any tool. */
+    public static final DeferredBlock<BlockTable> TABLE_WOOD = BLOCKS.registerBlock("table_wood", BlockTable::new,
+            p -> planks(p).strength(2.0F).noOcclusion());
+    public static final DeferredBlock<BlockTable> TABLE_STONE = BLOCKS.registerBlock("table_stone", BlockTable::new,
+            p -> rock(p).strength(2.5F).sound(SoundType.STONE).noOcclusion());
+
+    /** 1.12 BlockTCDevice: Material.WOOD, hardness 2, resistance 20. Made from a wooden table with scribing tools. */
+    public static final DeferredBlock<BlockResearchTable> RESEARCH_TABLE = BLOCKS.registerBlock("research_table",
+            BlockResearchTable::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+
     /** 1.12: Material.WOOD, hardness 1.25, resistance 10. */
     public static final DeferredBlock<BlockArcaneWorkbenchCharger> ARCANE_WORKBENCH_CHARGER = BLOCKS.registerBlock("arcane_workbench_charger",
             BlockArcaneWorkbenchCharger::new, p -> planks(p).strength(1.25F, 6.0F).noOcclusion());

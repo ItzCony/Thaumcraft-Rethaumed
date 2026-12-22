@@ -25,6 +25,7 @@ import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemScribingTools;
 import thaumcraft.common.items.tools.ItemThaumometer;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
@@ -124,8 +125,8 @@ public final class ModItems {
         return ITEMS.registerItem("curio_" + variant, p -> new ItemCurio(p, category, forbidden, variant.equals("rites")), p -> p.rarity(Rarity.UNCOMMON));
     }
 
-    /** Needed to take notes and, once there is a research table, to do research. */
-    public static final DeferredItem<Item> SCRIBING_TOOLS = ITEMS.registerSimpleItem("scribing_tools", p -> p.durability(100));
+    /** Needed to take notes and to work at the research table. */
+    public static final DeferredItem<ItemScribingTools> SCRIBING_TOOLS = ITEMS.registerItem("scribing_tools", ItemScribingTools::new);
     /** By variant: sun, stars_1 (north) to stars_4 (east), moon_1 (full) to moon_8. */
     public static final Map<String, DeferredItem<ItemCelestialNotes>> CELESTIAL_NOTES = new LinkedHashMap<>();
 

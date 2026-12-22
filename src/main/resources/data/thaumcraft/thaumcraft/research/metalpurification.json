@@ -22,7 +22,7 @@
         "thaumcraft:metal_purification_copper"
       ],
       "required_knowledge": [
-        "OBSERVATION;ALCHEMY;4"
+        "THEORY;ALCHEMY;2"
       ]
     }
   ]

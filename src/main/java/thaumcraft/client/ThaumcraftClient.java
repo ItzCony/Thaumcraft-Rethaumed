@@ -28,6 +28,7 @@ import thaumcraft.client.color.AspectItemTint;
 import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.gui.GuiResearchBrowser;
+import thaumcraft.client.gui.GuiResearchTable;
 import thaumcraft.client.gui.GuiSmelter;
 import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
@@ -37,6 +38,7 @@ import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
 import thaumcraft.client.renderers.tile.TilePedestalRenderer;
+import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
@@ -122,6 +124,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.JAR.get(), TileEssentiaStorageRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALEMBIC.get(), TileEssentiaStorageRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
@@ -131,6 +134,7 @@ public class ThaumcraftClient {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.SMELTER.get(), GuiSmelter::new);
+        event.register(ModMenus.RESEARCH_TABLE.get(), GuiResearchTable::new);
     }
 
     @SubscribeEvent

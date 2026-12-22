@@ -23,8 +23,8 @@
         }
       ],
       "required_knowledge": [
-        "OBSERVATION;ALCHEMY;2",
-        "OBSERVATION;ELDRITCH;2"
+        "THEORY;ALCHEMY;1",
+        "THEORY;ELDRITCH;1"
       ]
     },
     {
