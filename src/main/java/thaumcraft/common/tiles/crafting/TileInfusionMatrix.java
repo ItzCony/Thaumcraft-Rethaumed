@@ -58,6 +58,8 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.SimpleContainer;
 import net.neoforged.neoforge.event.EventHooks;
 import java.util.UUID;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.common.lib.events.WarpEvents;
 
 /**
  * Port of 1.12.2 TileInfusionMatrix. A caster wakes the altar up and a second click starts a recipe: every cycle takes one
@@ -332,11 +334,26 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
 
     // ------------------------------------------------------------------ instability
 
+    /** 1.12 inEvWarp: somebody nearby glimpses too much. */
+    private void warp(ServerLevel level) {
+        List<ServerPlayer> near = level.getEntitiesOfClass(ServerPlayer.class, new AABB(this.worldPosition).inflate(10.0));
+        if (near.isEmpty()) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        ServerPlayer target = near.get(random.nextInt(near.size()));
+        if (random.nextFloat() < 0.25F) {
+            WarpEvents.addWarp(target, WarpType.NORMAL, 1);
+        } else {
+            WarpEvents.addWarp(target, WarpType.TEMPORARY, 2 + random.nextInt(4));
+        }
+    }
+
     /** {@code roll}: 0-23, all equally likely. */
     public void instabilityEvent(ServerLevel level, int roll) {
         switch (roll) {
             case 0, 1, 2, 3 -> this.ejectItem(level, 0);
-            case 4, 5, 6 -> {} // TODO(warp): 1.12 inEvWarp gave a player nearby some warp
+            case 4, 5, 6 -> this.warp(level);
             case 7, 8, 9 -> this.zap(level, false);
             case 10, 11 -> this.zap(level, true);
             case 12, 13 -> this.ejectItem(level, 1);

@@ -38,7 +38,6 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 ItemThaumometer: scans what the player looks at, shows the aura and hints at what is worth scanning.
- * TODO(fx): 1.12 also showed the aspects of the creature in sight above its head.
  */
 public class ItemThaumometer extends Item {
     private static final double SCAN_RANGE = 9.0;
@@ -96,8 +95,10 @@ public class ItemThaumometer extends Item {
     /**
      * Client, every 5 ticks while held: sparkles on things that can still be scanned. Blocks are found by a beam that
      * wanders around where the player looks.
+     *
+     * @return the creature the player looks at, whose aspects are to be shown
      */
-    public static void hint(Player player) {
+    public static @Nullable Entity hint(Player player) {
         Entity target = pointedEntity(player, HINT_RANGE);
         if (target != null && ScanningManager.isThingStillScannable(player, target)) {
             sparkle(player.level(), target.getBoundingBox());
@@ -112,6 +113,7 @@ public class ItemThaumometer extends Item {
             VoxelShape shape = player.level().getBlockState(hit.getBlockPos()).getShape(player.level(), hit.getBlockPos());
             sparkle(player.level(), (shape.isEmpty() ? new AABB(BlockPos.ZERO) : shape.bounds()).move(hit.getBlockPos()));
         }
+        return target;
     }
 
     /** 1.12 FXDispatcher.scanHighlight: blue sparkles over all six sides of the box. */

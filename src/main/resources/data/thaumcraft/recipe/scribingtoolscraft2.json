@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:inkwell",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "#c:feathers",
+    "#c:dyes/black"
+  ],
+  "result": {
+    "id": "thaumcraft:scribing_tools"
+  }
+}

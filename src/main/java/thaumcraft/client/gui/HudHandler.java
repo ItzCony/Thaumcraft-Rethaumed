@@ -17,6 +17,9 @@ import thaumcraft.common.items.tools.ItemThaumometer;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.init.ModSounds;
+import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
+import thaumcraft.client.renderers.AspectTagRenderer;
 
 /**
  * Port of 1.12.2 HudHandler: the aura gauge of the Thaumometer, and the knowledge that flies into the book when it is
@@ -31,6 +34,8 @@ public final class HudHandler {
     public static AuraPayload aura = new AuraPayload(0, 0.0F, 0.0F);
     private static final List<Gain> GAINS = new ArrayList<>();
     private static float bookFade;
+    /** Seen through the Thaumometer. */
+    private static @Nullable Entity creature;
 
     private static final class Gain {
         final KnowledgeType type;
@@ -58,9 +63,12 @@ public final class HudHandler {
     public static void tick(LocalPlayer player) {
         GAINS.removeIf(gain -> gain.left-- <= 0);
         bookFade = Mth.clamp(bookFade + (GAINS.isEmpty() ? -1.0F : 10.0F), 0.0F, 40.0F);
-        if (player.tickCount % 5 == 0 && holdsThaumometer(player)) {
-            ItemThaumometer.hint(player);
+        if (!holdsThaumometer(player)) {
+            creature = null;
+        } else if (player.tickCount % 5 == 0) {
+            creature = ItemThaumometer.hint(player);
         }
+        AspectTagRenderer.tick(creature);
     }
 
     private static boolean holdsThaumometer(LocalPlayer player) {

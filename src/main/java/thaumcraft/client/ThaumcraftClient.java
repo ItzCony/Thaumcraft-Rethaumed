@@ -49,6 +49,8 @@ import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+import thaumcraft.client.gui.StructureRenderer;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
 @Mod(value = Thaumcraft.MODID, dist = Dist.CLIENT)
@@ -68,6 +70,11 @@ public class ThaumcraftClient {
         });
         event.register(KnowledgeGainPayload.TYPE, (payload, context) -> HudHandler.onGain(payload));
         event.register(AuraPayload.TYPE, (payload, context) -> HudHandler.aura = payload);
+    }
+
+    @SubscribeEvent
+    static void registerPictures(RegisterPictureInPictureRenderersEvent event) {
+        event.register(StructureRenderer.State.class, StructureRenderer::new);
     }
 
     @SubscribeEvent

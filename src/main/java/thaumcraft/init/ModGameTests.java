@@ -103,6 +103,15 @@ import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.common.lib.events.WarpEvents;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.locale.Language;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
 public final class ModGameTests {
@@ -152,6 +161,9 @@ public final class ModGameTests {
         FUNCTIONS.register("research_locks_recipes", () -> ModGameTests::researchLocks);
         FUNCTIONS.register("research_goes_through_stages", () -> ModGameTests::researchStages);
         FUNCTIONS.register("thaumometer_scans", () -> ModGameTests::scanning);
+        FUNCTIONS.register("research_gives_warp", () -> ModGameTests::researchWarp);
+        FUNCTIONS.register("thaumometer_scans_enchantments_and_effects", () -> ModGameTests::scanMagic);
+        FUNCTIONS.register("thaumometer_scans_the_sky", () -> ModGameTests::scanSky);
         FUNCTIONS.register("bookshelf_becomes_thaumonomicon", () -> ModGameTests::thaumonomicon);
     }
 
@@ -1300,6 +1312,76 @@ public final class ModGameTests {
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, shelf);
             helper.assertItemEntityPresent(ModItems.THAUMONOMICON.get(), shelf, 2.0);
+        });
+    }
+
+    private static void researchWarp(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        ItemThaumonomicon.learnWithParents(player, "FIRSTSTEPS");
+        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(), "harmless research");
+        ItemThaumonomicon.learnWithParents(player, "UNLOCKELDRITCH");
+        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0), "5 warp, the larger half permanent");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "WARP"), "warp noticed");
+        helper.assertTrue(Language.getInstance().has("research.WARP.warn"), "text of the first warning");
+
+        WarpEvents.addWarp(player, WarpType.TEMPORARY, 2);
+        WarpEvents.addWarp(player, WarpType.TEMPORARY, -5);
+        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0), "temporary warp gone");
+        helper.succeed();
+    }
+
+    private static void scanMagic(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(enchantments.getOrThrow(Enchantments.SHARPNESS), 1);
+        sword.enchant(enchantments.getOrThrow(Enchantments.LOOTING), 1);
+        ScanningManager.scanTheThing(player, sword);
+        helper.assertTrue(knowledge.isResearchKnown("!enchantment.minecraft:sharpness")
+                && knowledge.isResearchKnown("!enchantment.minecraft:looting"), "both enchantments");
+
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 1));
+        ScanningManager.scanTheThing(player, cow);
+        helper.assertFalse(ScanningManager.isThingStillScannable(player, cow), "cow is known");
+        cow.addEffect(new MobEffectInstance(MobEffects.SPEED, 100));
+        helper.assertTrue(ScanningManager.isThingStillScannable(player, cow), "a cow with an effect is new");
+        ScanningManager.scanTheThing(player, PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS));
+        helper.assertTrue(knowledge.isResearchKnown("!effect.minecraft:speed"), "effect of the potion");
+        helper.assertFalse(ScanningManager.isThingStillScannable(player, cow), "the same effect on a cow");
+        helper.succeed();
+    }
+
+    private static void scanSky(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 1))));
+        player.setYRot(-90.0F);
+        player.setXRot(-90.0F); // both the sun at noon and the moon at midnight are straight up
+        Consumer<String> time = when -> helper.getLevel().getServer().getCommands()
+                .performPrefixedCommand(helper.getLevel().getServer().createCommandSourceStack().withSuppressedOutput(), "time set " + when);
+        time.accept("noon");
+        helper.runAfterDelay(2, () -> {
+            player.getInventory().add(new ItemStack(Items.PAPER, 5));
+            ScanningManager.scanTheThing(player, null);
+            ItemThaumonomicon.learnWithParents(player, "CELESTIALSCANNING");
+            ScanningManager.scanTheThing(player, null);
+            helper.assertValueEqual(player.getInventory().countItem(Items.PAPER), 5, "paper without research or something to write with");
+            player.getInventory().add(ModItems.SCRIBING_TOOLS.toStack());
+            ScanningManager.scanTheThing(player, null);
+            ScanningManager.scanTheThing(player, null);
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.CELESTIAL_NOTES.get("sun").get()), 1, "notes on the sun, once a day");
+            helper.assertValueEqual(player.getInventory().countItem(Items.PAPER), 4, "paper left");
+            time.accept("midnight");
+        });
+        helper.runAfterDelay(4, () -> {
+            ScanningManager.scanTheThing(player, null);
+            player.setXRot(-20.0F);
+            ScanningManager.scanTheThing(player, null);
+            time.accept("noon");
+            for (String variant : List.of("moon_1", "stars_4")) {
+                helper.assertValueEqual(player.getInventory().countItem(ModItems.CELESTIAL_NOTES.get(variant).get()), 1, variant);
+            }
+            helper.succeed();
         });
     }
 }

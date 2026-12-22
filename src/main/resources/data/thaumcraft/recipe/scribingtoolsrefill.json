@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:inkwell",
+  "ingredients": [
+    "thaumcraft:scribing_tools",
+    "#c:dyes/black"
+  ],
+  "result": {
+    "id": "thaumcraft:scribing_tools"
+  }
+}

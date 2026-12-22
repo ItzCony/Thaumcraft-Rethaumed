@@ -31,17 +31,21 @@ public final class ScanningManager {
     /** Scans an Entity, an ItemStack, a BlockPos (with the inventory in it) or null, and tells the player the outcome. */
     public static void scanTheThing(ServerPlayer player, @Nullable Object object) {
         boolean found = false;
+        boolean silent = false;
         for (IScanThing thing : THINGS) {
-            String key = thing.getResearchKey(player, object);
-            if (key != null && ResearchManager.progressResearch(player, key)) {
-                found = true;
-                thing.onSuccess(player, object);
+            for (String key : thing.getResearchKeys(player, object)) {
+                if (key.isEmpty() || ResearchManager.progressResearch(player, key)) {
+                    found = true;
+                    silent |= key.isEmpty();
+                    thing.onSuccess(player, object);
+                }
             }
         }
-        player.sendOverlayMessage(found
-                ? Component.literal("\u00a7a\u00a7o").append(Component.translatable("tc.knownobject"))
-                : Component.literal("\u00a75\u00a7o").append(Component.translatable("tc.unknownobject")));
-
+        if (!silent) {
+            player.sendOverlayMessage(found
+                    ? Component.literal("\u00a7a\u00a7o").append(Component.translatable("tc.knownobject"))
+                    : Component.literal("\u00a75\u00a7o").append(Component.translatable("tc.unknownobject")));
+        }
         if (object instanceof BlockPos pos) {
             ResourceHandler<ItemResource> items = player.level().getCapability(Capabilities.Item.BLOCK, pos, null);
             if (items == null) {
@@ -63,9 +67,10 @@ public final class ScanningManager {
 
     public static boolean isThingStillScannable(Player player, @Nullable Object object) {
         for (IScanThing thing : THINGS) {
-            String key = thing.getResearchKey(player, object);
-            if (key != null && !ThaumcraftCapabilities.knowsResearchStrict(player, key)) {
-                return true;
+            for (String key : thing.getResearchKeys(player, object)) {
+                if (!ThaumcraftCapabilities.knowsResearchStrict(player, key)) {
+                    return true;
+                }
             }
         }
         return false;

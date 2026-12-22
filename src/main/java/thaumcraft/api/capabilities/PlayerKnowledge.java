@@ -114,6 +114,12 @@ public final class PlayerKnowledge {
         this.flags.computeIfAbsent(key, k -> EnumSet.noneOf(ResearchFlag.class)).add(flag);
     }
 
+    /** For milestones that do not last, such as what was observed today. */
+    public void removeResearch(String key) {
+        this.research.remove(key);
+        this.flags.remove(key);
+    }
+
     public void clearResearchFlag(String key, ResearchFlag flag) {
         Set<ResearchFlag> set = this.flags.get(key);
         if (set != null && set.remove(flag) && set.isEmpty()) {

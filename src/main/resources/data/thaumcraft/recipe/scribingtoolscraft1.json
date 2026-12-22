@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:inkwell",
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:phial",
+      "components": {},
+      "strict": true
+    },
+    "#c:feathers",
+    "#c:dyes/black"
+  ],
+  "result": {
+    "id": "thaumcraft:scribing_tools"
+  }
+}

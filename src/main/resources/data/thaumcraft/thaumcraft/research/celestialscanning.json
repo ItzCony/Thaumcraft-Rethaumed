@@ -1,0 +1,28 @@
+{
+  "key": "CELESTIALSCANNING",
+  "name": "research.CELESTIALSCANNING.title",
+  "category": "BASICS",
+  "location": [
+    4,
+    1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_celestial.png"
+  ],
+  "parents": [
+    "THEORYRESEARCH"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.CELESTIALSCANNING.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1",
+        "OBSERVATION;ARTIFICE;1",
+        "OBSERVATION;AUROMANCY;1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "key": "THEORYRESEARCH",
+  "name": "research.THEORYRESEARCH.title",
+  "category": "BASICS",
+  "location": [
+    4,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/knowledge_theory.png"
+  ],
+  "parents": [
+    "KNOWLEDGETYPES"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.THEORYRESEARCH.stage.1",
+      "recipes": [
+        [
+          "thaumcraft:scribingtoolscraft1",
+          "thaumcraft:scribingtoolscraft2",
+          "thaumcraft:scribingtoolsrefill"
+        ]
+      ],
+      "required_craft": [
+        "thaumcraft:scribing_tools"
+      ]
+    },
+    {
+      "text": "research.THEORYRESEARCH.stage.2",
+      "recipes": [
+        [
+          "thaumcraft:scribingtoolscraft1",
+          "thaumcraft:scribingtoolscraft2",
+          "thaumcraft:scribingtoolsrefill"
+        ]
+      ]
+    }
+  ]
+}

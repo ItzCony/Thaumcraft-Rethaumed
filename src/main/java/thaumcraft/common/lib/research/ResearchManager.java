@@ -19,6 +19,8 @@ import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
 import thaumcraft.init.ModAttachments;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.common.lib.events.WarpEvents;
 
 /** Port of 1.12.2 ResearchManager: how players gain knowledge and move through research. */
 public final class ResearchManager {
@@ -82,13 +84,22 @@ public final class ResearchManager {
         List<ResearchEntry.Stage> stages = entry.stages();
         if (!stages.isEmpty()) {
             int stage = Math.min(knowledge.getResearchStage(key), stages.size());
+            int warp = stage > 0 ? stages.get(stage - 1).warp() : 0;
             // a last stage that asks for nothing is finished as soon as it is reached
             if (stage + 1 == stages.size() && !stages.get(stage).hasRequirements()) {
                 stage++;
             }
             knowledge.setResearchStage(key, Math.min(stages.size() + 1, stage + 1));
             finished = stage >= stages.size();
-            // TODO(warp): stages with warp gave it to the player here, half of it permanent
+            if (finished) {
+                warp += stages.getLast().warp();
+            }
+            if (warp > 0) { // the larger half is permanent
+                WarpEvents.addWarp(player, WarpType.PERMANENT, warp - warp / 2);
+            }
+            if (warp > 1) {
+                WarpEvents.addWarp(player, WarpType.NORMAL, warp / 2);
+            }
         }
         if (finished) {
             if (markNew) {

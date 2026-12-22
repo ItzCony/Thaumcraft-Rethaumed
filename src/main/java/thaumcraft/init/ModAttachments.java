@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.common.world.aura.AuraChunk;
+import thaumcraft.api.capabilities.PlayerWarp;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
 public final class ModAttachments {
@@ -26,6 +27,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<PlayerKnowledge>> KNOWLEDGE = ATTACHMENT_TYPES.register("knowledge", () ->
             AttachmentType.builder(() -> new PlayerKnowledge()).serialize(PlayerKnowledge.CODEC).copyOnDeath()
                     .sync((holder, to) -> holder == to, PlayerKnowledge.STREAM_CODEC).build());
+
+    /** 1.12 IPlayerWarp capability. */
+    public static final Supplier<AttachmentType<PlayerWarp>> WARP = ATTACHMENT_TYPES.register("warp", () ->
+            AttachmentType.builder(() -> new PlayerWarp()).serialize(PlayerWarp.CODEC).copyOnDeath().build());
 
     private ModAttachments() {}
 }

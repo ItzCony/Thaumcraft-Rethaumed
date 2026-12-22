@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "137 / 896 classes"
+      "label": "143 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "41 GameTests passing",
+      "label": "44 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -78,8 +78,8 @@
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.35,
-      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning, Thaumonomicon with browser, pages, recipes and search, 46 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table and theorycrafting, warp and celestial notes still to do."
+      "progress": 0.39,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp from research, Thaumonomicon with browser, pages, recipes and search, 49 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table, theorycrafting and the effects of warp still to do."
     },
     {
       "id": "devices",
@@ -95,7 +95,7 @@
       "short": "Gear",
       "weight": 7.8,
       "progress": 0.02,
-      "notes": "Thaumometer scans and shows the aura; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do."
+      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do."
     },
     {
       "id": "golems",
@@ -126,8 +126,8 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.22,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do."
+      "progress": 0.23,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do."
     }
   ],
   "metrics": [
@@ -140,7 +140,7 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 28,
+      "done": 30,
       "total": 108
     },
     {

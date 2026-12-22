@@ -2233,6 +2233,71 @@
         "auram": 10
       },
       "generate": true
+    },
+    "thaumcraft:celestial_notes_sun": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_stars_1": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_stars_2": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_stars_3": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_stars_4": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_1": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_2": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_3": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_4": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_5": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_6": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_7": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
+    },
+    "thaumcraft:celestial_notes_moon_8": {
+      "cognitio": 5,
+      "tenebrae": 5,
+      "lux": 5
     }
   }
 }

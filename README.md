@@ -27,7 +27,7 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 24.1 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 24.7 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
@@ -36,13 +36,13 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 | 🚧 | **Aspects & aura** | `████████░░` 85% | All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer. Flux effects missing. |
 | 🚧 | **Alchemy & essentia** | `█████░░░░░` 50% | Crucible (56 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
 | 🚧 | **Arcane crafting & infusion** | `████░░░░░░` 40% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (29 of 73 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, recipe type with 7 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do. |
-| 🚧 | **Research & Thaumonomicon** | `████░░░░░░` 35% | Player knowledge, observations, research stages and addenda, thaumometer scanning, Thaumonomicon with browser, pages, recipes and search, 46 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table and theorycrafting, warp and celestial notes still to do. |
+| 🚧 | **Research & Thaumonomicon** | `████░░░░░░` 39% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp from research, Thaumonomicon with browser, pages, recipes and search, 49 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table, theorycrafting and the effects of warp still to do. |
 | 🚧 | **Devices** | `░░░░░░░░░░` 1% | Only the paving stone barrier block entity so far. |
-| 🚧 | **Tools, armor & casting** | `░░░░░░░░░░` 2% | Thaumometer scans and shows the aura; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. |
+| 🚧 | **Tools, armor & casting** | `░░░░░░░░░░` 2% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | 🚧 | **Entities & mobs** | `░░░░░░░░░░` 1% | Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
 | 🚧 | **Worldgen & structures** | `██░░░░░░░░` 25% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
-| 🚧 | **Rendering, GUI & FX** | `██░░░░░░░░` 22% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do. |
+| 🚧 | **Rendering, GUI & FX** | `██░░░░░░░░` 23% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do. |
 <!-- progress:end -->
 
 ### What works right now
@@ -74,9 +74,12 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   draws essentia from open jars within 12 blocks, then takes the pedestal items one by one. Symmetry, candles and
   skulls keep it stable; below zero things go wrong. Recipes so far: the seven vis crystal clusters.
 - **Research:** pick up a vis crystal and sleep on it, and the dream tells you how to begin. The thaumometer scans blocks,
-  items and creatures for observations; the Thaumonomicon spends them on 46 of the 148 original entries, stage by stage,
-  and shows the recipes. Arcane, crucible and infusion recipes and the Salis Mundus tricks need their research. Until
+  items, creatures, enchantments and potion effects for observations, and shows the aspects of the creature in sight. The
+  Thaumonomicon spends them on 49 of the 148 original entries, stage by stage, and shows the recipes; drag a structure to
+  turn it. Arcane, crucible and infusion recipes and the Salis Mundus tricks need their research. Until
   the research table is ported, a theory costs two observations instead.
+- **Sky and warp:** with scribing tools and paper, the thaumometer takes celestial notes on the sun, moon and stars.
+  Forbidden research and failing infusions give warp; it is counted, but does nothing to the player yet.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 
 ## Building

@@ -122,5 +122,14 @@
       "thaumcraft:clack2",
       "thaumcraft:clack3"
     ]
+  },
+  "whispers": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "thaumcraft:whispers",
+        "stream": false
+      }
+    ]
   }
 }

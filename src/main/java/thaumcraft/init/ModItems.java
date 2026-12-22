@@ -17,6 +17,9 @@ import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
 import thaumcraft.common.items.tools.ItemThaumometer;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import thaumcraft.common.items.curios.ItemCelestialNotes;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -96,6 +99,21 @@ public final class ModItems {
             p -> new ItemThaumonomicon(p, true), p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /** Needed to take notes and, once there is a research table, to do research. */
+    public static final DeferredItem<Item> SCRIBING_TOOLS = ITEMS.registerSimpleItem("scribing_tools", p -> p.durability(100));
+    /** By variant: sun, stars_1 (north) to stars_4 (east), moon_1 (full) to moon_8. */
+    public static final Map<String, DeferredItem<ItemCelestialNotes>> CELESTIAL_NOTES = new LinkedHashMap<>();
+
+    static {
+        celestialNotes("sun");
+        for (int i = 1; i <= 4; i++) celestialNotes("stars_" + i);
+        for (int i = 1; i <= 8; i++) celestialNotes("moon_" + i);
+    }
+
+    private static void celestialNotes(String variant) {
+        CELESTIAL_NOTES.put(variant, ITEMS.registerItem("celestial_notes_" + variant, p -> new ItemCelestialNotes(p, variant)));
+    }
 
     private ModItems() {}
 }

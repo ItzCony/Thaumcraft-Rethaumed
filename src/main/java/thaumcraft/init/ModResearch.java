@@ -41,6 +41,13 @@ import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.api.research.ScanningManager;
 import thaumcraft.common.lib.research.ResearchManager;
+import java.util.ArrayList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import thaumcraft.common.lib.research.ScanSky;
 
 /** Port of 1.12.2 ConfigResearch: the Thaumonomicon's tabs and what the Thaumometer recognises. */
 public final class ModResearch {
@@ -81,9 +88,11 @@ public final class ModResearch {
 
     // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (f_BRAIN), the eldritch, cultist, golem and taint
     //  mobs, !FluxRift (f_toomuchflux), !Pechwand and PRIMPEARL once they are ported.
-    // TODO(research): 1.12 also scanned enchantments and potions, which nothing asked for, and the sky (celestial notes).
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
+        ScanningManager.addScannableThing(ModResearch::enchantments);
+        ScanningManager.addScannableThing(ModResearch::effects);
+        ScanningManager.addScannableThing(new ScanSky());
         for (Aspect aspect : Aspect.aspects.values()) {
             ScanningManager.addScannableThing(new ScanAspect(aspect));
         }
@@ -132,7 +141,7 @@ public final class ModResearch {
 
     /** 1.12 ScanEntity. */
     private static void entity(String key, Predicate<Entity> test) {
-        ScanningManager.addScannableThing((player, obj) -> obj instanceof Entity entity && test.test(entity) ? key : null);
+        ScanningManager.addScannableThing((player, obj) -> obj instanceof Entity entity && test.test(entity) ? List.of(key) : List.of());
     }
 
     /** 1.12 ScanBlock and ScanItem: the blocks where they stand, and everything as an item. */
@@ -143,10 +152,10 @@ public final class ModResearch {
             for (ItemLike thing : things) {
                 Item asItem = thing.asItem();
                 if (block != null && thing == block || asItem == item && item != Items.AIR) {
-                    return key;
+                    return List.of(key);
                 }
             }
-            return null;
+            return List.of();
         });
     }
 
@@ -155,8 +164,23 @@ public final class ModResearch {
         List<TagKey<Item>> keys = Arrays.stream(tags).map(t -> TagKey.create(Registries.ITEM, Identifier.parse(t))).toList();
         ScanningManager.addScannableThing((player, obj) -> {
             ItemStack stack = ScanningManager.getItemFromParms(player, obj);
-            return keys.stream().anyMatch(stack::is) ? key : null;
+            return keys.stream().anyMatch(stack::is) ? List.of(key) : List.of();
         });
+    }
+
+    /** 1.12 ScanEnchantment. */
+    private static List<String> enchantments(Player player, @Nullable Object obj) {
+        return EnchantmentHelper.getEnchantmentsForCrafting(ScanningManager.getItemFromParms(player, obj)).keySet().stream()
+                .map(enchantment -> "!enchantment." + enchantment.getRegisteredName()).toList();
+    }
+
+    /** 1.12 ScanPotion: what a creature is under the effect of, or what a potion does. */
+    private static List<String> effects(Player player, @Nullable Object obj) {
+        Iterable<MobEffectInstance> effects = obj instanceof LivingEntity living ? living.getActiveEffects()
+                : ScanningManager.getItemFromParms(player, obj).getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getAllEffects();
+        List<String> keys = new ArrayList<>();
+        effects.forEach(effect -> keys.add("!effect." + effect.getEffect().getRegisteredName()));
+        return keys;
     }
 
     private static @Nullable AspectList aspects(Player player, @Nullable Object obj) {
@@ -168,13 +192,13 @@ public final class ModResearch {
     /** 1.12 ScanGeneric: everything with aspects teaches something about the categories they belong to, once. */
     private static final class ScanGeneric implements IScanThing {
         @Override
-        public @Nullable String getResearchKey(Player player, @Nullable Object obj) {
+        public List<String> getResearchKeys(Player player, @Nullable Object obj) {
             if (aspects(player, obj) == null) {
-                return null;
+                return List.of();
             }
-            return "!" + (obj instanceof Entity entity && !(obj instanceof ItemEntity)
+            return List.of("!" + (obj instanceof Entity entity && !(obj instanceof ItemEntity)
                     ? BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())
-                    : BuiltInRegistries.ITEM.getKey(ScanningManager.getItemFromParms(player, obj).getItem()));
+                    : BuiltInRegistries.ITEM.getKey(ScanningManager.getItemFromParms(player, obj).getItem())));
         }
 
         @Override
@@ -189,9 +213,9 @@ public final class ModResearch {
     /** 1.12 ScanAspect: the first thing with an aspect discovers it. */
     private record ScanAspect(Aspect aspect) implements IScanThing {
         @Override
-        public @Nullable String getResearchKey(Player player, @Nullable Object obj) {
+        public List<String> getResearchKeys(Player player, @Nullable Object obj) {
             AspectList list = aspects(player, obj);
-            return list != null && list.getAmount(this.aspect) > 0 ? "!" + this.aspect.getTag() : null;
+            return list != null && list.getAmount(this.aspect) > 0 ? List.of("!" + this.aspect.getTag()) : List.of();
         }
 
         @Override

@@ -1,0 +1,21 @@
+{
+  "key": "WARP",
+  "name": "research.WARP.title",
+  "category": "BASICS",
+  "location": [
+    -4,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_warp.png"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.WARP.stage.1"
+    }
+  ]
+}

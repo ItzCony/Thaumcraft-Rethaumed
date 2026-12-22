@@ -92,6 +92,9 @@ public class GuiResearchPage extends Screen {
     /** A clickable part of the last frame. */
     private record Spot(int x, int y, int w, int h, Runnable action) {}
 
+    private static final float TILT = 25.0F;
+    private static final float TURN = -45.0F;
+
     private final ResearchEntry entry;
     private int stage;
     private boolean complete;
@@ -105,6 +108,9 @@ public class GuiResearchPage extends Screen {
     private int recipePage;
     private int aspectsPage;
     private boolean slices;
+    /** How the structure is turned; dragging it does that (1.12 only had the angles it starts with). */
+    private float tilt = TILT;
+    private float turn = TURN;
     private final Deque<List<Identifier>> history = new ArrayDeque<>();
     private final List<Spot> spots = new ArrayList<>();
     private List<Component> tip = List.of();
@@ -356,7 +362,7 @@ public class GuiResearchPage extends Screen {
             GuiUtil.rect(g, BOOK, x + 280 + sh, y - 1, 116, 232, 4, 16, color);
             Identifier id = group.get(GuiUtil.cycle(group.size(), 0));
             if (BookRecipes.get(id) instanceof DustTriggerMultiblock structure) {
-                this.drawStructure(g, structure, x + 295 + sh - le, y + 7, 0.35F, Integer.MAX_VALUE);
+                StructureRenderer.draw(g, structure, x + 295 + sh - le, y + 7, 4.0F, Integer.MAX_VALUE, TILT, TURN);
             } else {
                 g.fakeItem(BookRecipes.output(id), x + 287 + sh - le, y - 1);
                 this.itemTip(BookRecipes.output(id), x + 287 + sh - le, y - 1, mx, my);
@@ -625,7 +631,7 @@ public class GuiResearchPage extends Screen {
             case DustTriggerMultiblock r -> {
                 this.heading(g, "recipe.type.construct", x, y);
                 int layers = r.blueprint().length;
-                this.drawStructure(g, r, x, y, 2.0F, this.slices ? GuiUtil.cycle(layers, 0) + 1 : layers);
+                StructureRenderer.draw(g, r, x, y, 32.0F, this.slices ? GuiUtil.cycle(layers, 0) + 1 : layers, this.tilt, this.turn);
                 this.drawParts(g, r, x, y, mx, my);
                 boolean hovered = GuiUtil.inside(x + 80, y + 100, 8, 8, mx, my);
                 GuiUtil.rect(g, BOOK, x + 80, y + 100, this.slices ? 168 : 160, 224, 8, 8, hovered ? GuiUtil.WHITE : 0xBFFFFFFF);
@@ -724,34 +730,6 @@ public class GuiResearchPage extends Screen {
             }
             i++;
         }
-    }
-
-    // ---- structures: block items are drawn isometrically already, so they only have to be put in the right places
-
-    private void drawStructure(GuiGraphicsExtractor g, DustTriggerMultiblock structure, int x, int y, float scale, int layers) {
-        DustTriggerMultiblock.Part[][][] parts = structure.blueprint();
-        int height = parts.length;
-        int size = parts[0].length;
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale);
-        for (int up = 0; up < Math.min(height, layers); up++) {
-            DustTriggerMultiblock.Part[][] layer = parts[height - 1 - up];
-            for (int near = 0; near < 2 * size - 1; near++) {
-                for (int px = Math.max(0, near - size + 1); px <= Math.min(near, size - 1); px++) {
-                    int pz = near - px;
-                    if (pz >= layer[px].length || layer[px][pz] == null) {
-                        continue;
-                    }
-                    g.pose().pushMatrix();
-                    // a block item is 10 pixels to a side, seen from 30 degrees above
-                    g.pose().translate((px - pz) * 7.07F - 8.0F, (near - size + 1) * 3.54F - (up - (height - 1) / 2.0F) * 8.66F - 8.0F);
-                    g.fakeItem(new ItemStack(layer[px][pz].source().get()), 0, 0);
-                    g.pose().popMatrix();
-                }
-            }
-        }
-        g.pose().popMatrix();
     }
 
     private void drawParts(GuiGraphicsExtractor g, DustTriggerMultiblock structure, int x, int y, int mx, int my) {
@@ -856,6 +834,17 @@ public class GuiResearchPage extends Screen {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (this.sheet == Sheet.RECIPE && this.shown != null && this.recipePage < this.shown.size()
+                && BookRecipes.get(this.shown.get(this.recipePage)) instanceof DustTriggerMultiblock) {
+            this.turn += (float) dx;
+            this.tilt = Mth.clamp(this.tilt + (float) dy, -90.0F, 90.0F);
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
     }
 
     @Override
