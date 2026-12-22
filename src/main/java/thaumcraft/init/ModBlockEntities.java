@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.common.tiles.crafting.TileFocalManipulator;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
@@ -79,6 +80,8 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TilePedestal::new, ModBlocks.PEDESTAL_ARCANE.get(), ModBlocks.PEDESTAL_ANCIENT.get(),
                     ModBlocks.PEDESTAL_ELDRITCH.get()));
 
+    public static final Supplier<BlockEntityType<TileFocalManipulator>> WAND_WORKBENCH = BLOCK_ENTITY_TYPES.register("wand_workbench",
+            () -> new BlockEntityType<>(TileFocalManipulator::new, ModBlocks.WAND_WORKBENCH.get()));
     public static final Supplier<BlockEntityType<TileResearchTable>> RESEARCH_TABLE = BLOCK_ENTITY_TYPES.register("research_table",
             () -> new BlockEntityType<>(TileResearchTable::new, ModBlocks.RESEARCH_TABLE.get()));
 

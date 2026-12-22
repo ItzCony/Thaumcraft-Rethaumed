@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -161,6 +162,11 @@ public class GuiResearchPage extends Screen {
         return this.entry.stages().isEmpty() ? null : this.entry.stages().get(this.stage);
     }
 
+    /** The text as it is: {@link I18n} takes every percent sign for a format. */
+    private static String plain(String key) {
+        return Language.getInstance().getOrDefault(key);
+    }
+
     private void parse() {
         this.complete = ThaumcraftCapabilities.isResearchComplete(this.player(), this.entry.key());
         this.stage = BookRecipes.stage(this.player(), this.entry);
@@ -171,12 +177,12 @@ public class GuiResearchPage extends Screen {
             return;
         }
 
-        StringBuilder text = new StringBuilder(I18n.get(current.text()));
+        StringBuilder text = new StringBuilder(plain(current.text()));
         if (this.complete) {
             int n = 0;
             for (ResearchEntry.Addendum a : this.entry.addenda()) {
                 if (a.requiredResearch().stream().allMatch(r -> ThaumcraftCapabilities.knowsResearchStrict(this.player(), r))) {
-                    text.append("<PAGE>").append(I18n.get("tc.addendumtext", ++n)).append("<BR>").append(I18n.get(a.text()));
+                    text.append("<PAGE>").append(I18n.get("tc.addendumtext", ++n)).append("<BR>").append(plain(a.text()));
                 }
             }
         }
@@ -285,7 +291,7 @@ public class GuiResearchPage extends Screen {
                 String level = I18n.get("tc.forbidden.level." + Math.min(5, current.warp()));
                 GuiUtil.forbidden(g, x - 57, top - 8);
                 GuiUtil.text(g, level, x - 56, top - 11, 1.0F, 0xFFAA99FF, true, false);
-                this.popup(x - 67, top - 18, 20, 20, mx, my, Component.literal(I18n.get("tc.warp.warn").replace("%n", level)));
+                this.popup(x - 67, top - 18, 20, 20, mx, my, Component.literal(plain("tc.warp.warn").replace("%n", level)));
             }
         }
 

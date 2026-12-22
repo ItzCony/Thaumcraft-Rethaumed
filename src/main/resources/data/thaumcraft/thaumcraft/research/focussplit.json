@@ -1,0 +1,28 @@
+{
+  "key": "FOCUSSPLIT",
+  "name": "research.FOCUSSPLIT.title",
+  "category": "AUROMANCY",
+  "location": [
+    5,
+    -3
+  ],
+  "icons": [
+    "focus:thaumcraft.SPLITTARGET",
+    "focus:thaumcraft.SPLITTRAJECTORY"
+  ],
+  "parents": [
+    "FOCUSSCATTER"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSSPLIT.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "THEORY;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.FOCUSSPLIT.stage.2"
+    }
+  ]
+}

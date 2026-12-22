@@ -1,0 +1,33 @@
+{
+  "key": "FOCUSELEMENTAL",
+  "name": "research.FOCUSELEMENTAL.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    2
+  ],
+  "icons": [
+    "focus:thaumcraft.AIR",
+    "focus:thaumcraft.FROST",
+    "focus:thaumcraft.EARTH"
+  ],
+  "parents": [
+    "BASEAUROMANCY"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSELEMENTAL.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!aer",
+        "!gelum",
+        "!terra"
+      ]
+    },
+    {
+      "text": "research.FOCUSELEMENTAL.stage.2"
+    }
+  ]
+}

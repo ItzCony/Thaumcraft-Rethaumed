@@ -34,6 +34,7 @@ import thaumcraft.common.blocks.basic.BlockTable;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
+import thaumcraft.common.blocks.crafting.BlockFocalManipulator;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
 import thaumcraft.common.blocks.crafting.BlockPatternCrafter;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
@@ -316,6 +317,9 @@ public final class ModBlocks {
     /** 1.12 BlockTCDevice: Material.WOOD, hardness 2, resistance 20. Made from a wooden table with scribing tools. */
     public static final DeferredBlock<BlockResearchTable> RESEARCH_TABLE = BLOCKS.registerBlock("research_table",
             BlockResearchTable::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
+
+    public static final DeferredBlock<BlockFocalManipulator> WAND_WORKBENCH =
+            BLOCKS.registerBlock("wand_workbench", BlockFocalManipulator::new, ModBlocks::stoneDevice);
 
     /** 1.12: Material.WOOD, hardness 1.25, resistance 10. */
     public static final DeferredBlock<BlockArcaneWorkbenchCharger> ARCANE_WORKBENCH_CHARGER = BLOCKS.registerBlock("arcane_workbench_charger",

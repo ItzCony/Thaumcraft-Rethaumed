@@ -1,0 +1,50 @@
+{
+  "key": "FOCUSBREAK",
+  "name": "research.FOCUSBREAK.title",
+  "category": "AUROMANCY",
+  "location": [
+    2,
+    6
+  ],
+  "icons": [
+    "focus:thaumcraft.BREAK"
+  ],
+  "parents": [
+    "FOCUSFLUX"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSBREAK.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "thaumcraft:enchanted",
+            "enchantment": "minecraft:silk_touch",
+            "level": 1
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "thaumcraft:enchanted",
+            "enchantment": "minecraft:fortune",
+            "level": 1
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!perditio"
+      ]
+    },
+    {
+      "text": "research.FOCUSBREAK.stage.2"
+    }
+  ]
+}

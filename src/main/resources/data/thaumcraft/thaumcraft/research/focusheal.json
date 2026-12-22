@@ -1,0 +1,26 @@
+{
+  "key": "FOCUSHEAL",
+  "name": "research.FOCUSHEAL.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    7
+  ],
+  "icons": [
+    "focus:thaumcraft.HEAL"
+  ],
+  "parents": [
+    "FOCUSFLUX"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSHEAL.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!victus"
+      ]
+    }
+  ]
+}

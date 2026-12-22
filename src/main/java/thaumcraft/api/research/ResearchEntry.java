@@ -22,7 +22,7 @@ import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
  * a datapack registry, so the server's set reaches the clients on login.
  *
  * @param key      the identifier used by recipes and other research, upper case as in 1.12
- * @param icons    textures ({@code ns:textures/x.png}) or {@link ItemRef}s, cycled once a second
+ * @param icons    textures ({@code ns:textures/x.png}), focus elements ({@code focus:key}) or {@link ItemRef}s, cycled once a second
  * @param parents  research needed to begin; {@code ~} in front hides the line, {@code KEY@2} asks for a stage
  * @param siblings research that is completed along with this one
  */

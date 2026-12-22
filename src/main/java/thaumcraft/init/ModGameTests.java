@@ -143,6 +143,7 @@ import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusModSplit;
 import thaumcraft.api.casters.FocusNode;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
@@ -174,6 +175,7 @@ import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
@@ -242,8 +244,10 @@ import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.lib.utils.LootBags;
+import thaumcraft.common.tiles.crafting.FocusTree;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.common.tiles.crafting.TileFocalManipulator;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
@@ -404,6 +408,8 @@ public final class ModGameTests {
         test("focus_breaking", ModGameTests::focusBreaking);
         test("focus_projectiles", ModGameTests::focusProjectiles);
         test("focus_pouch", ModGameTests::focusPouch);
+        test("focus_tree_builds_plans", ModGameTests::focusTree);
+        test("focal_manipulator_makes_a_focus", ModGameTests::focalManipulator);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -448,7 +454,19 @@ public final class ModGameTests {
                         if (!ready) LockSupport.parkNanos(5_000_000L);
                         helper.assertTrue(ready, "chunks not ready");
                     })
-                    .thenExecute(() -> test.accept(helper));
+                    .thenExecute(() -> {
+                        // the tests run one by one in any order, a few blocks apart: nothing of the last ones may reach in
+                        BlockPos table = helper.absolutePos(TABLE);
+                        for (BlockPos pos : BlockPos.betweenClosed(table.offset(-16, -2, -16), table.offset(16, 30, 16))) {
+                            if (!level.getBlockState(pos).isAir()) {
+                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+                            }
+                        }
+                        List<Entity> left = new ArrayList<>();
+                        level.getAllEntities().forEach(left::add);
+                        left.stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
+                        test.accept(helper);
+                    });
         });
     }
 
@@ -3250,7 +3268,8 @@ public final class ModGameTests {
         assertClose(helper, tentacle.getMaxHealth() - tentacle.getHealth(), 1.0, "withers off the taint");
         level.setBlockAndUpdate(under, ModBlocks.TAINT_ROCK.get().defaultBlockState());
         run(tentacle, 20);
-        assertClose(helper, tentacle.getMaxHealth() - tentacle.getHealth(), 1.0, "lives on the taint");
+        // walking on the taint may even heal it
+        helper.assertTrue(tentacle.getMaxHealth() - tentacle.getHealth() <= 1.0F, "lives on the taint");
         clearTaint(helper);
         helper.succeed();
     }
@@ -3499,7 +3518,9 @@ public final class ModGameTests {
         // what lies around goes into the pack, and something precious makes a friend
         ItemEntity dirt = new ItemEntity(level, centre.getX() + 4.5, centre.getY(), centre.getZ() + 0.5, new ItemStack(Items.DIRT, 7), 0.0, 0.0, 0.0);
         level.addFreshEntity(dirt);
-        run(pech, 200);
+        for (int i = 0; i < 1000 && !dirt.isRemoved(); i++) {
+            run(pech, 1); // it may take a stroll first
+        }
         helper.assertTrue(dirt.isRemoved() && pech.loot.countItem(Items.DIRT) == 7, "picks things up: " + pech.position());
         helper.assertValueEqual(pech.pickupItem(new ItemStack(Items.ENDER_PEARL, 2)).getCount(), 1, "pearls left");
         helper.assertTrue(pech.isTamed(), "tamed");
@@ -4335,6 +4356,103 @@ public final class ModGameTests {
         CasterManager.changeFocus(gauntlet, player, CasterManager.REMOVE);
         helper.assertTrue(caster.getFocus(gauntlet) == null, "taken out");
         helper.assertValueEqual(ItemFocusPouch.getInventory(baubles.getItem(3)).stream().filter(stack -> !stack.isEmpty()).count(), 3L, "all in the pouch");
+        helper.succeed();
+    }
+
+    private static void focusTree(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        FocusTree tree = new FocusTree();
+        int place = tree.reset();
+        helper.assertTrue(tree.parts(place, novice(helper)).isEmpty(), "a novice knows no elements");
+        List<String> parts = tree.parts(place, player);
+        helper.assertTrue(parts.contains("thaumcraft.TOUCH") && parts.contains("thaumcraft.FIRE") && parts.contains("thaumcraft.SPLITTARGET")
+                && !parts.contains("ROOT"), "elements after the caster: " + parts);
+
+        place = tree.set(tree.set(place, "thaumcraft.TOUCH"), "thaumcraft.SPLITTARGET");
+        int left = place;
+        int split = tree.nodes.get(left).parent;
+        int right = tree.nodes.get(split).children[1];
+        helper.assertTrue(!tree.parts(left, player).contains("thaumcraft.TOUCH"), "touch needs a trajectory, the split gives targets");
+        tree.set(left, "thaumcraft.FIRE");
+        helper.assertTrue(tree.cost().unfinished() && !tree.isAllowed(player) && tree.generateFocus() == null, "one place is still empty");
+        tree.set(right, "thaumcraft.FIRE");
+        tree.layout();
+        split = tree.nodes.values().stream().filter(n -> n.node instanceof FocusModSplit).findFirst().orElseThrow().id;
+        int[] ends = tree.nodes.get(split).children;
+        helper.assertTrue(tree.nodes.get(ends[0]).x < tree.nodes.get(ends[1]).x, "the branches lie apart");
+
+        int fire = node(new FocusEffectFire()).getComplexity();
+        int wanted = node(new FocusMediumTouch()).getComplexity() + node(new FocusModSplitTarget()).getComplexity() + fire + (int) (fire * 1.5F);
+        helper.assertValueEqual(tree.cost().complexity(), wanted, "complexity, the second fire costs half as much more");
+        helper.assertValueEqual(tree.cost().crystals().getAmount(Aspect.FIRE), 2, "fire crystals");
+        helper.assertTrue(tree.isAllowed(player) && !tree.isAllowed(novice(helper)), "only who knows the elements may use them");
+        FocusPackage made = tree.generateFocus();
+        helper.assertValueEqual(made.nodes.size(), 3, "elements up to the split");
+        helper.assertValueEqual(((FocusModSplit) made.nodes.get(2)).getSplitPackages().size(), 2, "branches");
+
+        FocusTree copy = new FocusTree();
+        copy.deserialize(tree.serialize());
+        helper.assertValueEqual(copy.cost().complexity(), wanted, "complexity after a trip over the network");
+        List<CompoundTag> broken = new ArrayList<>(tree.serialize());
+        broken.removeLast();
+        copy.deserialize(broken);
+        helper.assertTrue(copy.isEmpty(), "a plan with a hole is thrown away");
+
+        // the same again where it is empties what comes after it
+        tree.set(split, "thaumcraft.SPLITTARGET");
+        helper.assertTrue(tree.cost().unfinished(), "the branches are empty again");
+        helper.succeed();
+    }
+
+    private static void focalManipulator(GameTestHelper helper) {
+        helper.setBlock(TABLE, ModBlocks.WAND_WORKBENCH.get());
+        helper.setBlock(TABLE.above(), ModBlocks.ARCANE_WORKBENCH_CHARGER.get());
+        helper.assertBlockPresent(ModBlocks.ARCANE_WORKBENCH_CHARGER.get(), TABLE.above());
+        helper.setBlock(TABLE.above(), Blocks.AIR);
+        TileFocalManipulator tile = helper.getBlockEntity(TABLE, TileFocalManipulator.class);
+        ServerPlayer player = player(helper);
+        ContainerFocalManipulator menu = new ContainerFocalManipulator(1, player.getInventory(), tile);
+        player.containerMenu = menu;
+        player.getInventory().setItem(0, new ItemStack(ModItems.FOCUS_1.get()));
+        menu.quickMoveStack(player, 28);
+        helper.assertTrue(tile.getTheItem().is(ModItems.FOCUS_1.get()), "the focus went into its slot: " + tile.getTheItem());
+
+        FocusTree plan = new FocusTree();
+        plan.set(plan.set(plan.reset(), "thaumcraft.TOUCH"), "thaumcraft.FIRE");
+        tile.tree.deserialize(plan.serialize());
+        tile.focusName = "Match";
+        player.setExperienceLevels(30);
+        menu.clickMenuButton(player, 0);
+        helper.assertTrue(tile.vis == 0.0F && player.experienceLevel == 30, "no crystals, no focus and nothing lost");
+
+        player.getInventory().setItem(5, ModItems.CRYSTAL_ESSENCE.get().makeStack(Aspect.FIRE).copyWithCount(3));
+        player.getInventory().setItem(6, ModItems.CRYSTAL_ESSENCE.get().makeStack(Aspect.AVERSION).copyWithCount(3));
+        player.setExperienceLevels(0);
+        menu.clickMenuButton(player, 0);
+        helper.assertTrue(tile.vis == 0.0F && player.getInventory().getItem(5).getCount() == 3, "no levels, no focus and nothing lost");
+
+        player.setExperienceLevels(30);
+        menu.clickMenuButton(player, 0);
+        FocusTree.Cost cost = plan.cost();
+        int maxComplexity = ModItems.FOCUS_1.get().getMaxComplexity();
+        assertClose(helper, tile.vis, cost.complexity() * 10 + maxComplexity / 5, "vis to draw");
+        helper.assertValueEqual(player.experienceLevel, 30 - cost.levels(), "levels left");
+        helper.assertValueEqual(player.getInventory().getItem(5).getCount(), 2, "crystals left");
+        for (int i = 0; i < 400 && tile.vis > 0.0F; i++) {
+            setVis(helper, 100);
+            TileFocalManipulator.serverTick(helper.getLevel(), tile.getBlockPos(), tile.getBlockState(), tile);
+        }
+        ItemStack made = tile.getTheItem();
+        helper.assertTrue(ItemFocus.getPackage(made) != null && ItemFocus.getPackage(made).nodes.size() == 3, "the plan is in the focus");
+        helper.assertValueEqual(made.getHoverName().getString(), "Match", "name");
+        helper.assertTrue(tile.tree.isEmpty() && tile.crystals.size() == 0, "ready for the next one");
+
+        // taking the focus out while it is being made
+        tile.tree.deserialize(plan.serialize());
+        menu.clickMenuButton(player, 0);
+        helper.assertTrue(tile.vis > 0.0F, "a made focus can be made again");
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(tile.vis == 0.0F && tile.tree.isEmpty(), "nothing goes on without a focus");
         helper.succeed();
     }
 

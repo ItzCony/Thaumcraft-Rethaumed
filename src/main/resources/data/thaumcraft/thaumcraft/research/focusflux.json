@@ -1,0 +1,26 @@
+{
+  "key": "FOCUSFLUX",
+  "name": "research.FOCUSFLUX.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    4
+  ],
+  "icons": [
+    "focus:thaumcraft.FLUX"
+  ],
+  "parents": [
+    "FOCUSELEMENTAL"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSFLUX.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!vitium"
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
@@ -29,6 +30,8 @@ public final class ModMenus {
     public static final Supplier<MenuType<ContainerSmelter>> SMELTER = MENUS.register("smelter",
             () -> new MenuType<>(ContainerSmelter::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final Supplier<MenuType<ContainerFocalManipulator>> WAND_WORKBENCH = MENUS.register("wand_workbench",
+            () -> IMenuTypeExtension.create(ContainerFocalManipulator::new));
     public static final Supplier<MenuType<ContainerResearchTable>> RESEARCH_TABLE = MENUS.register("research_table",
             () -> IMenuTypeExtension.create(ContainerResearchTable::new));
 

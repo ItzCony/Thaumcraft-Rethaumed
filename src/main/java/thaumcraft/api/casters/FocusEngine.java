@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,11 @@ public final class FocusEngine {
     public static @Nullable IFocusElement getElement(String key) {
         Element element = ELEMENTS.get(key);
         return element == null ? null : element.maker().get();
+    }
+
+    /** The keys of all elements. */
+    public static Set<String> getElements() {
+        return ELEMENTS.keySet();
     }
 
     public static @Nullable Identifier getElementIcon(String key) {

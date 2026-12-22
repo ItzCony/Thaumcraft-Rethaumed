@@ -51,6 +51,7 @@ import thaumcraft.client.color.FocusItemTint;
 import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.FocusRadial;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
+import thaumcraft.client.gui.GuiFocalManipulator;
 import thaumcraft.client.gui.GuiFocusPouch;
 import thaumcraft.client.gui.GuiHandMirror;
 import thaumcraft.client.gui.GuiPech;
@@ -88,6 +89,7 @@ import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileDioptraRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
+import thaumcraft.client.renderers.tile.TileFocalManipulatorRenderer;
 import thaumcraft.client.renderers.tile.TileHungryChestRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
 import thaumcraft.client.renderers.tile.TileJarBrainRenderer;
@@ -237,6 +239,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.TUBE_BUFFER.get(), TileTubeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), context -> new TilePedestalRenderer(context, 1.25F));
         event.registerBlockEntityRenderer(ModBlockEntities.RECHARGE_PEDESTAL.get(), context -> new TilePedestalRenderer(context, 1.5F));
+        event.registerBlockEntityRenderer(ModBlockEntities.WAND_WORKBENCH.get(), TileFocalManipulatorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.FOCUS_PROJECTILE.get(), RenderNoProjectile::new);
@@ -336,6 +339,7 @@ public class ThaumcraftClient {
         event.register(ModMenus.SPA.get(), GuiSpa::new);
         event.register(ModMenus.PECH.get(), GuiPech::new);
         event.register(ModMenus.POTION_SPRAYER.get(), GuiPotionSprayer::new);
+        event.register(ModMenus.WAND_WORKBENCH.get(), GuiFocalManipulator::new);
         event.register(ModMenus.RESEARCH_TABLE.get(), GuiResearchTable::new);
     }
 

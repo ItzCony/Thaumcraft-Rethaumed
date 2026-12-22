@@ -34,7 +34,11 @@
         "thaumcraft:vis_resonator",
         "thaumcraft:caster_basic",
         "thaumcraft:focus_1",
-        "thaumcraft:tablestone"
+        "thaumcraft:tablestone",
+        "thaumcraft:wand_workbench"
+      ],
+      "required_craft": [
+        "thaumcraft:wand_workbench"
       ],
       "required_research": [
         "f_onfire"
@@ -46,7 +50,8 @@
         "thaumcraft:vis_resonator",
         "thaumcraft:caster_basic",
         "thaumcraft:focus_1",
-        "thaumcraft:tablestone"
+        "thaumcraft:tablestone",
+        "thaumcraft:wand_workbench"
       ]
     }
   ]

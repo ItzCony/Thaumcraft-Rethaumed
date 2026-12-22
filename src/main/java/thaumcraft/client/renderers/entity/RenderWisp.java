@@ -18,7 +18,7 @@ import thaumcraft.common.entities.monster.EntityWisp;
 
 /** Port of 1.12.2 RenderWisp: a spark in a halo, in a node of its colour. */
 public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
-    private static final RenderType PARTICLES = type("thaumcraft_wisp", "textures/misc/particles.png");
+    public static final RenderType PARTICLES = type("thaumcraft_wisp", "textures/misc/particles.png");
     private static final RenderType NODES = type("thaumcraft_wisp_node", "textures/misc/auranodes.png");
     private static final int LIGHT = 220;
 
@@ -68,7 +68,7 @@ public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
     }
 
     /** 1.12 UtilsFX.renderFacingQuad: one cell of a sheet of so many times so many. */
-    private static void cell(PoseStack.Pose pose, VertexConsumer buffer, int cells, int cell, float half, int color) {
+    public static void cell(PoseStack.Pose pose, VertexConsumer buffer, int cells, int cell, float half, int color) {
         float size = 1.0F / cells;
         float u = cell % cells * size;
         float v = cell / cells * size;

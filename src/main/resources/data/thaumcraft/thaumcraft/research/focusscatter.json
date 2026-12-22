@@ -1,0 +1,32 @@
+{
+  "key": "FOCUSSCATTER",
+  "name": "research.FOCUSSCATTER.title",
+  "category": "AUROMANCY",
+  "location": [
+    5,
+    -1
+  ],
+  "icons": [
+    "focus:thaumcraft.SCATTER"
+  ],
+  "parents": [
+    "FOCUSBOLT",
+    "FOCUSPROJECTILE"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSSCATTER.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "THEORY;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.FOCUSSCATTER.stage.2"
+    }
+  ]
+}

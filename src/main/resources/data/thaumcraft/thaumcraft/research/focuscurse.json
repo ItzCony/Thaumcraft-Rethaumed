@@ -1,0 +1,35 @@
+{
+  "key": "FOCUSCURSE",
+  "name": "research.FOCUSCURSE.title",
+  "category": "AUROMANCY",
+  "location": [
+    -2,
+    6
+  ],
+  "icons": [
+    "focus:thaumcraft.CURSE"
+  ],
+  "parents": [
+    "FOCUSFLUX",
+    "!Pechwand"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSCURSE.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!mortuus"
+      ]
+    },
+    {
+      "text": "research.FOCUSCURSE.stage.2",
+      "warp": 2
+    }
+  ]
+}

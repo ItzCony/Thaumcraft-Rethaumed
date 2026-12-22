@@ -1,0 +1,30 @@
+{
+  "key": "FOCUSBOLT",
+  "name": "research.FOCUSBOLT.title",
+  "category": "AUROMANCY",
+  "location": [
+    7,
+    0
+  ],
+  "icons": [
+    "focus:thaumcraft.BOLT"
+  ],
+  "parents": [
+    "FOCUSPROJECTILE@2"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSBOLT.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!potentia"
+      ]
+    },
+    {
+      "text": "research.FOCUSBOLT.stage.2"
+    }
+  ]
+}

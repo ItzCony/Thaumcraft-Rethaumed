@@ -14,6 +14,9 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusNode;
+import thaumcraft.api.casters.IFocusElement;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.init.ModConfig;
@@ -21,6 +24,10 @@ import thaumcraft.init.ModConfig;
 /** The drawing helpers of 1.12.2 UtilsFX and Gui that the Thaumonomicon and the HUD share. */
 public final class GuiUtil {
     public static final int WHITE = 0xFFFFFFFF;
+    private static final Identifier EFFECT = texture("foci/_effect");
+    private static final Identifier MEDIUM = texture("foci/_medium");
+    /** What stands before the key of a focus element that is the icon of a research. */
+    private static final String FOCUS_ICON = "focus:";
     private static final Identifier NODES = texture("misc/auranodes");
 
     public static Identifier texture(String path) {
@@ -94,6 +101,12 @@ public final class GuiUtil {
     /** 1.12 drawResearchIcon. Strips of frames are animated. */
     public static void researchIcon(GuiGraphicsExtractor g, ResearchEntry entry, int x, int y, boolean dark) {
         String icon = entry.icons().get(cycle(entry.icons().size(), 0));
+        if (icon.startsWith(FOCUS_ICON)) {
+            if (FocusEngine.getElement(icon.substring(FOCUS_ICON.length())) instanceof FocusNode node) {
+                focusPart(g, node, x + 8, y + 8, 24.0F, false);
+            }
+            return;
+        }
         if (!icon.endsWith(".png")) {
             List<ItemStack> stacks = ItemRef.stacks(icon);
             if (!stacks.isEmpty()) {
@@ -111,6 +124,27 @@ public final class GuiUtil {
         int frame = (int) (Util.getMillis() / 150L % (across * down));
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, across > 1 ? frame * 16.0F : 0.0F, down > 1 ? frame * 16.0F : 0.0F,
                 16, 16, 16 * across, 16 * down, color);
+    }
+
+    /** 1.12 GuiFocalManipulator.drawPart: a focus element in the frame of its kind, placed by its middle. */
+    public static void focusPart(GuiGraphicsExtractor g, FocusNode node, int x, int y, float scale, boolean hovered) {
+        IFocusElement.EnumUnitType type = node.getType();
+        int more = hovered ? 2 : 0;
+        if (type == IFocusElement.EnumUnitType.MOD) {
+            scale *= 2.0F;
+        } else {
+            centered(g, type == IFocusElement.EnumUnitType.EFFECT ? EFFECT : MEDIUM, x, y, scale * 0.9F + more,
+                    ARGB.opaque(FocusEngine.getElementColor(node.getKey())));
+        }
+        centered(g, FocusEngine.getElementIcon(node.getKey()), x, y, scale / 2.0F + more, WHITE);
+    }
+
+    private static void centered(GuiGraphicsExtractor g, Identifier tex, int x, int y, float size, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(size / 16.0F);
+        full(g, tex, -8, -8, 16, color);
+        g.pose().popMatrix();
     }
 
     public static boolean inside(int x, int y, int w, int h, double mx, double my) {

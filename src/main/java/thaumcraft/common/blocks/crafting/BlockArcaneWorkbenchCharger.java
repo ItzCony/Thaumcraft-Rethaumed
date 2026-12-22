@@ -14,16 +14,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import thaumcraft.init.ModBlocks;
 
-/** Port of 1.12.2 BlockArcaneWorkbenchCharger: sits on an arcane workbench and lets it use the vis of 3x3 chunks. */
+/** Port of 1.12.2 BlockArcaneWorkbenchCharger: sits on an arcane workbench or a focal manipulator and lets it use the vis of 3x3 chunks. */
 public class BlockArcaneWorkbenchCharger extends Block {
     public BlockArcaneWorkbenchCharger(Properties properties) {
         super(properties);
     }
 
-    // TODO(casters): 1.12 also allowed it on the focal manipulator (wand_workbench)
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.below()).is(ModBlocks.ARCANE_WORKBENCH);
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(ModBlocks.ARCANE_WORKBENCH) || below.is(ModBlocks.WAND_WORKBENCH);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class BlockArcaneWorkbenchCharger extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            player.openMenu(level.getBlockState(pos.below()).getMenuProvider(level, pos.below()));
+            player.openMenu(level.getBlockState(pos.below()).getMenuProvider(level, pos.below()), pos.below());
         }
         return InteractionResult.SUCCESS;
     }
