@@ -1,0 +1,29 @@
+{
+  "key": "ARCANESPA",
+  "name": "research.ARCANESPA.title",
+  "category": "ALCHEMY",
+  "location": [
+    -5,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:spa"
+  ],
+  "parents": [
+    "BATHSALTS"
+  ],
+  "stages": [
+    {
+      "text": "research.ARCANESPA.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.ARCANESPA.stage.2",
+      "recipes": [
+        "thaumcraft:arcanespa"
+      ]
+    }
+  ]
+}

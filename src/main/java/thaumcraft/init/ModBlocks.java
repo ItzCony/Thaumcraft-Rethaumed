@@ -53,8 +53,10 @@ import thaumcraft.common.blocks.devices.BlockLamp;
 import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.devices.BlockPedestal;
+import thaumcraft.common.blocks.devices.BlockPotionSprayer;
 import thaumcraft.common.blocks.devices.BlockRechargePedestal;
 import thaumcraft.common.blocks.devices.BlockRedstoneRelay;
+import thaumcraft.common.blocks.devices.BlockSpa;
 import thaumcraft.common.blocks.devices.BlockStabilizer;
 import thaumcraft.common.blocks.devices.BlockVisBattery;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
@@ -67,6 +69,8 @@ import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
+import thaumcraft.common.blocks.misc.BlockFluidDeath;
+import thaumcraft.common.blocks.misc.BlockFluidPure;
 import thaumcraft.common.blocks.misc.BlockGlimmer;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.misc.BlockPlaceholder;
@@ -463,6 +467,22 @@ public final class ModBlocks {
             ModBlocks::metalDevice);
     public static final DeferredBlock<BlockWaterJug> EVERFULL_URN = BLOCKS.registerBlock("everfull_urn", BlockWaterJug::new, ModBlocks::stoneDevice);
 
+    public static final DeferredBlock<BlockSpa> SPA = BLOCKS.registerBlock("spa", BlockSpa::new,
+            p -> rock(p).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<BlockPotionSprayer> POTION_SPRAYER = BLOCKS.registerBlock("potion_sprayer", BlockPotionSprayer::new,
+            p -> p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL));
+    public static final DeferredBlock<BlockFluidPure> PURIFYING_FLUID = BLOCKS.registerBlock("purifying_fluid", BlockFluidPure::new,
+            p -> fluid(p).mapColor(MapColor.COLOR_LIGHT_GRAY).lightLevel(s -> s.getFluidState().getAmount() * 5 / 8));
+    public static final DeferredBlock<BlockFluidDeath> LIQUID_DEATH = BLOCKS.registerBlock("liquid_death", BlockFluidDeath::new,
+            p -> fluid(p).mapColor(MapColor.COLOR_PURPLE));
+    /** 1.12 BlockFlesh: Material.SPONGE, hardness 0.25, resistance 2. */
+    public static final DeferredBlock<Block> FLESH_BLOCK = BLOCKS.registerSimpleBlock("flesh_block",
+            p -> p.mapColor(MapColor.WOOL).strength(0.25F, 1.2F).sound(ModSounds.GORE_TYPE));
+
+    private static Properties fluid(Properties p) {
+        return p.replaceable().noCollision().strength(0.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY);
+    }
+
     /** 1.12 BlockTCDevice of Material.ROCK: hardness 2, resistance 20. */
     private static Properties stoneDevice(Properties p) {
         return rock(p).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.STONE).noOcclusion();
@@ -491,7 +511,7 @@ public final class ModBlocks {
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {
-        return !block.getId().equals(BARRIER.getId());
+        return block != BARRIER && block != PURIFYING_FLUID && block != LIQUID_DEATH;
     }
 
     private ModBlocks() {}

@@ -471,6 +471,38 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    /** A puff in the direction (x2, y2, z2), now and then with a spark. */
+    public void drawVentParticles2(double x, double y, double z, double x2, double y2, double z2, int color, float scale) {
+        FXVent2 fb = new FXVent2(this.level(), x, y, z, x2, y2, z2, color, scale);
+        fb.setAlpha(0.4F);
+        ParticleEngine.addEffect(fb);
+        if (this.rand.nextInt(6) < 2) {
+            this.drawGenericParticles(x, y, z, x2 / 2.0, y2 / 2.0, z2 / 2.0, 1.0F, 0.7F, 0.2F, 0.9F, true, 320, 16, 1,
+                    10 + this.rand.nextInt(4), 0, 0.25F + this.rand.nextFloat() * 0.1F, 0.0F, 0);
+        }
+    }
+
+    /** Rises from purifying fluid. */
+    public void pureBubble(double x, double y, double z) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(10 + this.rand.nextInt(10));
+        fb.setScale(this.rand.nextFloat() * 0.3F + 0.3F);
+        fb.setRandomMovementScale(0.001F, 0.001F, 0.001F);
+        fb.setGravity(-0.01F);
+        fb.setAlpha(0.25F);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66);
+        ParticleEngine.addEffect(fb);
+    }
+
+    /** Swells on liquid death. */
+    public void slimyBubble(double x, double y, double z, float scale) {
+        FXSlimyBubble fb = new FXSlimyBubble(this.level(), x, y, z, scale);
+        fb.setAlpha(0.8F);
+        fb.setColor(0.3F - this.rand.nextFloat() * 0.1F, 0.0F, 0.4F + this.rand.nextFloat() * 0.1F);
+        ParticleEngine.addEffect(fb);
+    }
+
     /** Where a full urn overflows. */
     public void jarSplashFx(double x, double y, double z) {
         RandomSource random = this.level().getRandom();

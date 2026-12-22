@@ -1,0 +1,34 @@
+{
+  "key": "BATHSALTS",
+  "name": "research.BATHSALTS.title",
+  "category": "ALCHEMY",
+  "location": [
+    -4,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:bath_salts"
+  ],
+  "parents": [
+    "HEDGEALCHEMY",
+    "!BATHSALTS"
+  ],
+  "meta": [
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BATHSALTS.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1",
+        "THEORY;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.BATHSALTS.stage.2",
+      "recipes": [
+        "thaumcraft:bathsalts"
+      ]
+    }
+  ]
+}

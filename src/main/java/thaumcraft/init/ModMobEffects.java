@@ -21,7 +21,7 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("infectious_vis_exhaust", () -> new WarpPotion(6706551, 40, WarpPotion::infectiousVisExhaust));
     public static final DeferredHolder<MobEffect, MobEffect> UNNATURAL_HUNGER =
             MOB_EFFECTS.register("unnatural_hunger", () -> new WarpPotion(4482611, 1, WarpPotion::unnaturalHunger));
-    /** No warp events while it lasts. TODO(fluids): comes from bathing in purifying fluid. */
+    /** No warp events while it lasts: see BlockFluidPure. */
     public static final DeferredHolder<MobEffect, MobEffect> WARP_WARD = plain("warp_ward", MobEffectCategory.BENEFICIAL, 14742263);
     /** See WarpEvents.checkDeathGaze. */
     public static final DeferredHolder<MobEffect, MobEffect> DEATH_GAZE = plain("death_gaze", MobEffectCategory.HARMFUL, 6702131);

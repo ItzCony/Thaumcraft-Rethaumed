@@ -141,6 +141,7 @@ import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
+import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.EntityFluxRift;
@@ -185,8 +186,10 @@ import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorBase;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
+import thaumcraft.common.tiles.devices.TilePotionSprayer;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
 import thaumcraft.common.tiles.devices.TileRedstoneRelay;
+import thaumcraft.common.tiles.devices.TileSpa;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.devices.TileVisGenerator;
 import thaumcraft.common.tiles.devices.TileWaterJug;
@@ -287,6 +290,11 @@ public final class ModGameTests {
         test("pattern_crafter_crafts", ModGameTests::patternCrafter);
         test("everfull_urn_gives_water", ModGameTests::everfullUrn);
         test("triple_meat_treat_needs_three_meats", ModGameTests::tripleMeatTreat);
+        test("fluids_flow_as_before", ModGameTests::fluidFlows);
+        test("liquid_death_dissolves", ModGameTests::liquidDeath);
+        test("purifying_fluid_and_soap", ModGameTests::purifyingBath);
+        test("spa_fills_bath", ModGameTests::spa);
+        test("potion_sprayer_copies_potion", ModGameTests::potionSprayer);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -2702,6 +2710,207 @@ public final class ModGameTests {
         assertStack(helper, craft(helper, beef, sugar, fish, pork), ModItems.TRIPLE_MEAT_TREAT.get(), 1, "three kinds of meat");
         helper.assertTrue(craft(helper, beef, sugar, fish, beef).isEmpty(), "two kinds of meat");
         helper.assertTrue(craft(helper, beef, sugar, fish).isEmpty(), "too little meat");
+        helper.succeed();
+    }
+
+    /** A stone floor in cleared air, high above the test. */
+    private static BlockPos fluidFloor(GameTestHelper helper) {
+        return fluidFloor(helper, Blocks.STONE);
+    }
+
+    private static BlockPos fluidFloor(GameTestHelper helper, Block floor) {
+        BlockPos centre = helper.absolutePos(TABLE.above(6));
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-7, -2, -7), centre.offset(7, 1, 7))) {
+            helper.getLevel().setBlock(p, (p.getY() < centre.getY() ? floor : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return centre;
+    }
+
+    /** What is left of the source at 0, 1, 2... blocks to the east. */
+    private static List<Integer> flow(ServerLevel level, BlockPos source, Block fluid) {
+        return IntStream.range(0, 6).mapToObj(x -> level.getBlockState(source.east(x)))
+                .map(state -> state.is(fluid) ? state.getFluidState().getAmount() : 0).toList();
+    }
+
+    /** Liquid death gets 3 blocks far, lies on water, and dries up without its source. */
+    private static void fluidFlows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Block death = ModBlocks.LIQUID_DEATH.get();
+        for (int x = -1; x <= 1; x++) {
+            level.setBlock(centre.offset(x, -1, 0), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        level.setBlockAndUpdate(centre.south(), Blocks.TORCH.defaultBlockState());
+        level.setBlockAndUpdate(centre, death.defaultBlockState());
+        helper.startSequence().thenIdle(60).thenExecute(() -> {
+            helper.assertValueEqual(flow(level, centre, death), List.of(8, 6, 4, 2, 0, 0), "liquid death");
+            helper.assertTrue(level.getBlockState(centre.south()).is(death), "washes a torch away");
+            helper.assertTrue(level.getBlockState(centre.below()).is(Blocks.WATER) && level.getBlockState(centre.below().east()).is(Blocks.WATER),
+                    "the water stays");
+            level.setBlockAndUpdate(centre, Blocks.AIR.defaultBlockState());
+        }).thenIdle(80).thenExecute(() -> {
+            helper.assertValueEqual(flow(level, centre, death), List.of(0, 0, 0, 0, 0, 0), "dried up");
+            level.setBlockAndUpdate(centre, ModBlocks.PURIFYING_FLUID.get().defaultBlockState());
+        }).thenIdle(50).thenExecute(() -> {
+            helper.assertValueEqual(flow(level, centre, ModBlocks.PURIFYING_FLUID.get()), List.of(8, 7, 6, 5, 4, 3), "purifying fluid");
+            fluidFloor(helper, Blocks.AIR);
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0)).forEach(Entity::discard);
+        }).thenSucceed();
+    }
+
+    private static void inside(ServerLevel level, BlockPos pos, Entity entity) {
+        level.getBlockState(pos).entityInside(level, pos, entity, InsideBlockEffectApplier.NOOP, true);
+    }
+
+    private static void liquidDeath(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = fluidFloor(helper);
+        level.setBlock(pos, ModBlocks.LIQUID_DEATH.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
+        cow.setPos(Vec3.atBottomCenterOf(pos));
+        level.addFreshEntity(cow);
+        cow.setDeltaMovement(1.0, -1.0, 0.5);
+        cow.getFluidInteraction().update(cow, type -> true);
+        helper.assertTrue(!cow.isInLiquid() && !cow.isInFluidType(), "nobody swims in it");
+        inside(level, pos, cow);
+        helper.assertTrue(cow.getDeltaMovement().equals(new Vec3(0.5, -1.0, 0.25)), "slowed down: " + cow.getDeltaMovement());
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 5.0, "damage of a source");
+        cow.setHealth(1.0F);
+        cow.invulnerableTime = 0;
+        inside(level, pos, cow);
+        List<ItemStack> crystals = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0)).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.is(ModItems.CRYSTAL_ESSENCE)).toList();
+        AspectList aspects = AspectHelper.getEntityAspects(cow);
+        helper.assertTrue(!crystals.isEmpty() && crystals.size() <= 1 + aspects.visSize() / 10 && crystals.stream()
+                .allMatch(stack -> aspects.getAmount(stack.get(ModDataComponents.ASPECTS).getAspects()[0]) > 0), "crystals of the cow: " + crystals);
+        fluidFloor(helper, Blocks.AIR);
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void purifyingBath(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = fluidFloor(helper);
+        level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        ItemEntity salts = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, new ItemStack(ModItems.BATH_SALTS.get()), 0.0, 0.0, 0.0);
+        helper.assertValueEqual(salts.lifespan, 200, "bath salts dissolve soon");
+        salts.lifespan = 2;
+        for (int i = 0; i < 4; i++) {
+            salts.tick();
+        }
+        helper.assertTrue(salts.isRemoved() && level.getBlockState(pos).is(ModBlocks.PURIFYING_FLUID), "water becomes " + level.getBlockState(pos));
+
+        ServerPlayer player = novice(helper);
+        player.setPos(Vec3.atBottomCenterOf(pos));
+        WarpEvents.addWarp(player, WarpType.PERMANENT, 100);
+        WarpEvents.addWarp(player, WarpType.NORMAL, 10);
+        WarpEvents.addWarp(player, WarpType.TEMPORARY, 4);
+        inside(level, pos, player);
+        helper.assertValueEqual(player.getEffect(ModMobEffects.WARP_WARD).getDuration(), 20_000, "200000 / sqrt(100)");
+        helper.assertTrue(level.getBlockState(pos).isAir(), "used up");
+        level.setBlock(pos, ModBlocks.PURIFYING_FLUID.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        inside(level, pos, player);
+        helper.assertTrue(level.getBlockState(pos).is(ModBlocks.PURIFYING_FLUID), "not needed twice");
+
+        ItemStack soap = new ItemStack(ModItems.SANITY_SOAP.get(), 2);
+        soap.releaseUsing(level, player, 5);
+        helper.assertValueEqual(ThaumcraftCapabilities.getWarp(player).get(WarpType.NORMAL), 10, "too short");
+        soap.releaseUsing(level, player, 4);
+        helper.assertValueEqual(ThaumcraftCapabilities.getWarp(player).get(WarpType.NORMAL), 7, "1, the ward and the bath");
+        helper.assertValueEqual(ThaumcraftCapabilities.getWarp(player).get(WarpType.TEMPORARY), 0, "all of the temporary warp");
+        helper.assertValueEqual(soap.getCount(), 1, "soap");
+        fluidFloor(helper, Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static void spa(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = fluidFloor(helper).below();
+        level.setBlock(pos, ModBlocks.SPA.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        TileSpa spa = (TileSpa) level.getBlockEntity(pos);
+        ServerPlayer player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        level.getBlockState(pos).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET) && spa.tank.getAmountAsInt(0) == 1000, "a bucket of water");
+        spa.tank.set(0, FluidResource.of(Fluids.WATER), 4000);
+        ResourceHandler<ItemResource> side = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.NORTH);
+        helper.assertValueEqual(side.size(), 1, "slot from the side");
+        helper.assertValueEqual(level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP).size(), 0, "no slot from above");
+        helper.assertTrue(!spa.canPlaceItem(0, new ItemStack(Items.SUGAR)), "only bath salts");
+        spa.setTheItem(new ItemStack(ModItems.BATH_SALTS.get(), 3));
+        Block pure = ModBlocks.PURIFYING_FLUID.get();
+        for (int bath = 1; bath <= 3; bath++) {
+            for (int i = 0; i < 40; i++) {
+                tick(level, spa);
+            }
+            long sources = BlockPos.betweenClosedStream(pos.offset(-2, 1, -2), pos.offset(2, 1, 2)).map(level::getBlockState)
+                    .filter(state -> state.is(pure) && state.getFluidState().isSource()).count();
+            helper.assertValueEqual(sources, (long) bath, "sources");
+        }
+        helper.assertTrue(level.getBlockState(pos.above()).is(pure) && spa.getTheItem().isEmpty() && spa.tank.getAmountAsInt(0) == 1000, "used up");
+        fluidFloor(helper);
+        level.setBlock(pos, ModBlocks.SPA.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        TileSpa plain = (TileSpa) level.getBlockEntity(pos);
+        plain.tank.set(0, FluidResource.of(Fluids.LAVA), 1000);
+        new ContainerSpa(1, player.getInventory(), plain).clickMenuButton(player, ContainerSpa.BUTTON_MIX);
+        level.setBlockAndUpdate(pos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        for (int i = 0; i < 40; i++) {
+            tick(level, plain);
+        }
+        helper.assertTrue(level.getBlockState(pos.above()).isAir(), "stopped by redstone");
+        level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+        for (int i = 0; i < 40; i++) {
+            tick(level, plain);
+        }
+        helper.assertTrue(level.getBlockState(pos.above()).is(Blocks.LAVA) && plain.tank.getResource(0).isEmpty(), "the fluid as it is");
+        fluidFloor(helper, Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static void potionSprayer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+        helper.assertValueEqual(ThaumcraftCraftingManager.getObjectTags(water), new AspectList().add(Aspect.WATER, 10), "water bottle");
+        // sugar, nether wart and 3 alkimia for each, of which a third is left
+        AspectList reagents = new AspectList().add(AspectHelper.getObjectAspects(new ItemStack(Items.SUGAR)))
+                .add(AspectHelper.getObjectAspects(new ItemStack(Items.NETHER_WART))).add(Aspect.ALCHEMY, 6);
+        AspectList expected = new AspectList();
+        for (Aspect aspect : reagents.getAspects()) {
+            expected.add(aspect, reagents.getAmount(aspect) - (int) (reagents.getAmount(aspect) * 0.66));
+        }
+        ItemStack swiftness = PotionContents.createItemStack(Items.SPLASH_POTION, Potions.SWIFTNESS);
+        helper.assertValueEqual(ThaumcraftCraftingManager.getObjectTags(swiftness), expected.copy().add(Aspect.ENERGY, 5), "splash potion of swiftness");
+
+        helper.setBlock(TABLE.north(), Blocks.REDSTONE_BLOCK);
+        TilePotionSprayer tile = device(helper, TABLE, ModBlocks.POTION_SPRAYER.get(), Direction.UP, TilePotionSprayer.class);
+        helper.setBlock(TABLE.north(), Blocks.AIR);
+        helper.assertTrue(!tile.canPlaceItem(0, water) && tile.canPlaceItem(0, swiftness), "potions only");
+        tile.setItem(0, swiftness);
+        helper.assertValueEqual(tile.recipe, expected, "essentia for a copy");
+        helper.assertValueEqual(tile.addEssentia(Aspect.VOID, 1, Direction.EAST), 0, "nothing that it does not need");
+        for (Aspect aspect : expected.getAspects()) {
+            helper.assertValueEqual(tile.addEssentia(aspect, 50, Direction.EAST), expected.getAmount(aspect), "essentia taken");
+        }
+        for (int i = 0; i < 5; i++) {
+            tick(level, tile);
+        }
+        helper.assertTrue(tile.charges == 1 && tile.recipeProgress.size() == 0, "charges: " + tile.charges);
+        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
+        cow.setPos(Vec3.atBottomCenterOf(helper.absolutePos(TABLE.above(2))));
+        level.addFreshEntity(cow);
+        for (int i = 0; i < 6; i++) {
+            tick(level, tile);
+        }
+        helper.assertTrue(tile.charges == 1 && !cow.hasEffect(MobEffects.SPEED), "waits for redstone");
+        helper.setBlock(TABLE.north(), Blocks.REDSTONE_BLOCK);
+        for (int i = 0; i < 6; i++) {
+            tick(level, tile);
+        }
+        helper.assertTrue(tile.charges == 0 && cow.hasEffect(MobEffects.SPEED), "sprayed");
+        helper.assertValueEqual(cow.getEffect(MobEffects.SPEED).getDuration(), 3600, "as long as the potion");
+        cow.discard();
+        tile.setItem(0, ItemStack.EMPTY);
+        helper.assertTrue(tile.recipe.size() == 0, "nothing to copy");
         helper.succeed();
     }
 

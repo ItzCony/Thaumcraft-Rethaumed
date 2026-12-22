@@ -45,10 +45,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> URNBREAK = register("urnbreak");
     public static final Supplier<SoundEvent> EVILPORTAL = register("evilportal");
 
+    public static final Supplier<SoundEvent> GORE = register("gore");
+
     /** 1.12 SoundsTC.CRYSTAL */
     public static final SoundType CRYSTAL_TYPE = new DeferredSoundType(0.5F, 1.0F, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL);
     /** 1.12 SoundsTC.JAR */
     public static final SoundType JAR_TYPE = new DeferredSoundType(0.5F, 1.0F, JAR, JAR, JAR, JAR, JAR);
+
+    /** 1.12 SoundsTC.GORE */
+    public static final SoundType GORE_TYPE = new DeferredSoundType(0.5F, 1.0F, GORE, GORE, GORE, GORE, GORE);
 
     /** 1.12 SoundsTC.URN */
     public static final SoundType URN_TYPE = new DeferredSoundType(0.5F, 1.5F, URNBREAK, URNBREAK, URNBREAK, URNBREAK, URNBREAK);

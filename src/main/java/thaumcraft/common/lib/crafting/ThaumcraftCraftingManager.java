@@ -31,6 +31,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -84,16 +85,19 @@ public final class ThaumcraftCraftingManager {
     }
 
     /** Client side: replace the table with the one the server sent. */
-    public static void setObjectTags(Map<Item, AspectList> tags) {
+    public static void setObjectTags(Map<Item, AspectList> tags, PotionBrewing brewing) {
+        PotionAspects.brewing = brewing;
         objectTags = Collections.unmodifiableMap(new HashMap<>(tags));
     }
 
     public static void clear() {
+        PotionAspects.brewing = PotionBrewing.EMPTY;
         objectTags = Map.of();
     }
 
     /** Server side: resolve all items against the current recipes and data maps. */
-    public static void rebuild(RecipeMap recipes) {
+    public static void rebuild(RecipeMap recipes, PotionBrewing brewing) {
+        PotionAspects.brewing = brewing;
         long start = System.nanoTime();
         Generator generator = new Generator(recipes);
         Map<Item, AspectList> out = new LinkedHashMap<>();
@@ -135,7 +139,8 @@ public final class ThaumcraftCraftingManager {
         if (stack.isEmpty()) {
             return null;
         }
-        return capAspects(getBonusTags(stack, objectTags.get(stack.getItem())), MAX_AMOUNT);
+        AspectList potion = PotionAspects.ofItem(stack);
+        return capAspects(getBonusTags(stack, potion != null ? potion : objectTags.get(stack.getItem())), MAX_AMOUNT);
     }
 
     /** 1.12 generateTags: on 26.1 recipe generation happens once on the server, so this is a table lookup. */

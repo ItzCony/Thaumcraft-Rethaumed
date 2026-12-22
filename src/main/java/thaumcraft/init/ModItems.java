@@ -8,7 +8,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -24,9 +26,11 @@ import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
+import thaumcraft.common.items.consumables.ItemBathSalts;
 import thaumcraft.common.items.consumables.ItemCausalityCollapser;
 import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
+import thaumcraft.common.items.consumables.ItemSanitySoap;
 import thaumcraft.common.items.consumables.ItemZombieBrain;
 import thaumcraft.common.items.curios.ItemCelestialNotes;
 import thaumcraft.common.items.curios.ItemCurio;
@@ -142,6 +146,13 @@ public final class ModItems {
                 Consumables.defaultFood().consumeSeconds(0.5F).build()));
     }
 
+    public static final DeferredItem<ItemBathSalts> BATH_SALTS = ITEMS.registerItem("bath_salts", ItemBathSalts::new);
+    public static final DeferredItem<ItemSanitySoap> SANITY_SOAP = ITEMS.registerItem("sanity_soap", ItemSanitySoap::new);
+    /** 1.12 filled universal buckets of Forge. */
+    public static final DeferredItem<BucketItem> BUCKET_PURE = ITEMS.registerItem("bucket_pure",
+            p -> new BucketItem(ModFluids.PURIFYING_FLUID.get(), p), p -> p.stacksTo(1).craftRemainder(Items.BUCKET));
+    public static final DeferredItem<BucketItem> BUCKET_DEATH = ITEMS.registerItem("bucket_death",
+            p -> new BucketItem(ModFluids.LIQUID_DEATH.get(), p), p -> p.stacksTo(1).craftRemainder(Items.BUCKET));
     public static final DeferredItem<ItemZombieBrain> BRAIN = ITEMS.registerItem("brain", ItemZombieBrain::new, p -> p
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.2F).build(), Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 30, 0), 0.8F)).build()));

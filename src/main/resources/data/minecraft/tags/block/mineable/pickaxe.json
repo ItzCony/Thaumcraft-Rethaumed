@@ -74,6 +74,8 @@
     "thaumcraft:everfull_urn",
     "thaumcraft:infernal_furnace",
     "thaumcraft:placeholder_brick",
-    "thaumcraft:placeholder_obsidian"
+    "thaumcraft:placeholder_obsidian",
+    "thaumcraft:spa",
+    "thaumcraft:potion_sprayer"
   ]
 }

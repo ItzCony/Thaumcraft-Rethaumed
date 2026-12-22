@@ -1,0 +1,34 @@
+{
+  "key": "POTIONSPRAYER",
+  "name": "research.POTIONSPRAYER.title",
+  "category": "ALCHEMY",
+  "location": [
+    -1,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:potion_sprayer"
+  ],
+  "parents": [
+    "HEDGEALCHEMY",
+    "~TUBES"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.POTIONSPRAYER.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "THEORY;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.POTIONSPRAYER.stage.2",
+      "recipes": [
+        "thaumcraft:potionsprayer"
+      ]
+    }
+  ]
+}

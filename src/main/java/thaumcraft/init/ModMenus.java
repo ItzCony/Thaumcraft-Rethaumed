@@ -9,8 +9,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
+import thaumcraft.common.container.ContainerPotionSprayer;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSmelter;
+import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerThaumatorium;
 import thaumcraft.common.container.ContainerVoidSiphon;
 
@@ -34,6 +36,11 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerVoidSiphon>> VOID_SIPHON = MENUS.register("void_siphon",
             () -> new MenuType<>(ContainerVoidSiphon::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final Supplier<MenuType<ContainerSpa>> SPA = MENUS.register("spa", () -> IMenuTypeExtension.create(ContainerSpa::new));
+
+    public static final Supplier<MenuType<ContainerPotionSprayer>> POTION_SPRAYER = MENUS.register("potion_sprayer",
+            () -> IMenuTypeExtension.create(ContainerPotionSprayer::new));
 
     private ModMenus() {}
 }

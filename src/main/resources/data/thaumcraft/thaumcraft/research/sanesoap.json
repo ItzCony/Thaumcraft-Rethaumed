@@ -1,0 +1,30 @@
+{
+  "key": "SANESOAP",
+  "name": "research.SANESOAP.title",
+  "category": "ALCHEMY",
+  "location": [
+    -3,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:sanity_soap"
+  ],
+  "parents": [
+    "BATHSALTS"
+  ],
+  "stages": [
+    {
+      "text": "research.SANESOAP.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1",
+        "THEORY;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.SANESOAP.stage.2",
+      "recipes": [
+        "thaumcraft:sanesoap"
+      ]
+    }
+  ]
+}

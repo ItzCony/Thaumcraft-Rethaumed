@@ -2431,6 +2431,20 @@
       "aspects": {
         "sensus": 20
       }
+    },
+    "thaumcraft:bucket_pure": {
+      "aspects": {
+        "cognitio": 15,
+        "ordo": 15
+      },
+      "base": "minecraft:bucket"
+    },
+    "thaumcraft:bucket_death": {
+      "aspects": {
+        "mortuus": 15,
+        "perditio": 15
+      },
+      "base": "minecraft:bucket"
     }
   }
 }

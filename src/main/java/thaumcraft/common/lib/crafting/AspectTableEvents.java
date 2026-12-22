@@ -38,7 +38,7 @@ public final class AspectTableEvents {
     }
 
     private static void rebuild(MinecraftServer server) {
-        ThaumcraftCraftingManager.rebuild(server.getRecipeManager().recipeMap());
+        ThaumcraftCraftingManager.rebuild(server.getRecipeManager().recipeMap(), server.potionBrewing());
     }
 
     private AspectTableEvents() {}

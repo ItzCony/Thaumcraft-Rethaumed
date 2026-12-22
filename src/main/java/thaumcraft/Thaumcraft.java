@@ -12,6 +12,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.transfer.fluid.DispenseFluidContainer;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ import thaumcraft.init.ModDataComponents;
 import thaumcraft.init.ModDustTriggers;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModFeatures;
+import thaumcraft.init.ModFluids;
 import thaumcraft.init.ModGameTests;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModLoot;
@@ -41,6 +43,8 @@ public class Thaumcraft {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Thaumcraft(IEventBus modEventBus, ModContainer modContainer) {
+        ModFluids.TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
@@ -56,7 +60,11 @@ public class Thaumcraft {
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(FMLCommonSetupEvent.class,
-                event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.ALUMENTUM)));
+                event -> event.enqueueWork(() -> {
+                    DispenserBlock.registerProjectileBehavior(ModItems.ALUMENTUM);
+                    DispenserBlock.registerBehavior(ModItems.BUCKET_PURE, DispenseFluidContainer.getInstance());
+                    DispenserBlock.registerBehavior(ModItems.BUCKET_DEATH, DispenseFluidContainer.getInstance());
+                }));
         modEventBus.addListener(RegisterCapabilitiesEvent.class,
                 event -> {
                     event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.VIS_GENERATOR.get(),
@@ -72,6 +80,9 @@ public class Thaumcraft {
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.HUNGRY_CHEST.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.INFERNAL_FURNACE.get(), (tile, side) -> side == Direction.UP ? tile.input : null);
                     event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.EVERFULL_URN.get(), (tile, side) -> side == Direction.UP ? tile.tank : null);
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SPA.get(), WorldlyContainerWrapper::new);
+                    event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.SPA.get(), (tile, side) -> tile.tank);
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.POTION_SPRAYER.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RESEARCH_TABLE.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });
         ModLoot.CONDITIONS.register(modEventBus);

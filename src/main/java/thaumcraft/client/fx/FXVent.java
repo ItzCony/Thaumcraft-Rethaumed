@@ -11,6 +11,8 @@ public class FXVent extends FXParticle {
     private static final int LAYER = 1;
     /** Size at which it is gone. */
     private final float fullScale;
+    protected double rise = 0.0025;
+    protected float growth = 1.15F;
 
     public FXVent(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, int color, float scale) {
         super(level, x, y, z, 0.0, 0.0, 0.0);
@@ -47,12 +49,12 @@ public class FXVent extends FXParticle {
             this.remove();
         }
 
-        this.yd += 0.0025;
+        this.yd += this.rise;
         this.move(this.xd, this.yd, this.zd);
         this.xd *= 0.85F;
         this.yd *= 0.85F;
         this.zd *= 0.85F;
-        this.scale = Math.min(this.scale * 1.15F, this.fullScale);
+        this.scale = Math.min(this.scale * this.growth, this.fullScale);
         if (this.onGround) {
             this.xd *= 0.7F;
             this.zd *= 0.7F;

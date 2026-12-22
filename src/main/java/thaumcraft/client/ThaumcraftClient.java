@@ -2,14 +2,19 @@ package thaumcraft.client;
 
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.api.distmarker.Dist;
@@ -21,13 +26,18 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import org.joml.Vector4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
@@ -35,9 +45,11 @@ import thaumcraft.client.color.AspectItemTint;
 import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.gui.GuiHandMirror;
+import thaumcraft.client.gui.GuiPotionSprayer;
 import thaumcraft.client.gui.GuiResearchBrowser;
 import thaumcraft.client.gui.GuiResearchTable;
 import thaumcraft.client.gui.GuiSmelter;
+import thaumcraft.client.gui.GuiSpa;
 import thaumcraft.client.gui.GuiThaumatorium;
 import thaumcraft.client.gui.GuiVoidSiphon;
 import thaumcraft.client.gui.HudHandler;
@@ -71,6 +83,7 @@ import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModFluids;
 import thaumcraft.init.ModMenus;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
@@ -207,6 +220,39 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
     }
 
+    /** 1.12 gave its blue picture of water the colour 0x77FFCCAA. Now that picture is grey, so the blue is in the colour. */
+    private static final int PURIFYING_FLUID_COLOR = 0x77434DEA;
+    private static final int LIQUID_DEATH_COLOR = 0xF0440099;
+
+    @SubscribeEvent
+    static void registerFluidModels(RegisterFluidModelsEvent event) {
+        event.register(fluidModel("minecraft:block/water_still", "minecraft:block/water_flow", PURIFYING_FLUID_COLOR),
+                ModFluids.PURIFYING_FLUID, ModFluids.FLOWING_PURIFYING_FLUID);
+        event.register(fluidModel("thaumcraft:block/animatedglow", "thaumcraft:block/animatedglow", LIQUID_DEATH_COLOR),
+                ModFluids.LIQUID_DEATH, ModFluids.FLOWING_LIQUID_DEATH);
+    }
+
+    private static FluidModel.Unbaked fluidModel(String still, String flowing, int color) {
+        FluidTintSource tint = state -> color;
+        return new FluidModel.Unbaked(new Material(Identifier.parse(still), true), new Material(Identifier.parse(flowing), true), null, tint);
+    }
+
+    @SubscribeEvent
+    static void registerExtensions(RegisterClientExtensionsEvent event) {
+        event.registerFluidType(fog(0xFFCCAA), ModFluids.PURIFYING_FLUID_TYPE.get());
+        event.registerFluidType(fog(LIQUID_DEATH_COLOR), ModFluids.LIQUID_DEATH_TYPE.get());
+    }
+
+    /** 1.12 Forge BlockFluidBase.getFogColor: the colour of the fluid, but no thicker fog. */
+    private static IClientFluidTypeExtensions fog(int color) {
+        return new IClientFluidTypeExtensions() {
+            @Override
+            public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fog) {
+                fog.set(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), fog.w);
+            }
+        };
+    }
+
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
@@ -221,6 +267,8 @@ public class ThaumcraftClient {
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);
         event.register(ModMenus.SMELTER.get(), GuiSmelter::new);
         event.register(ModMenus.VOID_SIPHON.get(), GuiVoidSiphon::new);
+        event.register(ModMenus.SPA.get(), GuiSpa::new);
+        event.register(ModMenus.POTION_SPRAYER.get(), GuiPotionSprayer::new);
         event.register(ModMenus.RESEARCH_TABLE.get(), GuiResearchTable::new);
     }
 

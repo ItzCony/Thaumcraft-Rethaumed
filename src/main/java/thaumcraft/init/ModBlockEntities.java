@@ -28,8 +28,10 @@ import thaumcraft.common.tiles.devices.TileLampGrowth;
 import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
+import thaumcraft.common.tiles.devices.TilePotionSprayer;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
 import thaumcraft.common.tiles.devices.TileRedstoneRelay;
+import thaumcraft.common.tiles.devices.TileSpa;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.devices.TileVisGenerator;
 import thaumcraft.common.tiles.devices.TileWaterJug;
@@ -146,6 +148,10 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TilePatternCrafter::new, ModBlocks.PATTERN_CRAFTER.get()));
     public static final Supplier<BlockEntityType<TileWaterJug>> EVERFULL_URN = BLOCK_ENTITY_TYPES.register("everfull_urn",
             () -> new BlockEntityType<>(TileWaterJug::new, ModBlocks.EVERFULL_URN.get()));
+    public static final Supplier<BlockEntityType<TileSpa>> SPA = BLOCK_ENTITY_TYPES.register("spa",
+            () -> new BlockEntityType<>(TileSpa::new, ModBlocks.SPA.get()));
+    public static final Supplier<BlockEntityType<TilePotionSprayer>> POTION_SPRAYER = BLOCK_ENTITY_TYPES.register("potion_sprayer",
+            () -> new BlockEntityType<>(TilePotionSprayer::new, ModBlocks.POTION_SPRAYER.get()));
 
     private ModBlockEntities() {}
 }

@@ -2,7 +2,7 @@
   "required": true,
   "package": "thaumcraft.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AbstractFurnaceAccessor", "ExperienceOrbAccessor", "PlayerMixin"],
+  "mixins": ["AbstractFurnaceAccessor", "EntityFluidInteractionMixin", "ExperienceOrbAccessor", "PlayerMixin", "PotionBrewingAccessor", "PotionMixAccessor"],
   "client": ["GameRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -23,7 +23,7 @@ public final class ModNetwork {
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1")
                 .playToClient(SyncAspectsPayload.TYPE, SyncAspectsPayload.STREAM_CODEC,
-                        (payload, context) -> ThaumcraftCraftingManager.setObjectTags(payload.tags()))
+                        (payload, context) -> ThaumcraftCraftingManager.setObjectTags(payload.tags(), context.player().level().potionBrewing()))
                 // their client handlers are in ThaumcraftClient, EffectPackets and WarpVision
                 .playToClient(BlockArcPayload.TYPE, BlockArcPayload.STREAM_CODEC)
                 .playToClient(BlockBamfPayload.TYPE, BlockBamfPayload.STREAM_CODEC)
