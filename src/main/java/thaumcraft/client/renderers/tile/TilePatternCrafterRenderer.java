@@ -80,23 +80,28 @@ public class TilePatternCrafterRenderer implements BlockEntityRenderer<TilePatte
         poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
         poseStack.scale(0.5F, 0.5F, 1.0F);
         poseStack.translate(-0.5F, -0.5F, 0.0F);
-        collector.submitCustomGeometry(poseStack, TYPE_GEAR, (pose, buffer) -> extrude(pose, buffer, state.lightCoords));
+        collector.submitCustomGeometry(poseStack, TYPE_GEAR, (pose, buffer) -> extrude(pose, buffer, state.lightCoords, PIXELS, PIXELS, THICKNESS));
         poseStack.popPose();
     }
 
-    /** 1.12 UtilsFX.renderTextureIn3D: the texture as a slab of size 1, with an edge at each pixel. */
-    private static void extrude(PoseStack.Pose pose, VertexConsumer buffer, int light) {
-        float t = -THICKNESS;
+    /** 1.12 UtilsFX.renderTextureIn3D: the texture as a slab of size 1, with an edge at each of its pixels. */
+    public static void extrude(PoseStack.Pose pose, VertexConsumer buffer, int light, int width, int height, float thickness) {
+        float t = -thickness;
         quad(pose, buffer, light, 0, 0, 1, new float[][] {{0, 0, 0, 1, 1}, {1, 0, 0, 0, 1}, {1, 1, 0, 0, 0}, {0, 1, 0, 1, 0}});
         quad(pose, buffer, light, 0, 0, -1, new float[][] {{0, 1, t, 1, 0}, {1, 1, t, 0, 0}, {1, 0, t, 0, 1}, {0, 0, t, 1, 1}});
-        for (int i = 0; i < PIXELS; i++) {
-            float a = i / (float) PIXELS;
-            float b = a + 1.0F / PIXELS;
-            float uv = 1.0F - a - 0.5F / PIXELS;
-            quad(pose, buffer, light, -1, 0, 0, new float[][] {{a, 0, t, uv, 1}, {a, 0, 0, uv, 1}, {a, 1, 0, uv, 0}, {a, 1, t, uv, 0}});
-            quad(pose, buffer, light, 1, 0, 0, new float[][] {{b, 1, t, uv, 0}, {b, 1, 0, uv, 0}, {b, 0, 0, uv, 1}, {b, 0, t, uv, 1}});
-            quad(pose, buffer, light, 0, 1, 0, new float[][] {{0, b, 0, 1, uv}, {1, b, 0, 0, uv}, {1, b, t, 0, uv}, {0, b, t, 1, uv}});
-            quad(pose, buffer, light, 0, -1, 0, new float[][] {{1, a, 0, 0, uv}, {0, a, 0, 1, uv}, {0, a, t, 1, uv}, {1, a, t, 0, uv}});
+        for (int i = 0; i < width; i++) {
+            float a = i / (float) width;
+            float b = a + 1.0F / width;
+            float u = 1.0F - a - 0.5F / width;
+            quad(pose, buffer, light, -1, 0, 0, new float[][] {{a, 0, t, u, 1}, {a, 0, 0, u, 1}, {a, 1, 0, u, 0}, {a, 1, t, u, 0}});
+            quad(pose, buffer, light, 1, 0, 0, new float[][] {{b, 1, t, u, 0}, {b, 1, 0, u, 0}, {b, 0, 0, u, 1}, {b, 0, t, u, 1}});
+        }
+        for (int i = 0; i < height; i++) {
+            float a = i / (float) height;
+            float b = a + 1.0F / height;
+            float v = 1.0F - a - 0.5F / height;
+            quad(pose, buffer, light, 0, 1, 0, new float[][] {{0, b, 0, 1, v}, {1, b, 0, 0, v}, {1, b, t, 0, v}, {0, b, t, 1, v}});
+            quad(pose, buffer, light, 0, -1, 0, new float[][] {{1, a, 0, 0, v}, {0, a, 0, 1, v}, {0, a, t, 1, v}, {1, a, t, 0, v}});
         }
     }
 

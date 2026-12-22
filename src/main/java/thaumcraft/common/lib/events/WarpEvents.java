@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
@@ -133,13 +134,15 @@ public final class WarpEvents {
         }
     }
 
-    /** TODO(baubles): theirs. */
     public static int getWarpFromGear(Player player) {
         int warp = PlayerEvents.getFinalWarp(player.getMainHandItem(), player);
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             if (slot.isArmor()) {
                 warp += PlayerEvents.getFinalWarp(player.getItemBySlot(slot), player);
             }
+        }
+        for (ItemStack stack : BaublesApi.getBaubles(player).getItems()) {
+            warp += PlayerEvents.getFinalWarp(stack, player);
         }
         return warp;
     }

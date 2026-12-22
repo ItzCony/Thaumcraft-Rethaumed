@@ -2496,6 +2496,20 @@
         "auram": 10
       },
       "generate": true
+    },
+    "thaumcraft:amulet_vis_found": {
+      "aspects": {
+        "auram": 20,
+        "metallum": 5,
+        "praecantatio": 5
+      }
+    },
+    "thaumcraft:ring_apprentice": {
+      "aspects": {
+        "auram": 5,
+        "metallum": 5,
+        "praecantatio": 20
+      }
     }
   }
 }

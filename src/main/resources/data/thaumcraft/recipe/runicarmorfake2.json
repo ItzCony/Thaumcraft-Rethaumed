@@ -1,0 +1,16 @@
+{
+  "type": "thaumcraft:infusion_runic",
+  "research": "RUNICSHIELDING",
+  "central": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "thaumcraft:ring_mundane",
+    "components": {
+      "thaumcraft:runic": 2
+    }
+  },
+  "components": [
+    "thaumcraft:salis_mundus",
+    "#c:gems/amber"
+  ],
+  "charge": 2
+}

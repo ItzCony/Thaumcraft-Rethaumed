@@ -118,7 +118,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -131,6 +133,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
@@ -162,9 +165,11 @@ import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
+import thaumcraft.common.container.ContainerPlayerExpanded;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerVoidSiphon;
@@ -188,6 +193,7 @@ import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemFortressArmor;
+import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
@@ -254,6 +260,7 @@ import thaumcraft.common.world.ChunkRegeneration;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
+import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModDataComponents;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
@@ -364,6 +371,9 @@ public final class ModGameTests {
         test("infusion_enchants_tools", ModGameTests::infusionEnchanting);
         test("fortress_and_void_robes_protect", ModGameTests::specialArmor);
         test("fortress_masks_work", ModGameTests::fortressMasks);
+        test("bauble_slots", ModGameTests::baubleSlots);
+        test("bauble_powers", ModGameTests::baublePowers);
+        test("runic_shield", ModGameTests::runicShield);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -3847,6 +3857,165 @@ public final class ModGameTests {
         things.getFirst().setDamageValue(1);
         helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).isEmpty(), "not of worn ones");
         clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void baubleSlots(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BaublesContainer baubles = BaublesApi.getBaubles(player);
+        ContainerPlayerExpanded menu = new ContainerPlayerExpanded(1, player.getInventory());
+        int main = ContainerPlayerExpanded.BAUBLES_START + BaublesContainer.SLOTS;
+        List<Item> things = List.of(ModItems.GOGGLES.get(), ModItems.GOGGLES.get(), ModItems.RING_MUNDANE.get(), ModItems.RING_FANCY.get(),
+                ModItems.CLOUD_RING.get(), ModItems.AMULET_VIS_FOUND.get(), ModItems.GIRDLE_FANCY.get(), ModItems.CHARM_UNDYING.get());
+        for (int i = 0; i < things.size(); i++) {
+            player.getInventory().setItem(9 + i, new ItemStack(things.get(i)));
+            menu.quickMoveStack(player, main + i);
+        }
+        helper.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.GOGGLES), "goggles go on the head first");
+        List<Item> worn = baubles.getItems().stream().map(ItemStack::getItem).toList();
+        helper.assertValueEqual(worn, List.of(ModItems.AMULET_VIS_FOUND.get(), ModItems.RING_MUNDANE.get(), ModItems.RING_FANCY.get(), ModItems.GIRDLE_FANCY.get(),
+                ModItems.GOGGLES.get(), Items.AIR, ModItems.CHARM_UNDYING.get()), "slots");
+        helper.assertTrue(player.getInventory().getItem(13).is(ModItems.CLOUD_RING), "no third ring");
+        menu.quickMoveStack(player, ContainerPlayerExpanded.BAUBLES_START + 1);
+        helper.assertTrue(baubles.getItem(1).isEmpty() && player.getInventory().getItem(9).is(ModItems.RING_MUNDANE), "taken off again");
+        ItemStack ring = new ItemStack(ModItems.RING_MUNDANE.get());
+        for (int slot = 0; slot < BaublesContainer.SLOTS; slot++) {
+            helper.assertValueEqual(menu.getSlot(ContainerPlayerExpanded.BAUBLES_START + slot).mayPlace(ring), slot == 1 || slot == 2, "ring in slot " + slot);
+            helper.assertFalse(menu.getSlot(ContainerPlayerExpanded.BAUBLES_START + slot).mayPlace(new ItemStack(Items.STICK)), "stick in slot " + slot);
+        }
+
+        var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        BaublesContainer read = BaublesContainer.CODEC.codec().parse(ops, BaublesContainer.CODEC.codec().encodeStart(ops, baubles).getOrThrow()).getOrThrow();
+        for (int slot = 0; slot < BaublesContainer.SLOTS; slot++) {
+            helper.assertTrue(ItemStack.matches(read.getItem(slot), baubles.getItem(slot)), "saved slot " + slot);
+        }
+
+        menu.getSlot(1).set(new ItemStack(Items.OAK_LOG));
+        assertStack(helper, menu.getSlot(0).getItem(), Items.OAK_PLANKS, 4, "the grid crafts");
+
+        List<ItemEntity> drops = new ArrayList<>();
+        NeoForge.EVENT_BUS.post(new LivingDropsEvent(player, helper.getLevel().damageSources().generic(), drops, false));
+        helper.assertValueEqual(drops.size(), 5, "drops of the dead");
+        helper.assertTrue(baubles.isEmpty(), "nothing stays");
+        helper.succeed();
+    }
+
+    private static void baublePowers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        setVis(helper, 50.0F);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(TABLE)));
+        BaublesContainer baubles = BaublesApi.getBaubles(player);
+        baubles.setItem(1, new ItemStack(ModItems.RING_APPRENTICE.get()));
+        baubles.setItem(4, new ItemStack(ModItems.GOGGLES.get()));
+        assertClose(helper, CasterManager.getTotalVisDiscount(player), 0.10, "discount of ring and goggles");
+        helper.assertTrue(EntityUtils.hasGoggles(player), "goggles as a bauble");
+        player.setData(ModAttachments.WARP, ThaumcraftCapabilities.getWarp(player).add(WarpType.PERMANENT, 60));
+        baubles.setItem(6, new ItemStack(ModItems.VOIDSEER_CHARM.get()));
+        assertClose(helper, CasterManager.getTotalVisDiscount(player), 0.25, "discount of the pearl");
+        helper.assertValueEqual(WarpEvents.getWarpFromGear(player), 3, "warp of the pearl");
+
+        assertClose(helper, lost(helper, player, level.damageSources().fall(), 15.0F), 15.0, "a fall");
+        baubles.setItem(2, new ItemStack(ModItems.CLOUD_RING.get()));
+        assertClose(helper, lost(helper, player, level.damageSources().fall(), 15.0F), 3.0, "a fall with the ring");
+
+        // the amulet fills the hotbar, then the baubles
+        ItemStack boots = new ItemStack(ModItems.TRAVELLER_BOOTS.get());
+        ItemStack charm = new ItemStack(ModItems.VERDANT_CHARM.get());
+        player.getInventory().setItem(3, boots);
+        baubles.setItem(6, charm);
+        ItemStack amulet = new ItemStack(ModItems.AMULET_VIS_CRAFTED.get());
+        for (player.tickCount = 1; player.tickCount <= 20; player.tickCount++) {
+            ModItems.AMULET_VIS_CRAFTED.get().onWornTick(amulet, player);
+        }
+        helper.assertValueEqual(RechargeHelper.getCharge(boots), 4, "vis in the boots");
+        player.getInventory().setItem(3, ItemStack.EMPTY);
+        player.tickCount = 40;
+        ModItems.AMULET_VIS_FOUND.get().onWornTick(amulet, player);
+        helper.assertValueEqual(RechargeHelper.getCharge(charm), 1, "vis in the charm");
+
+        charm.set(ModDataComponents.CHARGE.get(), 40);
+        player.addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        helper.assertTrue(!player.hasEffect(MobEffects.WITHER) && player.hasEffect(MobEffects.POISON), "one cure at a time");
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        helper.assertTrue(!player.hasEffect(MobEffects.POISON) && RechargeHelper.getCharge(charm) == 10, "cures cost 20 and 10");
+        player.setHealth(10.0F);
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        assertClose(helper, player.getHealth(), 10.0, "the plain charm does not heal");
+        charm.set(ModDataComponents.CHARM_TYPE.get(), ItemVerdantCharm.LIFE);
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        assertClose(helper, player.getHealth(), 11.0, "lifegiver");
+        charm.set(ModDataComponents.CHARM_TYPE.get(), ItemVerdantCharm.SUSTAIN);
+        player.setAirSupply(50);
+        player.getFoodData().setFoodLevel(10);
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        ModItems.VERDANT_CHARM.get().onWornTick(charm, player);
+        helper.assertValueEqual(List.of(player.getAirSupply(), player.getFoodData().getFoodLevel(), RechargeHelper.getCharge(charm)), List.of(300, 11, 3), "sustainer");
+
+        baubles.setItem(6, new ItemStack(ModItems.CHARM_UNDYING.get()));
+        player.setHealth(5.0F);
+        player.invulnerableTime = 0;
+        player.hurtServer(level, level.damageSources().magic(), 100.0F);
+        helper.assertTrue(player.getHealth() == 1.0F && player.hasEffect(MobEffects.REGENERATION) && baubles.getItem(6).isEmpty(), "undying once");
+
+        ServerPlayer reader = player(helper);
+        BaublesApi.getBaubles(reader).setItem(4, new ItemStack(ModItems.CURIOSITY_BAND.get()));
+        ExperienceOrb orb = new ExperienceOrb(level, 0.0, 0.0, 0.0, 101);
+        int known = theories(reader);
+        NeoForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(reader, orb));
+        helper.assertTrue(orb.getValue() == 51 && theories(reader) == known + 1, "half of the orb becomes a theory");
+        helper.succeed();
+    }
+
+    private static int theories(Player player) {
+        return ResearchCategories.CATEGORIES.keySet().stream().mapToInt(c -> ThaumcraftCapabilities.getKnowledge(player).getKnowledgeRaw(KnowledgeType.THEORY, c)).sum();
+    }
+
+    private static void runicShield(GameTestHelper helper) {
+        setVis(helper, 50.0F);
+        BlockPos pos = helper.absolutePos(TABLE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(pos));
+        ItemStack chest = new ItemStack(ModItems.CLOTH_CHEST.get());
+        chest.set(ModDataComponents.RUNIC.get(), 2);
+        ItemStack ring = new ItemStack(ModItems.RING_MUNDANE.get());
+        ring.set(ModDataComponents.RUNIC.get(), 1);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        BaublesApi.getBaubles(player).setItem(1, ring);
+        player.tickCount = 20;
+        float before = AuraHelper.getVis(helper.getLevel(), pos);
+        double[][] steps = {{10000, 1}, {11999, 1}, {12001, 2}, {14002, 3}, {20000, 3}}; // 2 s for each
+        for (double[] step : steps) {
+            PlayerEvents.tickRunicShield(player, (long) step[0]);
+            assertClose(helper, player.getAbsorptionAmount(), step[1], "shield at " + step[0]);
+        }
+        assertClose(helper, before - AuraHelper.getVis(helper.getLevel(), pos), 3.0, "vis for the shield");
+        BaublesApi.getBaubles(player).setItem(1, ItemStack.EMPTY);
+        PlayerEvents.tickRunicShield(player, 20001);
+        assertClose(helper, player.getAbsorptionAmount(), 2.0, "without the ring");
+        assertClose(helper, lost(helper, player, helper.getLevel().damageSources().magic(), 5.0F), 3.0, "a blow through the shield");
+        steps = new double[][] {{30000, 0}, {33999, 0}, {34001, 1}}; // a broken one waits 4 s
+        for (double[] step : steps) {
+            PlayerEvents.tickRunicShield(player, (long) step[0]);
+            assertClose(helper, player.getAbsorptionAmount(), step[1], "broken shield at " + step[0]);
+        }
+
+        ServerLevel level = helper.getLevel();
+        ItemStack salis = new ItemStack(ModItems.SALIS_MUNDUS.get());
+        ItemStack amber = new ItemStack(ModItems.AMBER.get());
+        InfusionRecipe.Input first = new InfusionRecipe.Input(new ItemStack(Items.DIAMOND_BOOTS), List.of(amber, salis));
+        InfusionRecipe recipe = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), first, level).orElseThrow().value();
+        helper.assertValueEqual(List.of(recipe.getInstability(first), recipe.getAspects(first).getAmount(Aspect.PROTECT), recipe.getAspects(first).getAmount(Aspect.ENERGY)), List.of(5, 40, 20), "first shield");
+        ItemStack boots = recipe.assemble(first);
+        helper.assertValueEqual(PlayerEvents.getRunicCharge(boots), 1, "shield of the boots");
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), new InfusionRecipe.Input(boots, List.of(amber, salis)), level).isEmpty(), "the second needs more amber");
+        boots.set(ModDataComponents.RUNIC.get(), 2);
+        InfusionRecipe.Input third = new InfusionRecipe.Input(boots, List.of(amber, salis, amber, amber));
+        recipe = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), third, level).orElseThrow().value();
+        helper.assertValueEqual(List.of(recipe.getInstability(third), recipe.getAspects(third).getAmount(Aspect.PROTECT), PlayerEvents.getRunicCharge(recipe.assemble(third))), List.of(6, 100, 3), "third shield");
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), new InfusionRecipe.Input(new ItemStack(Items.STICK), List.of(amber, salis)), level).isEmpty(), "not on sticks");
         helper.succeed();
     }
 

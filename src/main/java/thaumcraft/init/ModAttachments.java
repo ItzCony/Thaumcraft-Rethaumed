@@ -12,6 +12,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.world.aura.AuraChunk;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
@@ -45,6 +46,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Set<String>>> REGENERATED = ATTACHMENT_TYPES.register("regenerated", () ->
             AttachmentType.<Set<String>>builder(() -> Set.of())
                     .serialize(Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("keys")).build());
+
+    /** The bauble slots, a part of the player in the mod Baubles. */
+    public static final Supplier<AttachmentType<BaublesContainer>> BAUBLES = ATTACHMENT_TYPES.register("baubles", () ->
+            AttachmentType.builder(BaublesContainer::new).serialize(BaublesContainer.CODEC).copyOnDeath().sync(BaublesContainer.SYNC).build());
 
     private ModAttachments() {}
 }

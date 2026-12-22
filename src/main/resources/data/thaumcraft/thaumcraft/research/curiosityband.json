@@ -1,0 +1,30 @@
+{
+  "key": "CURIOSITYBAND",
+  "name": "research.CURIOSITYBAND.title",
+  "category": "INFUSION",
+  "location": [
+    4,
+    1
+  ],
+  "icons": [
+    "thaumcraft:curiosity_band"
+  ],
+  "parents": [
+    "CLOUDRING"
+  ],
+  "stages": [
+    {
+      "text": "research.CURIOSITYBAND.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1",
+        "THEORY;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.CURIOSITYBAND.stage.2",
+      "recipes": [
+        "thaumcraft:curiosityband"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "key": "RUNICSHIELDING",
+  "name": "research.RUNICSHIELDING.title",
+  "category": "INFUSION",
+  "location": [
+    -6,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_runicupg.png"
+  ],
+  "parents": [
+    "INFUSIONENCHANTMENT"
+  ],
+  "stages": [
+    {
+      "text": "research.RUNICSHIELDING.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "thaumcraft:enchanted",
+            "enchantment": "minecraft:protection",
+            "level": 1
+          },
+          "count": 1
+        },
+        {
+          "ingredient": "thaumcraft:amber",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.RUNICSHIELDING.stage.2",
+      "recipes": [
+        "thaumcraft:runicarmorfake0",
+        "thaumcraft:runicarmorfake1",
+        "thaumcraft:runicarmorfake2"
+      ]
+    }
+  ]
+}

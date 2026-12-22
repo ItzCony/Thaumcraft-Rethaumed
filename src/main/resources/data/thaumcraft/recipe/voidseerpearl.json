@@ -1,0 +1,20 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "VOIDSEERPEARL",
+  "instability": 8,
+  "aspects": {
+    "cognitio": 150,
+    "vacuos": 150,
+    "praecantatio": 100
+  },
+  "central": "thaumcraft:amulet_fancy",
+  "components": [
+    "thaumcraft:brain",
+    "thaumcraft:void_seed",
+    "thaumcraft:brain",
+    "thaumcraft:primordial_pearl"
+  ],
+  "result": {
+    "id": "thaumcraft:voidseer_charm"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "baubles_stuff",
+  "pattern": [
+    " S ",
+    "SGS",
+    " I "
+  ],
+  "key": {
+    "S": "#c:strings",
+    "G": "#c:gems/diamond",
+    "I": "#c:ingots/gold"
+  },
+  "result": {
+    "id": "thaumcraft:amulet_fancy"
+  }
+}

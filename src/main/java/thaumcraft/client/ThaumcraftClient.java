@@ -7,15 +7,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.api.distmarker.Dist;
@@ -48,6 +51,7 @@ import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.gui.GuiHandMirror;
 import thaumcraft.client.gui.GuiPech;
+import thaumcraft.client.gui.GuiPlayerExpanded;
 import thaumcraft.client.gui.GuiPotionSprayer;
 import thaumcraft.client.gui.GuiResearchBrowser;
 import thaumcraft.client.gui.GuiResearchTable;
@@ -59,6 +63,7 @@ import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.lib.EnderShader;
+import thaumcraft.client.renderers.entity.BaublesRenderLayer;
 import thaumcraft.client.renderers.entity.RenderBrainyZombie;
 import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFireBat;
@@ -280,6 +285,10 @@ public class ThaumcraftClient {
     static void onRenderersLoaded(EntityRenderersEvent.AddLayers event) {
         FORTRESS_MODELS.clear();
         ROBE_MODELS.clear();
+        for (PlayerModelType skin : event.getSkins()) {
+            AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
+            renderer.addLayer(new BaublesRenderLayer(renderer));
+        }
     }
 
     @SubscribeEvent
@@ -310,6 +319,7 @@ public class ThaumcraftClient {
 
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.BAUBLES.get(), GuiPlayerExpanded::new);
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);

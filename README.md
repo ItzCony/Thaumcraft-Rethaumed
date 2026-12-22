@@ -27,18 +27,18 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 57.2 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 58.3 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
-| 🚧 | **Core & registries** | `████░░░░░░` 42% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
+| 🚧 | **Core & registries** | `████░░░░░░` 44% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
 | 🚧 | **World blocks & materials** | `█████████░` 88% | 83 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives. |
 | 🚧 | **Aspects & aura** | `██████████` 97% | All 37 aspects, aspect lists as item data, aspect data maps (464 items, 63 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift. |
 | 🚧 | **Alchemy & essentia** | `██████████` 99% | Crucible (61 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors. |
-| 🚧 | **Arcane crafting & infusion** | `███████░░░` 70% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 40 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding still to do. |
-| 🚧 | **Research & Thaumonomicon** | `█████████░` 87% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 103 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The spiders come with the warp, the guardians and cultists it calls still to do. |
+| 🚧 | **Arcane crafting & infusion** | `███████░░░` 74% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 49 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last. |
+| 🚧 | **Research & Thaumonomicon** | `█████████░` 88% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 110 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The spiders come with the warp, the guardians and cultists it calls still to do. |
 | 🚧 | **Devices** | `██████████` 97% | Paving stone barrier, arcane bellows, the brain in a jar, magic and essentia mirrors (also between dimensions), the arcane lamp and the lamps of growth and fertility, arcane levitator, recharge pedestal, vis battery, vis generator, flux condenser with its lattice, hungry chest, infernal furnace with its smelting bonuses, redstone relay, arcane ears, thaumic dioptra, everfull urn, arcane spa and potion sprayer. Void siphon with GUI. |
-| 🚧 | **Tools, armor & casting** | `█████░░░░░` 47% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Cultist armor, baubles, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off. |
+| 🚧 | **Tools, armor & casting** | `█████░░░░░` 52% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Baubles have the seven slots and the inventory screen of the mod Baubles built in; all of Thaumcraft but the focus pouch are there, with the runic shield. Cultist armor, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | 🚧 | **Entities & mobs** | `███░░░░░░░` 34% | Thrown alumentum, the hovering and the following item, the causality collapser and flux rifts done (one of the five rift events waits for foci). Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. Eldritch mobs, cultists, champions and other projectiles still to do. |
 | 🚧 | **Worldgen & structures** | `███░░░░░░░` 31% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
@@ -137,10 +137,10 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   Essentia streams, arcs and runes look as they did. Recipes so far: the seven vis crystal clusters,
   the brain in a jar, the three mirrors, two lamps, the boots of the traveller,
   the causality collapser, the void siphon, the elemental tools, the infusion enchantments, fortress
-  armor with its goggles and masks, and the void robes.
+  armor with its goggles and masks, the void robes, the baubles and runic shielding.
 - **Research:** pick up a vis crystal and sleep on it, and the dream tells you how to begin. The thaumometer scans blocks,
   items, creatures, enchantments and potion effects for observations, and shows the aspects of the creature in sight. The
-  Thaumonomicon spends them on 103 of the 148 original entries, stage by stage, and shows the recipes; drag a structure to
+  Thaumonomicon spends them on 110 of the 148 original entries, stage by stage, and shows the recipes; drag a structure to
   turn it. Arcane, crucible and infusion recipes and the Salis Mundus tricks need their research.
 - **Research table:** scribing tools on a wooden table make one. Pick the aids that stand nearby (bookshelf, enchanting
   table, beacon, crucible, arcane workbench, runic matrix, glyphed stone, brain in a jar, portals), draw cards for paper, play them
@@ -168,6 +168,12 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   1.12. The fortress helmet can be infused with goggles and with one of three masks: the grinning devil eases warp, the
   angry ghost may wither who hits you, the sipping fiend may heal you when you hit. The void robes mend themselves, take
   a part off the vis that recipes cost, have goggles in the hood, and bring warp.
+- **Baubles:** the seven slots of the mod Baubles are built in: press `B`, or the ring next to the player in the inventory.
+  The vis amulet charges what is carried, the verdant charm cures, heals or feeds, the cloudstepper ring jumps in the air,
+  the headband turns half of each orb into knowledge, the charm of undying works like a totem and the voidseer's pearl
+  trades warp for vis. Goggles fit there too, over a helmet.
+- **Runic shielding:** an infusion puts shield points on armor and baubles. They absorb damage and come back for vis from
+  the aura; a broken shield waits longer first.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 - **Tooltips:** hold shift over an item to see its aspects.
 - **Config:** `config/thaumcraft-common.toml` has the original options of what is ported, among them wuss mode, the
@@ -197,5 +203,8 @@ python3 tools/progress.py
 and remain **All Rights Reserved**. This is an unofficial fan port and is not affiliated with or endorsed by
 Azanor. It is not distributed as a release. If you are the rights holder and want it taken down, open an issue
 and it will be removed.
+
+The bauble slots, their inventory screen and its texts are ported from [Baubles](https://github.com/Azanor/Baubles) 1.5.2,
+also by Azanor, under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Those parts stay under that license.
 
 The NeoForge project template is provided by the [NeoForged](https://neoforged.net) team.

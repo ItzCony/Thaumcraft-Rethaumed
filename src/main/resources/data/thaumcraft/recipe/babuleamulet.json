@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "baubles_stuff",
+  "pattern": [
+    " S ",
+    "S S",
+    " I "
+  ],
+  "key": {
+    "S": "#c:strings",
+    "I": "#c:ingots/brass"
+  },
+  "result": {
+    "id": "thaumcraft:amulet_mundane"
+  }
+}

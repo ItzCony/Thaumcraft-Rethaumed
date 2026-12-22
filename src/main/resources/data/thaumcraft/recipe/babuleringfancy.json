@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "baubles_stuff",
+  "pattern": [
+    "NGN",
+    "N N",
+    "NNN"
+  ],
+  "key": {
+    "G": "#c:gems/diamond",
+    "N": "#c:nuggets/gold"
+  },
+  "result": {
+    "id": "thaumcraft:ring_fancy"
+  }
+}

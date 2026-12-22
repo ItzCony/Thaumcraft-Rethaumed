@@ -1,0 +1,29 @@
+{
+  "key": "CLOUDRING",
+  "name": "research.CLOUDRING.title",
+  "category": "INFUSION",
+  "location": [
+    2,
+    2
+  ],
+  "icons": [
+    "thaumcraft:cloud_ring"
+  ],
+  "parents": [
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.CLOUDRING.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.CLOUDRING.stage.2",
+      "recipes": [
+        "thaumcraft:cloudring"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "thaumcraft:infusion_runic",
+  "research": "RUNICSHIELDING",
+  "central": "thaumcraft:ring_mundane",
+  "components": [
+    "thaumcraft:salis_mundus",
+    "#c:gems/amber"
+  ]
+}

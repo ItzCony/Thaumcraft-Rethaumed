@@ -38,6 +38,13 @@ public final class ModConfig {
     public static final BooleanValue ALLOW_CHEAT_SHEET = option("allowCheatSheet", false,
             "Enables a version of the Thauminomicon in creative mode that grants you all the research when you first use it.");
 
+    public static final IntValue SHIELD_RECHARGE = BUILDER.comment("How many milliseconds passes between runic shielding recharge ticks.",
+            "Lower values equals faster recharge. Minimum of 500.").defineInRange("shieldRecharge", 2000, 500, Integer.MAX_VALUE);
+    public static final IntValue SHIELD_WAIT = BUILDER.comment("How many milliseconds passes after a shield has been reduced to zero",
+            "before it can start recharging again. Minimum of 0.").defineInRange("shieldWait", 4000, 0, Integer.MAX_VALUE);
+    public static final IntValue SHIELD_COST = BUILDER.comment("How much vis it costs to recharge a single unit of shielding. Minimum of 0.")
+            .defineInRange("shieldCost", 1, 0, Integer.MAX_VALUE);
+
     static {
         BUILDER.pop().push("world");
     }

@@ -31,8 +31,7 @@ import thaumcraft.init.ModRecipes;
  * <pre>{"research": "CRYSTALFARMER", "instability": 4, "aspects": {"vitreus": 10}, "central": "minecraft:stick",
  *  "components": ["minecraft:wheat_seeds"], "result": {"id": "minecraft:stone"}}</pre>
  *
- * <p>What changes the central item instead of replacing it is a subclass, see {@link InfusionUpgradeRecipe} and {@link InfusionEnchantmentRecipe}.
- * TODO(infusion): runic shielding.
+ * <p>What changes the central item instead of replacing it is a subclass, see {@link InfusionUpgradeRecipe}, {@link InfusionEnchantmentRecipe} and {@link InfusionRunicAugmentRecipe}.
  */
 public class InfusionRecipe implements Recipe<InfusionRecipe.Input> {
 
@@ -90,6 +89,11 @@ public class InfusionRecipe implements Recipe<InfusionRecipe.Input> {
 
     public List<Ingredient> components() {
         return this.components;
+    }
+
+    /** How unstable it is with these very items. */
+    public int getInstability(Input input) {
+        return this.instability;
     }
 
     /** The essentia for these very items. */

@@ -40,7 +40,14 @@ public final class LootBags {
         add(bags, () -> new ItemStack(Items.EMERALD), 15, 75, 75);
         add(bags, () -> new ItemStack(Items.GOLD_INGOT), 100, 100, 100);
         add(bags, () -> new ItemStack(Items.ENDER_PEARL), 100, 100, 100);
-        // TODO(baubles): vis stone 0, 6, 6; mundane amulet, ring and girdle 10, 0, 0 each; apprentice ring 0, 0, 5; fancy amulet, ring and girdle 0, 5, 0 each
+        add(bags, () -> new ItemStack(ModItems.AMULET_VIS_FOUND.get()), 0, 6, 6);
+        add(bags, () -> new ItemStack(ModItems.AMULET_MUNDANE.get()), 10, 0, 0);
+        add(bags, () -> new ItemStack(ModItems.RING_MUNDANE.get()), 10, 0, 0);
+        add(bags, () -> new ItemStack(ModItems.GIRDLE_MUNDANE.get()), 10, 0, 0);
+        add(bags, () -> new ItemStack(ModItems.RING_APPRENTICE.get()), 0, 0, 5);
+        add(bags, () -> new ItemStack(ModItems.AMULET_FANCY.get()), 0, 5, 0);
+        add(bags, () -> new ItemStack(ModItems.RING_FANCY.get()), 0, 5, 0);
+        add(bags, () -> new ItemStack(ModItems.GIRDLE_FANCY.get()), 0, 5, 0);
         add(bags, () -> new ItemStack(Items.EXPERIENCE_BOTTLE), 5, 10, 20);
         add(bags, () -> new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 1, 2, 3);
         add(bags, () -> new ItemStack(Items.GOLDEN_APPLE), 3, 6, 9);

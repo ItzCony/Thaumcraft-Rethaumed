@@ -593,7 +593,7 @@ public class FXDispatcher {
 
     public void drawPedestalShield(BlockPos pos) {
         Minecraft.getInstance().particleEngine.add(
-                new FXShieldRunes(this.level(), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 8, 0.0F, 90.0F));
+                new FXShieldRunes(this.level(), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, null, 8, 0.0F, 90.0F));
     }
 
     public void drawLineSparkle(RandomSource random, double x, double y, double z, double x2, double y2, double z2, float scale,

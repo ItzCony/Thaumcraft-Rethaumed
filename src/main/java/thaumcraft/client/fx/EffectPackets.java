@@ -3,6 +3,7 @@ package thaumcraft.client.fx;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,7 @@ import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
+import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -60,6 +62,12 @@ final class EffectPackets {
                 fx.arcBolt(source.position(), target.position(), aspect == null ? 0xFFFFFF : aspect.getColor(), 0.6F);
             }
         });
+        event.register(ShieldPayload.TYPE, (p, context) -> {
+            Entity shielded = context.player().level().getEntity(p.source());
+            if (shielded != null) {
+                shield(shielded, p.target());
+            }
+        });
         event.register(SlashPayload.TYPE, (p, context) -> {
             Entity source = context.player().level().getEntity(p.source());
             Entity target = context.player().level().getEntity(p.target());
@@ -91,4 +99,31 @@ final class EffectPackets {
     }
 
     private EffectPackets() {}
+
+    /** A dome towards what hit the shield, or from the sides that {@link ShieldPayload} names. */
+    private static void shield(Entity shielded, int target) {
+        if (target == ShieldPayload.FROM_BELOW || target == ShieldPayload.ALL_AROUND) {
+            shield(shielded, 0.0F, 270.0F);
+        }
+        if (target == ShieldPayload.FROM_ABOVE || target == ShieldPayload.ALL_AROUND) {
+            shield(shielded, 0.0F, 90.0F);
+        }
+        if (target < 0) {
+            return;
+        }
+        Entity attacker = shielded.level().getEntity(target);
+        if (attacker == null) {
+            shield(shielded, 0.0F, 90.0F);
+            return;
+        }
+        double x = shielded.getX() - attacker.getX();
+        double y = shielded.getY(0.5) - attacker.getY(0.5);
+        double z = shielded.getZ() - attacker.getZ();
+        shield(shielded, (float) Math.toDegrees(Math.atan2(z, x)) - 90.0F, (float) -Math.toDegrees(Math.atan2(y, Math.sqrt(x * x + z * z))));
+    }
+
+    private static void shield(Entity shielded, float yaw, float pitch) {
+        Minecraft.getInstance().particleEngine.add(
+                new FXShieldRunes((ClientLevel) shielded.level(), shielded.getX(), shielded.getY(), shielded.getZ(), shielded, 8, yaw, pitch));
+    }
 }

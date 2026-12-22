@@ -1,0 +1,30 @@
+{
+  "key": "VISAMULET",
+  "name": "research.VISAMULET.title",
+  "category": "AUROMANCY",
+  "location": [
+    -5,
+    4
+  ],
+  "icons": [
+    "thaumcraft:amulet_vis_crafted"
+  ],
+  "parents": [
+    "RECHARGEPEDESTAL",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.VISAMULET.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;2"
+      ]
+    },
+    {
+      "text": "research.VISAMULET.stage.2",
+      "recipes": [
+        "thaumcraft:visamulet"
+      ]
+    }
+  ]
+}

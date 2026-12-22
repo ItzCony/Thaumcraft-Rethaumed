@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "baubles_stuff",
+  "pattern": [
+    " L ",
+    "LGL",
+    " I "
+  ],
+  "key": {
+    "L": "#c:leathers",
+    "G": "#c:gems/diamond",
+    "I": "#c:ingots/gold"
+  },
+  "result": {
+    "id": "thaumcraft:girdle_fancy"
+  }
+}

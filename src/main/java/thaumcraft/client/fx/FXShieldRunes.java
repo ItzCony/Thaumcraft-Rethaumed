@@ -12,11 +12,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 
-/** Port of 1.12.2 FXShieldRunes: a dome of runes over a pedestal. TODO(runic shield): around an entity, in other colours. */
+/** Port of 1.12.2 FXShieldRunes: a dome of runes over a pedestal. or around an entity. TODO(champions): the ripples around them. */
 public class FXShieldRunes extends FXParticle {
     private static final List<SingleQuadParticle.Layer> FRAMES = IntStream.rangeClosed(1, 15)
             .mapToObj(i -> ParticleEngine.litAdditive(id("textures/models/hemis" + i + ".png"))).toList();
@@ -30,16 +32,30 @@ public class FXShieldRunes extends FXParticle {
     private static List<Corner> mesh = List.of();
 
     private final Quaternionf rotation;
+    /** What it stays around, null over a pedestal. */
+    private final @Nullable Entity target;
 
-    public FXShieldRunes(ClientLevel level, double x, double y, double z, int age, float yaw, float pitch) {
+    public FXShieldRunes(ClientLevel level, double x, double y, double z, @Nullable Entity target, int age, float yaw, float pitch) {
         super(level, x, y, z, 0.0, 0.0, 0.0);
         this.xd = this.yd = this.zd = 0.0;
-        this.setColor(0.65F, 0.1F, 0.5F);
+        this.target = target;
+        if (target == null) {
+            this.setColor(0.65F, 0.1F, 0.5F);
+        } else {
+            this.follow();
+            this.xo = this.x;
+            this.yo = this.y;
+            this.zo = this.z;
+        }
         this.lifetime = age + this.random.nextInt(age / 2);
         this.rotation = Axis.YP.rotationDegrees(180.0F - yaw).mul(Axis.XP.rotationDegrees(-pitch));
         if (mesh.isEmpty()) {
             mesh = loadMesh();
         }
+    }
+
+    private void follow() {
+        this.setPos(this.target.getX(), this.target.getY(0.5), this.target.getZ());
     }
 
     private static Identifier id(String path) {
@@ -80,6 +96,9 @@ public class FXShieldRunes extends FXParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         }
+        if (this.target != null) {
+            this.follow();
+        }
     }
 
     @Override
@@ -87,10 +106,11 @@ public class FXShieldRunes extends FXParticle {
         float fade = (this.age + partialTick) / this.lifetime;
         SingleQuadParticle.Layer layer = FRAMES.get(Math.min(14, (int) (14.0F * fade)));
         int color = color(this.red, this.green, this.blue, Math.min(1.0F, (1.0F - fade) * 3.0F));
+        float size = this.target == null ? SIZE : 0.2F * this.target.getBbHeight();
         Vector3f origin = this.fromCamera(camera, partialTick);
         for (int i = 0; i < mesh.size(); i++) {
             Corner corner = mesh.get(i);
-            Vector3f at = new Vector3f(corner.at).mul(SIZE).rotate(this.rotation).add(origin);
+            Vector3f at = new Vector3f(corner.at).mul(size).rotate(this.rotation).add(origin);
             for (int n = i % 3 == 2 ? 2 : 1; n > 0; n--) { // a quad with two corners in one place
                 state.vertex(layer, at, corner.u, corner.v, color, LIGHT);
             }

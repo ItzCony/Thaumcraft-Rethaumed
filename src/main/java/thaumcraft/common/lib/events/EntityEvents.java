@@ -1,10 +1,13 @@
 package thaumcraft.common.lib.events;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +19,7 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
@@ -23,10 +27,11 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.consumables.ItemBathSalts;
+import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
-/** Port of 1.12.2 EntityEvents, the parts for the fluids and the masks. */
+/** Port of 1.12.2 EntityEvents, the parts for the fluids, the masks and runic shields. TODO(champions): their shields. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class EntityEvents {
     @SubscribeEvent
@@ -69,6 +74,13 @@ public final class EntityEvents {
         if (event.getEntity() instanceof Player player && event.getSource().getEntity() instanceof LivingEntity attacker
                 && ItemFortressArmor.wearsMask(player, ItemFortressArmor.ANGRY_GHOST) && random.nextFloat() < damage / 10.0F) {
             attacker.addEffect(new MobEffectInstance(MobEffects.WITHER, 80));
+        }
+        if (event.getEntity() instanceof Player player && (int) player.getAbsorptionAmount() > 0 && PlayerEvents.hasRunicShield(player)) {
+            Entity source = event.getSource().getEntity();
+            int target = event.getSource().is(DamageTypes.FALL) ? ShieldPayload.FROM_BELOW
+                    : event.getSource().is(DamageTypes.FALLING_BLOCK) ? ShieldPayload.FROM_ABOVE
+                    : source != null ? source.getId() : ShieldPayload.ALL_AROUND;
+            PacketDistributor.sendToPlayersNear((ServerLevel) player.level(), null, player.getX(), player.getY(), player.getZ(), 32.0, new ShieldPayload(player.getId(), target));
         }
     }
 

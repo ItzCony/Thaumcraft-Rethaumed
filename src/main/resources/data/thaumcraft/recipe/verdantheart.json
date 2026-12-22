@@ -1,0 +1,42 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "VERDANTCHARMS",
+  "instability": 5,
+  "aspects": {
+    "victus": 60,
+    "ordo": 30,
+    "herba": 60
+  },
+  "central": "thaumcraft:amulet_fancy",
+  "components": [
+    "thaumcraft:rare_earth",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "victus",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "minecraft:milk_bucket",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "herba",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "id": "thaumcraft:verdant_charm"
+  }
+}

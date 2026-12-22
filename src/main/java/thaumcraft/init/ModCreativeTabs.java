@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -16,6 +17,7 @@ import thaumcraft.api.items.ItemGenericEssentiaContainer;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
 import thaumcraft.common.blocks.misc.BlockPlaceholder;
+import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.consumables.ItemPhial;
 
 /** Port of 1.12.2 ConfigItems.TABTC. */
@@ -49,6 +51,13 @@ public final class ModCreativeTabs {
                     Aspect.aspects.values().forEach(a -> output.accept(container.makeStack(a)));
                 } else {
                     output.accept(ModItems.infused(e.get().getDefaultInstance()));
+                }
+                if (e == ModItems.VERDANT_CHARM) { // 1.12 getSubItems
+                    for (int kind : new int[] {ItemVerdantCharm.LIFE, ItemVerdantCharm.SUSTAIN}) {
+                        ItemStack charm = e.get().getDefaultInstance();
+                        charm.set(ModDataComponents.CHARM_TYPE.get(), kind);
+                        output.accept(charm);
+                    }
                 }
             }))
             .build());

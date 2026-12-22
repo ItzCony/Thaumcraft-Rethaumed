@@ -1,0 +1,49 @@
+{
+  "type": "thaumcraft:infusion_upgrade",
+  "research": "VERDANTCHARMS",
+  "instability": 5,
+  "aspects": {
+    "victus": 80,
+    "humanus": 80
+  },
+  "central": "thaumcraft:verdant_charm",
+  "components": [
+    "minecraft:golden_apple",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "victus",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_healing"
+        }
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "humanus",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "adds": {
+    "thaumcraft:charm_type": 1
+  }
+}

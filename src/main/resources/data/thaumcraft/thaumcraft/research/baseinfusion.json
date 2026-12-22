@@ -18,7 +18,17 @@
   ],
   "stages": [
     {
-      "text": "research.BASEINFUSION.stage.1"
+      "text": "research.BASEINFUSION.stage.1",
+      "recipes": [
+        [
+          "thaumcraft:babuleamulet",
+          "thaumcraft:babulering",
+          "thaumcraft:babulegirdle",
+          "thaumcraft:babuleamuletfancy",
+          "thaumcraft:babuleringfancy",
+          "thaumcraft:babulegirdlefancy"
+        ]
+      ]
     }
   ]
 }

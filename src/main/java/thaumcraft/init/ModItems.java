@@ -30,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftMaterials;
+import thaumcraft.api.baubles.BaubleType;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
@@ -39,6 +40,10 @@ import thaumcraft.common.items.armor.ItemGoggles;
 import thaumcraft.common.items.armor.ItemRobeArmor;
 import thaumcraft.common.items.armor.ItemVoidArmor;
 import thaumcraft.common.items.armor.ItemVoidRobeArmor;
+import thaumcraft.common.items.baubles.ItemAmuletVis;
+import thaumcraft.common.items.baubles.ItemBauble;
+import thaumcraft.common.items.baubles.ItemVerdantCharm;
+import thaumcraft.common.items.baubles.ItemVoidseerCharm;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemBathSalts;
@@ -295,6 +300,27 @@ public final class ModItems {
 
     private static DeferredItem<ItemVoidRobeArmor> voidRobe(String piece, ArmorType type) {
         return ITEMS.registerItem("void_robe_" + piece, p -> new ItemVoidRobeArmor(p.rarity(Rarity.EPIC), type));
+    }
+
+    /** 1.12 amulet_vis:0, moves vis slowly. */
+    public static final DeferredItem<ItemAmuletVis> AMULET_VIS_FOUND = ITEMS.registerItem("amulet_vis_found", p -> new ItemAmuletVis(p, 40), p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemAmuletVis> AMULET_VIS_CRAFTED = ITEMS.registerItem("amulet_vis_crafted", p -> new ItemAmuletVis(p, 5), p -> p.rarity(Rarity.RARE));
+    // 1.12 baubles:0 to 6
+    public static final DeferredItem<ItemBauble> AMULET_MUNDANE = bauble("amulet_mundane", BaubleType.AMULET, Rarity.COMMON);
+    public static final DeferredItem<ItemBauble> RING_MUNDANE = bauble("ring_mundane", BaubleType.RING, Rarity.COMMON);
+    public static final DeferredItem<ItemBauble> GIRDLE_MUNDANE = bauble("girdle_mundane", BaubleType.BELT, Rarity.COMMON);
+    public static final DeferredItem<ItemBauble> RING_APPRENTICE = ITEMS.registerItem("ring_apprentice", p -> new ItemBauble(p, BaubleType.RING, 5), p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemBauble> AMULET_FANCY = bauble("amulet_fancy", BaubleType.AMULET, Rarity.UNCOMMON);
+    public static final DeferredItem<ItemBauble> RING_FANCY = bauble("ring_fancy", BaubleType.RING, Rarity.UNCOMMON);
+    public static final DeferredItem<ItemBauble> GIRDLE_FANCY = bauble("girdle_fancy", BaubleType.BELT, Rarity.UNCOMMON);
+    public static final DeferredItem<ItemVerdantCharm> VERDANT_CHARM = ITEMS.registerItem("verdant_charm", ItemVerdantCharm::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemBauble> CURIOSITY_BAND = bauble("curiosity_band", BaubleType.HEAD, Rarity.RARE);
+    public static final DeferredItem<ItemVoidseerCharm> VOIDSEER_CHARM = ITEMS.registerItem("voidseer_charm", ItemVoidseerCharm::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemBauble> CLOUD_RING = bauble("cloud_ring", BaubleType.RING, Rarity.RARE);
+    public static final DeferredItem<ItemBauble> CHARM_UNDYING = bauble("charm_undying", BaubleType.CHARM, Rarity.RARE);
+
+    private static DeferredItem<ItemBauble> bauble(String name, BaubleType type, Rarity rarity) {
+        return ITEMS.registerItem(name, p -> new ItemBauble(p, type), p -> p.rarity(rarity));
     }
 
     private static DeferredItem<ItemVoidArmor> voidArmor(String piece, ArmorType type) {

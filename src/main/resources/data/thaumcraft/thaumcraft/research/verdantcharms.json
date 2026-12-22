@@ -1,0 +1,31 @@
+{
+  "key": "VERDANTCHARMS",
+  "name": "research.VERDANTCHARMS.title",
+  "category": "INFUSION",
+  "location": [
+    4,
+    3
+  ],
+  "icons": [
+    "thaumcraft:verdant_charm"
+  ],
+  "parents": [
+    "CLOUDRING"
+  ],
+  "stages": [
+    {
+      "text": "research.VERDANTCHARMS.stage.1",
+      "required_knowledge": [
+        "THEORY;INFUSION;2"
+      ]
+    },
+    {
+      "text": "research.VERDANTCHARMS.stage.2",
+      "recipes": [
+        "thaumcraft:verdantheart",
+        "thaumcraft:verdantheartlife",
+        "thaumcraft:verdantheartsustain"
+      ]
+    }
+  ]
+}

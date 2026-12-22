@@ -255,7 +255,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         this.recipeInput = input;
         this.recipeIngredients = components;
         this.recipeOutput = recipe.assemble(recipeInput);
-        this.recipeInstability = recipe.instability();
+        this.recipeInstability = recipe.getInstability(recipeInput);
         this.recipePlayer = player.getUUID();
         this.recipeEssentia = essentia;
         this.itemCount = 0;

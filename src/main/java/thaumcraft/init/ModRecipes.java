@@ -18,6 +18,7 @@ import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.InfusionEnchantmentRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.crafting.InfusionRunicAugmentRecipe;
 import thaumcraft.api.crafting.InfusionUpgradeRecipe;
 import thaumcraft.common.lib.crafting.EnchantedIngredient;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
@@ -60,6 +61,9 @@ public final class ModRecipes {
 
     public static final Supplier<RecipeSerializer<InfusionEnchantmentRecipe>> INFUSION_ENCHANTMENT_SERIALIZER = RECIPE_SERIALIZERS.register("infusion_enchantment",
             () -> new RecipeSerializer<>(InfusionEnchantmentRecipe.MAP_CODEC, InfusionEnchantmentRecipe.STREAM_CODEC));
+
+    public static final Supplier<RecipeSerializer<InfusionRunicAugmentRecipe>> INFUSION_RUNIC_SERIALIZER = RECIPE_SERIALIZERS.register("infusion_runic",
+            () -> new RecipeSerializer<>(InfusionRunicAugmentRecipe.MAP_CODEC, InfusionRunicAugmentRecipe.STREAM_CODEC));
 
     public static final Supplier<RecipeSerializer<InfusionUpgradeRecipe>> INFUSION_UPGRADE_SERIALIZER = RECIPE_SERIALIZERS.register("infusion_upgrade",
             () -> new RecipeSerializer<>(InfusionUpgradeRecipe.MAP_CODEC, InfusionUpgradeRecipe.STREAM_CODEC));

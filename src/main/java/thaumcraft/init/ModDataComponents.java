@@ -64,5 +64,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> MASK = DATA_COMPONENTS.registerComponentType("mask",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** 1.12 NBT "TC.RUNIC": the runic shield of a piece of armor or a bauble. */
+    public static final Supplier<DataComponentType<Integer>> RUNIC = DATA_COMPONENTS.registerComponentType("runic",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "type" of the verdant charm, see {@link thaumcraft.common.items.baubles.ItemVerdantCharm}. */
+    public static final Supplier<DataComponentType<Integer>> CHARM_TYPE = DATA_COMPONENTS.registerComponentType("charm_type",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {}
 }

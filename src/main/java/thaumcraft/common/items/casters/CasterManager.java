@@ -4,10 +4,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.items.IVisDiscountGear;
 import thaumcraft.init.ModMobEffects;
 
-/** Port of 1.12.2 CasterManager. TODO(casters): cooldowns and foci. TODO(baubles): their discount. */
+/** Port of 1.12.2 CasterManager. TODO(casters): cooldowns and foci. */
 public final class CasterManager {
     /** The part of the vis that worn gear saves; less than nothing for who suffers from vis exhaustion. */
     public static float getTotalVisDiscount(Player player) {
@@ -15,6 +16,11 @@ public final class CasterManager {
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             ItemStack stack = player.getItemBySlot(slot);
             if (slot.isArmor() && stack.getItem() instanceof IVisDiscountGear gear) {
+                total += gear.getVisDiscount(stack, player);
+            }
+        }
+        for (ItemStack stack : BaublesApi.getBaubles(player).getItems()) {
+            if (stack.getItem() instanceof IVisDiscountGear gear) {
                 total += gear.getVisDiscount(stack, player);
             }
         }

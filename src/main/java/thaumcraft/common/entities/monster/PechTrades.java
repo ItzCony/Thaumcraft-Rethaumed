@@ -22,7 +22,6 @@ import thaumcraft.init.ModItems;
 
 /**
  * Port of the trades of the pechs from 1.12.2 ConfigEntities.
- * TODO(baubles): the mage has the vis amulet for 5, the stalker the fourth bauble for 5.
  * TODO(eldritch): the stalker has the eldritch eye for 4.
  */
 public final class PechTrades {
@@ -44,7 +43,7 @@ public final class PechTrades {
                 add(trades, 3, crystal(Aspect.AURA));
                 add(trades, 3, Items.GOLDEN_APPLE);
                 add(trades, 4, ModItems.CLOTH_BOOTS, ModItems.CLOTH_CHEST, ModItems.CLOTH_LEGS);
-                add(trades, 5, Items.ENCHANTED_GOLDEN_APPLE, ModItems.PECH_WAND, ModItems.CURIO_KNOWLEDGE);
+                add(trades, 5, Items.ENCHANTED_GOLDEN_APPLE, ModItems.PECH_WAND, ModItems.CURIO_KNOWLEDGE, ModItems.AMULET_VIS_FOUND);
             }
             case 2 -> {
                 for (DyeColor dye : DyeColor.values()) {
@@ -56,6 +55,7 @@ public final class PechTrades {
                 add(trades, 2, book(registries, Enchantments.POWER));
                 add(trades, 3, Items.EXPERIENCE_BOTTLE, Items.EXPERIENCE_BOTTLE, Items.GOLDEN_APPLE);
                 add(trades, 4, Items.ENCHANTED_GOLDEN_APPLE);
+                add(trades, 5, ModItems.RING_APPRENTICE);
                 add(trades, 5, book(registries, Enchantments.FLAME));
                 add(trades, 5, book(registries, Enchantments.INFINITY));
                 add(trades, 5, ModItems.CURIO_KNOWLEDGE);

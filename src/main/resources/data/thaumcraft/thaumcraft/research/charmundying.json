@@ -1,0 +1,34 @@
+{
+  "key": "CHARMUNDYING",
+  "name": "research.CHARMUNDYING.title",
+  "category": "INFUSION",
+  "location": [
+    3,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:charm_undying"
+  ],
+  "parents": [
+    "CLOUDRING",
+    "!TOTEMUNDYING"
+  ],
+  "meta": [
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.CHARMUNDYING.stage.1",
+      "required_knowledge": [
+        "THEORY;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.CHARMUNDYING.stage.1",
+      "recipes": [
+        "thaumcraft:charmundying"
+      ]
+    }
+  ]
+}
