@@ -86,11 +86,9 @@ public class ContainerPech extends AbstractContainerMenu {
                 this.give(pack.get(random.nextInt(pack.size())).split(1));
             } else if (worth < 4 || !random.nextBoolean()) {
                 List<PechTrades.Trade> choices = trades.stream().filter(trade -> trade.value() == worth).toList();
-                if (!choices.isEmpty()) { // TODO(gear): the mage has nothing for 4 yet
-                    ItemStack result = choices.get(random.nextInt(choices.size())).result().copy();
-                    result.onCraftedBy(this.player, 0);
-                    this.give(result);
-                }
+                ItemStack result = choices.get(random.nextInt(choices.size())).result().copy();
+                result.onCraftedBy(this.player, 0);
+                this.give(result);
             }
         }
         this.inventory.removeItem(0, 1);

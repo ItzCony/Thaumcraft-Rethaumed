@@ -100,14 +100,14 @@ public final class LootBags {
         return stack;
     }
 
-    /** TODO(gear): quality 4 is thaumium and 6 is void metal, in the weapon slot the swords. */
+    /** Only the weapon slot is not one kind of thing of better and better material. */
     private static @Nullable Item gearForSlot(int slot, int quality) {
         Item[] gear = switch (slot) {
-            case 4 -> new Item[] {Items.LEATHER_HELMET, Items.GOLDEN_HELMET, Items.CHAINMAIL_HELMET, Items.IRON_HELMET, null, Items.DIAMOND_HELMET};
-            case 3 -> new Item[] {Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHESTPLATE, null, Items.DIAMOND_CHESTPLATE};
-            case 2 -> new Item[] {Items.LEATHER_LEGGINGS, Items.GOLDEN_LEGGINGS, Items.CHAINMAIL_LEGGINGS, Items.IRON_LEGGINGS, null, Items.DIAMOND_LEGGINGS};
-            case 1 -> new Item[] {Items.LEATHER_BOOTS, Items.GOLDEN_BOOTS, Items.CHAINMAIL_BOOTS, Items.IRON_BOOTS, null, Items.DIAMOND_BOOTS};
-            default -> new Item[] {Items.IRON_AXE, Items.IRON_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_SWORD, null, Items.DIAMOND_SWORD};
+            case 4 -> new Item[] {Items.LEATHER_HELMET, Items.GOLDEN_HELMET, Items.CHAINMAIL_HELMET, Items.IRON_HELMET, ModItems.THAUMIUM_HELM.get(), Items.DIAMOND_HELMET, ModItems.VOID_HELM.get()};
+            case 3 -> new Item[] {Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHESTPLATE, ModItems.THAUMIUM_CHEST.get(), Items.DIAMOND_CHESTPLATE, ModItems.VOID_CHEST.get()};
+            case 2 -> new Item[] {Items.LEATHER_LEGGINGS, Items.GOLDEN_LEGGINGS, Items.CHAINMAIL_LEGGINGS, Items.IRON_LEGGINGS, ModItems.THAUMIUM_LEGS.get(), Items.DIAMOND_LEGGINGS, ModItems.VOID_LEGS.get()};
+            case 1 -> new Item[] {Items.LEATHER_BOOTS, Items.GOLDEN_BOOTS, Items.CHAINMAIL_BOOTS, Items.IRON_BOOTS, ModItems.THAUMIUM_BOOTS.get(), Items.DIAMOND_BOOTS, ModItems.VOID_BOOTS.get()};
+            default -> new Item[] {Items.IRON_AXE, Items.IRON_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_SWORD, ModItems.THAUMIUM_SWORD.get(), Items.DIAMOND_SWORD, ModItems.VOID_SWORD.get()};
         };
         return quality < gear.length ? gear[quality] : null;
     }

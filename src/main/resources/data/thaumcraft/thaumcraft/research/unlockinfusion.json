@@ -30,7 +30,10 @@
     {
       "text": "research.UNLOCKINFUSION.stage.2",
       "recipes": [
-        "thaumcraft:enchantedfabric"
+        "thaumcraft:enchantedfabric",
+        "thaumcraft:robechest",
+        "thaumcraft:robelegs",
+        "thaumcraft:robeboots"
       ]
     }
   ]

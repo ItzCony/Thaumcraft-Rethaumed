@@ -2489,6 +2489,13 @@
         "herba": 5,
         "vitium": 5
       }
+    },
+    "thaumcraft:goggles": {
+      "aspects": {
+        "sensus": 10,
+        "auram": 10
+      },
+      "generate": true
     }
   }
 }

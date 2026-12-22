@@ -27,18 +27,18 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 51.3 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 52.5 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
 | 🚧 | **Core & registries** | `████░░░░░░` 42% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
 | 🚧 | **World blocks & materials** | `█████████░` 88% | 83 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives. |
-| 🚧 | **Aspects & aura** | `██████████` 97% | All 37 aspects, aspect lists as item data, aspect data maps (463 items, 63 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift. |
+| 🚧 | **Aspects & aura** | `██████████` 97% | All 37 aspects, aspect lists as item data, aspect data maps (464 items, 63 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift. |
 | 🚧 | **Alchemy & essentia** | `██████████` 99% | Crucible (61 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors. |
-| 🚧 | **Arcane crafting & infusion** | `█████░░░░░` 51% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (62 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments and runic shielding still to do. |
+| 🚧 | **Arcane crafting & infusion** | `█████░░░░░` 52% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments and runic shielding still to do. |
 | 🚧 | **Research & Thaumonomicon** | `████████░░` 84% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 97 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The spiders come with the warp, the guardians and cultists it calls still to do. |
 | 🚧 | **Devices** | `██████████` 97% | Paving stone barrier, arcane bellows, the brain in a jar, magic and essentia mirrors (also between dimensions), the arcane lamp and the lamps of growth and fertility, arcane levitator, recharge pedestal, vis battery, vis generator, flux condenser with its lattice, hungry chest, infernal furnace with its smelting bonuses, redstone relay, arcane ears, thaumic dioptra, everfull urn, arcane spa and potion sprayer. Void siphon with GUI. |
-| 🚧 | **Tools, armor & casting** | `█░░░░░░░░░` 11% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off. |
+| 🚧 | **Tools, armor & casting** | `██░░░░░░░░` 25% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher, void robes, fortress and cultist armor, baubles, infusion enchantments, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | 🚧 | **Entities & mobs** | `███░░░░░░░` 33% | Thrown alumentum, the hovering item, the causality collapser and flux rifts done (one of the five rift events waits for foci). Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. Eldritch mobs, cultists, champions and other projectiles still to do. |
 | 🚧 | **Worldgen & structures** | `███░░░░░░░` 31% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
@@ -67,7 +67,7 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   bookshelf into the Thaumonomicon, a crafting table into an arcane workbench and a cauldron into a crucible.
 - **Crucible:** boils over a heat source, dissolves items into aspects and crafts 61 alchemy recipes. Leftover
   essentia spills into the aura as flux. Pipes can fill it with water.
-- **Arcane workbench:** crafts vanilla recipes and 62 arcane ones, paid with vis from the chunk aura and with vis
+- **Arcane workbench:** crafts vanilla recipes and 66 arcane ones, paid with vis from the chunk aura and with vis
   crystals. The workbench charger lets it draw from the 3x3 chunks around it.
 - **Essentia:** the three smelteries melt items down, alembics on top collect the essentia by aspect, and phials or
   the jars themselves carry it off. Warded and void jars keep their contents and label when broken. Bellows speed a
@@ -147,10 +147,15 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 - **Sky:** with scribing tools and paper, the thaumometer takes celestial notes on the sun, moon and stars.
 - **Warp:** forbidden research, failing infusions and some curios give warp, and warp has its consequences: whispers,
   mist, unnatural hunger, blurred vision, a deadly gaze, skin that burns in the sun and more. Milk does not help. The
-  sanity checker shows how bad it is. The spiders it calls
-  are at first only in your head, later real; the guardians and cultists wait for their entities.
+  sanity checker shows how bad it is, and gear of void metal makes it worse. The spiders it calls are at first only in
+  your head, later real; the guardians and cultists wait for their entities.
 - **Curios:** amber ore hides one now and then; use it to learn. The other kinds wait for the creatures that drop them.
   Porous stone hides crystals, native clusters and gems, and some zombies still have a brain.
+- **Thaumium and void metal:** tools and armor of both. Void metal mends itself and weakens whoever it hits, but it
+  warps whoever carries it in the hand or wears it.
+- **Robes and goggles:** they take a part off the vis that arcane recipes cost. The robes can be dyed, and a cauldron
+  washes the dye out. Goggles of Revealing show the essentia in a container, the stability of an infusion, the note of
+  a note block or an arcane ear, and flux rifts through walls.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 - **Tooltips:** hold shift over an item to see its aspects.
 - **Config:** `config/thaumcraft-common.toml` has the original options of what is ported, among them wuss mode, the

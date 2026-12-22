@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_armor",
+  "result": {
+    "id": "thaumcraft:cloth_legs"
+  },
+  "target": "thaumcraft:cloth_legs"
+}

@@ -56,7 +56,16 @@
         [
           "thaumcraft:thaumiumingotstoblock",
           "thaumcraft:thaumiumblocktoingots",
-          "thaumcraft:thaumiumplate"
+          "thaumcraft:thaumiumplate",
+          "thaumcraft:thaumiumhelm",
+          "thaumcraft:thaumiumchest",
+          "thaumcraft:thaumiumlegs",
+          "thaumcraft:thaumiumboots",
+          "thaumcraft:thaumiumshovel",
+          "thaumcraft:thaumiumpick",
+          "thaumcraft:thaumiumaxe",
+          "thaumcraft:thaumiumhoe",
+          "thaumcraft:thaumiumsword"
         ]
       ]
     }

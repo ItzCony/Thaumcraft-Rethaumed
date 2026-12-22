@@ -7,7 +7,6 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.storage.ValueInput;
@@ -18,11 +17,12 @@ import net.neoforged.neoforge.event.level.NoteBlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.devices.BlockArcaneEar;
+import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
 /** Port of 1.12.2 TileArcaneEar: listens for note blocks within 64 blocks that play its note on its instrument. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
-public class TileArcaneEar extends BlockEntity {
+public class TileArcaneEar extends TileThaumcraft {
     private static final double RANGE = 64.0;
 
     private record Heard(BlockPos pos, int instrument, int note) {}
@@ -91,7 +91,7 @@ public class TileArcaneEar extends BlockEntity {
 
     public void changePitch() {
         this.note = (this.note + 1) % 25;
-        this.setChanged();
+        this.sync(); // for goggles
     }
 
     public void triggerNote() {

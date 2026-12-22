@@ -27,6 +27,7 @@ import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.init.ModMenus;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.items.casters.CasterManager;
 
 /**
  * Port of 1.12.2 ContainerArcaneWorkbench. 26.1 clients do not know the recipes, so vis cost and needed crystals are
@@ -111,7 +112,13 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu {
         return this.arcaneRecipe;
     }
 
-    public void spendVis(int vis) {
+    /** The vis that a recipe costs this player. */
+    private int discounted(ArcaneRecipe recipe) {
+        return (int) (recipe.vis() * (1.0F - CasterManager.getTotalVisDiscount(this.player)));
+    }
+
+    public void spendVis(ArcaneRecipe recipe) {
+        int vis = this.discounted(recipe);
         if (this.tile != null && vis > 0) {
             this.tile.spendAura(vis);
         }
@@ -125,7 +132,6 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu {
         ServerLevel level = serverPlayer.level();
         ItemStack result = ItemStack.EMPTY;
         ArcaneRecipe.Input input = this.craftMatrix.asArcaneInput();
-        // TODO(casters): vis discount from worn gear
         RecipeHolder<ArcaneRecipe> arcane = level.recipeAccess().getRecipeFor(ModRecipes.ARCANE_TYPE.get(), input, level)
                 .filter(h -> ThaumcraftCapabilities.knowsResearchStrict(serverPlayer, h.value().research())).orElse(null);
         this.arcaneRecipe = arcane == null ? null : arcane.value();
@@ -146,7 +152,7 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu {
                 needed |= 1 << InventoryArcaneWorkbench.CRYSTALS.indexOf(aspect);
             }
         }
-        this.visCost.set(this.arcaneRecipe == null ? 0 : this.arcaneRecipe.vis());
+        this.visCost.set(this.arcaneRecipe == null ? 0 : this.discounted(this.arcaneRecipe));
         this.crystalsNeeded.set(needed);
         this.craftResult.setItem(0, result.isItemEnabled(level.enabledFeatures()) ? result : ItemStack.EMPTY);
     }

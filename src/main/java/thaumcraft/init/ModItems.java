@@ -12,11 +12,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -26,10 +29,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.armor.ItemGoggles;
+import thaumcraft.common.items.armor.ItemRobeArmor;
+import thaumcraft.common.items.armor.ItemVoidArmor;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemBathSalts;
@@ -52,6 +59,11 @@ import thaumcraft.common.items.tools.ItemHandMirror;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.items.tools.ItemScribingTools;
 import thaumcraft.common.items.tools.ItemThaumometer;
+import thaumcraft.common.items.tools.ItemVoidAxe;
+import thaumcraft.common.items.tools.ItemVoidHoe;
+import thaumcraft.common.items.tools.ItemVoidPickaxe;
+import thaumcraft.common.items.tools.ItemVoidShovel;
+import thaumcraft.common.items.tools.ItemVoidSword;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -195,6 +207,47 @@ public final class ModItems {
             ItemCausalityCollapser::new, p -> p.stacksTo(16));
     public static final DeferredItem<ItemCreativeFluxSponge> CREATIVE_FLUX_SPONGE = ITEMS.registerItem("creative_flux_sponge",
             ItemCreativeFluxSponge::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+
+    // ---- gear; the numbers make up for how 1.12 ItemAxe and ItemHoe left out the damage of the material
+    public static final DeferredItem<AxeItem> THAUMIUM_AXE = ITEMS.registerItem("thaumium_axe",
+            p -> new AxeItem(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 5.5F, -3.0F, p));
+    public static final DeferredItem<Item> THAUMIUM_SWORD = ITEMS.registerItem("thaumium_sword",
+            p -> new Item(p.sword(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 3.0F, -2.4F)));
+    public static final DeferredItem<ShovelItem> THAUMIUM_SHOVEL = ITEMS.registerItem("thaumium_shovel",
+            p -> new ShovelItem(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 1.5F, -3.0F, p));
+    public static final DeferredItem<Item> THAUMIUM_PICK = ITEMS.registerItem("thaumium_pick",
+            p -> new Item(p.pickaxe(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 1.0F, -2.8F)));
+    public static final DeferredItem<HoeItem> THAUMIUM_HOE = ITEMS.registerItem("thaumium_hoe",
+            p -> new HoeItem(ThaumcraftMaterials.TOOLMAT_THAUMIUM, -2.5F, -0.5F, p));
+    public static final DeferredItem<ItemVoidAxe> VOID_AXE = ITEMS.registerItem("void_axe", ItemVoidAxe::new);
+    public static final DeferredItem<ItemVoidSword> VOID_SWORD = ITEMS.registerItem("void_sword", ItemVoidSword::new);
+    public static final DeferredItem<ItemVoidShovel> VOID_SHOVEL = ITEMS.registerItem("void_shovel", ItemVoidShovel::new);
+    public static final DeferredItem<ItemVoidPickaxe> VOID_PICK = ITEMS.registerItem("void_pick", ItemVoidPickaxe::new);
+    public static final DeferredItem<ItemVoidHoe> VOID_HOE = ITEMS.registerItem("void_hoe", ItemVoidHoe::new);
+    public static final DeferredItem<ItemGoggles> GOGGLES = ITEMS.registerItem("goggles", ItemGoggles::new);
+    public static final DeferredItem<Item> THAUMIUM_HELM = thaumiumArmor("helm", ArmorType.HELMET);
+    public static final DeferredItem<Item> THAUMIUM_CHEST = thaumiumArmor("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<Item> THAUMIUM_LEGS = thaumiumArmor("legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<Item> THAUMIUM_BOOTS = thaumiumArmor("boots", ArmorType.BOOTS);
+    public static final DeferredItem<ItemRobeArmor> CLOTH_CHEST = robe("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ItemRobeArmor> CLOTH_LEGS = robe("legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<ItemRobeArmor> CLOTH_BOOTS = robe("boots", ArmorType.BOOTS);
+    public static final DeferredItem<ItemVoidArmor> VOID_HELM = voidArmor("helm", ArmorType.HELMET);
+    public static final DeferredItem<ItemVoidArmor> VOID_CHEST = voidArmor("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ItemVoidArmor> VOID_LEGS = voidArmor("legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<ItemVoidArmor> VOID_BOOTS = voidArmor("boots", ArmorType.BOOTS);
+
+    private static DeferredItem<Item> thaumiumArmor(String piece, ArmorType type) {
+        return ITEMS.registerSimpleItem("thaumium_" + piece, p -> p.humanoidArmor(ThaumcraftMaterials.ARMORMAT_THAUMIUM, type).rarity(Rarity.UNCOMMON));
+    }
+
+    private static DeferredItem<ItemRobeArmor> robe(String piece, ArmorType type) {
+        return ITEMS.registerItem("cloth_" + piece, p -> new ItemRobeArmor(p.rarity(Rarity.UNCOMMON), type));
+    }
+
+    private static DeferredItem<ItemVoidArmor> voidArmor(String piece, ArmorType type) {
+        return ITEMS.registerItem("void_" + piece, p -> new ItemVoidArmor(p.rarity(Rarity.UNCOMMON), type));
+    }
 
     private static DeferredItem<ItemLootBag> lootBag(String name, int rarity, Rarity colour) {
         return ITEMS.registerItem("loot_bag_" + name, p -> new ItemLootBag(rarity, p), p -> p.stacksTo(16).rarity(colour));

@@ -25,13 +25,20 @@ public final class EnderShader {
 
     /** A glow around things. */
     public static final RenderPipeline ADDITIVE = pipeline("ender_additive", BlendFunction.LIGHTNING, false);
+    public static final RenderPipeline THROUGH = pipeline("ender_through", BlendFunction.LIGHTNING, false, CompareOp.ALWAYS_PASS);
     public static final RenderPipeline SOLID = pipeline("ender_solid", BlendFunction.TRANSLUCENT, true);
-    public static final List<RenderPipeline> PIPELINES = List.of(ADDITIVE, SOLID);
+    public static final List<RenderPipeline> PIPELINES = List.of(ADDITIVE, THROUGH, SOLID);
 
     public static final RenderType TYPE_ADDITIVE = type("thaumcraft_ender_additive", ADDITIVE);
+    /** The same, seen through walls. */
+    public static final RenderType TYPE_THROUGH = type("thaumcraft_ender_through", THROUGH);
     public static final RenderType TYPE_SOLID = type("thaumcraft_ender_solid", SOLID);
 
     private static RenderPipeline pipeline(String name, BlendFunction blend, boolean depthWrite) {
+        return pipeline(name, blend, depthWrite, CompareOp.LESS_THAN_OR_EQUAL);
+    }
+
+    private static RenderPipeline pipeline(String name, BlendFunction blend, boolean depthWrite, CompareOp depthTest) {
         Identifier shader = Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "core/ender");
         return RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/" + name))
@@ -43,7 +50,7 @@ public final class EnderShader {
                 // the format of the particles; colour and light do not matter
                 .withVertexFormat(DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS)
                 .withColorTargetState(new ColorTargetState(blend))
-                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, depthWrite))
+                .withDepthStencilState(new DepthStencilState(depthTest, depthWrite))
                 .withCull(false)
                 .build();
     }

@@ -1,5 +1,6 @@
 package thaumcraft.common.tiles.crafting;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -7,9 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -48,6 +51,7 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.api.crafting.IInfusionStabiliser;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.items.IGogglesDisplayExtended;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockInlay;
@@ -71,7 +75,7 @@ import thaumcraft.init.ModSounds;
  * point of essentia from a jar nearby, then the items on the pedestals go one by one. Stability changes every cycle by what
  * stands around the altar and by the instability of the recipe; below zero things start to go wrong.
  */
-public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithCaster, IAspectContainer {
+public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithCaster, IAspectContainer, IGogglesDisplayExtended {
     public static final int STABILITY_CAP = 25;
     private static final int ESSENTIA_RANGE = 12;
 
@@ -263,6 +267,23 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
     private float getLossPerCycle() {
         float mod = this.stability > STABILITY_CAP / 2 ? 5.0F : this.stability >= 0.0F ? 6.0F : this.stability > -25.0F ? 7.0F : 8.0F;
         return this.recipeInstability / mod;
+    }
+
+    /** What goggles show: how stable it is, and what it gains and loses in a cycle. */
+    @Override
+    public List<Component> getIGogglesText() {
+        DecimalFormat format = new DecimalFormat("#######.##");
+        String name = this.stability > STABILITY_CAP / 2 ? "VERY_STABLE" : this.stability >= 0.0F ? "STABLE" : this.stability > -25.0F ? "UNSTABLE" : "VERY_UNSTABLE";
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("stability." + name).withStyle(ChatFormatting.BOLD));
+        lines.add(Component.literal(format.format(this.stabilityReplenish) + " ").append(Component.translatable("stability.gain"))
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        float loss = this.getLossPerCycle();
+        if (loss != 0.0F) {
+            lines.add(Component.translatable("stability.range").append(Component.literal(format.format(loss) + " ")
+                    .append(Component.translatable("stability.loss")).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.RED));
+        }
+        return lines;
     }
 
     private void craftCycle(ServerLevel level) {

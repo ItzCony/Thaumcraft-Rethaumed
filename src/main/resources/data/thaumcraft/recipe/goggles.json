@@ -1,0 +1,18 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "UNLOCKARTIFICE",
+  "vis": 50,
+  "pattern": [
+    "LGL",
+    "L L",
+    "TGT"
+  ],
+  "key": {
+    "T": "thaumcraft:thaumometer",
+    "G": "#c:ingots/brass",
+    "L": "#c:leathers"
+  },
+  "result": {
+    "id": "thaumcraft:goggles"
+  }
+}

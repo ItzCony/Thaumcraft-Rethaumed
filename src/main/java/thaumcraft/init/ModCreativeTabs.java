@@ -24,7 +24,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> THAUMCRAFT = CREATIVE_MODE_TABS.register("thaumcraft", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.thaumcraft"))
-            .icon(() -> ModItems.AMBER.get().getDefaultInstance())
+            .icon(() -> ModItems.GOGGLES.get().getDefaultInstance())
             .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
                 if (e.get() instanceof SpawnEggItem) {
                     return; // among those of vanilla

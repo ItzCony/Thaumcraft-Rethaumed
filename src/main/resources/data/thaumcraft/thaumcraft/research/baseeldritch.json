@@ -33,7 +33,16 @@
         [
           "thaumcraft:voidingotstoblock",
           "thaumcraft:voidblocktoingots",
-          "thaumcraft:voidplate"
+          "thaumcraft:voidplate",
+          "thaumcraft:voidhelm",
+          "thaumcraft:voidchest",
+          "thaumcraft:voidlegs",
+          "thaumcraft:voidboots",
+          "thaumcraft:voidshovel",
+          "thaumcraft:voidpick",
+          "thaumcraft:voidaxe",
+          "thaumcraft:voidhoe",
+          "thaumcraft:voidsword"
         ]
       ]
     }

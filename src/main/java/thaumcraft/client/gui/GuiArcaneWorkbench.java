@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
+import thaumcraft.common.items.casters.CasterManager;
 
 /** Port of 1.12.2 GuiArcaneWorkbench. */
 public class GuiArcaneWorkbench extends AbstractContainerScreen<ContainerArcaneWorkbench> {
@@ -48,7 +49,9 @@ public class GuiArcaneWorkbench extends AbstractContainerScreen<ContainerArcaneW
         this.smallText(graphics, this.menu.getVisAvailable() + " " + Component.translatable("workbench.available").getString(),
                 46, this.menu.hasEnoughVis() ? 0xFF6E6E6E : 0xFFEE6E6E);
         if (this.menu.getVisCost() > 0) {
-            this.smallText(graphics, this.menu.getVisCost() + " " + Component.translatable("workbench.cost").getString(), 38, 0xFFC0FFFF);
+            int discount = (int) (CasterManager.getTotalVisDiscount(this.minecraft.player) * 100.0F);
+            this.smallText(graphics, this.menu.getVisCost() + " " + Component.translatable("workbench.cost").getString()
+                    + (discount > 0 ? " (" + discount + "% " + Component.translatable("workbench.discount").getString() + ")" : ""), 38, 0xFFC0FFFF);
         }
     }
 

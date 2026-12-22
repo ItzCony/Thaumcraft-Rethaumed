@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "321 / 896 classes"
+      "label": "337 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "114 GameTests passing",
+      "label": "118 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -55,7 +55,7 @@
       "short": "Aspects",
       "weight": 2.5,
       "progress": 0.97,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (463 items, 63 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift."
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (464 items, 63 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift."
     },
     {
       "id": "alchemy",
@@ -70,8 +70,8 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.51,
-      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (62 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments and runic shielding still to do."
+      "progress": 0.52,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 16 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments and runic shielding still to do."
     },
     {
       "id": "research",
@@ -94,8 +94,8 @@
       "name": "Tools, armor & casting",
       "short": "Gear",
       "weight": 7.8,
-      "progress": 0.11,
-      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off."
+      "progress": 0.25,
+      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher, void robes, fortress and cultist armor, baubles, infusion enchantments, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off."
     },
     {
       "id": "golems",
@@ -140,7 +140,7 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 39,
+      "done": 68,
       "total": 108
     },
     {

@@ -1,10 +1,7 @@
 package thaumcraft.common.items.armor;
 
-import java.util.Map;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,22 +12,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.api.items.IRechargable;
 import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.init.ModDataComponents;
 
 /** Port of 1.12.2 ItemBootsTraveller: faster and higher steps as long as they hold vis. Jumps and falls are in PlayerEvents. */
 public class ItemBootsTraveller extends Item implements IRechargable {
-    /** 1.12 ThaumcraftMaterials.ARMORMAT_SPECIAL; leather repairs the boots. */
-    public static final ArmorMaterial MATERIAL = new ArmorMaterial(25,
-            Map.of(ArmorType.BOOTS, 1, ArmorType.LEGGINGS, 2, ArmorType.CHESTPLATE, 3, ArmorType.HELMET, 1), 25,
-            SoundEvents.ARMOR_EQUIP_LEATHER, 1.0F, 0.0F, ItemTags.REPAIRS_LEATHER_ARMOR,
-            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "traveller_boots")));
+    /** Leather repairs the boots. */
+    public static final ArmorMaterial MATERIAL = ThaumcraftMaterials.special("traveller_boots", ItemTags.REPAIRS_LEATHER_ARMOR);
     /** 1.12 jumpMovementFactor. */
     public static final float AIR_SPEED = 0.05F;
     /** Seconds that one vis lasts. */

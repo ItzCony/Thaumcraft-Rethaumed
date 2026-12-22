@@ -22,8 +22,7 @@ import thaumcraft.init.ModItems;
 
 /**
  * Port of the trades of the pechs from 1.12.2 ConfigEntities.
- * TODO(gear): the forager has the pickaxe, the axe and the hoe of thaumium for 4; the mage the boots, the robe and the leggings for 4
- * and the vis amulet for 5; the stalker the fourth bauble for 5.
+ * TODO(baubles): the mage has the vis amulet for 5, the stalker the fourth bauble for 5.
  * TODO(eldritch): the stalker has the eldritch eye for 4.
  */
 public final class PechTrades {
@@ -44,6 +43,7 @@ public final class PechTrades {
                 add(trades, 3, Items.EXPERIENCE_BOTTLE, Items.EXPERIENCE_BOTTLE);
                 add(trades, 3, crystal(Aspect.AURA));
                 add(trades, 3, Items.GOLDEN_APPLE);
+                add(trades, 4, ModItems.CLOTH_BOOTS, ModItems.CLOTH_CHEST, ModItems.CLOTH_LEGS);
                 add(trades, 5, Items.ENCHANTED_GOLDEN_APPLE, ModItems.PECH_WAND, ModItems.CURIO_KNOWLEDGE);
             }
             case 2 -> {
@@ -68,6 +68,7 @@ public final class PechTrades {
                 metal(trades, "lead", ModItems.CLUSTER_LEAD);
                 add(trades, 2, Items.BLAZE_ROD, ModBlocks.SAPLING_GREATWOOD, Items.DRAGON_BREATH);
                 add(trades, 3, Items.EXPERIENCE_BOTTLE, Items.EXPERIENCE_BOTTLE, Items.GOLDEN_APPLE);
+                add(trades, 4, ModItems.THAUMIUM_PICK, ModItems.THAUMIUM_AXE, ModItems.THAUMIUM_HOE);
                 add(trades, 5, Items.ENCHANTED_GOLDEN_APPLE, ModBlocks.SAPLING_SILVERWOOD, ModItems.CURIO_KNOWLEDGE);
                 // sic: these three were meant for the others
                 add(trades, 5, Items.TOTEM_OF_UNDYING);

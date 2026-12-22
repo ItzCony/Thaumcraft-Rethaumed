@@ -14,6 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -49,7 +50,7 @@ import thaumcraft.init.ModSounds;
 /**
  * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
  * TODO(mobs): the guardians in the mist and the portal of the cultists; nothing happens in their place.
- * TODO(gear): warping gear makes all of it worse, the mask of the fortress helmet makes it better.
+ * TODO(gear): the mask of the fortress helmet makes it better.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WarpEvents {
@@ -101,18 +102,19 @@ public final class WarpEvents {
         addWarp(player, WarpType.TEMPORARY, -1);
         PlayerWarp stored = ThaumcraftCapabilities.getWarp(player);
         RandomSource rand = player.level().getRandom();
-        int warp = stored.total();
+        int gear = getWarpFromGear(player);
+        int warp = stored.total() + gear;
         int counter = stored.counter();
         int roll = rand.nextInt(100);
         if (counter <= 0 || warp <= 0 || roll > Math.sqrt(counter)) {
             return;
         }
         warp = Math.min(100, (warp + warp + counter) / 3);
-        counter = (int) (counter - Math.max(5.0, Math.sqrt(counter) * 2.0));
+        counter = (int) (counter - Math.max(5.0, Math.sqrt(counter) * 2.0 - gear * 2));
         player.setData(ModAttachments.WARP, stored.withCounter(counter));
 
         PacketDistributor.sendToPlayer(player, new MiscEventPayload(false));
-        event(player, rand.nextInt(warp), warp);
+        event(player, rand.nextInt(warp) + gear, warp);
 
         int actual = stored.actual();
         if (actual > 10 && !knows(player, "BATHSALTS") && !knows(player, "!BATHSALTS")) {
@@ -125,6 +127,17 @@ public final class WarpEvents {
         if (actual > 50 && !knows(player, "ELDRITCHMAJOR")) {
             ResearchManager.completeResearch(player, "ELDRITCHMAJOR");
         }
+    }
+
+    /** TODO(baubles): theirs. */
+    public static int getWarpFromGear(Player player) {
+        int warp = PlayerEvents.getFinalWarp(player.getMainHandItem(), player);
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.isArmor()) {
+                warp += PlayerEvents.getFinalWarp(player.getItemBySlot(slot), player);
+            }
+        }
+        return warp;
     }
 
     private static boolean knows(ServerPlayer player, String key) {

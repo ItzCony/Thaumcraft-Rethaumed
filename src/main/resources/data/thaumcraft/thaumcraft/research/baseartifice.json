@@ -20,6 +20,7 @@
     {
       "text": "research.BASEARTIFICE.stage.1",
       "recipes": [
+        "thaumcraft:goggles",
         "thaumcraft:mechanism_simple",
         "thaumcraft:mechanism_complex",
         "thaumcraft:mirrorglass",

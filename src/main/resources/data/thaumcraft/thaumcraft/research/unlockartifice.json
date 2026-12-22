@@ -29,7 +29,10 @@
       ]
     },
     {
-      "text": "research.UNLOCKARTIFICE.stage.2"
+      "text": "research.UNLOCKARTIFICE.stage.2",
+      "recipes": [
+        "thaumcraft:goggles"
+      ]
     }
   ]
 }

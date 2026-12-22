@@ -44,7 +44,7 @@ public class SlotCraftingArcaneWorkbench extends ResultSlot {
         NonNullList<ItemStack> remaining = recipe.recipe().getRemainingItems(input);
         CommonHooks.setCraftingPlayer(null);
 
-        this.menu.spendVis(recipe.vis());
+        this.menu.spendVis(recipe);
         // from here on the recipe no longer matches: every change below refreshes the result slot
         for (int i = 0; i < remaining.size(); i++) {
             int slot = i % input.width() + positioned.left() + (i / input.width() + positioned.top()) * this.craftMatrix.getWidth();

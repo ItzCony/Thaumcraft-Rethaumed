@@ -11,6 +11,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -24,6 +25,8 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +48,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -63,6 +67,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -73,6 +78,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -172,6 +178,7 @@ import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
@@ -179,6 +186,7 @@ import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.events.EssentiaHandler;
+import thaumcraft.common.lib.events.PlayerEvents;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -188,6 +196,7 @@ import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.lib.utils.LootBags;
 import thaumcraft.common.lib.potions.WarpPotion;
+import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -334,6 +343,10 @@ public final class ModGameTests {
         test("angry_zombies_grow", ModGameTests::angryZombies);
         test("pechs_collect_and_trade", ModGameTests::pech);
         test("pech_wand_teaches", ModGameTests::pechWand);
+        test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
+        test("void_gear_mends_and_saps", ModGameTests::voidGear);
+        test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
+        test("goggles_read_the_matrix", ModGameTests::gogglesText);
         test("mobs_live_in_their_biomes", ModGameTests::mobSpawns);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
@@ -3479,6 +3492,136 @@ public final class ModGameTests {
             helper.assertValueEqual(player.getMainHandItem().isEmpty(), knows, "used up by who can learn from it");
             helper.assertValueEqual(ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("FOCUSPECH"), knows, "opens a research");
         }
+        helper.succeed();
+    }
+
+    private static double attribute(ItemStack stack, Holder<Attribute> attribute, EquipmentSlot slot) {
+        double[] sum = {0.0};
+        stack.forEachModifier(slot, (which, modifier) -> {
+            if (which.is(attribute)) {
+                sum[0] += modifier.amount();
+            }
+        });
+        return sum[0];
+    }
+
+    private static void gearNumbers(GameTestHelper helper) {
+        // damage and speed on top of the 1 and the 4 of a bare hand
+        Object[][] tools = {
+                {ModItems.THAUMIUM_SWORD, 5.5, -2.4, 500}, {ModItems.THAUMIUM_AXE, 8.0, -3.0, 500}, {ModItems.THAUMIUM_PICK, 3.5, -2.8, 500},
+                {ModItems.THAUMIUM_SHOVEL, 4.0, -3.0, 500}, {ModItems.THAUMIUM_HOE, 0.0, -0.5, 500},
+                {ModItems.VOID_SWORD, 6.0, -2.4, 150}, {ModItems.VOID_AXE, 8.0, -3.0, 150}, {ModItems.VOID_PICK, 4.0, -2.8, 150},
+                {ModItems.VOID_SHOVEL, 4.5, -3.0, 150}, {ModItems.VOID_HOE, 0.0, 0.0, 150}};
+        for (Object[] tool : tools) {
+            ItemStack stack = new ItemStack((ItemLike) tool[0]);
+            assertClose(helper, attribute(stack, Attributes.ATTACK_DAMAGE, EquipmentSlot.MAINHAND), (double) tool[1], "damage of " + stack);
+            assertClose(helper, attribute(stack, Attributes.ATTACK_SPEED, EquipmentSlot.MAINHAND), (double) tool[2], "speed of " + stack);
+            helper.assertValueEqual(stack.getMaxDamage(), (int) tool[3], "durability of " + stack);
+        }
+        Object[][] armor = {
+                {ModItems.THAUMIUM_HELM, 2.0, 275}, {ModItems.THAUMIUM_CHEST, 6.0, 400}, {ModItems.THAUMIUM_LEGS, 5.0, 375}, {ModItems.THAUMIUM_BOOTS, 2.0, 325},
+                {ModItems.VOID_HELM, 3.0, 110}, {ModItems.VOID_CHEST, 8.0, 160}, {ModItems.VOID_LEGS, 6.0, 150}, {ModItems.VOID_BOOTS, 3.0, 130},
+                {ModItems.CLOTH_CHEST, 3.0, 400}, {ModItems.CLOTH_LEGS, 2.0, 375}, {ModItems.CLOTH_BOOTS, 1.0, 325}, {ModItems.GOGGLES, 1.0, 350}};
+        for (Object[] piece : armor) {
+            ItemStack stack = new ItemStack((ItemLike) piece[0]);
+            EquipmentSlot slot = stack.get(DataComponents.EQUIPPABLE).slot();
+            assertClose(helper, attribute(stack, Attributes.ARMOR, slot), (double) piece[1], "armor of " + stack);
+            helper.assertValueEqual(stack.getMaxDamage(), (int) piece[2], "durability of " + stack);
+        }
+        BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
+        helper.assertTrue(new ItemStack(ModItems.THAUMIUM_PICK.get()).isCorrectToolForDrops(obsidian), "thaumium mines obsidian");
+        helper.assertTrue(new ItemStack(ModItems.THAUMIUM_PICK.get()).isValidRepairItem(new ItemStack(ModItems.INGOT_THAUMIUM.get())), "thaumium mends thaumium");
+        helper.assertTrue(new ItemStack(ModItems.CLOTH_CHEST.get()).isValidRepairItem(new ItemStack(ModItems.FABRIC.get())), "fabric mends robes");
+        helper.assertTrue(new ItemStack(ModItems.GOGGLES.get()).isValidRepairItem(new ItemStack(ModItems.INGOT_BRASS.get())), "brass mends goggles");
+        ItemStack ingot = new ItemStack(ModItems.INGOT_VOID.get());
+        ItemStack stick = new ItemStack(Items.STICK);
+        CraftingInput grid = CraftingInput.of(3, 3, List.of(ingot, ingot, ingot, ItemStack.EMPTY, stick, ItemStack.EMPTY, ItemStack.EMPTY, stick, ItemStack.EMPTY));
+        assertStack(helper, helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel()).orElseThrow().value().assemble(grid),
+                ModItems.VOID_PICK.get(), 1, "pickaxe");
+        helper.succeed();
+    }
+
+    private static void voidGear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        List<ItemStack> gear = Stream.of(ModItems.VOID_AXE, ModItems.VOID_SWORD, ModItems.VOID_SHOVEL, ModItems.VOID_PICK, ModItems.VOID_HOE, ModItems.VOID_HELM)
+                .map(item -> new ItemStack(item.get())).toList();
+        for (ItemStack stack : gear) {
+            stack.setDamageValue(10);
+            for (player.tickCount = 1; player.tickCount <= 40; player.tickCount++) {
+                stack.inventoryTick(level, player, null);
+            }
+            helper.assertValueEqual(stack.getDamageValue(), 8, "a point per second: " + stack);
+            helper.assertValueEqual(PlayerEvents.getFinalWarp(stack, player), 1, "warp of " + stack);
+        }
+        ItemStack chest = new ItemStack(ModItems.VOID_CHEST.get());
+        chest.setDamageValue(10);
+        player.tickCount = 20;
+        chest.inventoryTick(level, player, EquipmentSlot.CHEST);
+        helper.assertValueEqual(chest.getDamageValue(), 8, "worn it mends twice as fast");
+
+        Cow cow = spawn(level, EntityType.COW, centre);
+        ItemStack axe = gear.getFirst();
+        helper.assertFalse(axe.getItem().onLeftClickEntity(axe, player, cow), "the hit goes on");
+        helper.assertValueEqual(cow.getEffect(MobEffects.WEAKNESS).getDuration(), 80, "sapped by the axe");
+        cow.removeAllEffects();
+        ItemStack sword = gear.get(1);
+        sword.hurtEnemy(cow, player);
+        helper.assertValueEqual(cow.getEffect(MobEffects.WEAKNESS).getDuration(), 60, "sapped by the sword");
+
+        helper.assertValueEqual(WarpEvents.getWarpFromGear(player), 0, "nothing worn");
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        player.setItemInHand(InteractionHand.OFF_HAND, axe);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        player.setItemSlot(EquipmentSlot.HEAD, gear.get(5));
+        helper.assertValueEqual(WarpEvents.getWarpFromGear(player), 3, "main hand and armor");
+        cow.discard();
+        helper.succeed();
+    }
+
+    private static void robesAndGoggles(GameTestHelper helper) {
+        TileArcaneWorkbench tile = placeTable(helper, 100);
+        fillMechanism(tile, 2);
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertFalse(EntityUtils.hasGoggles(player), "no goggles yet");
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GOGGLES.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CLOTH_CHEST.get()));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CLOTH_LEGS.get()));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.CLOTH_BOOTS.get()));
+        helper.assertTrue(EntityUtils.hasGoggles(player), "goggles");
+        assertClose(helper, CasterManager.getTotalVisDiscount(player), 0.13, "5 + 3 + 3 + 2 percent");
+        ContainerArcaneWorkbench menu = open(tile, player);
+        helper.assertValueEqual(menu.getVisCost(), 8, "10 vis less 13 percent");
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertValueEqual(tile.getAura(), 92, "and no more is spent");
+        player.addEffect(new MobEffectInstance(ModMobEffects.VIS_EXHAUST, 100, 1));
+        assertClose(helper, CasterManager.getTotalVisDiscount(player), -0.07, "vis exhaustion");
+
+        ItemStack robe = new ItemStack(ModItems.CLOTH_CHEST.get());
+        DyedItemColor purple = robe.get(DataComponents.DYED_COLOR);
+        helper.assertValueEqual(purple.rgb(), 0x6A3880, "colour of the cloth");
+        ItemStack red = craft(helper, robe, new ItemStack(Items.RED_DYE));
+        assertStack(helper, red, ModItems.CLOTH_CHEST.get(), 1, "dyed");
+        helper.assertFalse(red.get(DataComponents.DYED_COLOR).equals(purple), "in another colour");
+        helper.setBlock(TABLE, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, red);
+        BlockPos cauldron = helper.absolutePos(TABLE);
+        red.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(cauldron), Direction.UP, cauldron, false)));
+        helper.assertValueEqual(red.get(DataComponents.DYED_COLOR), purple, "washed");
+        helper.assertBlockProperty(TABLE, LayeredCauldronBlock.LEVEL, 2);
+        helper.succeed();
+    }
+
+    private static void gogglesText(GameTestHelper helper) {
+        helper.setBlock(TABLE, ModBlocks.INFUSION_MATRIX.get());
+        TileInfusionMatrix matrix = helper.getBlockEntity(TABLE, TileInfusionMatrix.class);
+        List<Component> lines = matrix.getIGogglesText();
+        helper.assertValueEqual(lines.size(), 2, "no loss while it rests");
+        helper.assertTrue(lines.getFirst().getContents() instanceof TranslatableContents name && name.getKey().equals("stability.STABLE"), "stable: " + lines);
+        helper.assertTrue(lines.get(1).getString().startsWith("0 "), "gain: " + lines);
         helper.succeed();
     }
 
