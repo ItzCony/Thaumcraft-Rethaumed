@@ -37,6 +37,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.joml.Vector4f;
 import thaumcraft.Thaumcraft;
@@ -70,6 +71,9 @@ import thaumcraft.client.renderers.entity.RenderTaintacle;
 import thaumcraft.client.renderers.entity.RenderThaumicSlime;
 import thaumcraft.client.renderers.entity.RenderWisp;
 import thaumcraft.client.renderers.item.JarFillProperty;
+import thaumcraft.client.renderers.models.gear.CustomArmorExtension;
+import thaumcraft.client.renderers.models.gear.ModelFortressArmor;
+import thaumcraft.client.renderers.models.gear.ModelRobe;
 import thaumcraft.client.renderers.tile.TileBellowsRenderer;
 import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
@@ -96,6 +100,7 @@ import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModFluids;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMenus;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
@@ -126,6 +131,7 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "hud"), HudHandler::render);
+        event.wrapLayer(VanillaGuiLayers.ARMOR_LEVEL, vanilla -> (graphics, delta) -> HudHandler.renderArmorLevel(graphics, delta, vanilla));
     }
 
     @SubscribeEvent
@@ -266,11 +272,23 @@ public class ThaumcraftClient {
         return new FluidModel.Unbaked(new Material(Identifier.parse(still), true), new Material(Identifier.parse(flowing), true), null, tint);
     }
 
+    private static final CustomArmorExtension FORTRESS_MODELS = new CustomArmorExtension(ModelFortressArmor::new);
+    private static final CustomArmorExtension ROBE_MODELS = new CustomArmorExtension(ModelRobe::new);
+
+    /** The renderers are new, and so is the armor that they show. */
+    @SubscribeEvent
+    static void onRenderersLoaded(EntityRenderersEvent.AddLayers event) {
+        FORTRESS_MODELS.clear();
+        ROBE_MODELS.clear();
+    }
+
     @SubscribeEvent
     static void registerExtensions(RegisterClientExtensionsEvent event) {
         event.registerFluidType(fog(0xFFCCAA), ModFluids.PURIFYING_FLUID_TYPE.get());
         event.registerFluidType(fog(LIQUID_DEATH_COLOR), ModFluids.LIQUID_DEATH_TYPE.get());
         event.registerFluidType(fog(-1), ModFluids.FLUX_GOO_TYPE.get());
+        event.registerItem(FORTRESS_MODELS, ModItems.FORTRESS_HELM, ModItems.FORTRESS_CHEST, ModItems.FORTRESS_LEGS);
+        event.registerItem(ROBE_MODELS, ModItems.VOID_ROBE_HELM, ModItems.VOID_ROBE_CHEST, ModItems.VOID_ROBE_LEGS);
     }
 
     /** 1.12 Forge BlockFluidBase.getFogColor: the colour of the fluid, but no thicker fog. */

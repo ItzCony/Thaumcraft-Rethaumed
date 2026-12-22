@@ -16,7 +16,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.block.Block;
 
-/** Port of 1.12.2 ThaumcraftMaterials. TODO(gear): the materials of void robes, fortress and cultist armor. */
+/** Port of 1.12.2 ThaumcraftMaterials. TODO(cultists): the materials of their armor. */
 public final class ThaumcraftMaterials {
     private static final TagKey<Item> INGOT_THAUMIUM = tag("c", "ingots/thaumium");
     private static final TagKey<Item> INGOT_VOID = tag("c", "ingots/void");
@@ -41,6 +41,11 @@ public final class ThaumcraftMaterials {
             armor("thaumium", 25, 2, 5, 6, 2, 25, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, INGOT_THAUMIUM);
     public static final ArmorMaterial ARMORMAT_VOID =
             armor("void", 10, 3, 6, 8, 3, 10, SoundEvents.ARMOR_EQUIP_CHAIN, 1.0F, INGOT_VOID);
+
+    public static final ArmorMaterial ARMORMAT_VOIDROBE =
+            armor("void_robe", 18, 4, 7, 9, 4, 10, SoundEvents.ARMOR_EQUIP_LEATHER, 2.0F, INGOT_VOID);
+    public static final ArmorMaterial ARMORMAT_FORTRESS =
+            armor("fortress", 40, 3, 6, 7, 3, 25, SoundEvents.ARMOR_EQUIP_IRON, 3.0F, INGOT_THAUMIUM);
 
     /** 1.12 ARMORMAT_SPECIAL: its pieces differ in looks and in what repairs them. */
     public static ArmorMaterial special(String asset, TagKey<Item> repairs) {

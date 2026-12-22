@@ -3,24 +3,30 @@ package thaumcraft.common.lib.events;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
+import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.consumables.ItemBathSalts;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
-/** Port of 1.12.2 EntityEvents, the part for the fluids. */
+/** Port of 1.12.2 EntityEvents, the parts for the fluids and the masks. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class EntityEvents {
     @SubscribeEvent
@@ -46,6 +52,23 @@ public final class EntityEvents {
         for (int i = Mth.nextInt(random, 1, 1 + aspects.visSize() / 10); i > 0; i--) {
             event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getEyeY(), entity.getZ(),
                     ModItems.CRYSTAL_ESSENCE.get().makeStack(choices[random.nextInt(choices.length)])));
+        }
+    }
+
+    /** The masks of the fortress helmet. In 1.12 they knew the damage before the armor had its say. */
+    @SubscribeEvent
+    static void onHurt(LivingDamageEvent.Pre event) {
+        DamageContainer hit = event.getContainer();
+        float damage = hit.getNewDamage() + hit.getReduction(DamageContainer.Reduction.ARMOR)
+                + hit.getReduction(DamageContainer.Reduction.ENCHANTMENTS) + hit.getReduction(DamageContainer.Reduction.MOB_EFFECTS);
+        RandomSource random = event.getEntity().getRandom();
+        if (event.getSource().getEntity() instanceof Player leecher && ItemFortressArmor.wearsMask(leecher, ItemFortressArmor.SIPPING_FIEND)
+                && random.nextFloat() < damage / 12.0F) {
+            leecher.heal(1.0F);
+        }
+        if (event.getEntity() instanceof Player player && event.getSource().getEntity() instanceof LivingEntity attacker
+                && ItemFortressArmor.wearsMask(player, ItemFortressArmor.ANGRY_GHOST) && random.nextFloat() < damage / 10.0F) {
+            attacker.addEffect(new MobEffectInstance(MobEffects.WITHER, 80));
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "key": "VOIDROBEARMOR",
+  "name": "research.VOIDROBEARMOR.title",
+  "category": "ELDRITCH",
+  "location": [
+    0,
+    3
+  ],
+  "icons": [
+    "thaumcraft:void_robe_helm"
+  ],
+  "parents": [
+    "BASEELDRITCH",
+    "ARMORFORTRESS"
+  ],
+  "stages": [
+    {
+      "text": "research.VOIDROBEARMOR.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1",
+        "THEORY;ELDRITCH;1"
+      ],
+      "warp": 1
+    },
+    {
+      "text": "research.VOIDROBEARMOR.stage.2",
+      "recipes": [
+        "thaumcraft:voidrobehelm",
+        "thaumcraft:voidrobechest",
+        "thaumcraft:voidrobelegs"
+      ]
+    }
+  ]
+}

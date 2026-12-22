@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "351 / 896 classes"
+      "label": "356 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "123 GameTests passing",
+      "label": "125 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -70,16 +70,16 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.62,
-      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 30 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Runic shielding and the masks still to do."
+      "progress": 0.7,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (66 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 40 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding still to do."
     },
     {
       "id": "research",
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.85,
-      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 100 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The spiders come with the warp, the guardians and cultists it calls still to do."
+      "progress": 0.87,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 103 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 10 of its 14 aids (the rest wait for their blocks and creatures). The spiders come with the warp, the guardians and cultists it calls still to do."
     },
     {
       "id": "devices",
@@ -94,8 +94,8 @@
       "name": "Tools, armor & casting",
       "short": "Gear",
       "weight": 7.8,
-      "progress": 0.42,
-      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Void robes, fortress and cultist armor, baubles, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off."
+      "progress": 0.47,
+      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar and works the tubes, no casting yet. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Cultist armor, baubles, casting gauntlets and foci still to do. Bath salts and sanity soap wash warp off."
     },
     {
       "id": "golems",
@@ -126,7 +126,7 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.53,
+      "progress": 0.56,
       "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, research table and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains. Other block entity renderers, GUIs and effects still to do."
     }
   ],
@@ -140,7 +140,7 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 75,
+      "done": 81,
       "total": 108
     },
     {

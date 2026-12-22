@@ -11,6 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -28,10 +29,14 @@ public class ItemRobeArmor extends Item implements IVisDiscountGear {
     private final int visDiscount;
 
     public ItemRobeArmor(Properties properties, ArmorType type) {
-        super(properties.humanoidArmor(ThaumcraftMaterials.special("robes", ThaumcraftMaterials.REPAIRS_ROBES), type)
+        this(properties, ThaumcraftMaterials.special("robes", ThaumcraftMaterials.REPAIRS_ROBES), type, type == ArmorType.BOOTS ? 2 : 3);
+    }
+
+    protected ItemRobeArmor(Properties properties, ArmorMaterial material, ArmorType type, int visDiscount) {
+        super(properties.humanoidArmor(material, type)
                 .component(DataComponents.DYED_COLOR, PURPLE)
                 .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true)));
-        this.visDiscount = type == ArmorType.BOOTS ? 2 : 3;
+        this.visDiscount = visDiscount;
     }
 
     @Override

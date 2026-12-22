@@ -7,6 +7,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.Unit;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -54,6 +55,13 @@ public final class ModDataComponents {
 
     /** 1.12 NBT "or": which way the elemental shovel lays its blocks. */
     public static final Supplier<DataComponentType<Integer>> ORIENTATION = DATA_COMPONENTS.registerComponentType("orientation",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "goggles" of a fortress helmet: it works as Goggles of Revealing. */
+    public static final Supplier<DataComponentType<Unit>> GOGGLES = DATA_COMPONENTS.registerComponentType("goggles",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+    /** 1.12 NBT "mask" of a fortress helmet, see {@link thaumcraft.common.items.armor.ItemFortressArmor}. */
+    public static final Supplier<DataComponentType<Integer>> MASK = DATA_COMPONENTS.registerComponentType("mask",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {}

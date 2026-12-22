@@ -2,6 +2,8 @@
   "values": [
     "thaumcraft:thaumium_helm",
     "thaumcraft:void_helm",
-    "thaumcraft:goggles"
+    "thaumcraft:goggles",
+    "thaumcraft:fortress_helm",
+    "thaumcraft:void_robe_helm"
   ]
 }

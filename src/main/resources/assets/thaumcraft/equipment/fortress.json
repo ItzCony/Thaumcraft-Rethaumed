@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "thaumcraft:fortress_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "thaumcraft:fortress_armor"
+      }
+    ]
+  }
+}

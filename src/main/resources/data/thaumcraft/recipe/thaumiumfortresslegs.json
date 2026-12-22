@@ -1,0 +1,21 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ARMORFORTRESS",
+  "instability": 3,
+  "aspects": {
+    "metallum": 50,
+    "praemunio": 25,
+    "potentia": 25
+  },
+  "central": "thaumcraft:thaumium_legs",
+  "components": [
+    "#c:plates/thaumium",
+    "#c:plates/thaumium",
+    "#c:plates/thaumium",
+    "minecraft:gold_ingot",
+    "#c:leathers"
+  ],
+  "result": {
+    "id": "thaumcraft:fortress_legs"
+  }
+}

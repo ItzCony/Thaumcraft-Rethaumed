@@ -1,0 +1,35 @@
+{
+  "key": "FORTRESSMASK",
+  "name": "research.FORTRESSMASK.title",
+  "category": "INFUSION",
+  "location": [
+    -5,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_mask0.png",
+    "thaumcraft:textures/research/r_mask1.png",
+    "thaumcraft:textures/research/r_mask2.png"
+  ],
+  "parents": [
+    "ARMORFORTRESS"
+  ],
+  "stages": [
+    {
+      "text": "research.FORTRESSMASK.stage.1",
+      "required_knowledge": [
+        "THEORY;INFUSION;1"
+      ]
+    },
+    {
+      "text": "research.FORTRESSMASK.stage.2",
+      "recipes": [
+        "thaumcraft:helmgoggles",
+        "thaumcraft:maskgrinningdevil",
+        "thaumcraft:maskangryghost",
+        "thaumcraft:masksippingfiend"
+      ],
+      "warp": 2
+    }
+  ]
+}

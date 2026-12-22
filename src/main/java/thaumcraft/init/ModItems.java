@@ -34,9 +34,11 @@ import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.armor.ItemGoggles;
 import thaumcraft.common.items.armor.ItemRobeArmor;
 import thaumcraft.common.items.armor.ItemVoidArmor;
+import thaumcraft.common.items.armor.ItemVoidRobeArmor;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemBathSalts;
@@ -278,6 +280,21 @@ public final class ModItems {
 
     private static DeferredItem<ItemRobeArmor> robe(String piece, ArmorType type) {
         return ITEMS.registerItem("cloth_" + piece, p -> new ItemRobeArmor(p.rarity(Rarity.UNCOMMON), type));
+    }
+
+    public static final DeferredItem<ItemFortressArmor> FORTRESS_HELM = fortressArmor("helm", ArmorType.HELMET);
+    public static final DeferredItem<ItemFortressArmor> FORTRESS_CHEST = fortressArmor("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ItemFortressArmor> FORTRESS_LEGS = fortressArmor("legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<ItemVoidRobeArmor> VOID_ROBE_HELM = voidRobe("helm", ArmorType.HELMET);
+    public static final DeferredItem<ItemVoidRobeArmor> VOID_ROBE_CHEST = voidRobe("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ItemVoidRobeArmor> VOID_ROBE_LEGS = voidRobe("legs", ArmorType.LEGGINGS);
+
+    private static DeferredItem<ItemFortressArmor> fortressArmor(String piece, ArmorType type) {
+        return ITEMS.registerItem("fortress_" + piece, p -> new ItemFortressArmor(p.rarity(Rarity.RARE), type));
+    }
+
+    private static DeferredItem<ItemVoidRobeArmor> voidRobe(String piece, ArmorType type) {
+        return ITEMS.registerItem("void_robe_" + piece, p -> new ItemVoidRobeArmor(p.rarity(Rarity.EPIC), type));
     }
 
     private static DeferredItem<ItemVoidArmor> voidArmor(String piece, ArmorType type) {

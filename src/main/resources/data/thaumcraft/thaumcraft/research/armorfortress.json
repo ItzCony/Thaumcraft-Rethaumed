@@ -1,0 +1,35 @@
+{
+  "key": "ARMORFORTRESS",
+  "name": "research.ARMORFORTRESS.title",
+  "category": "INFUSION",
+  "location": [
+    -4,
+    1
+  ],
+  "icons": [
+    "thaumcraft:fortress_helm"
+  ],
+  "parents": [
+    "METALLURGY@3",
+    "BOOTSTRAVELLER"
+  ],
+  "stages": [
+    {
+      "text": "research.ARMORFORTRESS.stage.1",
+      "required_knowledge": [
+        "THEORY;INFUSION;1"
+      ],
+      "required_research": [
+        "!praemunio"
+      ]
+    },
+    {
+      "text": "research.ARMORFORTRESS.stage.2",
+      "recipes": [
+        "thaumcraft:thaumiumfortresshelm",
+        "thaumcraft:thaumiumfortresschest",
+        "thaumcraft:thaumiumfortresslegs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "thaumcraft:infusion_upgrade",
+  "research": "FORTRESSMASK",
+  "instability": 8,
+  "aspects": {
+    "perditio": 80,
+    "mortuus": 80,
+    "praemunio": 20
+  },
+  "central": "thaumcraft:fortress_helm",
+  "components": [
+    "minecraft:bone_meal",
+    "#c:plates/iron",
+    "#c:leathers",
+    "minecraft:poisonous_potato",
+    "minecraft:wither_skeleton_skull",
+    "#c:plates/iron"
+  ],
+  "adds": {
+    "thaumcraft:mask": 1
+  }
+}

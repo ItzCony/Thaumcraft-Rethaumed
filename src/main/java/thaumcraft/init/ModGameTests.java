@@ -38,6 +38,9 @@ import net.minecraft.util.random.Weighted;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -184,6 +187,7 @@ import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
@@ -196,6 +200,7 @@ import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.PlayerEvents;
+import thaumcraft.common.lib.events.SpecialArmorEvents;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.potions.WarpPotion;
@@ -357,6 +362,8 @@ public final class ModGameTests {
         test("sword_arcs_and_harvests_essence", ModGameTests::arcingAndEssence);
         test("elemental_tools_work", ModGameTests::elementalWork);
         test("infusion_enchants_tools", ModGameTests::infusionEnchanting);
+        test("fortress_and_void_robes_protect", ModGameTests::specialArmor);
+        test("fortress_masks_work", ModGameTests::fortressMasks);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -3742,6 +3749,107 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /** A player that can be hurt, unlike a fake one, in this armor from head to legs. */
+    private static Player armored(GameTestHelper helper, ItemStack... armor) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS};
+        for (int i = 0; i < armor.length; i++) {
+            player.setItemSlot(slots[i], armor[i]);
+            armor[i].forEachModifier(slots[i], (attribute, modifier) -> player.getAttribute(attribute).addOrUpdateTransientModifier(modifier));
+        }
+        return player;
+    }
+
+    private static double lost(GameTestHelper helper, Player player, DamageSource source, float damage) {
+        player.setHealth(20.0F);
+        player.invulnerableTime = 0;
+        player.hurtServer(helper.getLevel(), source, damage);
+        return 20.0 - player.getHealth();
+    }
+
+    private static ItemStack[] fortress() {
+        return new ItemStack[] {new ItemStack(ModItems.FORTRESS_HELM.get()), new ItemStack(ModItems.FORTRESS_CHEST.get()), new ItemStack(ModItems.FORTRESS_LEGS.get())};
+    }
+
+    /** The numbers are worked out by hand from the formulas of Forge 1.12. */
+    private static void specialArmor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DamageSources sources = level.damageSources();
+        Zombie zombie = spawn(level, EntityType.ZOMBIE, fluidFloor(helper));
+        DamageSource blow = sources.mobAttack(zombie);
+
+        ItemStack[] fortress = fortress();
+        Player player = armored(helper, fortress);
+        assertClose(helper, player.getArmorValue(), 16.0, "armor");
+        assertClose(helper, player.getAttributeValue(Attributes.ARMOR_TOUGHNESS), 9.0, "toughness");
+        assertClose(helper, lost(helper, player, blow, 20.0F), 2.14272, "a blow");
+        helper.assertValueEqual(List.of(fortress[0].getDamageValue(), fortress[1].getDamageValue(), fortress[2].getDamageValue()), List.of(3, 6, 5), "wear");
+        assertClose(helper, lost(helper, player, sources.inFire(), 20.0F), 1.088, "fire");
+        assertClose(helper, lost(helper, player, sources.thorns(zombie), 20.0F), 3.548735, "thorns");
+        assertClose(helper, lost(helper, player, sources.magic(), 10.0F), 10.0, "magic goes past it");
+        int before = fortress[0].getDamageValue();
+        assertClose(helper, lost(helper, player, sources.anvil(zombie), 20.0F), 1.52928, "an anvil");
+        helper.assertValueEqual(fortress[0].getDamageValue() - before, 7, "the helmet takes most of it");
+        helper.assertValueEqual(SpecialArmorEvents.getArmorDisplay(player), 3, "bar");
+
+        ItemStack[] robes = {new ItemStack(ModItems.VOID_ROBE_HELM.get()), new ItemStack(ModItems.VOID_ROBE_CHEST.get()), new ItemStack(ModItems.VOID_ROBE_LEGS.get())};
+        Player robed = armored(helper, robes);
+        assertClose(helper, lost(helper, robed, blow, 20.0F), 0.982857, "a blow to the robes");
+        helper.assertValueEqual(SpecialArmorEvents.getArmorDisplay(robed), 20, "bar of the robes");
+        assertClose(helper, CasterManager.getTotalVisDiscount(robed), 0.15, "vis discount");
+        helper.assertValueEqual(WarpEvents.getWarpFromGear(robed), 9, "warp");
+        helper.assertTrue(EntityUtils.hasGoggles(robed) && !EntityUtils.hasGoggles(player), "goggles in the hood");
+        robes[1].setDamageValue(10);
+        robed.tickCount = 20;
+        robes[1].inventoryTick(level, robed, EquipmentSlot.CHEST);
+        helper.assertValueEqual(robes[1].getDamageValue(), 8, "mends itself");
+
+        // plain armor is as it was
+        Player plain = armored(helper, new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.DIAMOND_LEGGINGS));
+        assertClose(helper, lost(helper, plain, blow, 10.0F), CombatRules.getDamageAfterAbsorb(plain, 10.0F, blow, 17.0F, 6.0F), "diamond");
+        zombie.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void fortressMasks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ItemStack helmet = new ItemStack(ModItems.FORTRESS_HELM.get());
+        helmet.setDamageValue(7);
+        List<ItemStack> goggles = List.of(new ItemStack(Items.SLIME_BALL), new ItemStack(ModItems.GOGGLES.get()));
+        List<ItemStack> ghost = List.of(new ItemStack(Items.BONE_MEAL), new ItemStack(ModItems.PLATE_IRON.get()), new ItemStack(ModItems.PLATE_IRON.get()),
+                new ItemStack(Items.LEATHER), new ItemStack(Items.POISONOUS_POTATO), new ItemStack(Items.WITHER_SKELETON_SKULL));
+        for (List<ItemStack> things : List.of(goggles, ghost)) {
+            InfusionRecipe.Input input = new InfusionRecipe.Input(helmet, things);
+            helmet = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).orElseThrow().value().assemble(input);
+        }
+        helper.assertTrue(helmet.getDamageValue() == 7 && helmet.has(ModDataComponents.GOGGLES.get()), "the same helmet, with goggles");
+        Player player = armored(helper, helmet);
+        helper.assertTrue(EntityUtils.hasGoggles(player) && ItemFortressArmor.wearsMask(player, ItemFortressArmor.ANGRY_GHOST), "and with a mask");
+        helper.assertValueEqual(SpecialArmorEvents.getArmorDisplay(player), 2, "the mask protects as well");
+
+        Zombie zombie = spawn(level, EntityType.ZOMBIE, centre);
+        lost(helper, player, level.damageSources().mobAttack(zombie), 15.0F);
+        helper.assertValueEqual(zombie.getEffect(MobEffects.WITHER).getDuration(), 80, "withers who hits");
+
+        helmet.set(ModDataComponents.MASK.get(), ItemFortressArmor.SIPPING_FIEND);
+        player.setHealth(10.0F);
+        zombie.hurtServer(level, level.damageSources().playerAttack(player), 13.0F);
+        assertClose(helper, player.getHealth(), 11.0, "sips from who is hit");
+        zombie.discard();
+
+        // no worn robes for the void ones
+        List<ItemStack> things = List.of(new ItemStack(ModItems.CLOTH_LEGS.get()), new ItemStack(ModItems.PLATE_VOID.get()), new ItemStack(ModItems.PLATE_VOID.get()),
+                new ItemStack(ModItems.SALIS_MUNDUS.get()), new ItemStack(ModItems.FABRIC.get()), new ItemStack(Items.LEATHER));
+        InfusionRecipe.Input input = new InfusionRecipe.Input(new ItemStack(ModItems.VOID_LEGS.get()), things);
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).orElseThrow().value().assemble(input).is(ModItems.VOID_ROBE_LEGS), "void robes");
+        things.getFirst().setDamageValue(1);
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).isEmpty(), "not of worn ones");
+        clearItems(helper);
+        helper.succeed();
+    }
+
     private static void gearNumbers(GameTestHelper helper) {
         // damage and speed on top of the 1 and the 4 of a bare hand
         Object[][] tools = {
@@ -3759,6 +3867,8 @@ public final class ModGameTests {
         }
         Object[][] armor = {
                 {ModItems.THAUMIUM_HELM, 2.0, 275}, {ModItems.THAUMIUM_CHEST, 6.0, 400}, {ModItems.THAUMIUM_LEGS, 5.0, 375}, {ModItems.THAUMIUM_BOOTS, 2.0, 325},
+                {ModItems.FORTRESS_HELM, 3.0, 440}, {ModItems.FORTRESS_CHEST, 7.0, 640}, {ModItems.FORTRESS_LEGS, 6.0, 600},
+                {ModItems.VOID_ROBE_HELM, 4.0, 198}, {ModItems.VOID_ROBE_CHEST, 9.0, 288}, {ModItems.VOID_ROBE_LEGS, 7.0, 270},
                 {ModItems.VOID_HELM, 3.0, 110}, {ModItems.VOID_CHEST, 8.0, 160}, {ModItems.VOID_LEGS, 6.0, 150}, {ModItems.VOID_BOOTS, 3.0, 130},
                 {ModItems.CLOTH_CHEST, 3.0, 400}, {ModItems.CLOTH_LEGS, 2.0, 375}, {ModItems.CLOTH_BOOTS, 1.0, 325}, {ModItems.GOGGLES, 1.0, 350}};
         for (Object[] piece : armor) {

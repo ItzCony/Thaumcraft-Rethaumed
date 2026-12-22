@@ -1,0 +1,26 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "thaumcraft:void_robe_armor_overlay",
+        "dyeable": {
+          "color_when_undyed": -9815936
+        }
+      },
+      {
+        "texture": "thaumcraft:void_robe_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "thaumcraft:void_robe_armor_overlay",
+        "dyeable": {
+          "color_when_undyed": -9815936
+        }
+      },
+      {
+        "texture": "thaumcraft:void_robe_armor"
+      }
+    ]
+  }
+}

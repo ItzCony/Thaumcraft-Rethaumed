@@ -2,6 +2,8 @@
   "values": [
     "thaumcraft:thaumium_chest",
     "thaumcraft:void_chest",
-    "thaumcraft:cloth_chest"
+    "thaumcraft:cloth_chest",
+    "thaumcraft:fortress_chest",
+    "thaumcraft:void_robe_chest"
   ]
 }

@@ -52,7 +52,6 @@ import thaumcraft.api.aspects.IEssentiaContainerItem;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
-import thaumcraft.api.crafting.InfusionEnchantmentRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityWisp;
@@ -375,7 +374,7 @@ public final class ThaumcraftCraftingManager {
                 this.crucibleByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
             }
             for (RecipeHolder<InfusionRecipe> holder : recipes.byType(ModRecipes.INFUSION_TYPE.get())) {
-                if (!(holder.value() instanceof InfusionEnchantmentRecipe)) {
+                if (holder.value().getClass() == InfusionRecipe.class) { // the others only change an item
                     this.infusionByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
                 }
             }

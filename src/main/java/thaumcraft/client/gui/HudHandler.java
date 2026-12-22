@@ -17,7 +17,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
@@ -27,6 +29,7 @@ import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.client.fx.ParticleEngine;
 import thaumcraft.client.renderers.AspectTagRenderer;
 import thaumcraft.common.items.tools.ItemThaumometer;
+import thaumcraft.common.lib.events.SpecialArmorEvents;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.init.ModItems;
@@ -37,6 +40,8 @@ import thaumcraft.init.ModSounds;
  * gained.
  */
 public final class HudHandler {
+    private static final Identifier ARMOR_FULL = Identifier.withDefaultNamespace("hud/armor_full");
+    private static final Identifier ARMOR_HALF = Identifier.withDefaultNamespace("hud/armor_half");
     private static final Identifier HUD = GuiUtil.texture("gui/hud");
     private static final Identifier BOOK = GuiUtil.texture("item/thaumonomicon");
     private static final float GAUGE_MAX = 525.0F;
@@ -118,6 +123,25 @@ public final class HudHandler {
             }
         }
         g.pose().popMatrix();
+    }
+
+    /** Special armor counts for more on the bar than its armor points, see {@link SpecialArmorEvents#getArmorDisplay}. */
+    public static void renderArmorLevel(GuiGraphicsExtractor g, DeltaTracker delta, GuiLayer vanilla) {
+        Minecraft mc = Minecraft.getInstance();
+        int above = mc.gui.leftHeight;
+        vanilla.render(g, delta);
+        if (mc.gui.leftHeight == above || !(mc.getCameraEntity() instanceof Player player)) {
+            return; // no bar
+        }
+        int points = player.getArmorValue();
+        int shown = points + SpecialArmorEvents.getArmorDisplay(player);
+        for (int i = 0; i < 10; i++) {
+            int half = i * 2 + 1;
+            if (half >= points && half <= shown) {
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, half < shown ? ARMOR_FULL : ARMOR_HALF,
+                        g.guiWidth() / 2 - 91 + i * 8, g.guiHeight() - above, 9, 9);
+            }
+        }
     }
 
     /** What is seen over an open screen as well. */

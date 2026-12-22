@@ -37,6 +37,7 @@ import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
+import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.lib.network.MiscEventPayload;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -50,7 +51,6 @@ import thaumcraft.init.ModSounds;
 /**
  * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
  * TODO(mobs): the guardians in the mist and the portal of the cultists; nothing happens in their place.
- * TODO(gear): the mask of the fortress helmet makes it better.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WarpEvents {
@@ -114,7 +114,11 @@ public final class WarpEvents {
         player.setData(ModAttachments.WARP, stored.withCounter(counter));
 
         PacketDistributor.sendToPlayer(player, new MiscEventPayload(false));
-        event(player, rand.nextInt(warp) + gear, warp);
+        int eff = rand.nextInt(warp) + gear;
+        if (ItemFortressArmor.wearsMask(player, ItemFortressArmor.GRINNING_DEVIL)) {
+            eff -= 2 + rand.nextInt(4);
+        }
+        event(player, eff, warp);
 
         int actual = stored.actual();
         if (actual > 10 && !knows(player, "BATHSALTS") && !knows(player, "!BATHSALTS")) {
