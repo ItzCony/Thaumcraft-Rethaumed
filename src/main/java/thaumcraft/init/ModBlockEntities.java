@@ -9,13 +9,18 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
+import thaumcraft.common.tiles.devices.TileArcaneEar;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileCondenser;
+import thaumcraft.common.tiles.devices.TileDioptra;
+import thaumcraft.common.tiles.devices.TileHungryChest;
+import thaumcraft.common.tiles.devices.TileInfernalFurnace;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
 import thaumcraft.common.tiles.devices.TileLampFertility;
@@ -24,8 +29,10 @@ import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
+import thaumcraft.common.tiles.devices.TileRedstoneRelay;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.devices.TileVisGenerator;
+import thaumcraft.common.tiles.devices.TileWaterJug;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -125,6 +132,20 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileVisGenerator::new, ModBlocks.VIS_GENERATOR.get()));
     public static final Supplier<BlockEntityType<TileCondenser>> CONDENSER = BLOCK_ENTITY_TYPES.register("condenser",
             () -> new BlockEntityType<>(TileCondenser::new, ModBlocks.CONDENSER.get()));
+    public static final Supplier<BlockEntityType<TileHungryChest>> HUNGRY_CHEST = BLOCK_ENTITY_TYPES.register("hungry_chest",
+            () -> new BlockEntityType<>(TileHungryChest::new, ModBlocks.HUNGRY_CHEST.get()));
+    public static final Supplier<BlockEntityType<TileInfernalFurnace>> INFERNAL_FURNACE = BLOCK_ENTITY_TYPES.register("infernal_furnace",
+            () -> new BlockEntityType<>(TileInfernalFurnace::new, ModBlocks.INFERNAL_FURNACE.get()));
+    public static final Supplier<BlockEntityType<TileRedstoneRelay>> REDSTONE_RELAY = BLOCK_ENTITY_TYPES.register("redstone_relay",
+            () -> new BlockEntityType<>(TileRedstoneRelay::new, ModBlocks.REDSTONE_RELAY.get()));
+    public static final Supplier<BlockEntityType<TileArcaneEar>> ARCANE_EAR = BLOCK_ENTITY_TYPES.register("arcane_ear",
+            () -> new BlockEntityType<>(TileArcaneEar::new, ModBlocks.ARCANE_EAR.get(), ModBlocks.ARCANE_EAR_TOGGLE.get()));
+    public static final Supplier<BlockEntityType<TileDioptra>> DIOPTRA = BLOCK_ENTITY_TYPES.register("dioptra",
+            () -> new BlockEntityType<>(TileDioptra::new, ModBlocks.DIOPTRA.get()));
+    public static final Supplier<BlockEntityType<TilePatternCrafter>> PATTERN_CRAFTER = BLOCK_ENTITY_TYPES.register("pattern_crafter",
+            () -> new BlockEntityType<>(TilePatternCrafter::new, ModBlocks.PATTERN_CRAFTER.get()));
+    public static final Supplier<BlockEntityType<TileWaterJug>> EVERFULL_URN = BLOCK_ENTITY_TYPES.register("everfull_urn",
+            () -> new BlockEntityType<>(TileWaterJug::new, ModBlocks.EVERFULL_URN.get()));
 
     private ModBlockEntities() {}
 }

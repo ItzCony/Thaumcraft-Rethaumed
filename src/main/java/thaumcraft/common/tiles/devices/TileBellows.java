@@ -66,9 +66,14 @@ public class TileBellows extends TileThaumcraft {
 
     /** How many working bellows blow at the block from the given sides. */
     public static int getBellows(Level level, BlockPos pos, Direction... directions) {
+        return getBellows(level, pos, 1, directions);
+    }
+
+    /** @param distance how far the bellows are, for a device larger than a block */
+    public static int getBellows(Level level, BlockPos pos, int distance, Direction... directions) {
         int bellows = 0;
         for (Direction dir : directions) {
-            BlockState state = level.getBlockState(pos.relative(dir));
+            BlockState state = level.getBlockState(pos.relative(dir, distance));
             if (state.getBlock() instanceof BlockBellows && state.getValue(BlockBellows.FACING) == dir.getOpposite() && state.getValue(BlockBellows.ENABLED)) {
                 bellows++;
             }

@@ -63,7 +63,7 @@ public final class InventoryUtils {
     }
 
     /** The same item in the same state, with at least the special components of {@code wanted}, or another item of its material. */
-    private static boolean matches(ItemStack stack, ItemStack wanted, boolean ore) {
+    public static boolean matches(ItemStack stack, ItemStack wanted, boolean ore) {
         if (stack.isEmpty()) {
             return false;
         }

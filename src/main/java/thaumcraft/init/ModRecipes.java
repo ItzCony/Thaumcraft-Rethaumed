@@ -16,6 +16,7 @@ import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
+import thaumcraft.common.lib.crafting.RecipeTripleMeatTreat;
 
 /**
  * Thaumcraft recipe types. 1.12 kept its own recipe map in ThaumcraftApi; here every Thaumcraft recipe is a
@@ -45,6 +46,9 @@ public final class ModRecipes {
 
     public static final Supplier<RecipeType<InfusionRecipe>> INFUSION_TYPE = RECIPE_TYPES.register("infusion",
             () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "infusion")));
+    public static final Supplier<RecipeSerializer<RecipeTripleMeatTreat>> TRIPLE_MEAT_TREAT_SERIALIZER = RECIPE_SERIALIZERS.register(
+            "triple_meat_treat",
+            () -> new RecipeSerializer<>(MapCodec.unit(RecipeTripleMeatTreat.INSTANCE), StreamCodec.unit(RecipeTripleMeatTreat.INSTANCE)));
     public static final Supplier<RecipeSerializer<InfusionRecipe>> INFUSION_SERIALIZER = RECIPE_SERIALIZERS.register("infusion",
             () -> new RecipeSerializer<>(InfusionRecipe.MAP_CODEC, InfusionRecipe.STREAM_CODEC));
     public static final Supplier<RecipeBookCategory> INFUSION_CATEGORY = RECIPE_BOOK_CATEGORIES.register("infusion", RecipeBookCategory::new);

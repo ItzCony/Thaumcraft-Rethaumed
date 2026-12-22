@@ -1,6 +1,7 @@
 package thaumcraft;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -68,6 +69,9 @@ public class Thaumcraft {
             event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RECHARGE_PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.VOID_SIPHON.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.HUNGRY_CHEST.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.INFERNAL_FURNACE.get(), (tile, side) -> side == Direction.UP ? tile.input : null);
+                    event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.EVERFULL_URN.get(), (tile, side) -> side == Direction.UP ? tile.tank : null);
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RESEARCH_TABLE.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });
         ModLoot.CONDITIONS.register(modEventBus);

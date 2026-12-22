@@ -1,9 +1,13 @@
 package thaumcraft.init;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
@@ -32,8 +36,21 @@ public final class ModDataMaps {
     @SubscribeEvent
     static void register(RegisterDataMapTypesEvent event) {
         event.register(ITEM_ASPECTS);
+        event.register(SMELTING_BONUS);
         event.register(ENTITY_ASPECTS);
     }
+
+    /** 1.12 ThaumcraftApi.addSmeltingBonus: what an infernal furnace may give on top, tried once and once more for each bellows. */
+    public record SmeltingBonus(ItemStackTemplate result, float chance) {
+        public static final Codec<SmeltingBonus> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(SmeltingBonus::result),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 0.33F).forGetter(SmeltingBonus::chance)
+        ).apply(i, SmeltingBonus::new));
+    }
+
+    public static final DataMapType<Item, List<SmeltingBonus>> SMELTING_BONUS = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "smelting_bonus"), Registries.ITEM, SmeltingBonus.CODEC.listOf())
+            .build();
 
     private ModDataMaps() {}
 }

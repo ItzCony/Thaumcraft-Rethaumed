@@ -34,10 +34,15 @@ public class DustTriggerMultiblock implements IDustTrigger {
      * A block of the structure and what it becomes; null when it stays.
      *
      * @param facePlayer turn the result to the side that was clicked, or to the player
+     * @param opposite turn the result against the direction the structure was found in
      */
-    public record Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer) {
+    public record Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer, boolean opposite) {
         public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target) {
-            this(source, target, false);
+            this(source, target, false, false);
+        }
+
+        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer) {
+            this(source, target, facePlayer, false);
         }
     }
 
@@ -123,8 +128,9 @@ public class DustTriggerMultiblock implements IDustTrigger {
                 GlobalPos at = GlobalPos.of(level.dimension(), p);
                 BLOCKED.add(at);
                 Direction front = face.getAxis().isHorizontal() ? face : player.getDirection().getOpposite();
-                Supplier<BlockState> target = !part.facePlayer() ? part.target()
-                        : () -> part.target().get().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+                Supplier<BlockState> target = !part.facePlayer() && !part.opposite() ? part.target()
+                        : () -> part.target().get().setValue(BlockStateProperties.HORIZONTAL_FACING,
+                                part.opposite() ? placement.facing().getOpposite() : front);
                 DustTriggerSimple.scheduleSwap(level, player, p, target, false, () -> {}, () -> BLOCKED.remove(at));
             }
             return true;

@@ -4,12 +4,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.items.ItemGenericEssentiaContainer;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
+import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
+import thaumcraft.common.blocks.misc.BlockPlaceholder;
 import thaumcraft.common.items.consumables.ItemPhial;
 
 /** Port of 1.12.2 ConfigItems.TABTC. */
@@ -24,7 +27,8 @@ public final class ModCreativeTabs {
                     return;
                 }
                 // 1.12 setCreativeTab(null): made in the world only
-                if (e.get() instanceof BlockItem item && item.getBlock() instanceof BlockThaumatorium) {
+                if (e.get() instanceof BlockItem item && item.getBlock() instanceof Block block
+                            && (block instanceof BlockThaumatorium || block instanceof BlockInfernalFurnace || block instanceof BlockPlaceholder)) {
                     return;
                 }
                 // 1.12 getSubItems: essentia containers list one stack per aspect

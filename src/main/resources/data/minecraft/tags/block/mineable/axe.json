@@ -19,6 +19,9 @@
     "thaumcraft:loot_crate_common",
     "thaumcraft:loot_crate_uncommon",
     "thaumcraft:loot_crate_rare",
-    "thaumcraft:vis_generator"
+    "thaumcraft:vis_generator",
+    "thaumcraft:hungry_chest",
+    "thaumcraft:arcane_ear",
+    "thaumcraft:arcane_ear_toggle"
   ]
 }

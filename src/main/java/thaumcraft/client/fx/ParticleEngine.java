@@ -45,7 +45,7 @@ public final class ParticleEngine {
         pipeline("particle_additive_no_depth", BlendFunction.LIGHTNING, false), pipeline("particle_translucent_no_depth", BlendFunction.TRANSLUCENT, false)
     };
     /** For what 1.12 gave to the vanilla engine: with light and fog, but without its limit of opacity. */
-    private static final RenderPipeline LIT_ADDITIVE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
+    public static final RenderPipeline LIT_ADDITIVE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/particle_lit_additive"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "core/particle"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))

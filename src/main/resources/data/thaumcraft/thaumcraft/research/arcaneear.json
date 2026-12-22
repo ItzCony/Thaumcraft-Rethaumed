@@ -1,0 +1,36 @@
+{
+  "key": "ARCANEEAR",
+  "name": "research.ARCANEEAR.title",
+  "category": "ARTIFICE",
+  "location": [
+    0,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:arcane_ear"
+  ],
+  "parents": [
+    "REDSTONERELAY"
+  ],
+  "stages": [
+    {
+      "text": "research.ARCANEEAR.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:note_block",
+          "count": 1
+        }
+      ],
+      "required_research": [
+        "!sensus"
+      ]
+    },
+    {
+      "text": "research.ARCANEEAR.stage.2",
+      "recipes": [
+        "thaumcraft:arcaneear",
+        "thaumcraft:arcaneeartoggle"
+      ]
+    }
+  ]
+}

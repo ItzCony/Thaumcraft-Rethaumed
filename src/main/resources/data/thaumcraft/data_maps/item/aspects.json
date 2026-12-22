@@ -2397,6 +2397,40 @@
       "alienis": 5,
       "spiritus": 5,
       "praecantatio": 5
+    },
+    "thaumcraft:chunk_beef": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:chunk_chicken": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:chunk_pork": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:chunk_fish": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:chunk_rabbit": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:chunk_mutton": {
+      "victus": 5,
+      "perditio": 1
+    },
+    "thaumcraft:triple_meat_treat": {
+      "victus": 10,
+      "desiderium": 10
+    },
+    "thaumcraft:arcane_ear": {
+      "generate": true,
+      "aspects": {
+        "sensus": 20
+      }
     }
   }
 }

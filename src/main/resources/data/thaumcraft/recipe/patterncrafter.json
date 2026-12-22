@@ -1,0 +1,25 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "ARCANEPATTERNCRAFTER",
+  "vis": 50,
+  "crystals": {
+    "terra": 1,
+    "aqua": 1,
+    "ordo": 1
+  },
+  "pattern": [
+    "VH ",
+    "GCG",
+    " W "
+  ],
+  "key": {
+    "V": "thaumcraft:vis_resonator",
+    "H": "minecraft:hopper",
+    "G": "thaumcraft:mechanism_simple",
+    "C": "#c:player_workstations/crafting_tables",
+    "W": "thaumcraft:plank_greatwood"
+  },
+  "result": {
+    "id": "thaumcraft:pattern_crafter"
+  }
+}

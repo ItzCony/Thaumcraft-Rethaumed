@@ -1,0 +1,416 @@
+{
+  "values": {
+    "#c:ores/gold": [
+      {
+        "result": {
+          "id": "minecraft:gold_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:raw_materials/gold": [
+      {
+        "result": {
+          "id": "minecraft:gold_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "thaumcraft:cluster_gold": [
+      {
+        "result": {
+          "id": "minecraft:gold_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/iron": [
+      {
+        "result": {
+          "id": "minecraft:iron_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:raw_materials/iron": [
+      {
+        "result": {
+          "id": "minecraft:iron_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "thaumcraft:cluster_iron": [
+      {
+        "result": {
+          "id": "minecraft:iron_nugget"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/cinnabar": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_quicksilver"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.025
+      }
+    ],
+    "thaumcraft:cluster_cinnabar": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_quicksilver"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/copper": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_copper"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:raw_materials/copper": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_copper"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "thaumcraft:cluster_copper": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_copper"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/tin": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_tin"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:raw_materials/tin": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_tin"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "thaumcraft:cluster_tin": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_tin"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/silver": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_silver"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:raw_materials/silver": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_silver"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "thaumcraft:cluster_silver": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_silver"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/lead": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_lead"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:raw_materials/lead": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_lead"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "thaumcraft:cluster_lead": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_lead"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/quartz": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_quartz"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "thaumcraft:cluster_quartz": [
+      {
+        "result": {
+          "id": "thaumcraft:nugget_quartz"
+        },
+        "chance": 0.33
+      },
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.02
+      }
+    ],
+    "#c:ores/diamond": [
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.025
+      }
+    ],
+    "#c:ores/redstone": [
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:ores/lapis": [
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.01
+      }
+    ],
+    "#c:ores/emerald": [
+      {
+        "result": {
+          "id": "thaumcraft:rare_earth"
+        },
+        "chance": 0.025
+      }
+    ],
+    "minecraft:beef": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_beef"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:chicken": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_chicken"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:porkchop": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_pork"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:cod": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_fish"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:salmon": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_fish"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:tropical_fish": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_fish"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:pufferfish": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_fish"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:rabbit": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_rabbit"
+        },
+        "chance": 0.33
+      }
+    ],
+    "minecraft:mutton": [
+      {
+        "result": {
+          "id": "thaumcraft:chunk_mutton"
+        },
+        "chance": 0.33
+      }
+    ]
+  }
+}

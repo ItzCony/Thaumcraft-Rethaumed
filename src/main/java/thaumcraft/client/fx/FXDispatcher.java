@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -468,6 +469,35 @@ public class FXDispatcher {
         FXBoreSparkle fb = new FXBoreSparkle(this.level(), x, y, z, x2 + 0.5, y2 - 0.5, z2 + 0.5);
         fb.setColor(0.2F, 0.6F + this.rand.nextFloat() * 0.3F, 0.3F);
         ParticleEngine.addEffect(fb);
+    }
+
+    /** Where a full urn overflows. */
+    public void jarSplashFx(double x, double y, double z) {
+        RandomSource random = this.level().getRandom();
+        FXGeneric fb = new FXGeneric(this.level(), x + random.nextGaussian() * 0.075F, y, z + random.nextGaussian() * 0.075F,
+                random.nextGaussian() * 0.015F, 0.075F + random.nextFloat() * 0.05F, random.nextGaussian() * 0.015F);
+        fb.setMaxAge(20 + random.nextInt(10));
+        fb.setColor(ARGB.redFloat(2650102), ARGB.greenFloat(2650102), ARGB.blueFloat(2650102));
+        fb.setAlpha(0.5F);
+        fb.setLoop(false);
+        fb.setParticles(73, 1, 1);
+        fb.setScale(0.4F + random.nextFloat() * 0.3F, 0.0F);
+        fb.setLayer(1);
+        fb.setGravity(0.3F);
+        fb.setRotationSpeed(0.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void waterTrailFx(BlockPos p1, BlockPos p2, int count, int color, float scale) {
+        ParticleEngine.addEffect(new FXEssentiaStream(this.level(), p1.getX() + 0.5, p1.getY() + 0.66, p1.getZ() + 0.5, p2.getX() + 0.5,
+                p2.getY() + 0.5, p2.getZ() + 0.5, count, color, scale, 0, 0.2));
+    }
+
+    /** Lava spat out in front of the furnace. 1.12 gave it a motion too, which the vanilla particle ignores. */
+    public void furnaceLavaFx(BlockPos pos, Direction front) {
+        RandomSource random = this.level().getRandom();
+        this.level().addParticle(ParticleTypes.LAVA, pos.getX() + 0.5 + (random.nextFloat() - random.nextFloat()) * 0.3F + front.getStepX(),
+                pos.getY() + 0.3, pos.getZ() + 0.5 + (random.nextFloat() - random.nextFloat()) * 0.3F + front.getStepZ(), 0.0, 0.0, 0.0);
     }
 
     public void drawVentParticles(double x, double y, double z, double x2, double y2, double z2, int color) {

@@ -21,13 +21,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.crafting.BlockPatternCrafter;
 import thaumcraft.common.blocks.devices.BlockLevitator;
+import thaumcraft.common.blocks.devices.BlockRedstoneRelay;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.tiles.essentia.TileTube;
 
-/** Port of 1.12.2 getSelectedBoundingBox: one box around a tube, or the part that a caster or resonator would use; the button of a levitator. */
+/** Port of 1.12.2 getSelectedBoundingBox: one box around a tube, or the part that a caster or resonator would use; the button of a levitator, the knobs of a relay. */
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 final class DeviceOutline {
     private DeviceOutline() {}
@@ -38,6 +40,10 @@ final class DeviceOutline {
         AABB box;
         if (event.getBlockState().getBlock() instanceof BlockLevitator && player != null) {
             box = BlockLevitator.pointedAt(event.getBlockState(), event.getBlockPos(), player);
+        } else if (event.getBlockState().getBlock() instanceof BlockRedstoneRelay && player != null) {
+            box = BlockRedstoneRelay.pointedAt(event.getBlockState(), event.getBlockPos(), player);
+        } else if (event.getBlockState().getBlock() instanceof BlockPatternCrafter && player != null) {
+            box = BlockPatternCrafter.pointedAt(event.getBlockState(), event.getBlockPos(), player);
         } else if (event.getBlockState().getBlock() instanceof BlockTube) {
             box = tubeBox(event, player);
         } else {

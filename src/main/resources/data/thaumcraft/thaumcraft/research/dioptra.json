@@ -1,0 +1,36 @@
+{
+  "key": "DIOPTRA",
+  "name": "research.DIOPTRA.title",
+  "category": "ARTIFICE",
+  "location": [
+    -2,
+    3
+  ],
+  "icons": [
+    "thaumcraft:dioptra"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "meta": [
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.DIOPTRA.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!sensus",
+        "!auram"
+      ]
+    },
+    {
+      "text": "research.DIOPTRA.stage.2",
+      "recipes": [
+        "thaumcraft:dioptra"
+      ]
+    }
+  ]
+}

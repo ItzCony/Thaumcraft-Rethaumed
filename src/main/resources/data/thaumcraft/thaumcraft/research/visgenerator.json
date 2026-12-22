@@ -10,7 +10,7 @@
     "thaumcraft:vis_generator"
   ],
   "parents": [
-    "BASEARTIFICE"
+    "REDSTONERELAY"
   ],
   "stages": [
     {

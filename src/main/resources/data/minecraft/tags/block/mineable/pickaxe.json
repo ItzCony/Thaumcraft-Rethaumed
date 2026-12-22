@@ -68,6 +68,12 @@
     "thaumcraft:vis_battery",
     "thaumcraft:condenser",
     "thaumcraft:condenser_lattice",
-    "thaumcraft:condenser_lattice_dirty"
+    "thaumcraft:condenser_lattice_dirty",
+    "thaumcraft:dioptra",
+    "thaumcraft:pattern_crafter",
+    "thaumcraft:everfull_urn",
+    "thaumcraft:infernal_furnace",
+    "thaumcraft:placeholder_brick",
+    "thaumcraft:placeholder_obsidian"
   ]
 }

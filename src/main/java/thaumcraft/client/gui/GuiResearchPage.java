@@ -26,10 +26,12 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jspecify.annotations.Nullable;
@@ -48,6 +50,7 @@ import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
+import thaumcraft.common.lib.crafting.RecipeTripleMeatTreat;
 import thaumcraft.common.lib.network.ResearchProgressPayload;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModItems;
@@ -669,6 +672,7 @@ public class GuiResearchPage extends Screen {
             return;
         }
         List<List<ItemStack>> in = r instanceof RecipeMagicDust ? RecipeMagicDust.shownIngredients()
+                : r instanceof RecipeTripleMeatTreat ? RecipeTripleMeatTreat.shownIngredients()
                 : r.placementInfo().ingredients().stream().map(BookRecipes::stacks).toList();
         for (int i = 0; i < in.size(); i++) {
             this.stack(g, in.get(i), 1, i, x - 40 + i % 3 * 32, y - 40 + i / 3 * 32, mx, my, true);
@@ -745,7 +749,7 @@ public class GuiResearchPage extends Screen {
         }
         int i = 0;
         for (Map.Entry<Block, Integer> e : count.entrySet()) {
-            this.stack(g, List.of(new ItemStack(e.getKey())), e.getValue(), 0, x - 85 + i++ * 17, y + 90, mx, my, true);
+            this.stack(g, List.of(new ItemStack(e.getKey() == Blocks.LAVA ? Items.LAVA_BUCKET : e.getKey())), e.getValue(), 0, x - 85 + i++ * 17, y + 90, mx, my, true);
         }
     }
 

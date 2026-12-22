@@ -31,8 +31,7 @@ public final class ModDustTriggers {
     /** 1.12 target Blocks.BOOKSHELF. */
     public static final TagKey<Block> MAKES_THAUMONOMICON = tag("salis_mundus/thaumonomicon");
 
-    // TODO(triggers): the other multiblocks
-    //  (infernal furnace, golem press) once those are ported.
+    // TODO(golems): the golem press, once it is ported.
 
     /** The structures the Thaumonomicon shows, by the id its pages use. */
     public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new HashMap<>();
@@ -47,6 +46,7 @@ public final class ModDustTriggers {
         infusionAltar("infusionaltarancient", "INFUSIONANCIENT", ModBlocks.STONE_ANCIENT, ModBlocks.PILLAR_ANCIENT, ModBlocks.PEDESTAL_ANCIENT);
         infusionAltar("infusionaltareldritch", "INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("UNLOCKALCHEMY@1", MAKES_CRUCIBLE, ModBlocks.CRUCIBLE));
+        infernalFurnace();
         structure("thaumatorium", new DustTriggerMultiblock("THAUMATORIUM", new Part[][][] {
                 {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM_TOP.get().defaultBlockState(), true)}},
                 {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM.get().defaultBlockState(), true)}},
@@ -70,6 +70,18 @@ public final class ModDustTriggers {
                         {pillar(stone, pillar, Direction.SOUTH), null, pillar(stone, pillar, Direction.WEST)}}
         });
         structure(id, trigger);
+    }
+
+    /** A cube of nether brick and obsidian around lava, with iron bars in front. */
+    private static void infernalFurnace() {
+        Part brick = new Part(() -> Blocks.NETHER_BRICKS, () -> ModBlocks.PLACEHOLDER_BRICK.get().defaultBlockState());
+        Part obsidian = new Part(() -> Blocks.OBSIDIAN, () -> ModBlocks.PLACEHOLDER_OBSIDIAN.get().defaultBlockState());
+        Part bars = new Part(() -> Blocks.IRON_BARS, Blocks.AIR::defaultBlockState);
+        Part lava = new Part(() -> Blocks.LAVA, () -> ModBlocks.INFERNAL_FURNACE.get().defaultBlockState(), false, true);
+        structure("infernalfurnace", new DustTriggerMultiblock("INFERNALFURNACE", new Part[][][] {
+                {{brick, obsidian, brick}, {obsidian, null, obsidian}, {brick, obsidian, brick}},
+                {{brick, obsidian, brick}, {obsidian, lava, obsidian}, {brick, bars, brick}},
+                {{brick, obsidian, brick}, {obsidian, obsidian, obsidian}, {brick, obsidian, brick}}}));
     }
 
     private static void structure(String id, DustTriggerMultiblock trigger) {

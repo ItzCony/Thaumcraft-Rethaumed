@@ -1,0 +1,39 @@
+{
+  "key": "HUNGRYCHEST",
+  "name": "research.HUNGRYCHEST.title",
+  "category": "ARTIFICE",
+  "location": [
+    3,
+    1
+  ],
+  "icons": [
+    "thaumcraft:hungry_chest"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.HUNGRYCHEST.stage.1",
+      "required_item": [
+        {
+          "ingredient": "#c:chests/wooden",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:hopper",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1"
+      ]
+    },
+    {
+      "text": "research.HUNGRYCHEST.stage.2",
+      "recipes": [
+        "thaumcraft:hungrychest"
+      ]
+    }
+  ]
+}

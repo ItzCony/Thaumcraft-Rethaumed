@@ -1,0 +1,30 @@
+{
+  "key": "EVERFULLURN",
+  "name": "research.EVERFULLURN.title",
+  "category": "ALCHEMY",
+  "location": [
+    -2,
+    2
+  ],
+  "icons": [
+    "thaumcraft:everfull_urn"
+  ],
+  "parents": [
+    "HEDGEALCHEMY"
+  ],
+  "stages": [
+    {
+      "text": "research.EVERFULLURN.stage.1",
+      "required_knowledge": [
+        "THEORY;BASICS;1",
+        "OBSERVATION;ALCHEMY;1"
+      ]
+    },
+    {
+      "text": "research.EVERFULLURN.stage.2",
+      "recipes": [
+        "thaumcraft:everfullurn"
+      ]
+    }
+  ]
+}

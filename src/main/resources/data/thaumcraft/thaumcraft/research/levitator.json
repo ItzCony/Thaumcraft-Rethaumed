@@ -10,7 +10,7 @@
     "thaumcraft:levitator"
   ],
   "parents": [
-    "BASEARTIFICE",
+    "HUNGRYCHEST",
     "METALLURGY@3"
   ],
   "stages": [

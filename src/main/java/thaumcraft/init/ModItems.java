@@ -2,6 +2,9 @@ package thaumcraft.init;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -120,6 +123,24 @@ public final class ModItems {
             p -> new ItemThaumonomicon(p, true), p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /** 1.12 oredict "nuggetMeat": the bonus of an infernal furnace that smelts meat. */
+    public static final TagKey<Item> NUGGET_MEAT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/meat"));
+    public static final DeferredItem<Item> CHUNK_BEEF = chunk("beef");
+    public static final DeferredItem<Item> CHUNK_CHICKEN = chunk("chicken");
+    public static final DeferredItem<Item> CHUNK_PORK = chunk("pork");
+    public static final DeferredItem<Item> CHUNK_FISH = chunk("fish");
+    public static final DeferredItem<Item> CHUNK_RABBIT = chunk("rabbit");
+    public static final DeferredItem<Item> CHUNK_MUTTON = chunk("mutton");
+    public static final DeferredItem<Item> TRIPLE_MEAT_TREAT = ITEMS.registerSimpleItem("triple_meat_treat", p -> p
+            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.8F).alwaysEdible().build(), Consumables.defaultFood()
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 0.66F)).build()));
+
+    /** 1.12 ItemChunksEdible: eaten in half a second. */
+    private static DeferredItem<Item> chunk(String meat) {
+        return ITEMS.registerSimpleItem("chunk_" + meat, p -> p.food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build(),
+                Consumables.defaultFood().consumeSeconds(0.5F).build()));
+    }
 
     public static final DeferredItem<ItemZombieBrain> BRAIN = ITEMS.registerItem("brain", ItemZombieBrain::new, p -> p
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.2F).build(), Consumables.defaultFood()

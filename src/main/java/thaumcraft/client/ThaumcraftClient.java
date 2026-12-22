@@ -49,10 +49,13 @@ import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.tile.TileBellowsRenderer;
 import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
+import thaumcraft.client.renderers.tile.TileDioptraRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
+import thaumcraft.client.renderers.tile.TileHungryChestRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
 import thaumcraft.client.renderers.tile.TileJarBrainRenderer;
 import thaumcraft.client.renderers.tile.TileMirrorRenderer;
+import thaumcraft.client.renderers.tile.TilePatternCrafterRenderer;
 import thaumcraft.client.renderers.tile.TilePedestalRenderer;
 import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
 import thaumcraft.client.renderers.tile.TileThaumatoriumRenderer;
@@ -198,12 +201,16 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.CAUSALITY_COLLAPSER.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FLUX_RIFT.get(), RenderFluxRift::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VOID_SIPHON.get(), TileVoidSiphonRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HUNGRY_CHEST.get(), TileHungryChestRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DIOPTRA.get(), TileDioptraRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PATTERN_CRAFTER.get(), TilePatternCrafterRenderer::new);
         event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
     }
 
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
+        event.registerPipeline(TileDioptraRenderer.GRID);
         EnderShader.PIPELINES.forEach(event::registerPipeline);
     }
 

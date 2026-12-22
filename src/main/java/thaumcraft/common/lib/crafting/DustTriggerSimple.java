@@ -79,7 +79,10 @@ public class DustTriggerSimple implements IDustTrigger {
         ServerTasks.schedule(level, SWAP_DELAY, () -> {
             last.run();
             BlockState now = level.getBlockState(pos);
-            if (now != source || now.getDestroySpeed(level, pos) < 0.0F || !level.mayInteract(player, pos)
+            // the connections of iron bars were not part of the state in 1.12
+            boolean changed = now != source && Block.updateFromNeighbourShapes(now, level, pos)
+                    != Block.updateFromNeighbourShapes(source, level, pos);
+            if (changed || now.getDestroySpeed(level, pos) < 0.0F || !level.mayInteract(player, pos)
                     || EventHooks.onBlockPlace(player, BlockSnapshot.create(level.dimension(), level, pos), Direction.UP)) {
                 return;
             }

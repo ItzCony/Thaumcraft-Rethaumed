@@ -1,0 +1,22 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "ARCANEEAR",
+  "vis": 15,
+  "crystals": {
+    "aer": 1
+  },
+  "pattern": [
+    "P P",
+    " G ",
+    "WRW"
+  ],
+  "key": {
+    "P": "#c:plates/brass",
+    "G": "thaumcraft:mechanism_simple",
+    "W": "#minecraft:wooden_slabs",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "thaumcraft:arcane_ear"
+  }
+}

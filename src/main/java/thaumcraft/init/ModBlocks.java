@@ -35,13 +35,18 @@ import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
+import thaumcraft.common.blocks.crafting.BlockPatternCrafter;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.crafting.BlockVoidSiphon;
+import thaumcraft.common.blocks.devices.BlockArcaneEar;
 import thaumcraft.common.blocks.devices.BlockBellows;
 import thaumcraft.common.blocks.devices.BlockBrainBox;
 import thaumcraft.common.blocks.devices.BlockCondenser;
 import thaumcraft.common.blocks.devices.BlockCondenserLattice;
+import thaumcraft.common.blocks.devices.BlockDioptra;
+import thaumcraft.common.blocks.devices.BlockHungryChest;
+import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
 import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockLamp;
@@ -49,9 +54,11 @@ import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.devices.BlockRechargePedestal;
+import thaumcraft.common.blocks.devices.BlockRedstoneRelay;
 import thaumcraft.common.blocks.devices.BlockStabilizer;
 import thaumcraft.common.blocks.devices.BlockVisBattery;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
+import thaumcraft.common.blocks.devices.BlockWaterJug;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockCentrifuge;
 import thaumcraft.common.blocks.essentia.BlockEssentiaTransport;
@@ -62,6 +69,7 @@ import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
 import thaumcraft.common.blocks.misc.BlockGlimmer;
 import thaumcraft.common.blocks.misc.BlockNitor;
+import thaumcraft.common.blocks.misc.BlockPlaceholder;
 import thaumcraft.common.blocks.world.BlockLoot;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
@@ -433,6 +441,37 @@ public final class ModBlocks {
             p -> metal(p).strength(0.5F, 3.0F).lightLevel(s -> 4).noOcclusion());
     public static final DeferredBlock<BlockCondenserLattice> CONDENSER_LATTICE_DIRTY = BLOCKS.registerBlock("condenser_lattice_dirty",
             BlockCondenserLattice::new, p -> metal(p).strength(0.5F, 3.0F).noOcclusion());
+
+    public static final DeferredBlock<BlockHungryChest> HUNGRY_CHEST = BLOCKS.registerBlock("hungry_chest", BlockHungryChest::new,
+            p -> planks(p).strength(2.5F).noOcclusion());
+    /** 1.12 BlockInfernalFurnace: light 0.9. Made with Salis Mundus, turns back into lava. */
+    public static final DeferredBlock<BlockInfernalFurnace> INFERNAL_FURNACE = BLOCKS.registerBlock("infernal_furnace", BlockInfernalFurnace::new,
+            p -> stoneDevice(p).lightLevel(s -> 13).noLootTable());
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_BRICK = BLOCKS.registerBlock("placeholder_brick", BlockPlaceholder::new, ModBlocks::placeholder);
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_OBSIDIAN = BLOCKS.registerBlock("placeholder_obsidian", BlockPlaceholder::new,
+            ModBlocks::placeholder);
+    /** 1.12 BlockRedstoneRelay: Material.CIRCUITS, breaks at once. */
+    public static final DeferredBlock<BlockRedstoneRelay> REDSTONE_RELAY = BLOCKS.registerBlock("redstone_relay", BlockRedstoneRelay::new,
+            p -> p.instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY));
+    /** 1.12 BlockArcaneEar: Material.WOOD, hardness 1, resistance 20. */
+    public static final DeferredBlock<BlockArcaneEar> ARCANE_EAR = BLOCKS.registerBlock("arcane_ear", p -> new BlockArcaneEar(false, p),
+            p -> planks(p).strength(1.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockArcaneEar> ARCANE_EAR_TOGGLE = BLOCKS.registerBlock("arcane_ear_toggle", p -> new BlockArcaneEar(true, p),
+            p -> planks(p).strength(1.0F, 12.0F).noOcclusion());
+    public static final DeferredBlock<BlockDioptra> DIOPTRA = BLOCKS.registerBlock("dioptra", BlockDioptra::new, ModBlocks::stoneDevice);
+    public static final DeferredBlock<BlockPatternCrafter> PATTERN_CRAFTER = BLOCKS.registerBlock("pattern_crafter", BlockPatternCrafter::new,
+            ModBlocks::metalDevice);
+    public static final DeferredBlock<BlockWaterJug> EVERFULL_URN = BLOCKS.registerBlock("everfull_urn", BlockWaterJug::new, ModBlocks::stoneDevice);
+
+    /** 1.12 BlockTCDevice of Material.ROCK: hardness 2, resistance 20. */
+    private static Properties stoneDevice(Properties p) {
+        return rock(p).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.STONE).noOcclusion();
+    }
+
+    /** 1.12 BlockPlaceholder: Material.ROCK, hardness 2.5, unmovable. */
+    private static Properties placeholder(Properties p) {
+        return rock(p).requiresCorrectToolForDrops().strength(2.5F).sound(SoundType.STONE).noOcclusion().pushReaction(PushReaction.BLOCK);
+    }
 
     private static Properties metalDevice(Properties p) {
         return p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion();

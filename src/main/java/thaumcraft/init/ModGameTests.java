@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -69,6 +71,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -79,6 +82,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -126,6 +130,8 @@ import thaumcraft.api.research.theorycraft.ResearchTableData;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.devices.BlockArcaneEar;
+import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
 import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.blocks.devices.BlockVisBattery;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
@@ -159,13 +165,18 @@ import thaumcraft.common.lib.utils.LootBags;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
+import thaumcraft.common.tiles.devices.TileArcaneEar;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileCondenser;
+import thaumcraft.common.tiles.devices.TileDioptra;
+import thaumcraft.common.tiles.devices.TileHungryChest;
+import thaumcraft.common.tiles.devices.TileInfernalFurnace;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
 import thaumcraft.common.tiles.devices.TileLampFertility;
@@ -175,8 +186,10 @@ import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorBase;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.devices.TileRechargePedestal;
+import thaumcraft.common.tiles.devices.TileRedstoneRelay;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.devices.TileVisGenerator;
+import thaumcraft.common.tiles.devices.TileWaterJug;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -265,6 +278,15 @@ public final class ModGameTests {
         test("vis_battery_follows_aura", ModGameTests::visBattery);
         test("vis_generator_feeds_machine", ModGameTests::visGenerator);
         test("condenser_drains_flux", ModGameTests::condenser);
+        test("dust_builds_infernal_furnace", ModGameTests::infernalFurnaceBuild);
+        test("infernal_furnace_smelts", ModGameTests::infernalFurnace);
+        test("hungry_chest_eats", ModGameTests::hungryChest);
+        test("redstone_relay_has_knobs", ModGameTests::redstoneRelay);
+        test("arcane_ear_hears_notes", ModGameTests::arcaneEar);
+        test("dioptra_shows_aura", ModGameTests::dioptra);
+        test("pattern_crafter_crafts", ModGameTests::patternCrafter);
+        test("everfull_urn_gives_water", ModGameTests::everfullUrn);
+        test("triple_meat_treat_needs_three_meats", ModGameTests::tripleMeatTreat);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -2374,6 +2396,312 @@ public final class ModGameTests {
         clearItems(helper);
         setFlux(helper, 0.0F);
         helper.setBlock(pos.west(), Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** Four furnaces, each with its bars at another side. */
+    private static void infernalFurnaceBuild(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper);
+        DustTriggerMultiblock trigger = ModDustTriggers.BLUEPRINTS.get(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "infernalfurnace"));
+        BlockPos base = helper.absolutePos(TABLE.above(6));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos centre = base.relative(side, 4);
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) {
+                boolean corner = p.getX() != centre.getX() && p.getZ() != centre.getZ();
+                level.setBlockAndUpdate(p, (corner ? Blocks.NETHER_BRICKS : Blocks.OBSIDIAN).defaultBlockState());
+            }
+            level.setBlockAndUpdate(centre.above(), Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(centre, Blocks.LAVA.defaultBlockState());
+            helper.assertTrue(trigger.getValidFace(level, player, centre, Direction.UP) == null, "no bars");
+            level.setBlockAndUpdate(centre.relative(side), Blocks.IRON_BARS.defaultBlockState());
+            IDustTrigger.Placement placement = trigger.getValidFace(level, player, centre, Direction.UP);
+            helper.assertTrue(placement != null, "found facing " + side);
+            trigger.execute(level, player, centre, placement, Direction.UP);
+        }
+        helper.startSequence().thenWaitUntil(() -> {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos centre = base.relative(side, 4);
+                BlockState furnace = level.getBlockState(centre);
+                helper.assertTrue(furnace.is(ModBlocks.INFERNAL_FURNACE.get()), "a furnace at " + side);
+                helper.assertValueEqual(furnace.getValue(BlockInfernalFurnace.FACING), side.getOpposite(), "facing");
+                helper.assertTrue(level.isEmptyBlock(centre.relative(side)), "the bars are gone: " + side + " " + level.getBlockState(centre.relative(side)));
+                helper.assertTrue(level.getBlockState(centre.offset(1, 1, 1)).is(ModBlocks.PLACEHOLDER_BRICK.get())
+                        && level.getBlockState(centre.below()).is(ModBlocks.PLACEHOLDER_OBSIDIAN.get()), "the shell");
+            }
+        }).thenExecute(() -> {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos centre = base.relative(side, 4);
+                BlockPos broken = side == Direction.NORTH ? centre : centre.offset(1, 1, 1); // the pool or a part of the shell
+                level.removeBlock(broken, false);
+                helper.assertTrue(level.getBlockState(centre).is(Blocks.LAVA), "lava again");
+                helper.assertTrue(level.getBlockState(centre.relative(side)).is(Blocks.IRON_BARS), "bars again");
+                helper.assertTrue(level.getBlockState(centre.offset(-1, -1, -1)).is(Blocks.NETHER_BRICKS)
+                        && level.getBlockState(centre.below()).is(Blocks.OBSIDIAN), "the shell again");
+                for (BlockPos p : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }).thenSucceed();
+    }
+
+    private static void infernalFurnace(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE);
+        TileInfernalFurnace tile = device(helper, TABLE, ModBlocks.INFERNAL_FURNACE.get(), Direction.UP, TileInfernalFurnace.class);
+        BlockState state = level.getBlockState(pos);
+        setVis(helper, 0);
+        helper.assertTrue(level.getCapability(Capabilities.Item.BLOCK, pos, Direction.NORTH) == null, "filled from above only");
+        ResourceHandler<ItemResource> top = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(top.insert(ItemResource.of(Items.GOLD_ORE), 1, transaction), 1, "put in");
+            helper.assertValueEqual(top.extract(ItemResource.of(Items.GOLD_ORE), 1, transaction), 0, "taken out");
+        }
+        for (Item thrown : List.of(Items.GOLD_ORE, Items.DIRT)) {
+            ItemEntity item = helper.spawnItem(thrown, Vec3.atCenterOf(TABLE));
+            item.setItem(new ItemStack(thrown, 60));
+            item.setOnGround(true);
+            item.tickCount = 10;
+            state.entityInside(level, pos, item, InsideBlockEffectApplier.NOOP, true);
+            helper.assertTrue(item.getItem().isEmpty(), "swallows " + thrown);
+            item.discard();
+        }
+        helper.assertValueEqual(tile.items.getAmountAsInt(0), 60, "the dirt is destroyed");
+        helper.assertTrue(tile.items.getResource(1).isEmpty(), "nothing but the ore");
+
+        runDevices(helper, 140);
+        helper.assertValueEqual(countItems(helper, TABLE.south(), Items.GOLD_INGOT), 0, "still smelting");
+        runDevices(helper, 1);
+        helper.assertValueEqual(countItems(helper, TABLE.south(), Items.GOLD_INGOT), 1, "in front of it");
+        helper.assertValueEqual(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(pos).inflate(2.0)).size(), 1, "experience");
+        setVis(helper, 20);
+        runDevices(helper, 81);
+        helper.assertValueEqual(countItems(helper, TABLE.south(), Items.GOLD_INGOT), 2, "faster with vis");
+        assertClose(helper, AuraHelper.getVis(level, pos), 0.0, "vis for 20 items");
+        device(helper, TABLE.north(2), ModBlocks.BELLOWS.get(), Direction.SOUTH, TileBellows.class);
+        runDevices(helper, 61);
+        helper.assertValueEqual(countItems(helper, TABLE.south(), Items.GOLD_INGOT), 3, "faster with bellows");
+        runDevices(helper, 61 * 17);
+        helper.assertValueEqual(tile.items.getAmountAsInt(0), 40, "20 items");
+        runDevices(helper, 121 * 20);
+        helper.assertValueEqual(tile.items.getAmountAsInt(0), 20, "slow again without vis");
+        // 0.33 for each of 2 tries an item
+        helper.assertTrue(countItems(helper, TABLE.south(), Items.GOLD_NUGGET) > 0, "a bonus");
+
+        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
+        cow.setPos(Vec3.atCenterOf(pos));
+        cow.tickCount = 10;
+        state.entityInside(level, pos, cow, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && cow.isOnFire(), "burns creatures");
+        clearItems(helper);
+        level.getEntitiesOfClass(ExperienceOrb.class, new AABB(pos).inflate(4.0)).forEach(Entity::discard);
+        setFlux(helper, 0.0F);
+        for (Item item : List.of(Items.CHICKEN, Items.COD, Items.RAW_IRON, Items.DIAMOND_ORE, ModItems.CLUSTER_GOLD.get())) {
+            helper.assertTrue(item.builtInRegistryHolder().getData(ModDataMaps.SMELTING_BONUS) != null, "bonus of " + item);
+        }
+        helper.succeed();
+    }
+
+    private static void hungryChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE);
+        TileHungryChest chest = device(helper, TABLE, ModBlocks.HUNGRY_CHEST.get(), Direction.UP, TileHungryChest.class);
+        BlockState state = level.getBlockState(pos);
+        helper.assertValueEqual(state.getAnalogOutputSignal(level, pos, Direction.UP), 0, "empty");
+        ItemEntity item = helper.spawnItem(Items.STICK, Vec3.atCenterOf(TABLE));
+        item.setItem(new ItemStack(Items.STICK, 60));
+        state.entityInside(level, pos, item, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(item.isRemoved(), "eaten");
+        assertStack(helper, chest.getItem(0), Items.STICK, 60, "in the chest");
+        for (int slot = 1; slot < chest.getContainerSize(); slot++) {
+            chest.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        ItemEntity rest = helper.spawnItem(Items.STICK, Vec3.atCenterOf(TABLE));
+        rest.setItem(new ItemStack(Items.STICK, 10));
+        state.entityInside(level, pos, rest, InsideBlockEffectApplier.NOOP, true);
+        assertStack(helper, rest.getItem(), Items.STICK, 6, "no room for the rest");
+        helper.assertValueEqual(state.getAnalogOutputSignal(level, pos, Direction.UP), 15, "full");
+        rest.discard();
+        chest.clearContent();
+        helper.succeed();
+    }
+
+    /** Clicks what is under a player who looks straight down at x and z of the block. */
+    private static InteractionResult clickFromAbove(GameTestHelper helper, BlockPos pos, double x, double z) {
+        BlockPos absolute = helper.absolutePos(pos);
+        ServerPlayer player = player(helper);
+        player.setPos(absolute.getX() + x, absolute.getY() + 1.0, absolute.getZ() + z);
+        player.setXRot(90.0F);
+        return helper.getBlockState(pos).useWithoutItem(helper.getLevel(), player,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false));
+    }
+
+    /** One relay feeds another, so the signal between them can be weaker than 15. */
+    private static void redstoneRelay(GameTestHelper helper) {
+        BlockPos first = TABLE.north();
+        for (BlockPos p : List.of(TABLE, first)) {
+            helper.setBlock(p.below(), Blocks.STONE);
+            helper.setBlock(p, ModBlocks.REDSTONE_RELAY.get());
+        }
+        helper.setBlock(first.north(), Blocks.REDSTONE_BLOCK);
+        TileRedstoneRelay from = helper.getBlockEntity(first, TileRedstoneRelay.class);
+        TileRedstoneRelay to = helper.getBlockEntity(TABLE, TileRedstoneRelay.class);
+        Runnable on = () -> helper.assertBlockProperty(TABLE, BlockStateProperties.POWERED, true);
+        Runnable off = () -> helper.assertBlockProperty(TABLE, BlockStateProperties.POWERED, false);
+        helper.startSequence().thenWaitUntil(on).thenExecute(() -> {
+            helper.assertValueEqual(signalSouth(helper), 15, "full signal");
+            helper.assertTrue(clickFromAbove(helper, TABLE, 0.2, 0.5) == InteractionResult.PASS, "beside the knobs");
+            clickFromAbove(helper, first, 0.75, 0.75);
+            clickFromAbove(helper, TABLE, 0.5, 0.25);
+            helper.assertTrue(from.getOut() == 1 && from.getIn() == 1 && to.getIn() == 2 && to.getOut() == 15,
+                    "knobs: " + from.getIn() + " " + from.getOut() + " " + to.getIn() + " " + to.getOut());
+        }).thenWaitUntil(off).thenExecute(() -> {
+            helper.assertValueEqual(signalSouth(helper), 0, "too weak");
+            clickFromAbove(helper, first, 0.75, 0.75);
+            for (int i = 0; i < 7; i++) {
+                clickFromAbove(helper, TABLE, 0.75, 0.75);
+            }
+        }).thenWaitUntil(on).thenExecute(() -> {
+            helper.assertValueEqual(signalSouth(helper), 7, "the chosen signal");
+            helper.setBlock(TABLE.below(), Blocks.AIR);
+            helper.assertBlockNotPresent(ModBlocks.REDSTONE_RELAY.get(), TABLE);
+            clearItems(helper);
+        }).thenSucceed();
+    }
+
+    private static int signalSouth(GameTestHelper helper) {
+        return helper.getLevel().getSignal(helper.absolutePos(TABLE), Direction.NORTH);
+    }
+
+    private static void arcaneEar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.setBlock(TABLE, Blocks.STONE);
+        helper.setBlock(TABLE.south(3), Blocks.STONE);
+        TileArcaneEar ear = device(helper, TABLE.above(), ModBlocks.ARCANE_EAR.get(), Direction.UP, TileArcaneEar.class);
+        TileArcaneEar toggle = device(helper, TABLE.south(3).above(), ModBlocks.ARCANE_EAR_TOGGLE.get(), Direction.UP, TileArcaneEar.class);
+        BlockPos source = helper.absolutePos(TABLE.offset(3, 1, 0));
+        BiConsumer<NoteBlockInstrument, Integer> play = (instrument, note) -> {
+            level.setBlockAndUpdate(source, Blocks.NOTE_BLOCK.defaultBlockState()
+                    .setValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT, instrument).setValue(BlockStateProperties.NOTE, note));
+            level.getBlockState(source).triggerEvent(level, source, 0, 0);
+        };
+        BiConsumer<Boolean, Boolean> expect = (first, second) -> helper.assertTrue(
+                ear.getBlockState().getValue(BlockArcaneEar.ENABLED) == first && toggle.getBlockState().getValue(BlockArcaneEar.ENABLED) == second,
+                "ears: " + ear.getBlockState() + " " + toggle.getBlockState());
+        helper.setBlock(TABLE.offset(3, 0, 0), Blocks.STONE); // for the bass drum
+        helper.startSequence().thenExecute(() -> {
+            helper.assertValueEqual(ear.tone, NoteBlockInstrument.BASEDRUM.ordinal(), "tone of stone");
+            play.accept(NoteBlockInstrument.BASEDRUM, 1);
+        }).thenIdle(3).thenExecute(() -> {
+            expect.accept(false, false);
+            play.accept(NoteBlockInstrument.BASEDRUM, 0);
+        }).thenWaitUntil(() -> expect.accept(true, true)).thenExecute(() ->
+            helper.assertValueEqual(level.getSignal(helper.absolutePos(TABLE), Direction.UP), 15, "signal through the stone")
+        ).thenWaitUntil(() -> expect.accept(false, true)).thenExecute(() ->
+            play.accept(NoteBlockInstrument.BASEDRUM, 0)
+        ).thenWaitUntil(() -> expect.accept(true, false)).thenExecute(() -> {
+            clickFromAbove(helper, TABLE.above(), 0.5, 0.5);
+            helper.assertValueEqual(ear.note, 1, "next note");
+        }).thenWaitUntil(() -> expect.accept(false, false)).thenExecute(() ->
+            play.accept(NoteBlockInstrument.BASEDRUM, 1)
+        ).thenWaitUntil(() -> expect.accept(true, false)).thenExecute(() -> {
+            helper.setBlock(TABLE, Blocks.AIR);
+            helper.assertBlockNotPresent(ModBlocks.ARCANE_EAR.get(), TABLE.above());
+            helper.setBlock(TABLE.south(3), Blocks.GLASS);
+            helper.assertValueEqual(toggle.tone, NoteBlockInstrument.HAT.ordinal(), "tone of glass");
+            clearItems(helper);
+        }).thenSucceed();
+    }
+
+    private static void dioptra(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE);
+        TileDioptra tile = device(helper, TABLE, ModBlocks.DIOPTRA.get(), Direction.UP, TileDioptra.class);
+        int centre = TileDioptra.SIZE / 2 * (TileDioptra.SIZE + 1);
+        setVis(helper, 250);
+        AuraHelper.drainVis(level, pos.east(16), Float.MAX_VALUE, false);
+        setFlux(helper, 100.0F);
+        runDevices(helper, 20);
+        helper.assertValueEqual(tile.getGrid()[centre], 32, "half of the most vis");
+        helper.assertValueEqual(tile.getGrid()[centre + 1], 0, "nothing in the east");
+        helper.assertValueEqual(level.getBlockState(pos).getAnalogOutputSignal(level, pos, Direction.UP), 8, "signal");
+        clickFromAbove(helper, TABLE, 0.5, 0.5);
+        runDevices(helper, 20);
+        helper.assertValueEqual(tile.getGrid()[centre], 12, "flux");
+        helper.assertValueEqual(level.getBlockState(pos).getAnalogOutputSignal(level, pos, Direction.UP), 3, "signal of the flux");
+        setFlux(helper, 0.0F);
+        helper.succeed();
+    }
+
+    private static void patternCrafter(GameTestHelper helper) {
+        TilePatternCrafter tile = device(helper, TABLE, ModBlocks.PATTERN_CRAFTER.get(), Direction.UP, TilePatternCrafter.class);
+        helper.setBlock(TABLE.above(), Blocks.CHEST);
+        helper.setBlock(TABLE.below(), Blocks.CHEST);
+        ChestBlockEntity above = helper.getBlockEntity(TABLE.above(), ChestBlockEntity.class);
+        ChestBlockEntity below = helper.getBlockEntity(TABLE.below(), ChestBlockEntity.class);
+        above.setItem(0, new ItemStack(Items.IRON_NUGGET, 7));
+        above.setItem(1, new ItemStack(Items.IRON_NUGGET, 3));
+        setVis(helper, 0);
+        runDevices(helper, 20);
+        helper.assertTrue(below.isEmpty(), "needs vis");
+        setVis(helper, 5);
+        runDevices(helper, 40);
+        assertStack(helper, below.getItem(0), Items.IRON_INGOT, 1, "nine nuggets");
+        helper.assertValueEqual(above.countItem(Items.IRON_NUGGET), 1, "nuggets left");
+        helper.assertTrue(clickFromAbove(helper, TABLE, 0.5, 0.25) == InteractionResult.PASS, "beside the lever");
+        for (int i = 0; i < 4; i++) {
+            clickFromAbove(helper, TABLE, 0.5, 13.0 / 16.0);
+        }
+        helper.assertValueEqual(tile.type, 4, "two by two");
+        above.setItem(0, new ItemStack(Items.HONEY_BOTTLE, 8));
+        helper.setBlock(TABLE.east(), Blocks.REDSTONE_BLOCK);
+        runDevices(helper, 20);
+        helper.assertValueEqual(below.countItem(Items.HONEY_BLOCK), 0, "stopped by redstone");
+        helper.setBlock(TABLE.east(), Blocks.AIR);
+        runDevices(helper, 20);
+        helper.assertTrue(below.countItem(Items.HONEY_BLOCK) == 1 && below.countItem(Items.GLASS_BOTTLE) == 4, "honey and its bottles");
+        for (int slot = 0; slot < below.getContainerSize(); slot++) {
+            below.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        runDevices(helper, 20);
+        helper.assertValueEqual(above.countItem(Items.HONEY_BOTTLE), 4, "nothing used up when there is no room");
+        above.clearContent();
+        below.clearContent();
+        helper.succeed();
+    }
+
+    private static void everfullUrn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TileWaterJug tile = device(helper, TABLE, ModBlocks.EVERFULL_URN.get(), Direction.UP, TileWaterJug.class);
+        setVis(helper, 20);
+        runDevices(helper, 55);
+        helper.assertTrue(tile.isFull(), "water " + tile.getWater());
+        assertClose(helper, AuraHelper.getVis(level, helper.absolutePos(TABLE)), 19.0, "one vis");
+        ServerPlayer player = player(helper);
+        use(helper, player, new ItemStack(Items.GLASS_BOTTLE));
+        helper.assertTrue(player.getMainHandItem().is(Items.POTION), "a bottle of water");
+        helper.assertValueEqual(tile.getWater(), 667, "a third less");
+        runDevices(helper, 25);
+        use(helper, player, new ItemStack(Items.BUCKET));
+        helper.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET) && tile.getWater() == 0, "a bucket of water");
+
+        helper.setBlock(TABLE.offset(2, 0, 1), Blocks.CAULDRON);
+        TileCrucible crucible = device(helper, TABLE.offset(-2, 1, 0), ModBlocks.CRUCIBLE.get(), Direction.UP, TileCrucible.class);
+        runDevices(helper, 1000);
+        helper.assertBlockProperty(TABLE.offset(2, 0, 1), LayeredCauldronBlock.LEVEL, 3);
+        helper.assertValueEqual(crucible.getWater(), TileCrucible.CAPACITY, "water in the crucible");
+        helper.assertTrue(tile.isFull(), "full again");
+        helper.succeed();
+    }
+
+    private static void tripleMeatTreat(GameTestHelper helper) {
+        ItemStack sugar = new ItemStack(Items.SUGAR);
+        ItemStack beef = new ItemStack(ModItems.CHUNK_BEEF.get());
+        ItemStack fish = new ItemStack(ModItems.CHUNK_FISH.get());
+        ItemStack pork = new ItemStack(ModItems.CHUNK_PORK.get());
+        assertStack(helper, craft(helper, beef, sugar, fish, pork), ModItems.TRIPLE_MEAT_TREAT.get(), 1, "three kinds of meat");
+        helper.assertTrue(craft(helper, beef, sugar, fish, beef).isEmpty(), "two kinds of meat");
+        helper.assertTrue(craft(helper, beef, sugar, fish).isEmpty(), "too little meat");
         helper.succeed();
     }
 

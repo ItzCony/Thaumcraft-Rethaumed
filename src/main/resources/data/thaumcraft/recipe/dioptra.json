@@ -1,0 +1,23 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "DIOPTRA",
+  "vis": 50,
+  "crystals": {
+    "aer": 1,
+    "aqua": 1
+  },
+  "pattern": [
+    "APA",
+    "IGI",
+    "AAA"
+  ],
+  "key": {
+    "A": "thaumcraft:stone_arcane",
+    "P": "thaumcraft:vis_resonator",
+    "I": "#c:plates/iron",
+    "G": "thaumcraft:thaumometer"
+  },
+  "result": {
+    "id": "thaumcraft:dioptra"
+  }
+}

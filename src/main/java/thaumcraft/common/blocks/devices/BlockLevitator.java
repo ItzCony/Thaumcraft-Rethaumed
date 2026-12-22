@@ -17,11 +17,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModSounds;
@@ -64,18 +64,13 @@ public class BlockLevitator extends BlockDevice {
     /** What the player points at: the button, also through the block as in 1.12, or all but the button. */
     public static AABB pointedAt(BlockState state, BlockPos pos, Player player) {
         AABB button = BUTTON.get(state.getValue(FACING)).bounds();
-        return isOnButton(button.move(pos), player) ? button : BODY.get(state.getValue(FACING)).bounds();
-    }
-
-    private static boolean isOnButton(AABB button, Player player) {
-        Vec3 from = player.getEyePosition();
-        return button.clip(from, from.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()))).isPresent();
+        return BlockUtils.isLookingAt(button.move(pos), player) ? button : BODY.get(state.getValue(FACING)).bounds();
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof TileLevitator levitator)
-                || !isOnButton(BUTTON.get(state.getValue(FACING)).bounds().move(pos), player)) {
+                || !BlockUtils.isLookingAt(BUTTON.get(state.getValue(FACING)).bounds().move(pos), player)) {
             return InteractionResult.PASS;
         }
         levitator.increaseRange(player);

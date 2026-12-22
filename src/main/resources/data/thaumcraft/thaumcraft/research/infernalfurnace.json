@@ -1,0 +1,56 @@
+{
+  "key": "INFERNALFURNACE",
+  "name": "research.INFERNALFURNACE.title",
+  "category": "ARTIFICE",
+  "location": [
+    3,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:infernal_furnace"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.INFERNALFURNACE.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:obsidian",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:nether_brick",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:blaze_rod",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!ignis",
+        "m_hellandback"
+      ]
+    },
+    {
+      "text": "research.INFERNALFURNACE.stage.2",
+      "recipes": [
+        "thaumcraft:infernalfurnace",
+        "thaumcraft:triplemeattreat"
+      ]
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.INFERNALFURNACE.bellows",
+      "required_research": [
+        "BELLOWS"
+      ]
+    }
+  ]
+}

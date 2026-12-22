@@ -1,0 +1,39 @@
+{
+  "key": "REDSTONERELAY",
+  "name": "research.REDSTONERELAY.title",
+  "category": "ARTIFICE",
+  "location": [
+    0,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:redstone_relay"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.REDSTONERELAY.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:redstone_torch",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!potentia",
+        "!machina"
+      ]
+    },
+    {
+      "text": "research.REDSTONERELAY.stage.2",
+      "recipes": [
+        "thaumcraft:redstonerelay"
+      ]
+    }
+  ]
+}

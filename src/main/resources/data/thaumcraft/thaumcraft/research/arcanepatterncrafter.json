@@ -1,0 +1,34 @@
+{
+  "key": "ARCANEPATTERNCRAFTER",
+  "name": "research.ARCANEPATTERNCRAFTER.title",
+  "category": "ARTIFICE",
+  "location": [
+    -2,
+    5
+  ],
+  "icons": [
+    "thaumcraft:pattern_crafter"
+  ],
+  "parents": [
+    "DIOPTRA"
+  ],
+  "stages": [
+    {
+      "text": "research.ARCANEPATTERNCRAFTER.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1",
+        "THEORY;ARTIFICE;1",
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "!fabrico"
+      ]
+    },
+    {
+      "text": "research.ARCANEPATTERNCRAFTER.stage.2",
+      "recipes": [
+        "thaumcraft:patterncrafter"
+      ]
+    }
+  ]
+}
