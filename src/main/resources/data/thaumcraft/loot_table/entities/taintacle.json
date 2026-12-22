@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "vitium",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "thaumcraft:entities/taintacle"
+}

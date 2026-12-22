@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -41,6 +42,8 @@ import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.potions.Incurable;
@@ -330,7 +333,6 @@ public class EntityFluxRift extends Entity {
         for (RiftEvent event : RiftEvent.values()) {
             roll -= event.weight;
             if (roll < 0) {
-                // TODO(taint): near a taint seed, no other seed comes
                 if (this.execute(level, event)) {
                     this.setRiftStability(this.getRiftStability() + event.cost);
                 }
@@ -345,7 +347,19 @@ public class EntityFluxRift extends Entity {
                 return false; // TODO(mobs): a wisp, of flux once in five times
             }
             case TAINT_SEED -> {
-                return false; // TODO(taint): a taint seed prime instead of the rift, boosted by its size, and flux of half the size
+                if (TaintHelper.isNearTaintSeed(level, this.blockPosition())) {
+                    return false;
+                }
+                EntityTaintSeedPrime seed = new EntityTaintSeedPrime(ModEntities.TAINT_SEED_PRIME.get(), level);
+                seed.snapTo((int) (this.getX() + this.random.nextGaussian() * 5.0) + 0.5, (int) (this.getY() + this.random.nextGaussian() * 5.0),
+                        (int) (this.getZ() + this.random.nextGaussian() * 5.0) + 0.5, this.random.nextInt(360), 0.0F);
+                if (!seed.checkSpawnRules(level, EntitySpawnReason.MOB_SUMMONED) || !level.addFreshEntity(seed)) {
+                    return false;
+                }
+                seed.boost = this.getRiftSize();
+                AuraHelper.polluteAura(level, this.blockPosition(), this.getRiftSize() / 2, true);
+                this.discard();
+                return true;
             }
             case VIS_EXHAUST -> {
                 List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(16.0));

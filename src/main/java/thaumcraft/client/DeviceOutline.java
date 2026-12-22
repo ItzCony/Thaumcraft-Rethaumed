@@ -25,6 +25,7 @@ import thaumcraft.common.blocks.crafting.BlockPatternCrafter;
 import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.devices.BlockRedstoneRelay;
 import thaumcraft.common.blocks.essentia.BlockTube;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.tiles.essentia.TileTube;
@@ -44,6 +45,8 @@ final class DeviceOutline {
             box = BlockRedstoneRelay.pointedAt(event.getBlockState(), event.getBlockPos(), player);
         } else if (event.getBlockState().getBlock() instanceof BlockPatternCrafter && player != null) {
             box = BlockPatternCrafter.pointedAt(event.getBlockState(), event.getBlockPos(), player);
+        } else if (event.getBlockState().getBlock() instanceof BlockTaintFibre && player != null) {
+            box = BlockTaintFibre.pointedAt(event.getBlockState(), event.getBlockPos(), player);
         } else if (event.getBlockState().getBlock() instanceof BlockTube) {
             box = tubeBox(event, player);
         } else {

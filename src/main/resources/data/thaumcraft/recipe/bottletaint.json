@@ -1,0 +1,23 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "BOTTLETAINT",
+  "catalyst": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "thaumcraft:phial",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "vitium",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  "aspects": {
+    "vitium": 30,
+    "aqua": 30
+  },
+  "result": {
+    "id": "thaumcraft:bottle_taint"
+  }
+}

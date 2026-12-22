@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModMobEffects;
 
 /** Port of the 1.12.2 potions that warp brings and that do something every now and then. */
@@ -67,8 +67,7 @@ public class WarpPotion extends MobEffect {
     public static void thaumarhia(ServerLevel level, LivingEntity target, int amplifier) {
         BlockPos pos = target.blockPosition();
         if (level.getRandom().nextInt(15) == 0 && level.isEmptyBlock(pos)) {
-            // shortcut: 1.12 left a full block of flux goo, which evaporates into about 8 flux; place it once it is ported
-            AuraHelper.polluteAura(level, pos, 8.0F, true);
+            level.setBlockAndUpdate(pos, ModBlocks.FLUX_GOO.get().defaultBlockState());
         }
     }
 }

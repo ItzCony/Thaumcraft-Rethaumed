@@ -52,6 +52,12 @@ public final class ParticleEngine {
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .withCull(false)
             .build();
+    /** The same for what is not additive. */
+    private static final RenderPipeline LIT_TRANSLUCENT = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
+            .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/particle_lit_translucent"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "core/particle"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .build();
     public static final RenderPipeline GUI_ADDITIVE = RenderPipelines.GUI_TEXTURED.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/gui_additive"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
@@ -89,6 +95,10 @@ public final class ParticleEngine {
 
     static SingleQuadParticle.Layer layer(int layer, Identifier texture) {
         return new SingleQuadParticle.Layer(true, texture, PIPELINES[layer]);
+    }
+
+    static SingleQuadParticle.Layer lit(Identifier texture) {
+        return new SingleQuadParticle.Layer(true, texture, LIT_TRANSLUCENT);
     }
 
     static SingleQuadParticle.Layer litAdditive(Identifier texture) {
@@ -168,6 +178,7 @@ public final class ParticleEngine {
             event.registerPipeline(pipeline);
         }
         event.registerPipeline(LIT_ADDITIVE);
+        event.registerPipeline(LIT_TRANSLUCENT);
         event.registerPipeline(GUI_ADDITIVE);
     }
 

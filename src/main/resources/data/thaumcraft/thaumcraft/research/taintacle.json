@@ -1,0 +1,21 @@
+{
+  "key": "!Taintacle",
+  "name": "entity.Taintacle.name",
+  "category": "BASICS",
+  "location": [
+    -9,
+    1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_taintacle.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.Taintacle.stage.1"
+    }
+  ]
+}

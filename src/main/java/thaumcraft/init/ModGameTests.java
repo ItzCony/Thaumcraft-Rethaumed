@@ -41,6 +41,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -54,6 +55,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -138,14 +140,25 @@ import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
+import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
+import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.monster.EntityThaumicSlime;
+import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.curios.ItemCurio;
@@ -163,6 +176,7 @@ import thaumcraft.common.lib.research.theorycraft.CardSculpting;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.lib.utils.LootBags;
+import thaumcraft.common.lib.potions.WarpPotion;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -295,6 +309,13 @@ public final class ModGameTests {
         test("purifying_fluid_and_soap", ModGameTests::purifyingBath);
         test("spa_fills_bath", ModGameTests::spa);
         test("potion_sprayer_copies_potion", ModGameTests::potionSprayer);
+        test("taint_spreads_near_a_seed", ModGameTests::taintSpreads);
+        test("taint_fibres_hold_on", ModGameTests::taintFibres);
+        test("taint_crust_falls", ModGameTests::taintCrustFalls);
+        test("flux_goo_flows_and_breeds", ModGameTests::fluxGoo);
+        test("taint_seed_grows_tentacles", ModGameTests::taintSeed);
+        test("taint_creatures", ModGameTests::taintCreatures);
+        test("taint_drops", ModGameTests::taintDrops);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -1751,13 +1772,16 @@ public final class ModGameTests {
             helper.assertValueEqual(((TilePedestal) level.getBlockEntity(centre.offset(4, 0, 0))).isEmpty(), eject, "item thrown off by event " + roll);
             int sticks = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0), e -> e.getItem().is(Items.STICK)).size();
             helper.assertValueEqual(sticks, eject && roll != 17 ? 1 : 0, "stick on the floor after event " + roll);
+            BlockPos spill = centre.offset(4, 1, 0);
+            helper.assertValueEqual(level.getBlockState(spill).is(ModBlocks.FLUX_GOO), roll == 12 || roll == 13 || roll == 16, "flux goo after event " + roll);
+            level.setBlockAndUpdate(spill, Blocks.AIR.defaultBlockState());
             boolean zap = roll >= 7 && roll < 12;
             helper.assertTrue(!zap || cow.getHealth() < cow.getMaxHealth(), "zapped by event " + roll);
             boolean harm = roll == 18 || roll == 19 || roll == 22;
             helper.assertValueEqual(cow.hasEffect(ModMobEffects.FLUX_TAINT) || cow.hasEffect(ModMobEffects.VIS_EXHAUST), harm, "effect of event " + roll);
             helper.assertTrue(level.getBlockState(centre.offset(4, 0, 0)).is(ModBlocks.PEDESTAL_ARCANE.get()), "no blocks destroyed by event " + roll);
         }
-        helper.assertTrue(AuraHelper.getFlux(level, centre.offset(4, 0, 0)) >= flux + 3 * 8 + 3 * 5 - 1, "flux from the events");
+        helper.assertTrue(AuraHelper.getFlux(level, centre.offset(4, 0, 0)) >= flux + 3 * 5 - 1, "flux from the events");
         level.getEntitiesOfClass(Entity.class, new AABB(centre).inflate(12.0), e -> !(e instanceof Player)).forEach(Entity::discard);
         helper.succeed();
     }
@@ -2911,6 +2935,338 @@ public final class ModGameTests {
         cow.discard();
         tile.setItem(0, ItemStack.EMPTY);
         helper.assertTrue(tile.recipe.size() == 0, "nothing to copy");
+        helper.succeed();
+    }
+
+    /** Ticks an entity here and now, so that nothing of the taint is left when the other tests go on. */
+    private static void run(Entity entity, int ticks) {
+        for (int i = 0; i < ticks && !entity.isRemoved(); i++) {
+            entity.tickCount++;
+            entity.tick();
+        }
+    }
+
+    private static <T extends Entity> T spawn(ServerLevel level, EntityType<T> type, BlockPos pos) {
+        T entity = type.create(level, EntitySpawnReason.COMMAND);
+        entity.setPos(Vec3.atBottomCenterOf(pos));
+        level.addFreshEntity(entity);
+        return entity;
+    }
+
+    /** Takes away the floor and all that came to life on it. */
+    private static void clearTaint(GameTestHelper helper) {
+        BlockPos centre = fluidFloor(helper, Blocks.AIR);
+        helper.getLevel().getEntities((Entity) null, new AABB(centre).inflate(12.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+    }
+
+    private static int count(ServerLevel level, BlockPos centre, Block block) {
+        return (int) BlockPos.betweenClosedStream(centre.offset(-7, -2, -7), centre.offset(7, 1, 7))
+                .filter(p -> level.getBlockState(p).is(block)).count();
+    }
+
+    private static void taintSpreads(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos soil = centre.offset(4, -1, 0), log = centre.offset(-4, -1, 0), leaves = centre.offset(0, -1, 4), bricks = centre.offset(0, -1, -4);
+        level.setBlockAndUpdate(soil, Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(log, Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState());
+        level.setBlockAndUpdate(bricks, Blocks.OBSIDIAN.defaultBlockState());
+        Runnable spread = () -> {
+            for (BlockPos p : List.of(centre, soil.above(), log.above(), leaves.above(), bricks.above())) {
+                for (int i = 0; i < 2000; i++) {
+                    TaintHelper.spreadFibres(level, p, true);
+                }
+            }
+        };
+        spread.run();
+        helper.assertValueEqual(count(level, centre, ModBlocks.TAINT_FIBRE.get()), 0, "fibres without a seed");
+
+        EntityTaintSeed seed = spawn(level, ModEntities.TAINT_SEED.get(), centre.above());
+        TaintHelper.addTaintSeed(level, seed.blockPosition());
+        spread.run();
+        // most have let go again: what they lay on is taint by now
+        helper.assertTrue(count(level, centre, ModBlocks.TAINT_FIBRE.get()) > 0, "fibres");
+        helper.assertTrue(level.getBlockState(soil).is(ModBlocks.TAINT_SOIL), "dirt: " + level.getBlockState(soil));
+        helper.assertTrue(level.getBlockState(centre.below()).is(ModBlocks.TAINT_ROCK), "stone: " + level.getBlockState(centre.below()));
+        helper.assertValueEqual(level.getBlockState(log), ModBlocks.TAINT_LOG.get().defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X), "a log keeps its axis");
+        helper.assertTrue(TaintHelper.isTaint(level.getBlockState(leaves)), "leaves: " + level.getBlockState(leaves));
+        helper.assertTrue(level.getBlockState(bricks).is(Blocks.OBSIDIAN), "too hard");
+
+        // what is left of it without a seed
+        seed.discard();
+        for (int i = 0; i < 400; i++) {
+            for (BlockPos p : List.of(soil, log, centre.below(), centre)) {
+                level.getBlockState(p).randomTick(level, p, level.getRandom());
+            }
+        }
+        helper.assertTrue(level.getBlockState(soil).is(Blocks.DIRT), "soil dies: " + level.getBlockState(soil));
+        helper.assertTrue(level.getBlockState(centre.below()).is(ModBlocks.STONE_POROUS), "rock dies: " + level.getBlockState(centre.below()));
+        helper.assertTrue(!TaintHelper.isTaint(level.getBlockState(centre)), "fibres die: " + level.getBlockState(centre));
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void taintFibres(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Block fibre = ModBlocks.TAINT_FIBRE.get();
+        int grown = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-7, 0, -7), centre.offset(7, 0, 7))) {
+            BlockState state = BlockTaintFibre.stateAt(level, p);
+            helper.assertTrue(state.getValue(BlockStateProperties.DOWN) && !state.getValue(BlockStateProperties.UP), "lies on the floor: " + state);
+            helper.assertValueEqual(BlockTaintFibre.stateAt(level, p), state, "the same growth in the same place");
+            grown += state.getValue(BlockTaintFibre.GROWTH) > 0 ? 1 : 0;
+        }
+        helper.assertTrue(grown > 10 && grown < 60, "one in seven has a growth, of 225: " + grown);
+
+        level.setBlockAndUpdate(centre, BlockTaintFibre.stateAt(level, centre).setValue(BlockTaintFibre.GROWTH, 0));
+        level.removeBlock(centre.below(), false);
+        helper.assertTrue(level.getBlockState(centre).isAir(), "nothing to hold on to");
+
+        level.setBlockAndUpdate(centre.below(), Blocks.STONE.defaultBlockState());
+        clearItems(helper);
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        float flux = AuraHelper.getFlux(level, centre);
+        for (int i = 0; i < 100; i++) {
+            fibre.defaultBlockState().setValue(BlockTaintFibre.GROWTH, 3).spawnAfterBreak(level, centre, shears, true);
+        }
+        AuraHelper.drainFlux(level, centre, AuraHelper.getFlux(level, centre) - flux, false);
+        int crystals = vitium(level, centre);
+        helper.assertTrue(crystals > 5 && crystals < 40, "a crystal in one of five caps, of 100: " + crystals);
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    /** Crystals of flux that lie around. */
+    private static int vitium(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(12.0)).stream().map(ItemEntity::getItem)
+                .filter(s -> s.is(ModItems.CRYSTAL_ESSENCE) && s.get(ModDataComponents.ASPECTS).getAmount(Aspect.FLUX) == 1)
+                .mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void taintCrustFalls(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityTaintSeed seed = spawn(level, ModEntities.TAINT_SEED.get(), centre.offset(5, 0, 5));
+        TaintHelper.addTaintSeed(level, seed.blockPosition());
+        BlockPos high = centre.above(4);
+        level.setBlockAndUpdate(high, ModBlocks.TAINT_CRUST.get().defaultBlockState());
+        level.getBlockState(high).randomTick(level, high, level.getRandom());
+        for (EntityFallingTaint falling : level.getEntitiesOfClass(EntityFallingTaint.class, new AABB(high).inflate(1.0))) {
+            run(falling, 60);
+            helper.assertTrue(falling.isRemoved(), "still falling at " + falling.position());
+        }
+        helper.assertTrue(level.getBlockState(high).isAir(), "left its place");
+        helper.assertTrue(level.getBlockState(centre).is(ModBlocks.TAINT_CRUST), "landed: " + level.getBlockState(centre));
+
+        level.setBlockAndUpdate(high, ModBlocks.TAINT_CRUST.get().defaultBlockState());
+        level.setBlockAndUpdate(high.below().east(), Blocks.OAK_LOG.defaultBlockState());
+        level.getBlockState(high).randomTick(level, high, level.getRandom());
+        helper.assertTrue(level.getBlockState(high).is(ModBlocks.TAINT_CRUST), "a log holds it up");
+        level.removeBlock(high, false);
+        level.removeBlock(high.below().east(), false);
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void fluxGoo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockState goo = ModBlocks.FLUX_GOO.get().defaultBlockState();
+        float flux = AuraHelper.getFlux(level, centre);
+        int flowed = 0;
+        for (int i = 0; i < 50; i++) {
+            fluidFloor(helper);
+            level.setBlockAndUpdate(centre, goo);
+            goo.tick(level, centre, level.getRandom());
+            int parts = BlockPos.betweenClosedStream(centre.offset(-1, 0, -1), centre.offset(1, 0, 1)).map(level::getBlockState)
+                    .filter(s -> s.is(goo.getBlock())).mapToInt(s -> s.getValue(BlockFluxGoo.LEVEL) + 1).sum();
+            int places = count(level, centre, goo.getBlock());
+            flowed += places == 5 ? 1 : 0;
+            helper.assertTrue(places == 5 && parts == 8 || places == 1 && parts == 7 || places == 0 && parts == 0,
+                    "flows apart, dries or comes alive: " + parts + " parts in " + places);
+        }
+        helper.assertTrue(flowed > 20, "flowed: " + flowed);
+        level.setBlockAndUpdate(centre, BlockFluxGoo.ofParts(1));
+        for (int i = 0; i < 200 && level.getBlockState(centre).is(goo.getBlock()); i++) {
+            level.getBlockState(centre).tick(level, centre, level.getRandom());
+        }
+        helper.assertTrue(!level.getBlockState(centre).is(goo.getBlock()), "the last part dries up");
+        fluidFloor(helper);
+        level.getEntitiesOfClass(EntityThaumicSlime.class, new AABB(centre).inflate(3.0)).forEach(Entity::discard);
+
+        Cow cow = spawn(level, EntityType.COW, centre);
+        for (int i = 0; i < 400 && level.isEmptyBlock(centre); i++) {
+            WarpPotion.thaumarhia(level, cow, 0);
+        }
+        helper.assertValueEqual(level.getBlockState(centre), goo, "left by thaumarhia");
+        inside(level, centre, cow);
+        MobEffectInstance exhaust = cow.getEffect(ModMobEffects.VIS_EXHAUST);
+        helper.assertTrue(exhaust != null && exhaust.getAmplifier() == 2 && exhaust.getDuration() == 600, "exhausts: " + exhaust);
+        cow.discard();
+        EntityThaumicSlime slime = spawn(level, ModEntities.THAUM_SLIME.get(), centre);
+        slime.setSize(1, true);
+        for (int i = 0; i < 60; i++) {
+            inside(level, centre, slime);
+        }
+        BlockState left = level.getBlockState(centre);
+        helper.assertTrue(slime.getSize() > 2 && slime.getSize() - 1 == 7 - left.getValue(BlockFluxGoo.LEVEL),
+                "a slime of " + slime.getSize() + " ate of " + left);
+        slime.discard();
+
+        for (int i = 0; i < 600; i++) {
+            level.setBlock(centre, goo, Block.UPDATE_CLIENTS);
+            goo.randomTick(level, centre, level.getRandom());
+        }
+        AuraHelper.drainFlux(level, centre, AuraHelper.getFlux(level, centre) - flux, false);
+        List<EntityThaumicSlime> born = level.getEntitiesOfClass(EntityThaumicSlime.class, new AABB(centre).inflate(3.0));
+        helper.assertTrue(!born.isEmpty() && born.stream().allMatch(s -> s.getSize() == 2), "slimes from full goo: " + born.size());
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void taintSeed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityTaintSeed seed = spawn(level, ModEntities.TAINT_SEED_PRIME.get(), centre);
+        helper.assertTrue(!seed.checkSpawnRules(level, EntitySpawnReason.MOB_SUMMONED), "one seed is enough");
+        seed.boost = 100;
+        BlockPos prey = centre.offset(5, 0, 0);
+        level.setBlockAndUpdate(prey.below(), ModBlocks.TAINT_ROCK.get().defaultBlockState());
+        Cow cow = spawn(level, EntityType.COW, prey);
+        seed.setTarget(cow);
+        run(seed, 20);
+        helper.assertTrue(TaintHelper.isNearTaintSeed(level, centre), "known to the taint");
+        helper.assertValueEqual(seed.boost, 80, "boost");
+        helper.assertTrue(count(level, centre, ModBlocks.TAINT_FIBRE.get()) > 0, "spreads fibres");
+        helper.assertTrue(seed.position().distanceTo(Vec3.atBottomCenterOf(centre)) < 0.1, "does not walk");
+        MobEffectInstance taint = cow.getEffect(ModMobEffects.FLUX_TAINT);
+        helper.assertTrue(taint != null && taint.getAmplifier() == 1, "poisons who is near: " + taint);
+        List<EntityTaintacleSmall> small = level.getEntitiesOfClass(EntityTaintacleSmall.class, new AABB(prey).inflate(3.0));
+        helper.assertValueEqual(small.size(), 1, "tentacles at a target on taint");
+        helper.assertTrue(!seed.canAttack(small.getFirst()) && seed.isAlliedTo(small.getFirst()), "no quarrel within the taint");
+        run(small.getFirst(), 201 + 20);
+        helper.assertTrue(small.getFirst().isDeadOrDying(), "lasts ten seconds");
+
+        EntityTaintacle tentacle = spawn(level, ModEntities.TAINTACLE.get(), centre.offset(-5, 0, 0));
+        BlockPos under = tentacle.blockPosition().below();
+        fluidFloor(helper);
+        run(tentacle, 20);
+        assertClose(helper, tentacle.getMaxHealth() - tentacle.getHealth(), 1.0, "withers off the taint");
+        level.setBlockAndUpdate(under, ModBlocks.TAINT_ROCK.get().defaultBlockState());
+        run(tentacle, 20);
+        assertClose(helper, tentacle.getMaxHealth() - tentacle.getHealth(), 1.0, "lives on the taint");
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void taintCreatures(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityTaintCrawler crawler = spawn(level, ModEntities.TAINT_CRAWLER.get(), centre);
+        run(crawler, 40);
+        helper.assertValueEqual(count(level, centre, ModBlocks.TAINT_FIBRE.get()), 1, "the trail of a crawler");
+        crawler.setHealth(4.0F);
+        ModMobEffects.FLUX_TAINT.get().applyEffectTick(level, crawler, 0);
+        assertClose(helper, crawler.getHealth(), 5.0, "taint heals its own");
+        crawler.discard();
+
+        Cow cow = spawn(level, EntityType.COW, centre);
+        EntityTaintSwarm swarm = spawn(level, ModEntities.TAINT_SWARM.get(), centre);
+        swarm.setTarget(cow);
+        run(swarm, 3);
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 2.0, "one sting");
+        helper.assertTrue(cow.hasEffect(MobEffects.WEAKNESS) && cow.getDeltaMovement().horizontalDistance() < 0.01, "weakens, does not knock back");
+        cow.discard();
+        swarm.discard();
+
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre.offset(6, 0, 0)));
+        EntityThaumicSlime slime = spawn(level, ModEntities.THAUM_SLIME.get(), centre.offset(-4, 0, 0));
+        slime.setSize(4, true);
+        level.players().add(player);
+        try {
+            run(slime, 1);
+            helper.assertValueEqual(slime.getSize(), 4, "takes aim");
+            for (int i = 0; i < 120 && slime.getSize() == 4; i++) {
+                slime.setPos(Vec3.atBottomCenterOf(centre.offset(-4, 0, 0)));
+                run(slime, 1);
+            }
+        } finally {
+            level.players().remove(player);
+        }
+        AABB around = new AABB(centre).inflate(10.0);
+        helper.assertValueEqual(slime.getSize(), 3, "spits a part of itself");
+        helper.assertValueEqual(level.getEntitiesOfClass(EntityThaumicSlime.class, around, s -> s.getSize() == 1).size(), 1, "the part");
+        slime.setHealth(0.0F);
+        slime.remove(Entity.RemovalReason.KILLED);
+        helper.assertValueEqual(level.getEntitiesOfClass(EntityThaumicSlime.class, around, s -> s.getSize() == 1).size(), 4, "falls into as many as its size");
+        clearTaint(helper);
+
+        fluidFloor(helper);
+        cow = spawn(level, EntityType.COW, centre.offset(2, 0, 0));
+        for (int i = 0; i < 3; i++) {
+            EntityBottleTaint bottle = new EntityBottleTaint(level, player, new ItemStack(ModItems.BOTTLE_TAINT.get()));
+            bottle.setPos(Vec3.atBottomCenterOf(centre).add(0.0, 1.0, 0.0));
+            bottle.setDeltaMovement(0.0, -0.5, 0.0);
+            level.addFreshEntity(bottle);
+            run(bottle, 20);
+            helper.assertTrue(bottle.isRemoved(), "breaks");
+        }
+        helper.assertTrue(cow.hasEffect(ModMobEffects.FLUX_TAINT) && count(level, centre, ModBlocks.FLUX_GOO.get()) > 0, "taints and splashes");
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void taintDrops(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ItemStack hand = ItemStack.EMPTY, silk = new ItemStack(Items.DIAMOND_PICKAXE), fortune = silk.copy();
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        fortune.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        for (Block block : List.of(ModBlocks.TAINT_CRUST.get(), ModBlocks.TAINT_SOIL.get(), ModBlocks.TAINT_ROCK.get(), ModBlocks.TAINT_GEYSER.get(),
+                ModBlocks.TAINT_FEATURE.get(), ModBlocks.TAINT_LOG.get())) {
+            List<ItemStack> whole = Block.getDrops(block.defaultBlockState(), level, centre, null, null, silk);
+            helper.assertTrue(whole.size() == 1 && whole.getFirst().is(block.asItem()), "silk touch on " + block + ": " + whole);
+            if (block != ModBlocks.TAINT_ROCK.get()) {
+                helper.assertValueEqual(Block.getDrops(block.defaultBlockState(), level, centre, null, null, hand).size(),
+                        block == ModBlocks.TAINT_LOG.get() ? 1 : 0, "drops of " + block);
+            }
+        }
+        int crystals = 0;
+        for (int i = 0; i < 1500; i++) {
+            crystals += Block.getDrops(ModBlocks.TAINT_ROCK.get().defaultBlockState(), level, centre, null, null, fortune).size();
+        }
+        helper.assertTrue(crystals > 300 && crystals < 500, "4 of 15 with fortune III, of 1500: " + crystals);
+
+        Map<EntityType<? extends Mob>, int[]> mobs = Map.of(ModEntities.TAINT_SEED.get(), new int[] {1, 1}, ModEntities.TAINT_SEED_PRIME.get(), new int[] {1, 3},
+                ModEntities.TAINTACLE.get(), new int[] {1, 1}, ModEntities.TAINTACLE_TINY.get(), new int[] {0, 0}, ModEntities.TAINT_CRAWLER.get(), new int[] {0, 1},
+                ModEntities.TAINT_SWARM.get(), new int[] {0, 1}, ModEntities.THAUM_SLIME.get(), new int[] {1, 1});
+        mobs.forEach((type, range) -> {
+            clearItems(helper);
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0)).forEach(Entity::discard);
+            Mob mob = spawn(level, type, centre);
+            mob.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+            int found = vitium(level, centre);
+            helper.assertTrue(mob.isDeadOrDying() && found >= range[0] && found <= range[1], "crystals of " + type + ": " + found);
+            mob.discard();
+        });
+
+        int eggs = 0;
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            if (entry.get() instanceof SpawnEggItem) {
+                eggs++;
+                ItemStack egg = new ItemStack(entry.get());
+                EntityType<?> type = SpawnEggItem.getType(egg);
+                helper.assertValueEqual(egg.getHoverName().getString(), "Spawn " + type.getDescription().getString(), "name of an egg");
+                helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get(),
+                        "aspects of " + type);
+            }
+        }
+        helper.assertValueEqual(eggs, 6, "eggs");
+        clearTaint(helper);
         helper.succeed();
     }
 

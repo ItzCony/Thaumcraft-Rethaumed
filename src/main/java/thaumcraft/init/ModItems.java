@@ -2,16 +2,22 @@ package thaumcraft.init;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -27,6 +33,7 @@ import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemBathSalts;
+import thaumcraft.common.items.consumables.ItemBottleTaint;
 import thaumcraft.common.items.consumables.ItemCausalityCollapser;
 import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
@@ -146,6 +153,7 @@ public final class ModItems {
                 Consumables.defaultFood().consumeSeconds(0.5F).build()));
     }
 
+    public static final DeferredItem<ItemBottleTaint> BOTTLE_TAINT = ITEMS.registerItem("bottle_taint", ItemBottleTaint::new);
     public static final DeferredItem<ItemBathSalts> BATH_SALTS = ITEMS.registerItem("bath_salts", ItemBathSalts::new);
     public static final DeferredItem<ItemSanitySoap> SANITY_SOAP = ITEMS.registerItem("sanity_soap", ItemSanitySoap::new);
     /** 1.12 filled universal buckets of Forge. */
@@ -207,6 +215,25 @@ public final class ModItems {
 
     private static void celestialNotes(String variant) {
         CELESTIAL_NOTES.put(variant, ITEMS.registerItem("celestial_notes_" + variant, p -> new ItemCelestialNotes(p, variant)));
+    }
+
+    // the eggs of 1.12 EntityRegistry.registerModEntity
+    static {
+        spawnEgg("thaum_slime", ModEntities.THAUM_SLIME);
+        spawnEgg("taint_crawler", ModEntities.TAINT_CRAWLER);
+        spawnEgg("taintacle", ModEntities.TAINTACLE);
+        spawnEgg("taint_swarm", ModEntities.TAINT_SWARM);
+        spawnEgg("taint_seed", ModEntities.TAINT_SEED);
+        spawnEgg("taint_seed_prime", ModEntities.TAINT_SEED_PRIME);
+    }
+
+    private static void spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type) {
+        ITEMS.registerItem(name + "_spawn_egg", p -> new SpawnEggItem(p) {
+            @Override
+            public Component getName(ItemStack stack) {
+                return Component.translatable("item.thaumcraft.spawn_egg", type.get().getDescription());
+            }
+        }, p -> p.spawnEgg(type.get()));
     }
 
     private ModItems() {}

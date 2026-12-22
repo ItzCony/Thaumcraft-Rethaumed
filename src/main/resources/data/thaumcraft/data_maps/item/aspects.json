@@ -2445,6 +2445,50 @@
         "perditio": 15
       },
       "base": "minecraft:bucket"
+    },
+    "thaumcraft:taint_fibre": {
+      "aspects": {
+        "herba": 5,
+        "vitium": 10
+      }
+    },
+    "thaumcraft:taint_crust": {
+      "aspects": {
+        "victus": 5,
+        "vitium": 5
+      }
+    },
+    "thaumcraft:taint_soil": {
+      "aspects": {
+        "terra": 5,
+        "vitium": 5
+      }
+    },
+    "thaumcraft:taint_geyser": {
+      "aspects": {
+        "auram": 5,
+        "aqua": 5,
+        "vitium": 10
+      }
+    },
+    "thaumcraft:taint_rock": {
+      "aspects": {
+        "terra": 10,
+        "vitium": 5
+      }
+    },
+    "thaumcraft:taint_feature": {
+      "aspects": {
+        "auram": 5,
+        "bestia": 5,
+        "vitium": 10
+      }
+    },
+    "thaumcraft:taint_log": {
+      "aspects": {
+        "herba": 5,
+        "vitium": 5
+      }
     }
   }
 }

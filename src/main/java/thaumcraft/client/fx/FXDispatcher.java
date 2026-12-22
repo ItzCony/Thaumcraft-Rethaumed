@@ -2,9 +2,13 @@ package thaumcraft.client.fx;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -16,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
 /**
@@ -638,5 +643,115 @@ public class FXDispatcher {
         fb.setScale(3.0F + this.rand.nextFloat(), 0.05F);
         fb.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
         ParticleEngine.addEffectWithDelay(fb, a);
+    }
+
+    // ---- taint ----
+
+    /** 1.12 BlockFluxGoo.randomDisplayTick */
+    public void fluxGooBubble(double x, double y, double z) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(2 + this.rand.nextInt(3));
+        fb.setScale(this.rand.nextFloat() * 0.3F + 0.2F);
+        fb.setColor(1.0F, 0.0F, 0.5F);
+        fb.setRandomMovementScale(0.001F, 0.001F, 0.001F);
+        fb.setGravity(-0.01F);
+        fb.setAlpha(0.25F);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66);
+        ParticleEngine.addEffect(fb);
+    }
+
+    /** What rises from the top of a taint seed. */
+    public void drawTaintParticles(double x, double y, double z, double vx, double vy, double vz, float scale) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, vx, vy, vz);
+        fb.setMaxAge(80 + this.rand.nextInt(20));
+        fb.setColor(0.4F + this.rand.nextFloat() * 0.2F, 0.1F + this.rand.nextFloat() * 0.3F, 0.5F + this.rand.nextFloat() * 0.2F);
+        fb.setAlpha(0.75F, 0.0F);
+        fb.setGridSize(16);
+        fb.setParticles(57 + this.rand.nextInt(3), 1, 1);
+        fb.setScale(scale, scale / 4.0F);
+        fb.setLayer(1);
+        fb.setSlowDown(0.975F);
+        fb.setGravity(0.2F);
+        fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawLightningFlash(double x, double y, double z, float r, float g, float b, float alpha, float scale) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(5 + this.rand.nextInt(5));
+        fb.setGridSize(16);
+        fb.setColor(r, g, b);
+        fb.setAlpha(alpha, 0.0F);
+        fb.setParticles(108 + this.rand.nextInt(4), 1, 1);
+        fb.setScale(scale);
+        fb.setLayer(0);
+        fb.setRotationSpeed(this.rand.nextFloat(), 0.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public Object swarmParticleFX(Entity target, float speed, float turnSpeed, float weight) {
+        FXSwarm fx = new FXSwarm(this.level(), target.getX() + (this.rand.nextFloat() - this.rand.nextFloat()) * 2.0F,
+                target.getY() + (this.rand.nextFloat() - this.rand.nextFloat()) * 2.0F,
+                target.getZ() + (this.rand.nextFloat() - this.rand.nextFloat()) * 2.0F, target,
+                0.8F + this.rand.nextFloat() * 0.2F, this.rand.nextFloat() * 0.4F, 1.0F - this.rand.nextFloat() * 0.2F, speed, turnSpeed, weight);
+        ParticleEngine.addEffect(fx);
+        return fx;
+    }
+
+    public boolean isAlive(Object particle) {
+        return ((Particle) particle).isAlive();
+    }
+
+    private FXBreakingFade slimeBall(double x, double y, double z, float r, float g, float b, float alpha) {
+        FXBreakingFade fx = new FXBreakingFade(this.level(), x, y, z);
+        fx.setColor(r, g, b);
+        fx.setAlpha(alpha);
+        return fx;
+    }
+
+    public void taintsplosionFX(Entity e) {
+        double y = e.getY() + this.rand.nextFloat() * e.getBbHeight();
+        FXBreakingFade fx = this.rand.nextBoolean() ? this.slimeBall(e.getX(), y, e.getZ(), 0.6F, 0.0F, 0.3F, 0.4F)
+                : this.slimeBall(e.getX(), y, e.getZ(), 0.3F, 0.0F, 0.3F, 0.6F);
+        fx.boom();
+        Minecraft.getInstance().particleEngine.add(fx);
+    }
+
+    public void bottleTaintBreak(double x, double y, double z) {
+        for (int i = 0; i < 8; i++) {
+            this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ModItems.BOTTLE_TAINT.get()), x, y, z,
+                    this.rand.nextGaussian() * 0.15, this.rand.nextDouble() * 0.2, this.rand.nextGaussian() * 0.15);
+        }
+        this.level().playLocalSound(x, y, z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, this.rand.nextFloat() * 0.1F + 0.9F, false);
+    }
+
+    /** Around a tentacle that comes out of the ground. */
+    public void tentacleAriseFX(Entity e) {
+        BlockState below = this.level().getBlockState(e.blockPosition().below());
+        for (int i = 0; i < 2.0F * e.getBbHeight(); i++) {
+            Vec3 at = this.around(e, Mth.PI * e.getBbHeight(), e.getBbHeight() * 0.25F);
+            Minecraft.getInstance().particleEngine.add(this.slimeBall(at.x, e.getY(), at.z, 0.4F, 0.0F, 0.4F, 0.5F));
+            if (!below.isAir()) {
+                at = this.around(e, Mth.PI * e.getBbHeight(), e.getBbHeight() * 0.25F);
+                this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, below), at.x, e.getY(), at.z, 0.0, 0.0, 0.0);
+            }
+        }
+    }
+
+    public void slimeJumpFX(Entity e, int size) {
+        Vec3 at = this.around(e, Mth.TWO_PI, size * 0.5F);
+        Minecraft.getInstance().particleEngine.add(this.slimeBall(at.x, at.y, at.z, 0.7F, 0.0F, 1.0F, 0.4F));
+    }
+
+    public void taintLandFX(Entity e) {
+        Vec3 at = this.around(e, Mth.TWO_PI, 1.0F);
+        Minecraft.getInstance().particleEngine.add(this.slimeBall(at.x, at.y, at.z, 0.1F, 0.0F, 0.1F, 0.4F));
+    }
+
+    private Vec3 around(Entity e, float turn, float radius) {
+        float angle = this.rand.nextFloat() * turn;
+        float distance = (this.rand.nextFloat() * 0.5F + 0.5F) * radius;
+        return new Vec3(e.getX() + Mth.sin(angle) * distance, e.getBoundingBox().getCenter().y, e.getZ() + Mth.cos(angle) * distance);
     }
 }

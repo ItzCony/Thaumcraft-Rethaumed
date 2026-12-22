@@ -3,6 +3,7 @@ package thaumcraft.init;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 /** Port of 1.12.2 ModConfig: the options of what is ported so far, with their old names, texts and defaults. */
@@ -43,6 +44,10 @@ public final class ModConfig {
 
     public static final IntValue ORE_DENSITY = BUILDER.comment("The % of normal ore amounts that will be spawned. For example 50 will spawn half",
             "the ores while 200 will spawn double. Default 100").worldRestart().defineInRange("oreDensity", 100, 1, 500);
+    public static final DoubleValue TAINT_SPREAD_RATE = BUILDER.comment("The % chance of taint fibres spreading on a block tick.",
+            "Setting this to 0 will effectively stop taint fibre spread.").defineInRange("taintSpreadRate", 100.0, 0.0, 500.0);
+    public static final IntValue TAINT_SPREAD_AREA = BUILDER.comment("The range at which taint can spread from a taint seed.",
+            "This value is only a base and will be modified by flux levels.").defineInRange("taintSpreadArea", 32, 8, 256);
     public static final BooleanValue GENERATE_AURA = BUILDER.define("generateAura", true);
     public static final BooleanValue GENERATE_CINNABAR = BUILDER.define("generateCinnabar", true);
     public static final BooleanValue GENERATE_AMBER = BUILDER.define("generateAmber", true);

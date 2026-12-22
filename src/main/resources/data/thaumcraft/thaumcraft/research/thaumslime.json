@@ -1,0 +1,21 @@
+{
+  "key": "!ThaumSlime",
+  "name": "entity.ThaumSlime.name",
+  "category": "BASICS",
+  "location": [
+    -9,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_thaumslime.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.ThaumSlime.stage.1"
+    }
+  ]
+}

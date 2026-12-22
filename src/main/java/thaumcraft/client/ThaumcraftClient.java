@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -56,7 +57,12 @@ import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.lib.EnderShader;
+import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFluxRift;
+import thaumcraft.client.renderers.entity.RenderTaintCrawler;
+import thaumcraft.client.renderers.entity.RenderTaintSeed;
+import thaumcraft.client.renderers.entity.RenderTaintacle;
+import thaumcraft.client.renderers.entity.RenderThaumicSlime;
 import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.tile.TileBellowsRenderer;
 import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
@@ -213,6 +219,15 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CAUSALITY_COLLAPSER.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FLUX_RIFT.get(), RenderFluxRift::new);
+        event.registerEntityRenderer(ModEntities.FALLING_TAINT.get(), RenderFallingTaint::new);
+        event.registerEntityRenderer(ModEntities.BOTTLE_TAINT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.THAUM_SLIME.get(), RenderThaumicSlime::new);
+        event.registerEntityRenderer(ModEntities.TAINT_CRAWLER.get(), RenderTaintCrawler::new);
+        event.registerEntityRenderer(ModEntities.TAINTACLE.get(), context -> new RenderTaintacle(context, 0.6F, 10));
+        event.registerEntityRenderer(ModEntities.TAINTACLE_TINY.get(), context -> new RenderTaintacle(context, 0.2F, 6));
+        event.registerEntityRenderer(ModEntities.TAINT_SWARM.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.TAINT_SEED.get(), context -> new RenderTaintSeed(context, 0.4F));
+        event.registerEntityRenderer(ModEntities.TAINT_SEED_PRIME.get(), context -> new RenderTaintSeed(context, 0.6F));
         event.registerBlockEntityRenderer(ModBlockEntities.VOID_SIPHON.get(), TileVoidSiphonRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HUNGRY_CHEST.get(), TileHungryChestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DIOPTRA.get(), TileDioptraRenderer::new);
@@ -230,6 +245,7 @@ public class ThaumcraftClient {
                 ModFluids.PURIFYING_FLUID, ModFluids.FLOWING_PURIFYING_FLUID);
         event.register(fluidModel("thaumcraft:block/animatedglow", "thaumcraft:block/animatedglow", LIQUID_DEATH_COLOR),
                 ModFluids.LIQUID_DEATH, ModFluids.FLOWING_LIQUID_DEATH);
+        event.register(fluidModel("thaumcraft:block/flux_goo", "thaumcraft:block/flux_goo", -1), ModFluids.FLUX_GOO, ModFluids.FLOWING_FLUX_GOO);
     }
 
     private static FluidModel.Unbaked fluidModel(String still, String flowing, int color) {
@@ -241,6 +257,7 @@ public class ThaumcraftClient {
     static void registerExtensions(RegisterClientExtensionsEvent event) {
         event.registerFluidType(fog(0xFFCCAA), ModFluids.PURIFYING_FLUID_TYPE.get());
         event.registerFluidType(fog(LIQUID_DEATH_COLOR), ModFluids.LIQUID_DEATH_TYPE.get());
+        event.registerFluidType(fog(-1), ModFluids.FLUX_GOO_TYPE.get());
     }
 
     /** 1.12 Forge BlockFluidBase.getFogColor: the colour of the fluid, but no thicker fog. */

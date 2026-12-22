@@ -1,0 +1,29 @@
+{
+  "key": "BOTTLETAINT",
+  "name": "research.BOTTLETAINT.title",
+  "category": "ALCHEMY",
+  "location": [
+    -6,
+    0
+  ],
+  "icons": [
+    "thaumcraft:bottle_taint"
+  ],
+  "parents": [
+    "HEDGEALCHEMY",
+    "f_toomuchflux"
+  ],
+  "stages": [
+    {
+      "text": "research.BOTTLETAINT.stage.1",
+      "recipes": [
+        "thaumcraft:bottletaint"
+      ],
+      "required_knowledge": [
+        "OBSERVATION;ALCHEMY;1",
+        "THEORY;ALCHEMY;1"
+      ],
+      "warp": 2
+    }
+  ]
+}

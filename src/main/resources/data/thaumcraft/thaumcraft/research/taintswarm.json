@@ -1,0 +1,21 @@
+{
+  "key": "!TaintSwarm",
+  "name": "entity.TaintSwarm.name",
+  "category": "BASICS",
+  "location": [
+    -10,
+    1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_taintswarm.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.TaintSwarm.stage.1"
+    }
+  ]
+}

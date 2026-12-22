@@ -659,5 +659,12 @@
   "research.SANESOAP.stage.2": "Eureka! I have formulated a recipe for what I have named Sanity Soap (patent pending)<BR>This soap cleans the flesh, but the effects it has on the psyche is what truly makes it special. When used it has a small chance of reducing non-permanent warp and will remove all temporary warp.<BR>Using it while under the effects of a Warp Ward or while standing in Purifying Fluid will increase your odds.",
   "research.ARCANESPA.title": "Arcane Spa",
   "research.ARCANESPA.stage.1": "Pouring bath salts into water is a bit of a chore, but luckily one easily solved with a bit of magic and ingenuity.",
-  "research.ARCANESPA.stage.2": "I have created a handy machine that when filled with water and bath salts will automatically mix them and pump the liquid into an area above it. The liquid will fill a 5x5 area above the location where the machine is placed.<BR>Additionally, I have designed it in such a way that it can be used to pump nearly any liquid I can fill it with. It can be filled with with automation, or by clicking on the block with the appropriate container. Applying a redstone signal will disable it."
+  "research.ARCANESPA.stage.2": "I have created a handy machine that when filled with water and bath salts will automatically mix them and pump the liquid into an area above it. The liquid will fill a 5x5 area above the location where the machine is placed.<BR>Additionally, I have designed it in such a way that it can be used to pump nearly any liquid I can fill it with. It can be filled with with automation, or by clicking on the block with the appropriate container. Applying a redstone signal will disable it.",
+  "block.thaumcraft.taint_fibre": "Faseriges Taint",
+  "block.thaumcraft.taint_feature": "Geschwollenes Taint",
+  "block.thaumcraft.taint_log": "Taintholz",
+  "block.thaumcraft.flux_goo": "Fluxschleim",
+  "item.thaumcraft.bottle_taint": "Taintflasche",
+  "research.BOTTLETAINT.title": "Bottled Taint",
+  "research.BOTTLETAINT.stage.1": "I should be able to replicate the Taint causing properties of flux. I am not exactly sure why I would want to, but sometimes progress requires risk.<BR>The process should be fairly simple - I merely need to create a concentrated mixture of flux and it should easily react with almost anything to create Taint. "
 }

@@ -46,6 +46,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> EVILPORTAL = register("evilportal");
 
     public static final Supplier<SoundEvent> GORE = register("gore");
+    public static final Supplier<SoundEvent> TENTACLE = register("tentacle");
+    public static final Supplier<SoundEvent> SWARM = register("swarm");
+    public static final Supplier<SoundEvent> SWARMATTACK = register("swarmattack");
+    public static final Supplier<SoundEvent> FLY = register("fly");
 
     /** 1.12 SoundsTC.CRYSTAL */
     public static final SoundType CRYSTAL_TYPE = new DeferredSoundType(0.5F, 1.0F, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL);

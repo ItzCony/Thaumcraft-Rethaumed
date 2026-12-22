@@ -59,6 +59,8 @@ public class Thaumcraft {
         ModFeatures.FEATURES.register(modEventBus);
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        modEventBus.addListener(ModEntities::createAttributes);
+        modEventBus.addListener(ModCreativeTabs::addSpawnEggs);
         modEventBus.addListener(FMLCommonSetupEvent.class,
                 event -> event.enqueueWork(() -> {
                     DispenserBlock.registerProjectileBehavior(ModItems.ALUMENTUM);

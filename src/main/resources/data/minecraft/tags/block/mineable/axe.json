@@ -22,6 +22,7 @@
     "thaumcraft:vis_generator",
     "thaumcraft:hungry_chest",
     "thaumcraft:arcane_ear",
-    "thaumcraft:arcane_ear_toggle"
+    "thaumcraft:arcane_ear_toggle",
+    "thaumcraft:taint_log"
   ]
 }

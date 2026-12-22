@@ -1,0 +1,21 @@
+{
+  "key": "!TaintCrawler",
+  "name": "entity.TaintCrawler.name",
+  "category": "BASICS",
+  "location": [
+    -8,
+    1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_taintcrawler.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.TaintCrawler.stage.1"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
@@ -53,6 +54,7 @@ public final class AuraHandler {
 
     static void onLevelUnload(ServerLevel level) {
         AURAS.remove(level.dimension());
+        TaintHelper.onLevelUnload(level);
     }
 
     static @Nullable Map<Long, AuraChunk> getAuraWorld(ServerLevel level) {

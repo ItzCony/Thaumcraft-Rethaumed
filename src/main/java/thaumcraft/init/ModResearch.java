@@ -59,6 +59,11 @@ import thaumcraft.api.research.theorycraft.ITheorycraftAid;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.monster.EntityThaumicSlime;
+import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ScanSky;
 import thaumcraft.common.lib.research.theorycraft.AidBasicAlchemy;
@@ -151,7 +156,7 @@ public final class ModResearch {
         return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
     }
 
-    // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (also f_BRAIN), the eldritch, cultist, golem and taint
+    // TODO(entities): !Wisp, !Firebat, !Pech, !BrainyZombie (also f_BRAIN), the eldritch, cultist and golem
     //  mobs and !Pechwand once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
@@ -164,10 +169,16 @@ public final class ModResearch {
 
         entity("f_toomuchflux", e -> e instanceof EntityFluxRift);
         entity("!FluxRift", e -> e instanceof EntityFluxRift);
+        entity("!ThaumSlime", e -> e instanceof EntityThaumicSlime);
+        entity("!TaintCrawler", e -> e instanceof EntityTaintCrawler);
+        entity("!Taintacle", e -> e instanceof EntityTaintacle);
+        entity("!TaintSeed", e -> e instanceof EntityTaintSeed);
+        entity("!TaintSwarm", e -> e instanceof EntityTaintSwarm);
         entity("f_golem", e -> e instanceof AbstractGolem);
         entity("f_SPIDER", e -> e instanceof Spider);
         entity("f_BAT", e -> e instanceof Bat);
-        entity("f_FLY", e -> e instanceof Bat || e instanceof Parrot || e instanceof Ghast || e instanceof Blaze);
+        entity("f_FLY", e -> e instanceof Bat || e instanceof Parrot || e instanceof Ghast || e instanceof Blaze
+                || e instanceof EntityTaintSwarm);
         entity("f_TELEPORT", e -> e instanceof EnderMan);
         entity("f_arrow", e -> e instanceof AbstractArrow);
         entity("f_fireball", e -> e instanceof AbstractHurtingProjectile);

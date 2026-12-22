@@ -4,7 +4,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
@@ -23,6 +26,9 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.thaumcraft"))
             .icon(() -> ModItems.AMBER.get().getDefaultInstance())
             .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
+                if (e.get() instanceof SpawnEggItem) {
+                    return; // among those of vanilla
+                }
                 if (e == ModItems.THAUMONOMICON_CHEAT && !ModConfig.ALLOW_CHEAT_SHEET.get()) {
                     return;
                 }
@@ -43,6 +49,12 @@ public final class ModCreativeTabs {
                 }
             }))
             .build());
+
+    public static void addSpawnEggs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            ModItems.ITEMS.getEntries().stream().filter(e -> e.get() instanceof SpawnEggItem).forEach(e -> event.accept(e.get()));
+        }
+    }
 
     private ModCreativeTabs() {}
 }

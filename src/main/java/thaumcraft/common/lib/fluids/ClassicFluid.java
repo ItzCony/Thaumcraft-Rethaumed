@@ -128,10 +128,7 @@ public final class ClassicFluid {
             if (!this.canDisplace(pos)) {
                 return;
             }
-            BlockState old = this.level.getBlockState(pos);
-            if (!old.isAir() && !old.is(Blocks.SNOW)) {
-                Block.dropResources(old, this.level, pos, old.hasBlockEntity() ? this.level.getBlockEntity(pos) : null);
-            }
+            drop(this.level.getBlockState(pos), this.level, pos);
             this.level.setBlockAndUpdate(pos, this.block(left));
         }
 
@@ -162,14 +159,24 @@ public final class ClassicFluid {
             return this.isSame(pos) || this.canDisplace(pos);
         }
 
-        /** Neither other fluids, all of which are at least as dense, nor what stopped fluids in 1.12. */
         private boolean canDisplace(BlockPos pos) {
-            BlockState state = this.level.getBlockState(pos);
-            return state.isAir() || state.getFluidState().isEmpty() && !state.blocksMotion() && !state.is(BlockTags.DOORS)
-                    && !state.is(BlockTags.TRAPDOORS) && !state.is(BlockTags.PRESSURE_PLATES) && !state.is(BlockTags.ALL_SIGNS)
-                    && !state.is(BlockTags.BANNERS) && !state.is(Blocks.LADDER) && !state.is(Blocks.SUGAR_CANE)
-                    && !state.is(Blocks.NETHER_PORTAL) && !state.is(Blocks.END_PORTAL) && !state.is(Blocks.END_GATEWAY)
-                    && !state.is(Blocks.STRUCTURE_VOID);
+            return ClassicFluid.canDisplace(this.level.getBlockState(pos));
+        }
+    }
+
+    /** Neither other fluids, all of which are at least as dense, nor what stopped fluids in 1.12. */
+    public static boolean canDisplace(BlockState state) {
+        return state.isAir() || state.getFluidState().isEmpty() && !state.blocksMotion() && !state.is(BlockTags.DOORS)
+                && !state.is(BlockTags.TRAPDOORS) && !state.is(BlockTags.PRESSURE_PLATES) && !state.is(BlockTags.ALL_SIGNS)
+                && !state.is(BlockTags.BANNERS) && !state.is(Blocks.LADDER) && !state.is(Blocks.SUGAR_CANE)
+                && !state.is(Blocks.NETHER_PORTAL) && !state.is(Blocks.END_PORTAL) && !state.is(Blocks.END_GATEWAY)
+                && !state.is(Blocks.STRUCTURE_VOID);
+    }
+
+    /** What a fluid washes away drops, except snow. */
+    public static void drop(BlockState old, ServerLevel level, BlockPos pos) {
+        if (!old.isAir() && !old.is(Blocks.SNOW)) {
+            Block.dropResources(old, level, pos, old.hasBlockEntity() ? level.getBlockEntity(pos) : null);
         }
     }
 

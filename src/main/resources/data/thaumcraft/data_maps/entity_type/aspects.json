@@ -256,6 +256,34 @@
       "vitium": 20,
       "alienis": 20,
       "auram": 20
+    },
+    "thaumcraft:thaum_slime": {
+      "victus": 5,
+      "aqua": 5,
+      "vitium": 5,
+      "alkimia": 5
+    },
+    "thaumcraft:taintacle": {
+      "vitium": 15,
+      "bestia": 10
+    },
+    "thaumcraft:taintacle_tiny": {
+      "vitium": 5,
+      "bestia": 5
+    },
+    "thaumcraft:taint_swarm": {
+      "vitium": 15,
+      "aer": 5
+    },
+    "thaumcraft:taint_seed": {
+      "herba": 20,
+      "bestia": 20,
+      "vitium": 20
+    },
+    "thaumcraft:taint_seed_prime": {
+      "herba": 30,
+      "bestia": 30,
+      "vitium": 30
     }
   }
 }

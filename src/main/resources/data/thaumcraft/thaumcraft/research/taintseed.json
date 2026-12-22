@@ -1,0 +1,21 @@
+{
+  "key": "!TaintSeed",
+  "name": "entity.TaintSeed.name",
+  "category": "BASICS",
+  "location": [
+    -7,
+    1
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_taintseed.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.TaintSeed.stage.1"
+    }
+  ]
+}

@@ -82,6 +82,11 @@ import thaumcraft.common.blocks.world.plants.BlockPlantCinderpearl;
 import thaumcraft.common.blocks.world.plants.BlockPlantShimmerleaf;
 import thaumcraft.common.blocks.world.plants.BlockPlantVishroom;
 import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
+import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
+import thaumcraft.common.blocks.world.taint.BlockTaint;
+import thaumcraft.common.blocks.world.taint.BlockTaintFeature;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
+import thaumcraft.common.blocks.world.taint.BlockTaintLog;
 import thaumcraft.common.tiles.devices.TileLamp;
 import thaumcraft.common.tiles.devices.TileLampArcane;
 import thaumcraft.common.tiles.devices.TileLampFertility;
@@ -475,6 +480,30 @@ public final class ModBlocks {
             p -> fluid(p).mapColor(MapColor.COLOR_LIGHT_GRAY).lightLevel(s -> s.getFluidState().getAmount() * 5 / 8));
     public static final DeferredBlock<BlockFluidDeath> LIQUID_DEATH = BLOCKS.registerBlock("liquid_death", BlockFluidDeath::new,
             p -> fluid(p).mapColor(MapColor.COLOR_PURPLE));
+    // ---- taint ----
+    /** 1.12 BlockTaint: hardness 10, resistance 100. */
+    private static DeferredBlock<BlockTaint> taint(String name) {
+        return BLOCKS.registerBlock(name, BlockTaint::new, p -> taint(p).strength(10.0F, 60.0F));
+    }
+
+    /** ThaumcraftMaterials.MATERIAL_TAINT: water can not wash it away, pistons break it. */
+    private static Properties taint(Properties p) {
+        return p.mapColor(MapColor.COLOR_PURPLE).sound(ModSounds.GORE_TYPE).pushReaction(PushReaction.DESTROY).randomTicks();
+    }
+
+    public static final DeferredBlock<BlockTaintFibre> TAINT_FIBRE = BLOCKS.registerBlock("taint_fibre", BlockTaintFibre::new,
+            p -> taint(p).strength(1.0F).noOcclusion().forceSolidOn().replaceable().noLootTable().lightLevel(
+                    s -> s.getValue(BlockTaintFibre.GROWTH) == 3 ? 12 : s.getValue(BlockTaintFibre.GROWTH) % 2 == 0 && s.getValue(BlockTaintFibre.GROWTH) > 0 ? 6 : 0));
+    public static final DeferredBlock<BlockTaint> TAINT_CRUST = taint("taint_crust");
+    public static final DeferredBlock<BlockTaint> TAINT_SOIL = taint("taint_soil");
+    public static final DeferredBlock<BlockTaint> TAINT_ROCK = taint("taint_rock");
+    public static final DeferredBlock<BlockTaint> TAINT_GEYSER = taint("taint_geyser");
+    public static final DeferredBlock<BlockTaintFeature> TAINT_FEATURE = BLOCKS.registerBlock("taint_feature", BlockTaintFeature::new,
+            p -> taint(p).strength(0.1F).noOcclusion().forceSolidOn().lightLevel(s -> 9));
+    public static final DeferredBlock<BlockTaintLog> TAINT_LOG = BLOCKS.registerBlock("taint_log", BlockTaintLog::new,
+            p -> taint(p).strength(3.0F, 60.0F));
+    public static final DeferredBlock<BlockFluxGoo> FLUX_GOO = BLOCKS.registerBlock("flux_goo", BlockFluxGoo::new,
+            p -> taint(p).noCollision().forceSolidOn().strength(0.0F).noLootTable());
     /** 1.12 BlockFlesh: Material.SPONGE, hardness 0.25, resistance 2. */
     public static final DeferredBlock<Block> FLESH_BLOCK = BLOCKS.registerSimpleBlock("flesh_block",
             p -> p.mapColor(MapColor.WOOL).strength(0.25F, 1.2F).sound(ModSounds.GORE_TYPE));
@@ -511,7 +540,7 @@ public final class ModBlocks {
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {
-        return block != BARRIER && block != PURIFYING_FLUID && block != LIQUID_DEATH;
+        return block != BARRIER && block != PURIFYING_FLUID && block != LIQUID_DEATH && block != FLUX_GOO;
     }
 
     private ModBlocks() {}

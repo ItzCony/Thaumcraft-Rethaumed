@@ -446,8 +446,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), item);
             }
             if (type == 1 || type == 3) {
-                // shortcut: 1.12 left a full block of flux goo, which evaporates into about 8 flux; place it once it is ported
-                AuraHelper.polluteAura(level, pos, 8.0F, true);
+                level.setBlockAndUpdate(pos.above(), ModBlocks.FLUX_GOO.get().defaultBlockState());
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.3F, 1.0F);
             } else if (type == 2 || type == 4) {
                 AuraHelper.polluteAura(level, pos, 5 + rand.nextInt(5), true);

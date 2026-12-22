@@ -5,16 +5,19 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
 import thaumcraft.common.lib.fluids.ClassicFluid;
 
-/** Port of the 1.12.2 fluids (ConfigBlocks.FluidPure and FluidDeath). TODO(taint): flux goo. */
+/** Port of the 1.12.2 fluids (ConfigBlocks.FluidPure, FluidDeath and FluidFluxGoo). */
 public final class ModFluids {
     public static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Thaumcraft.MODID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Thaumcraft.MODID);
@@ -46,15 +49,37 @@ public final class ModFluids {
     }
 
     private static Supplier<FluidType> type(String name, int light, int viscosity) {
-        return TYPES.register(name, () -> new DryFluidType(FluidType.Properties.create().descriptionId("block.thaumcraft." + name)
-                .lightLevel(light).viscosity(viscosity).rarity(Rarity.RARE).canPushEntity(false).canSwim(false).canDrown(false)
-                .fallDistanceModifier(1.0F).pathType(null).adjacentPathType(null)));
+        return TYPES.register(name, () -> new DryFluidType(properties(name, light, viscosity).rarity(Rarity.RARE)));
+    }
+
+    private static FluidType.Properties properties(String name, int light, int viscosity) {
+        return FluidType.Properties.create().descriptionId("block.thaumcraft." + name).lightLevel(light).viscosity(viscosity)
+                .canPushEntity(false).canSwim(false).canDrown(false).fallDistanceModifier(1.0F).pathType(null).adjacentPathType(null);
     }
 
     private static BaseFlowingFluid.Properties properties(Supplier<FluidType> type, Supplier<FlowingFluid> still, Supplier<FlowingFluid> flowing,
             Supplier<? extends Item> bucket, Supplier<? extends LiquidBlock> block, int step, int tickRate) {
         return new BaseFlowingFluid.Properties(type, still, flowing).bucket(bucket).block(block).levelDecreasePerBlock(step)
                 .tickRate(tickRate).explosionResistance(0.0F);
+    }
+
+    public static final Supplier<FluidType> FLUX_GOO_TYPE = TYPES.register("flux_goo", () -> new DryFluidType(properties("flux_goo", 0, 6000).density(8)));
+    public static final Supplier<FlowingFluid> FLUX_GOO = FLUIDS.register("flux_goo", () -> new BaseFlowingFluid.Source(goo()) {
+        @Override
+        public BlockState createLegacyBlock(FluidState state) {
+            return BlockFluxGoo.ofParts(state.getAmount());
+        }
+    });
+    public static final Supplier<FlowingFluid> FLOWING_FLUX_GOO = FLUIDS.register("flowing_flux_goo", () -> new BaseFlowingFluid.Flowing(goo()) {
+        @Override
+        public BlockState createLegacyBlock(FluidState state) {
+            return BlockFluxGoo.ofParts(state.getAmount());
+        }
+    });
+
+    /** It had no bucket. How it flows is up to its block. */
+    private static BaseFlowingFluid.Properties goo() {
+        return new BaseFlowingFluid.Properties(FLUX_GOO_TYPE, FLUX_GOO, FLOWING_FLUX_GOO).explosionResistance(0.0F);
     }
 
     private ModFluids() {}
