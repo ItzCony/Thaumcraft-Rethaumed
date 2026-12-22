@@ -23,5 +23,13 @@
     {
       "text": "research.FLUX.stage.1"
     }
+  ],
+  "addenda": [
+    {
+      "text": "research.FLUX.stage.2",
+      "required_research": [
+        "f_toomuchflux"
+      ]
+    }
   ]
 }

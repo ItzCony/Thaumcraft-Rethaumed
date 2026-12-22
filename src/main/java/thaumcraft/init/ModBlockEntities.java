@@ -13,6 +13,7 @@ import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
+import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
@@ -111,6 +112,9 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileLevitator::new, ModBlocks.LEVITATOR.get()));
     public static final Supplier<BlockEntityType<TileRechargePedestal>> RECHARGE_PEDESTAL = BLOCK_ENTITY_TYPES.register("recharge_pedestal",
             () -> new BlockEntityType<>(TileRechargePedestal::new, ModBlocks.RECHARGE_PEDESTAL.get()));
+
+    public static final Supplier<BlockEntityType<TileVoidSiphon>> VOID_SIPHON = BLOCK_ENTITY_TYPES.register("void_siphon",
+            () -> new BlockEntityType<>(TileVoidSiphon::new, ModBlocks.VOID_SIPHON.get()));
 
     private ModBlockEntities() {}
 }

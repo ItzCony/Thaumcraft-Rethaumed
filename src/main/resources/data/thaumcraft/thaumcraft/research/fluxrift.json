@@ -1,0 +1,25 @@
+{
+  "key": "FLUXRIFT",
+  "name": "research.FLUXRIFT.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    -3
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_fluxrift.png"
+  ],
+  "parents": [
+    "FLUX",
+    "!FluxRift"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.FLUXRIFT.stage.1"
+    }
+  ]
+}

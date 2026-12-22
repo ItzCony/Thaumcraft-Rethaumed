@@ -37,9 +37,12 @@ import thaumcraft.client.gui.GuiResearchBrowser;
 import thaumcraft.client.gui.GuiResearchTable;
 import thaumcraft.client.gui.GuiSmelter;
 import thaumcraft.client.gui.GuiThaumatorium;
+import thaumcraft.client.gui.GuiVoidSiphon;
 import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
+import thaumcraft.client.lib.EnderShader;
+import thaumcraft.client.renderers.entity.RenderFluxRift;
 import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.tile.TileBellowsRenderer;
 import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
@@ -52,6 +55,7 @@ import thaumcraft.client.renderers.tile.TilePedestalRenderer;
 import thaumcraft.client.renderers.tile.TileResearchTableRenderer;
 import thaumcraft.client.renderers.tile.TileThaumatoriumRenderer;
 import thaumcraft.client.renderers.tile.TileTubeRenderer;
+import thaumcraft.client.renderers.tile.TileVoidSiphonRenderer;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
@@ -164,12 +168,16 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CAUSALITY_COLLAPSER.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLUX_RIFT.get(), RenderFluxRift::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.VOID_SIPHON.get(), TileVoidSiphonRenderer::new);
         event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
     }
 
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
+        EnderShader.PIPELINES.forEach(event::registerPipeline);
     }
 
     @SubscribeEvent
@@ -178,6 +186,7 @@ public class ThaumcraftClient {
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);
         event.register(ModMenus.SMELTER.get(), GuiSmelter::new);
+        event.register(ModMenus.VOID_SIPHON.get(), GuiVoidSiphon::new);
         event.register(ModMenus.RESEARCH_TABLE.get(), GuiResearchTable::new);
     }
 

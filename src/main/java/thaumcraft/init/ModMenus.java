@@ -12,6 +12,7 @@ import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSmelter;
 import thaumcraft.common.container.ContainerThaumatorium;
+import thaumcraft.common.container.ContainerVoidSiphon;
 
 /** Port of the 1.12.2 GUI ids (ProxyGUI). */
 public final class ModMenus {
@@ -30,6 +31,9 @@ public final class ModMenus {
             () -> IMenuTypeExtension.create(ContainerThaumatorium::new));
     public static final Supplier<MenuType<ContainerHandMirror>> HAND_MIRROR = MENUS.register("hand_mirror",
             () -> new MenuType<>(ContainerHandMirror::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final Supplier<MenuType<ContainerVoidSiphon>> VOID_SIPHON = MENUS.register("void_siphon",
+            () -> new MenuType<>(ContainerVoidSiphon::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

@@ -2,11 +2,14 @@ package thaumcraft.common.world.aura;
 
 import java.util.Map;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.ChunkPos;
+import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.init.ModConfig;
 
 /**
  * Port of 1.12.2 AuraThread. 1.12 ran one background thread per dimension that processed every
@@ -24,6 +27,7 @@ final class AuraTicker {
         Map<Long, AuraChunk> world = AuraHandler.getAuraWorld(level);
         if (world == null || world.isEmpty()) return;
         RandomSource rand = level.getRandom();
+        BlockPos rift = null; // one at a time, the last chunk wins
         for (AuraChunk ac : world.values()) {
             if (ac.loc == null) continue;
             // MOON_PHASE is a positional attribute in 26.1 (asking without a position throws),
@@ -32,6 +36,12 @@ final class AuraTicker {
                     ac.loc.getMiddleBlockPosition(level.getSeaLevel())).index();
             float phaseVis = PHASE_TABLE[phase];
             process(world, ac, phaseVis, 1.0F + MAX_TABLE[phase], 0.25F - phaseVis, rand);
+            if (ac.getFlux() > ac.getBase() * (1.0F + MAX_TABLE[phase]) * 0.75F && rand.nextFloat() < ac.getFlux() / 500.0F / 10.0F) {
+                rift = ac.loc.getWorldPosition();
+            }
+        }
+        if (rift != null && !ModConfig.WUSS_MODE.get()) {
+            EntityFluxRift.createRift(level, rift);
         }
     }
 
@@ -99,7 +109,6 @@ final class AuraTicker {
             ac.setVis(currentVis);
             ac.setFlux(currentFlux);
         }
-        // TODO(flux rift): 1.12 queued a flux rift when flux > base * 0.75 with chance flux / 5000.
     }
 
     private AuraTicker() {}

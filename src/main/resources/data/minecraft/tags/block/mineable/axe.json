@@ -15,6 +15,9 @@
     "thaumcraft:table_wood",
     "thaumcraft:bellows",
     "thaumcraft:centrifuge",
-    "thaumcraft:levitator"
+    "thaumcraft:levitator",
+    "thaumcraft:loot_crate_common",
+    "thaumcraft:loot_crate_uncommon",
+    "thaumcraft:loot_crate_rare"
   ]
 }

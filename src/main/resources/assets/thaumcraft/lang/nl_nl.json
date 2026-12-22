@@ -695,5 +695,20 @@
   "research.GOLEMFLYER.title": "Golem Mobility: Flight",
   "research.GOLEMFLYER.stage.1": "I should find a way to further improve the mobility acuity of my golems. Maybe I could give them the ability to fly?",
   "research.GOLEMFLYER.stage.2": "By basically chopping off a golems legs and glueing an Arcane levitator in their place you have managed to get a golem to fly. This grants it good (if slightly erratic) mobility, though it does move slower.<BR>§9This research unlocks additional golem parts§0.",
-  "research.f_FLY.text": "Closely examine a flying creature."
+  "research.f_FLY.text": "Closely examine a flying creature.",
+  "block.thaumcraft.loot_crate_common": "Veelvoorkomend Krat",
+  "block.thaumcraft.loot_crate_uncommon": "Ongewoon Krat",
+  "block.thaumcraft.loot_crate_rare": "Zeldzaam Krat",
+  "block.thaumcraft.loot_urn_common": "Veelvoorkomende Urn",
+  "block.thaumcraft.loot_urn_uncommon": "Ongewone Urn",
+  "block.thaumcraft.loot_urn_rare": "Zeldzame Urn",
+  "item.thaumcraft.loot_bag_common": "Veelvoorkomende schat",
+  "item.thaumcraft.loot_bag_uncommon": "Ongewone schat",
+  "item.thaumcraft.loot_bag_rare": "Zeldzame schat",
+  "item.thaumcraft.creative_flux_sponge": "Flux Spons",
+  "entity.thaumcraft.flux_rift": "Flux Scheur",
+  "tc.lootbag": "Klik om te openen of behoud om te ruilen",
+  "tc.fluxevent.2": "The local aura momentarily becomes unstable, hampering your magical ability.",
+  "tc.fluxevent.3": "It seems that there is too much flux in the local aura!",
+  "research.FLUX.stage.2": "Note to self: Do NOT let the flux build. It is bad.<BR>Very, very bad.<BR>If Flux builds high enough it seem to cause a tear in the very fabric of magic itself. The flux escapes through this tear, but usually raw, chaotic magic spills through into our world causing all manner of calamity.<BR>I should be a lot more careful of causing flux in the future. In fact, i should start looking into ways to neutralise Flux."
 }

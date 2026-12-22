@@ -593,5 +593,12 @@
   "research.RECHARGEPEDESTAL.stage.2": "This specially crafted pedestal can recharge vis storing items. Any rechargeable item placed in it will automatically draw vis from the aura to fill itself. Simply click on the pedestal with the item you wish to recharge. Use the pedestal again to retrieve the item.",
   "research.GOLEMFLYER.title": "Golem Mobility: Flight",
   "research.GOLEMFLYER.stage.1": "I should find a way to further improve the mobility acuity of my golems. Maybe I could give them the ability to fly?",
-  "research.GOLEMFLYER.stage.2": "By basically chopping off a golems legs and glueing an Arcane levitator in their place you have managed to get a golem to fly. This grants it good (if slightly erratic) mobility, though it does move slower.<BR>Â§9This research unlocks additional golem partsÂ§0."
+  "research.GOLEMFLYER.stage.2": "By basically chopping off a golems legs and glueing an Arcane levitator in their place you have managed to get a golem to fly. This grants it good (if slightly erratic) mobility, though it does move slower.<BR>Â§9This research unlocks additional golem partsÂ§0.",
+  "item.thaumcraft.loot_bag_common": "Gewöhnlicher Schatz",
+  "item.thaumcraft.loot_bag_uncommon": "Ungewöhnlicher Schatz",
+  "item.thaumcraft.loot_bag_rare": "Seltener Schatz",
+  "item.thaumcraft.creative_flux_sponge": "Fluxschwamm",
+  "tc.lootbag": "Klicke zum Öffnen oder behalte ihn zum Handeln",
+  "tc.fluxevent.2": "Die örtliche Aura wird zeitweise instabil und hemmt deine magischen Fähigkeiten.",
+  "research.FLUX.stage.2": "Note to self: Do NOT let the flux build. It is bad.<BR>Very, very bad.<BR>If Flux builds high enough it seem to cause a tear in the very fabric of magic itself. The flux escapes through this tear, but usually raw, chaotic magic spills through into our world causing all manner of calamity.<BR>I should be a lot more careful of causing flux in the future. In fact, i should start looking into ways to neutralise Flux."
 }

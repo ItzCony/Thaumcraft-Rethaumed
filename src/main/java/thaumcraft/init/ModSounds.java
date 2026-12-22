@@ -41,11 +41,17 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> TOOL = register("tool");
     public static final Supplier<SoundEvent> PUMP = register("pump");
     public static final Supplier<SoundEvent> BRAIN = register("brain");
+    public static final Supplier<SoundEvent> COINS = register("coins");
+    public static final Supplier<SoundEvent> URNBREAK = register("urnbreak");
+    public static final Supplier<SoundEvent> EVILPORTAL = register("evilportal");
 
     /** 1.12 SoundsTC.CRYSTAL */
     public static final SoundType CRYSTAL_TYPE = new DeferredSoundType(0.5F, 1.0F, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL);
     /** 1.12 SoundsTC.JAR */
     public static final SoundType JAR_TYPE = new DeferredSoundType(0.5F, 1.0F, JAR, JAR, JAR, JAR, JAR);
+
+    /** 1.12 SoundsTC.URN */
+    public static final SoundType URN_TYPE = new DeferredSoundType(0.5F, 1.5F, URNBREAK, URNBREAK, URNBREAK, URNBREAK, URNBREAK);
 
     private static Supplier<SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, name)));

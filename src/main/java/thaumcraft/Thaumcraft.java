@@ -64,6 +64,7 @@ public class Thaumcraft {
             event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.MIRROR.get(), (tile, side) -> tile.itemHandler);
             event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RECHARGE_PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.VOID_SIPHON.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RESEARCH_TABLE.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });
         ModLoot.CONDITIONS.register(modEventBus);

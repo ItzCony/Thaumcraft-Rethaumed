@@ -1,0 +1,34 @@
+{
+  "key": "RIFTCLOSER",
+  "name": "research.RIFTCLOSER.title",
+  "category": "BASICS",
+  "location": [
+    0,
+    -5
+  ],
+  "icons": [
+    "thaumcraft:causality_collapser"
+  ],
+  "parents": [
+    "FLUXRIFT",
+    "INFUSION",
+    "RECHARGEPEDESTAL",
+    "CRYSTALFARMER"
+  ],
+  "stages": [
+    {
+      "text": "research.RIFTCLOSER.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "THEORY;ALCHEMY;2",
+        "THEORY;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.RIFTCLOSER.stage.2",
+      "recipes": [
+        "thaumcraft:causalitycollapser"
+      ]
+    }
+  ]
+}

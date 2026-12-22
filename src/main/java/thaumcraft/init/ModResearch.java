@@ -58,6 +58,7 @@ import thaumcraft.api.research.theorycraft.CardStudy;
 import thaumcraft.api.research.theorycraft.ITheorycraftAid;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
+import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ScanSky;
 import thaumcraft.common.lib.research.theorycraft.AidBasicAlchemy;
@@ -151,7 +152,7 @@ public final class ModResearch {
     }
 
     // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (also f_BRAIN), the eldritch, cultist, golem and taint
-    //  mobs, !FluxRift (f_toomuchflux), !Pechwand and PRIMPEARL once they are ported.
+    //  mobs and !Pechwand once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
         ScanningManager.addScannableThing(ModResearch::enchantments);
@@ -161,6 +162,8 @@ public final class ModResearch {
             ScanningManager.addScannableThing(new ScanAspect(aspect));
         }
 
+        entity("f_toomuchflux", e -> e instanceof EntityFluxRift);
+        entity("!FluxRift", e -> e instanceof EntityFluxRift);
         entity("f_golem", e -> e instanceof AbstractGolem);
         entity("f_SPIDER", e -> e instanceof Spider);
         entity("f_BAT", e -> e instanceof Bat);

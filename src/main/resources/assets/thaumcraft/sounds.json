@@ -208,5 +208,32 @@
         "stream": false
       }
     ]
+  },
+  "coins": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "thaumcraft:coins",
+        "stream": false
+      }
+    ]
+  },
+  "urnbreak": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "thaumcraft:urnbreak",
+        "stream": false
+      }
+    ]
+  },
+  "evilportal": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "thaumcraft:evilportal",
+        "stream": false
+      }
+    ]
   }
 }

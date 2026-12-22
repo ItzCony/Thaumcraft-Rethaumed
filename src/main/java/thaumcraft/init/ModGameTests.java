@@ -2,6 +2,7 @@ package thaumcraft.init;
 
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -126,8 +128,11 @@ import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
+import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
+import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
@@ -143,6 +148,7 @@ import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
 import thaumcraft.common.lib.research.theorycraft.CardSculpting;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
+import thaumcraft.common.lib.utils.LootBags;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -150,6 +156,7 @@ import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
+import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
 import thaumcraft.common.tiles.devices.TileLampArcane;
@@ -170,6 +177,7 @@ import thaumcraft.common.tiles.essentia.TileTubeBuffer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.common.tiles.essentia.TileTubeValve;
 import thaumcraft.common.world.ChunkRegeneration;
+import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 
@@ -234,6 +242,12 @@ public final class ModGameTests {
         test("lamp_of_growth_feeds_plants", ModGameTests::lampGrowth);
         test("lamp_of_fertility_pairs_animals", ModGameTests::lampFertility);
         test("levitator_lifts_and_changes_range", ModGameTests::levitator);
+        test("flux_opens_a_rift", ModGameTests::riftOpens);
+        test("flux_rift_grows_and_tears", ModGameTests::riftLives);
+        test("flux_rift_collapses", ModGameTests::riftCollapses);
+        test("void_siphon_makes_seeds", ModGameTests::voidSiphon);
+        test("loot_bags_and_urns", ModGameTests::loot);
+        test("flux_sponge_drains", ModGameTests::fluxSponge);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -1231,9 +1245,11 @@ public final class ModGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos corner = ChunkPos.containing(helper.absolutePos(TABLE)).getWorldPosition().atY(level.getMinY());
         int top = helper.absolutePos(TABLE).getY() + 40;
-        for (int x = 0; x < 16; x += 2) {
-            for (int z = 0; z < 16; z += 2) {
-                for (int y = helper.absolutePos(TABLE).getY() + 4; y < top; y++) {
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                // a roof over everything: the height of a column limits where crystals are tried
+                int bottom = x % 2 == 0 && z % 2 == 0 ? helper.absolutePos(TABLE).getY() + 4 : top;
+                for (int y = bottom; y <= top; y++) {
                     level.setBlock(new BlockPos(corner.getX() + x, y, corner.getZ() + z), block.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
@@ -1903,26 +1919,28 @@ public final class ModGameTests {
         helper.assertTrue(helper.getBlockState(TABLE.above()).getLightEmission() == 15, "lit");
         helper.assertValueEqual(jar.amount, 8, "one to burn and one in store");
 
-        int before = fedPlants(helper, lamp);
+        helper.assertFalse(feedsPlants(helper, lamp), "nothing to feed");
         BlockPos field = TABLE.offset(2, 0, 2);
         helper.setBlock(field.below(), Blocks.FARMLAND);
         helper.setBlock(field, Blocks.WHEAT);
-        helper.assertValueEqual(fedPlants(helper, lamp), before + 1, "young wheat");
+        helper.assertTrue(feedsPlants(helper, lamp), "young wheat");
         helper.setBlock(field, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
-        helper.assertValueEqual(fedPlants(helper, lamp), before, "ripe wheat");
+        helper.assertFalse(feedsPlants(helper, lamp), "ripe wheat");
         helper.setBlock(field, Blocks.GRASS_BLOCK);
-        helper.assertValueEqual(fedPlants(helper, lamp), before, "grass block");
+        helper.assertFalse(feedsPlants(helper, lamp), "grass block");
         helper.setBlock(field, Blocks.AIR);
+        helper.setBlock(TABLE.above(), Blocks.AIR);
+        helper.setBlock(TABLE, Blocks.AIR); // or the transfusers of other tests would find the jar
         helper.succeed();
     }
 
-    /** How many of the 169 columns around the lamp hold a plant that can grow. */
-    private static int fedPlants(GameTestHelper helper, TileLampGrowth lamp) {
+    /** Whether a plant around the lamp gets a tick; two rounds, as the first one may be half over. */
+    private static boolean feedsPlants(GameTestHelper helper, TileLampGrowth lamp) {
         lamp.charges = 1000;
-        for (int i = 0; i < 13 * 13; i++) {
+        for (int i = 0; i < 2 * 13 * 13; i++) {
             lamp.tick(helper.getLevel());
         }
-        return 1000 - lamp.charges;
+        return lamp.charges < 1000;
     }
 
     private static void lampFertility(GameTestHelper helper) {
@@ -1936,6 +1954,8 @@ public final class ModGameTests {
         helper.assertTrue(first.isInLove() && second.isInLove(), "a pair in love");
         helper.assertValueEqual(jar.amount, 8, "ten charges, and two of the five that the pair took");
         helper.killAllEntitiesOfClass(Goat.class);
+        helper.setBlock(TABLE.above(), Blocks.AIR);
+        helper.setBlock(TABLE, Blocks.AIR); // or the transfusers of other tests would find the jar
         helper.succeed();
     }
 
@@ -1976,6 +1996,186 @@ public final class ModGameTests {
         helper.getBlockState(TABLE).useWithoutItem(helper.getLevel(), player, hit);
         helper.assertValueEqual(tile.getCost(), 32, "past the button");
         helper.killAllEntitiesOfClass(ItemEntity.class);
+        helper.succeed();
+    }
+
+    /** Explosions throw them out of the bounds of the test. */
+    private static void clearItems(GameTestHelper helper) {
+        helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(TABLE)).inflate(16.0)).forEach(ItemEntity::discard);
+    }
+
+    private static List<EntityFluxRift> rifts(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(EntityFluxRift.class, new AABB(helper.absolutePos(TABLE)).inflate(40.0));
+    }
+
+    private static EntityFluxRift rift(GameTestHelper helper, BlockPos pos, int size) {
+        EntityFluxRift rift = new EntityFluxRift(ModEntities.FLUX_RIFT.get(), helper.getLevel());
+        rift.setRiftSeed(1234);
+        rift.setRiftSize(size);
+        rift.setPos(helper.absolutePos(pos).getCenter());
+        helper.getLevel().addFreshEntity(rift);
+        return rift;
+    }
+
+    private static void setFlux(GameTestHelper helper, float flux) {
+        BlockPos pos = helper.absolutePos(TABLE);
+        AuraHelper.drainFlux(helper.getLevel(), pos, Float.MAX_VALUE, false);
+        AuraHandler.addFlux(helper.getLevel(), pos, flux);
+    }
+
+    private static void riftOpens(GameTestHelper helper) {
+        BlockPos corner = helper.getLevel().getChunkAt(helper.absolutePos(TABLE)).getPos().getWorldPosition();
+        setFlux(helper, 8.0F);
+        EntityFluxRift.createRift(helper.getLevel(), corner);
+        helper.assertTrue(rifts(helper).isEmpty(), "too little flux");
+        setFlux(helper, 100.0F);
+        EntityFluxRift.createRift(helper.getLevel(), corner);
+        EntityFluxRift.createRift(helper.getLevel(), corner);
+        helper.assertValueEqual(rifts(helper).size(), 1, "rifts, never two together");
+        helper.assertValueEqual(rifts(helper).getFirst().getRiftSize(), 17, "size");
+        assertClose(helper, AuraHandler.getFlux(helper.getLevel(), helper.absolutePos(TABLE)), 100.0 - Math.sqrt(300.0), "flux left");
+        rifts(helper).forEach(EntityFluxRift::discard);
+        setFlux(helper, 0.0F);
+        helper.succeed();
+    }
+
+    private static void riftLives(GameTestHelper helper) {
+        EntityFluxRift rift = rift(helper, TABLE.above(3), 30);
+        helper.assertValueEqual(rift.points.size(), 22, "points");
+        helper.assertTrue(rift.getBoundingBox().getSize() > 1.0, "the box follows the shape");
+        ServerPlayer scanner = novice(helper);
+        ScanningManager.scanTheThing(scanner, rift);
+        helper.assertTrue(ThaumcraftCapabilities.getKnowledge(scanner).isResearchKnown("!FluxRift")
+                && ThaumcraftCapabilities.getKnowledge(scanner).isResearchKnown("f_toomuchflux"), "scanned");
+        AABB box = rift.getBoundingBox();
+        rift.setPos(rift.position().add(1.0, 0.0, 0.0));
+        assertClose(helper, rift.getBoundingBox().minX, box.minX + 1.0, "the box moves along");
+        rift.setPos(rift.position().add(-1.0, 0.0, 0.0));
+
+        BlockPos.betweenClosed(TABLE.offset(-1, 2, -1), TABLE.offset(1, 4, 1)).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        helper.setBlock(TABLE.above(3), Blocks.BEDROCK);
+        Animal goat = helper.spawn(EntityType.GOAT, TABLE.above(3));
+        setFlux(helper, 100.0F);
+        for (int i = 0; i < 700; i++) {
+            goat.setPos(rift.position());
+            goat.invulnerableTime = 0;
+            rift.tickCount++;
+            rift.tick();
+        }
+        helper.assertTrue(BlockPos.betweenClosedStream(TABLE.offset(-1, 2, -1), TABLE.offset(1, 4, 1))
+                .anyMatch(pos -> helper.getBlockState(pos).isAir()), "stone torn out");
+        helper.assertBlockPresent(Blocks.BEDROCK, TABLE.above(3));
+        helper.assertTrue(goat.isDeadOrDying(), "hurts");
+        helper.assertTrue(rift.getRiftSize() > 30, "grows on flux");
+        helper.assertTrue(rift.getRiftStability() < 0.0F && !rift.getCollapse(), "less stable");
+        rift.discard();
+        setFlux(helper, 0.0F);
+        clearItems(helper);
+        goat.discard(); // no company for the lamp of fertility
+        helper.succeed();
+    }
+
+    private static void riftCollapses(GameTestHelper helper) {
+        EntityFluxRift rift = rift(helper, TABLE.above(3), 25);
+        rift.setRiftStability(-30.0F);
+        EntityCausalityCollapser thrown = new EntityCausalityCollapser(ModEntities.CAUSALITY_COLLAPSER.get(), helper.getLevel());
+        thrown.setPos(rift.position().add(0.0, 0.6, 0.0));
+        thrown.setDeltaMovement(0.0, -0.1, 0.0);
+        Animal pig = helper.spawn(EntityType.PIG, TABLE.above(2));
+        pig.setInvulnerable(true);
+        pig.setNoAi(true);
+        helper.getLevel().addFreshEntity(thrown);
+        for (int i = 0; i < 40 && !thrown.isRemoved(); i++) {
+            thrown.tick();
+        }
+        helper.assertTrue(rift.getCollapse(), "the collapser started it");
+        for (int i = 0; i < 30 && !rift.isRemoved(); i++) {
+            pig.setPos(rift.position().add(0.0, -1.0, 0.0));
+            rift.tick();
+        }
+        helper.assertTrue(rift.isRemoved(), "gone");
+        int seeds = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(rift.position(), rift.position()).inflate(5.0)).stream()
+                .map(ItemEntity::getItem).filter(stack -> stack.is(ModItems.VOID_SEED)).mapToInt(ItemStack::getCount).sum();
+        helper.assertValueEqual(seeds, 5, "void seeds, the root of the size");
+        helper.assertTrue(pig.hasEffect(ModMobEffects.FLUX_TAINT) && pig.hasEffect(MobEffects.WEAKNESS), "a very unstable one leaves its mark");
+        clearItems(helper);
+        setFlux(helper, 0.0F);
+        pig.discard(); // no company for the lamp of fertility
+        helper.succeed();
+    }
+
+    private static void voidSiphon(GameTestHelper helper) {
+        TileVoidSiphon siphon = device(helper, TABLE, ModBlocks.VOID_SIPHON.get(), Direction.UP, TileVoidSiphon.class);
+        EntityFluxRift rift = rift(helper, TABLE.above(4), 100);
+        runDevices(helper, 20);
+        helper.assertValueEqual(siphon.progress, 10, "the root of the size");
+        assertClose(helper, rift.getRiftStability(), -10.0 / 15.0, "stability");
+        helper.setBlock(TABLE.above(3), Blocks.STONE);
+        runDevices(helper, 20);
+        helper.assertValueEqual(siphon.progress, 10, "a stone between");
+        helper.setBlock(TABLE.above(3), Blocks.AIR);
+        helper.setBlock(TABLE.east(), Blocks.REDSTONE_BLOCK);
+        runDevices(helper, 20);
+        helper.assertValueEqual(siphon.progress, 10, "redstone");
+        helper.setBlock(TABLE.east(), Blocks.AIR);
+        siphon.progress = 1995;
+        runDevices(helper, 20);
+        assertStack(helper, siphon.getTheItem(), ModItems.VOID_SEED.get(), 1, "made");
+        siphon.progress = 1995;
+        runDevices(helper, 20);
+        assertStack(helper, siphon.getTheItem(), ModItems.VOID_SEED.get(), 2, "stacks up");
+        ContainerVoidSiphon menu = new ContainerVoidSiphon(0, player(helper).getInventory(), siphon);
+        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(ModItems.VOID_SEED.get())) || siphon.canPlaceItem(0, new ItemStack(ModItems.VOID_SEED.get())), "nothing goes in");
+        menu.quickMoveStack(player(helper), 0);
+        helper.assertTrue(siphon.getTheItem().isEmpty(), "taken");
+        rift.discard();
+        helper.succeed();
+    }
+
+    private static void loot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int rarity = 0; rarity < 3; rarity++) {
+            Set<Item> seen = new HashSet<>();
+            for (int i = 0; i < 5000; i++) {
+                ItemStack stack = LootBags.generate(rarity, level.getRandom(), level.registryAccess());
+                helper.assertFalse(stack.isEmpty(), "empty loot");
+                seen.add(stack.getItem());
+            }
+            helper.assertTrue(seen.contains(Items.GOLD_NUGGET) && seen.contains(Items.POTION), "usual loot");
+            helper.assertValueEqual(seen.stream().anyMatch(item -> new ItemStack(item).has(DataComponents.EQUIPPABLE)), rarity > 0, "armour in " + rarity);
+        }
+        helper.setBlock(TABLE, ModBlocks.LOOT_URN_RARE.get());
+        BlockPos pos = helper.absolutePos(TABLE);
+        int drops = Block.getDrops(helper.getBlockState(TABLE), level, pos, null).size();
+        helper.assertTrue(drops >= 3 && drops <= 5, "drops of a rare urn: " + drops);
+        ItemStack silk = new ItemStack(Items.DIAMOND_PICKAXE);
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        List<ItemStack> whole = Block.getDrops(helper.getBlockState(TABLE), level, pos, null, null, silk);
+        helper.assertTrue(whole.size() == 1 && whole.getFirst().is(ModBlocks.LOOT_URN_RARE.asItem()), "silk touch");
+
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(pos.above()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LOOT_BAG_COMMON.get(), 2));
+        clearItems(helper);
+        ModItems.LOOT_BAG_COMMON.get().use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "one bag opened");
+        int items = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0)).size();
+        helper.assertTrue(items >= 8 && items <= 12, "things in the bag: " + items);
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void fluxSponge(GameTestHelper helper) {
+        setFlux(helper, 50.0F);
+        rift(helper, TABLE.above(3), 10);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(TABLE)));
+        ModItems.CREATIVE_FLUX_SPONGE.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        assertClose(helper, AuraHandler.getFlux(helper.getLevel(), helper.absolutePos(TABLE)), 0.0, "flux");
+        helper.assertValueEqual(rifts(helper).size(), 1, "the rift stays");
+        player.setShiftKeyDown(true);
+        ModItems.CREATIVE_FLUX_SPONGE.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(rifts(helper).isEmpty(), "sneaking removes rifts");
         helper.succeed();
     }
 
@@ -2186,7 +2386,8 @@ public final class ModGameTests {
         player.setXRot(-90.0F); // both the sun at noon and the moon at midnight are straight up
         Consumer<String> time = when -> helper.getLevel().getServer().getCommands()
                 .performPrefixedCommand(helper.getLevel().getServer().createCommandSourceStack().withSuppressedOutput(), "time set " + when);
-        time.accept("noon");
+        // in ticks: "noon" is the next one, on the second day if the tests before took long, and the moon changes
+        time.accept("6000");
         helper.runAfterDelay(2, () -> {
             player.getInventory().add(new ItemStack(Items.PAPER, 5));
             ScanningManager.scanTheThing(player, null);
@@ -2198,13 +2399,13 @@ public final class ModGameTests {
             ScanningManager.scanTheThing(player, null);
             helper.assertValueEqual(player.getInventory().countItem(ModItems.CELESTIAL_NOTES.get("sun").get()), 1, "notes on the sun, once a day");
             helper.assertValueEqual(player.getInventory().countItem(Items.PAPER), 4, "paper left");
-            time.accept("midnight");
+            time.accept("18000");
         });
         helper.runAfterDelay(4, () -> {
             ScanningManager.scanTheThing(player, null);
             player.setXRot(-20.0F);
             ScanningManager.scanTheThing(player, null);
-            time.accept("noon");
+            time.accept("6000");
             for (String variant : List.of("moon_1", "stars_4")) {
                 helper.assertValueEqual(player.getInventory().countItem(ModItems.CELESTIAL_NOTES.get(variant).get()), 1, variant);
             }

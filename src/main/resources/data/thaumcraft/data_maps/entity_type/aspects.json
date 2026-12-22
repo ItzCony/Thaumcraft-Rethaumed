@@ -251,6 +251,11 @@
       "volatus": 5,
       "praecantatio": 5,
       "humanus": 5
+    },
+    "thaumcraft:flux_rift": {
+      "vitium": 20,
+      "alienis": 20,
+      "auram": 20
     }
   }
 }

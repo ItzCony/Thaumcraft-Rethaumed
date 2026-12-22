@@ -21,13 +21,16 @@ import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
+import thaumcraft.common.items.consumables.ItemCausalityCollapser;
 import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
 import thaumcraft.common.items.consumables.ItemZombieBrain;
 import thaumcraft.common.items.curios.ItemCelestialNotes;
 import thaumcraft.common.items.curios.ItemCurio;
+import thaumcraft.common.items.curios.ItemLootBag;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
+import thaumcraft.common.items.misc.ItemCreativeFluxSponge;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
 import thaumcraft.common.items.tools.ItemHandMirror;
@@ -137,11 +140,23 @@ public final class ModItems {
     public static final DeferredItem<ItemCurio> CURIO_TWISTED = curio("twisted", "ARTIFICE", false);
     public static final DeferredItem<ItemCurio> CURIO_RITES = curio("rites", "ELDRITCH", true);
 
+    public static final DeferredItem<ItemLootBag> LOOT_BAG_COMMON = lootBag("common", 0, Rarity.COMMON);
+    public static final DeferredItem<ItemLootBag> LOOT_BAG_UNCOMMON = lootBag("uncommon", 1, Rarity.UNCOMMON);
+    public static final DeferredItem<ItemLootBag> LOOT_BAG_RARE = lootBag("rare", 2, Rarity.RARE);
     /** 1.12: one item with the damage values 0 to 7. */
     public static final DeferredItem<ItemPrimordialPearl> PRIMORDIAL_PEARL = ITEMS.registerItem("primordial_pearl", ItemPrimordialPearl::new,
             p -> p.durability(ItemPrimordialPearl.USES).setNoCombineRepair().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<ItemBootsTraveller> TRAVELLER_BOOTS = ITEMS.registerItem("traveller_boots", ItemBootsTraveller::new,
             p -> p.humanoidArmor(ItemBootsTraveller.MATERIAL, ArmorType.BOOTS).durability(350).rarity(Rarity.RARE));
+
+    public static final DeferredItem<ItemCausalityCollapser> CAUSALITY_COLLAPSER = ITEMS.registerItem("causality_collapser",
+            ItemCausalityCollapser::new, p -> p.stacksTo(16));
+    public static final DeferredItem<ItemCreativeFluxSponge> CREATIVE_FLUX_SPONGE = ITEMS.registerItem("creative_flux_sponge",
+            ItemCreativeFluxSponge::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+
+    private static DeferredItem<ItemLootBag> lootBag(String name, int rarity, Rarity colour) {
+        return ITEMS.registerItem("loot_bag_" + name, p -> new ItemLootBag(rarity, p), p -> p.stacksTo(16).rarity(colour));
+    }
 
     private static DeferredItem<ItemCurio> curio(String variant, String category, boolean forbidden) {
         return ITEMS.registerItem("curio_" + variant, p -> new ItemCurio(p, category, forbidden, variant.equals("rites")), p -> p.rarity(Rarity.UNCOMMON));

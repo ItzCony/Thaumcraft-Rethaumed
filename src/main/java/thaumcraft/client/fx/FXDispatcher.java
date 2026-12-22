@@ -94,6 +94,11 @@ public class FXDispatcher {
         }
     }
 
+    /** A thread of stars. */
+    public void voidStreak(double x, double y, double z, double x2, double y2, double z2, int seed, float scale) {
+        ParticleEngine.addEffect(new FXVoidStream(this.level(), x, y, z, x2, y2, z2, seed, scale));
+    }
+
     /** A spark of vis flies from one block into another. */
     public void visSparkle(int x, int y, int z, int x2, int y2, int z2, int color) {
         FXVisSparkle fb = new FXVisSparkle(this.level(), x + this.rand.nextFloat(), y + this.rand.nextFloat(), z + this.rand.nextFloat(),

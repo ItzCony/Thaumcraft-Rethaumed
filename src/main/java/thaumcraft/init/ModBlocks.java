@@ -37,6 +37,7 @@ import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
+import thaumcraft.common.blocks.crafting.BlockVoidSiphon;
 import thaumcraft.common.blocks.devices.BlockBellows;
 import thaumcraft.common.blocks.devices.BlockBrainBox;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
@@ -55,6 +56,7 @@ import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
 import thaumcraft.common.blocks.misc.BlockGlimmer;
 import thaumcraft.common.blocks.misc.BlockNitor;
+import thaumcraft.common.blocks.world.BlockLoot;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
 import thaumcraft.common.blocks.world.plants.BlockLogsTC;
@@ -233,6 +235,24 @@ public final class ModBlocks {
             TransparentBlock::new, ModBlocks::amber);
     public static final DeferredBlock<TransparentBlock> AMBER_BRICK = BLOCKS.registerBlock("amber_brick",
             TransparentBlock::new, ModBlocks::amber);
+
+    /** 1.12 BlockLoot: hardness 0.15, crates of wood and urns of stone, no tool needed. */
+    public static final DeferredBlock<BlockLoot> LOOT_CRATE_COMMON = crate("loot_crate_common", 0);
+    public static final DeferredBlock<BlockLoot> LOOT_CRATE_UNCOMMON = crate("loot_crate_uncommon", 1);
+    public static final DeferredBlock<BlockLoot> LOOT_CRATE_RARE = crate("loot_crate_rare", 2);
+    public static final DeferredBlock<BlockLoot> LOOT_URN_COMMON = urn("loot_urn_common", 0);
+    public static final DeferredBlock<BlockLoot> LOOT_URN_UNCOMMON = urn("loot_urn_uncommon", 1);
+    public static final DeferredBlock<BlockLoot> LOOT_URN_RARE = urn("loot_urn_rare", 2);
+
+    private static DeferredBlock<BlockLoot> crate(String name, int rarity) {
+        return BLOCKS.registerBlock(name, p -> new BlockLoot(rarity, BlockLoot.CRATE, p),
+                p -> p.mapColor(MapColor.WOOD).strength(0.15F, 0.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    private static DeferredBlock<BlockLoot> urn(String name, int rarity) {
+        return BLOCKS.registerBlock(name, p -> new BlockLoot(rarity, BlockLoot.URN, p),
+                p -> p.mapColor(MapColor.STONE).strength(0.15F, 0.0F).sound(ModSounds.URN_TYPE).noOcclusion());
+    }
     public static final DeferredBlock<Block> METAL_BRASS = BLOCKS.registerSimpleBlock("metal_brass", ModBlocks::metal);
     public static final DeferredBlock<Block> METAL_THAUMIUM = BLOCKS.registerSimpleBlock("metal_thaumium", ModBlocks::metal);
     public static final DeferredBlock<Block> METAL_VOID = BLOCKS.registerSimpleBlock("metal_void", ModBlocks::metal);
@@ -376,9 +396,9 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockJarBrain> JAR_BRAIN = BLOCKS.registerBlock("jar_brain", BlockJarBrain::new, ModBlocks::jar);
     /** 1.12 BlockTCDevice: Material.IRON, hardness 2, resistance 20. Made from alchemical metal with Salis Mundus. */
     public static final DeferredBlock<BlockThaumatorium> THAUMATORIUM = BLOCKS.registerBlock("thaumatorium",
-            p -> new BlockThaumatorium(false, p), ModBlocks::thaumatorium);
+            p -> new BlockThaumatorium(false, p), ModBlocks::metalDevice);
     public static final DeferredBlock<BlockThaumatorium> THAUMATORIUM_TOP = BLOCKS.registerBlock("thaumatorium_top",
-            p -> new BlockThaumatorium(true, p), ModBlocks::thaumatorium);
+            p -> new BlockThaumatorium(true, p), ModBlocks::metalDevice);
     public static final DeferredBlock<BlockBrainBox> BRAIN_BOX = BLOCKS.registerBlock("brain_box", BlockBrainBox::new, ModBlocks::machine);
     public static final DeferredBlock<BlockMirror> MIRROR = BLOCKS.registerBlock("mirror",
             p -> new BlockMirror(TileMirror::new, p), ModBlocks::mirror);
@@ -389,7 +409,9 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockEssentiaTransport> ESSENTIA_OUTPUT = BLOCKS.registerBlock("essentia_output",
             p -> new BlockEssentiaTransport(TileEssentiaTransfuser.Output::new, p), ModBlocks::machine);
 
-    private static Properties thaumatorium(Properties p) {
+    public static final DeferredBlock<BlockVoidSiphon> VOID_SIPHON = BLOCKS.registerBlock("void_siphon", BlockVoidSiphon::new, ModBlocks::metalDevice);
+
+    private static Properties metalDevice(Properties p) {
         return p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion();
     }
 
