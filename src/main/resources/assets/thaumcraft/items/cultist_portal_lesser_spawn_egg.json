@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "thaumcraft:item/spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7338488
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -10460974
+      }
+    ]
+  }
+}

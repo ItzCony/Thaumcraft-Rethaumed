@@ -30,8 +30,7 @@ import thaumcraft.init.ModConfig;
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class ChunkRegeneration {
     private static final int CHUNKS_PER_TICK = 10;
-    // TODO(structures): regenStructure, for the mounds and the cultist portals
-    private static final Map<String, BooleanValue> REGEN = Map.of(
+    private static final Map<String, BooleanValue> REGEN = Map.of("surface", ModConfig.REGEN_STRUCTURE,
             "ore_cinnabar", ModConfig.REGEN_CINNABAR, "ore_amber", ModConfig.REGEN_AMBER, "ore_quartz", ModConfig.REGEN_QUARTZ,
             "crystals", ModConfig.REGEN_CRYSTALS, "crystals_nether", ModConfig.REGEN_CRYSTALS, "vegetation", ModConfig.REGEN_TREES);
     private static final Map<ResourceKey<Level>, Queue<ChunkPos>> QUEUE = new HashMap<>();

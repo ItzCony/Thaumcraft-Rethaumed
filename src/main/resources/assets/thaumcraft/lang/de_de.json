@@ -799,5 +799,18 @@
   "research.FOCUSEXCHANGE.stage.1": "While teleportation magic is a beyond me at the moment, my studies of the permutatio aspect leads me to believe that I should be able to make physical objects swap positions.<BR>I should see if my theory holds any water.",
   "research.FOCUSEXCHANGE.stage.2": "My theory has proven correct! By applying this pattern to a focus I can use it to select a type of block in the world. I simply need to sneak while right-clicking on it.<BR>When I then cast the effect on most other blocks it will exchange the target block for the one I selected earlier. Obviously I must be carrying enough of the selected blocks for the exchange to happen and the targeted block (or what it normally drops when broken) will appear in my inventory.<BR>It seems I cannot exchange particularly complex blocks, or those that cannot be broken by normal means.<BR>Apart from the cost to cast it, it seems the vis cost is also subtracted for each block exchanged in this way. I should be cautious.    ",
   "research.FOCUSRIFT.title": "Focus Effect: Rift",
-  "research.FOCUSRIFT.stage.1": "I have performed a few tentative experiments with dimensional magic. Thusfar I have had mixed results, but I am able to reliably shift inanimate matter into an adjacent reality while part of that reality shifts into ours.<BR>I think. Either way, the matter returns unharmed almost every time. Living matter is a different matter - I dare not pen what I saw and I doubt I will attempt that experiment again.<BR>Luckily I think I will be able to replicate this discovery in the form a focus effect. Most inanimate objects will be shifted into this other realm temporarily like some sort of portable hole.<BR>The diameter of this hole will remain fixed at around 3 yards, but I should be able to manipulate the depth a bit. Normally it should be around 8 yards."
+  "research.FOCUSRIFT.stage.1": "I have performed a few tentative experiments with dimensional magic. Thusfar I have had mixed results, but I am able to reliably shift inanimate matter into an adjacent reality while part of that reality shifts into ours.<BR>I think. Either way, the matter returns unharmed almost every time. Living matter is a different matter - I dare not pen what I saw and I doubt I will attempt that experiment again.<BR>Luckily I think I will be able to replicate this discovery in the form a focus effect. Most inanimate objects will be shifted into this other realm temporarily like some sort of portable hole.<BR>The diameter of this hole will remain fixed at around 3 yards, but I should be able to manipulate the depth a bit. Normally it should be around 8 yards.",
+  "item.thaumcraft.crimson_plate_helm": "Karmesinkulthelm",
+  "item.thaumcraft.crimson_plate_chest": "Karmesinkultbrustschutz",
+  "item.thaumcraft.crimson_plate_legs": "Karmesinkultbeinschienen",
+  "item.thaumcraft.crimson_praetor_helm": "Karmesinprätorenhelm",
+  "item.thaumcraft.crimson_praetor_chest": "Karmesinprätorenbrustschutz",
+  "item.thaumcraft.crimson_praetor_legs": "Karmesinprätorenbeinschutz",
+  "item.thaumcraft.crimson_robe_helm": "Karmesinkulthaube",
+  "item.thaumcraft.crimson_robe_chest": "Karmesinkultrobe",
+  "item.thaumcraft.crimson_robe_legs": "Karmesinkultgamaschen",
+  "item.thaumcraft.crimson_boots": "Karmesinkultstiefel",
+  "item.thaumcraft.crimson_blade": "Karmesinklinge",
+  "tc.boss.crimson": "Ein Rubinportal öffnet sich in der Nähe, die Ankunft des Karmesinkultes ankündigend. Du musst das Portal schnell verschließen!",
+  "tc.boss.enrage": "ist durch deine kraftvollen Schläge wütend geworden."
 }

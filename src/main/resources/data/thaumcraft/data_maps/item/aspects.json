@@ -2510,6 +2510,172 @@
         "metallum": 5,
         "praecantatio": 20
       }
+    },
+    "thaumcraft:crimson_plate_helm": {
+      "base": "minecraft:iron_helmet",
+      "aspects": {
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_plate_chest": {
+      "base": "minecraft:iron_chestplate",
+      "aspects": {
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_plate_legs": {
+      "base": "minecraft:iron_leggings",
+      "aspects": {
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_praetor_helm": {
+      "base": "minecraft:iron_helmet",
+      "aspects": {
+        "alienis": 10
+      }
+    },
+    "thaumcraft:crimson_praetor_chest": {
+      "base": "minecraft:iron_chestplate",
+      "aspects": {
+        "alienis": 10
+      }
+    },
+    "thaumcraft:crimson_praetor_legs": {
+      "base": "minecraft:iron_leggings",
+      "aspects": {
+        "alienis": 10
+      }
+    },
+    "thaumcraft:crimson_robe_helm": {
+      "base": "minecraft:leather_helmet",
+      "aspects": {
+        "praecantatio": 5,
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_robe_chest": {
+      "base": "minecraft:leather_chestplate",
+      "aspects": {
+        "praecantatio": 5,
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_robe_legs": {
+      "base": "minecraft:leather_leggings",
+      "aspects": {
+        "praecantatio": 5,
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_boots": {
+      "base": "minecraft:iron_boots",
+      "aspects": {
+        "alienis": 5
+      }
+    },
+    "thaumcraft:crimson_blade": {
+      "base": "minecraft:iron_sword",
+      "aspects": {
+        "alienis": 10,
+        "mortuus": 10
+      }
+    },
+    "thaumcraft:banner_white": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_orange": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_magenta": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_light_blue": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_yellow": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_lime": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_pink": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_gray": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_light_gray": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_cyan": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_purple": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_blue": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_brown": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_green": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_red": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:banner_black": {
+      "aspects": {
+        "alienis": 5
+      },
+      "generate": true
     }
   }
 }

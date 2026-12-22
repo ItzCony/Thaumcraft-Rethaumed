@@ -21,8 +21,10 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.common.blocks.basic.BlockBannerTC;
 import thaumcraft.common.blocks.basic.BlockCandle;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
 import thaumcraft.common.blocks.basic.BlockPavingStoneBarrier;
@@ -352,6 +354,21 @@ public final class ModBlocks {
                     p -> p.mapColor(dye).strength(0.1F).sound(SoundType.WOOL).lightLevel(s -> 14).noCollision().noOcclusion()
                             .pushReaction(PushReaction.DESTROY)));
         }
+    }
+
+    /** 1.12 BlockBannerTC: Material.WOOD, hardness 1. */
+    public static final Map<DyeColor, DeferredBlock<BlockBannerTC>> BANNERS = new EnumMap<>(DyeColor.class);
+    public static final DeferredBlock<BlockBannerTC> BANNER_CRIMSON_CULT = banner("crimson_cult", null);
+
+    static {
+        for (DyeColor dye : DyeColor.values()) {
+            BANNERS.put(dye, banner(dye.getName(), dye));
+        }
+    }
+
+    private static DeferredBlock<BlockBannerTC> banner(String name, @Nullable DyeColor dye) {
+        return BLOCKS.registerBlock("banner_" + name, p -> new BlockBannerTC(dye, p),
+                p -> p.mapColor(dye == null ? DyeColor.RED : dye).strength(1.0F).sound(SoundType.WOOD).noCollision().noOcclusion().ignitedByLava());
     }
 
     // ---- essentia ----

@@ -1,0 +1,21 @@
+{
+  "key": "!CrimsonCultist",
+  "name": "research.CrimsonCultist.title",
+  "category": "BASICS",
+  "location": [
+    -7,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_cultist.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.CrimsonCultist.stage.1"
+    }
+  ]
+}

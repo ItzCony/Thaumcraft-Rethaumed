@@ -848,6 +848,18 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    public void cultistSpawn(double x, double y, double z, double vx, double vy, double vz) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, vx, vy, vz);
+        fb.setMaxAge(10 + this.level().getRandom().nextInt(10));
+        fb.setColor(1.0F, 1.0F, 1.0F, 0.6F, 0.0F, 0.0F);
+        fb.setAlpha(0.8F);
+        fb.setGridSize(16);
+        fb.setParticles(160, 6, 1);
+        fb.setScale(3.0F + this.level().getRandom().nextFloat() * 2.0F);
+        fb.setLayer(1);
+        ParticleEngine.addEffect(fb);
+    }
+
     public void burst(double x, double y, double z, float size) {
         FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
         fb.setMaxAge(31);

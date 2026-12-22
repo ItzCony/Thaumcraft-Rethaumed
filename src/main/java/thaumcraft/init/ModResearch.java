@@ -65,6 +65,8 @@ import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
@@ -132,10 +134,11 @@ public final class ModResearch {
     }
 
     /** 1.12 ConfigResearch.initTheorycraft. It never registered CardDragonEgg, CardTruth and the aid of the dragon egg. */
-    // TODO(devices, mobs): AidPortalCrimson, AidBasicGolemancy and AidBasicEldritch
+    // TODO(golems, eldritch): AidBasicGolemancy and AidBasicEldritch
     private static void initTheorycraft() {
         List<ITheorycraftAid> aids = List.of(
                 new AidBookshelf(), new AidGlyphedStone(), new AidPortal.AidPortalEnd(), new AidPortal.AidPortalNether(),
+                new AidPortal.AidPortalCrimson(),
                 new AidBasicAlchemy(), new AidBasicArtifice(), new AidBasicInfusion(), new AidBasicAuromancy(), new AidEnchantmentTable(),
                 new AidBeacon(), new AidBrainInAJar());
         aids.forEach(TheorycraftManager::registerAid);
@@ -163,7 +166,7 @@ public final class ModResearch {
         return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
     }
 
-    // TODO(entities): the eldritch, cultist and golem
+    // TODO(entities): the eldritch and golem
     //  mobs once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
@@ -182,6 +185,8 @@ public final class ModResearch {
         entity("!BrainyZombie", e -> e instanceof EntityBrainyZombie);
         entity("f_BRAIN", e -> e instanceof EntityBrainyZombie);
         entity("!ORMOB", e -> e instanceof IEldritchMob);
+        entity("!ORBOSS", e -> e instanceof EntityThaumcraftBoss);
+        entity("!CrimsonCultist", e -> e instanceof EntityCultist);
         things("!Pechwand", ModItems.PECH_WAND);
         entity("!ThaumSlime", e -> e instanceof EntityThaumicSlime);
         entity("!TaintCrawler", e -> e instanceof EntityTaintCrawler);

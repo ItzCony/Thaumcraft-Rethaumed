@@ -17,6 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.items.IGoggles;
+import thaumcraft.common.entities.EntitySpecialItem;
 
 /** Port of the parts of 1.12.2 EntityUtils that have no home of their own. */
 public final class EntityUtils {
@@ -92,4 +93,16 @@ public final class EntityUtils {
     }
 
     private EntityUtils() {}
+
+    /** 1.12 entityDropSpecialItem: it hangs in the air where it was dropped. */
+    public static void dropSpecialItem(Entity from, ServerLevel level, ItemStack stack, float height) {
+        EntitySpecialItem item = new EntitySpecialItem(level, from.getX(), from.getY() + height, from.getZ(), stack);
+        item.setDefaultPickUpDelay();
+        item.setDeltaMovement(0.0, 0.1, 0.0);
+        if (from.captureDrops() != null) {
+            from.captureDrops().add(item);
+        } else {
+            level.addFreshEntity(item);
+        }
+    }
 }

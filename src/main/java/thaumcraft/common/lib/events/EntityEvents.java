@@ -11,11 +11,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -24,7 +26,9 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.consumables.ItemBathSalts;
 import thaumcraft.common.lib.network.fx.ShieldPayload;
@@ -48,6 +52,7 @@ public final class EntityEvents {
     @SubscribeEvent
     static void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
+        dropRites(event);
         AspectList aspects = event.getSource().is(BlockFluidDeath.DISSOLVE) ? AspectHelper.getEntityAspects(entity) : null;
         if (aspects == null || aspects.size() == 0) {
             return;
@@ -57,6 +62,21 @@ public final class EntityEvents {
         for (int i = Mth.nextInt(random, 1, 1 + aspects.visSize() / 10); i > 0; i--) {
             event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getEyeY(), entity.getZ(),
                     ModItems.CRYSTAL_ESSENCE.get().makeStack(choices[random.nextInt(choices.length)])));
+        }
+    }
+
+    /** Those who kill cultists find the book of their rites, most easily before they know about them. */
+    private static void dropRites(LivingDropsEvent event) {
+        if (event.getEntity() instanceof EntityCultist cultist && event.getSource().getEntity() instanceof Player player
+                && !(player instanceof FakePlayer)) {
+            int chance = ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("!CrimsonCultist@2") ? 20 : 4;
+            if (player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> stack.is(ModItems.CURIO_RITES))) {
+                chance = 50;
+            }
+            if (cultist.getRandom().nextInt(chance) == 0) {
+                event.getDrops().add(new ItemEntity(cultist.level(), cultist.getX(), cultist.getEyeY(), cultist.getZ(),
+                        new ItemStack(ModItems.CURIO_RITES.get())));
+            }
         }
     }
 

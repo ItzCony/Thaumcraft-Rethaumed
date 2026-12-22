@@ -10,6 +10,7 @@
     "thaumcraft:textures/research/cat_eldritch.png"
   ],
   "parents": [
+    "CrimsonRites",
     "UNLOCKAUROMANCY"
   ],
   "meta": [

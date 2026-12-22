@@ -21,6 +21,24 @@
       "text": "research.BASEINFUSION.stage.1",
       "recipes": [
         [
+          "thaumcraft:bannerblack",
+          "thaumcraft:bannerblue",
+          "thaumcraft:bannerbrown",
+          "thaumcraft:bannercyan",
+          "thaumcraft:bannergray",
+          "thaumcraft:bannergreen",
+          "thaumcraft:bannerlightblue",
+          "thaumcraft:bannerlime",
+          "thaumcraft:bannermagenta",
+          "thaumcraft:bannerorange",
+          "thaumcraft:bannerpink",
+          "thaumcraft:bannerpurple",
+          "thaumcraft:bannerred",
+          "thaumcraft:bannersilver",
+          "thaumcraft:bannerwhite",
+          "thaumcraft:banneryellow"
+        ],
+        [
           "thaumcraft:babuleamulet",
           "thaumcraft:babulering",
           "thaumcraft:babulegirdle",

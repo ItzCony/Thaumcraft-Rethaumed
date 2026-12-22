@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:podzol",
+    "minecraft:farmland",
+    "minecraft:dirt_path",
+    "#c:stones",
+    "#c:cobblestones",
+    "#c:sandstone/blocks",
+    "#minecraft:terracotta",
+    "#c:sands",
+    "#c:gravels",
+    "minecraft:snow"
+  ]
+}

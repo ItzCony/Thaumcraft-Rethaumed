@@ -31,10 +31,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.api.baubles.BaubleType;
+import thaumcraft.common.blocks.basic.BlockBannerTCItem;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.armor.ItemGoggles;
 import thaumcraft.common.items.armor.ItemRobeArmor;
@@ -64,6 +66,7 @@ import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.misc.ItemCreativeFluxSponge;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemCrimsonBlade;
 import thaumcraft.common.items.tools.ItemElementalAxe;
 import thaumcraft.common.items.tools.ItemElementalHoe;
 import thaumcraft.common.items.tools.ItemElementalPickaxe;
@@ -93,7 +96,9 @@ public final class ModItems {
                     ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarItem(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
                 } else if (block == ModBlocks.MIRROR || block == ModBlocks.MIRROR_ESSENTIA) {
                     ITEMS.registerItem(block.getId().getPath(), p -> new BlockMirror.Item(block.get(), p), p -> p.useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON));
-                } else if (block == ModBlocks.JAR_BRAIN) {
+                } else if (block == ModBlocks.BANNER_CRIMSON_CULT || ModBlocks.BANNERS.containsValue(block)) {
+                ITEMS.registerItem(block.getId().getPath(), p -> new BlockBannerTCItem(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
+            } else if (block == ModBlocks.JAR_BRAIN) {
                     ITEMS.registerItem(block.getId().getPath(), p -> new BlockJarBrain.Item(block.get(), p), Item.Properties::useBlockDescriptionPrefix);
                 } else {
                     ITEMS.registerSimpleBlockItem(block);
@@ -241,6 +246,8 @@ public final class ModItems {
             p -> new HoeItem(ThaumcraftMaterials.TOOLMAT_THAUMIUM, -2.5F, -0.5F, p));
     public static final DeferredItem<ItemVoidAxe> VOID_AXE = ITEMS.registerItem("void_axe", ItemVoidAxe::new);
     public static final DeferredItem<ItemVoidSword> VOID_SWORD = ITEMS.registerItem("void_sword", ItemVoidSword::new);
+    public static final DeferredItem<ItemCrimsonBlade> CRIMSON_BLADE = ITEMS.registerItem("crimson_blade",
+            p -> new ItemCrimsonBlade(p.rarity(Rarity.EPIC)));
     public static final DeferredItem<ItemVoidShovel> VOID_SHOVEL = ITEMS.registerItem("void_shovel", ItemVoidShovel::new);
     public static final DeferredItem<ItemVoidPickaxe> VOID_PICK = ITEMS.registerItem("void_pick", ItemVoidPickaxe::new);
     public static final DeferredItem<ItemVoidHoe> VOID_HOE = ITEMS.registerItem("void_hoe", ItemVoidHoe::new);
@@ -302,6 +309,29 @@ public final class ModItems {
 
     private static DeferredItem<ItemFortressArmor> fortressArmor(String piece, ArmorType type) {
         return ITEMS.registerItem("fortress_" + piece, p -> new ItemFortressArmor(p.rarity(Rarity.RARE), type));
+    }
+
+    public static final DeferredItem<ItemCultistRobeArmor> CRIMSON_BOOTS = ITEMS.registerItem("crimson_boots",
+            p -> new ItemCultistRobeArmor(p.rarity(Rarity.UNCOMMON), ThaumcraftMaterials.ARMORMAT_CULTIST_BOOTS, ArmorType.BOOTS));
+    public static final DeferredItem<Item> CRIMSON_PLATE_HELM = cultistArmor("plate_helm", ArmorType.HELMET);
+    public static final DeferredItem<Item> CRIMSON_PLATE_CHEST = cultistArmor("plate_chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<Item> CRIMSON_PLATE_LEGS = cultistArmor("plate_legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<ItemCultistRobeArmor> CRIMSON_ROBE_HELM = cultistRobe("helm", ArmorType.HELMET);
+    public static final DeferredItem<ItemCultistRobeArmor> CRIMSON_ROBE_CHEST = cultistRobe("chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ItemCultistRobeArmor> CRIMSON_ROBE_LEGS = cultistRobe("legs", ArmorType.LEGGINGS);
+    public static final DeferredItem<Item> CRIMSON_PRAETOR_HELM = cultistArmor("praetor_helm", ArmorType.HELMET);
+    public static final DeferredItem<Item> CRIMSON_PRAETOR_CHEST = cultistArmor("praetor_chest", ArmorType.CHESTPLATE);
+    public static final DeferredItem<Item> CRIMSON_PRAETOR_LEGS = cultistArmor("praetor_legs", ArmorType.LEGGINGS);
+
+    private static DeferredItem<Item> cultistArmor(String piece, ArmorType type) {
+        boolean praetor = piece.startsWith("praetor");
+        return ITEMS.registerSimpleItem("crimson_" + piece, p -> p.rarity(praetor ? Rarity.RARE : Rarity.UNCOMMON)
+                .humanoidArmor(praetor ? ThaumcraftMaterials.ARMORMAT_CULTIST_LEADER : ThaumcraftMaterials.ARMORMAT_CULTIST_PLATE, type));
+    }
+
+    private static DeferredItem<ItemCultistRobeArmor> cultistRobe(String piece, ArmorType type) {
+        return ITEMS.registerItem("crimson_robe_" + piece,
+                p -> new ItemCultistRobeArmor(p.rarity(Rarity.UNCOMMON), ThaumcraftMaterials.ARMORMAT_CULTIST_ROBE, type));
     }
 
     private static DeferredItem<ItemVoidRobeArmor> voidRobe(String piece, ArmorType type) {
@@ -371,6 +401,11 @@ public final class ModItems {
         spawnEgg("taint_swarm", ModEntities.TAINT_SWARM);
         spawnEgg("taint_seed", ModEntities.TAINT_SEED);
         spawnEgg("taint_seed_prime", ModEntities.TAINT_SEED_PRIME);
+        spawnEgg("cultist_portal_greater", ModEntities.CULTIST_PORTAL_GREATER);
+        spawnEgg("cultist_portal_lesser", ModEntities.CULTIST_PORTAL_LESSER);
+        spawnEgg("cultist_leader", ModEntities.CULTIST_LEADER);
+        spawnEgg("cultist_knight", ModEntities.CULTIST_KNIGHT);
+        spawnEgg("cultist_cleric", ModEntities.CULTIST_CLERIC);
     }
 
     private static void spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type) {

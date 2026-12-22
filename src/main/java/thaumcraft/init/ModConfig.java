@@ -57,7 +57,10 @@ public final class ModConfig {
             "Setting this to 0 will effectively stop taint fibre spread.").defineInRange("taintSpreadRate", 100.0, 0.0, 500.0);
     public static final IntValue TAINT_SPREAD_AREA = BUILDER.comment("The range at which taint can spread from a taint seed.",
             "This value is only a base and will be modified by flux levels.").defineInRange("taintSpreadArea", 32, 8, 256);
+    public static final ConfigValue<String> OVERWORLD_DIM = BUILDER.comment("The dimension considered to be your 'overworld'.",
+            "Certain TC structures will only spawn in this dim.").define("overworldDim", "minecraft:overworld");
     public static final BooleanValue GENERATE_AURA = BUILDER.define("generateAura", true);
+    public static final BooleanValue GENERATE_STRUCTURE = BUILDER.define("generateStructure", true);
     public static final BooleanValue GENERATE_CINNABAR = BUILDER.define("generateCinnabar", true);
     public static final BooleanValue GENERATE_AMBER = BUILDER.define("generateAmber", true);
     public static final BooleanValue GENERATE_QUARTZ = BUILDER.define("generateQuartz", true);
@@ -67,6 +70,7 @@ public final class ModConfig {
             "Changing it will cause the regeneration code to run again, so only change it if you want it to happen.",
             "Useful to regen only one world feature at a time.").define("regenKey", "DEFAULT");
     // regenAura of 1.12 did nothing: the aura of old chunks is made anyway
+    public static final BooleanValue REGEN_STRUCTURE = BUILDER.define("regenStructure", false);
     public static final BooleanValue REGEN_CINNABAR = BUILDER.define("regenCinnabar", false);
     public static final BooleanValue REGEN_AMBER = BUILDER.define("regenAmber", false);
     public static final BooleanValue REGEN_QUARTZ = BUILDER.define("regenQuartz", false);

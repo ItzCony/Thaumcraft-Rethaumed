@@ -1,9 +1,11 @@
 package thaumcraft.init;
 
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
@@ -47,6 +49,7 @@ import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.common.tiles.essentia.TileTubeOneway;
 import thaumcraft.common.tiles.essentia.TileTubeRestrict;
 import thaumcraft.common.tiles.essentia.TileTubeValve;
+import thaumcraft.common.tiles.misc.TileBanner;
 import thaumcraft.common.tiles.misc.TileBarrierStone;
 import thaumcraft.common.tiles.misc.TileHole;
 import thaumcraft.common.tiles.misc.TileNitor;
@@ -67,6 +70,9 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<TileHole>> HOLE = BLOCK_ENTITY_TYPES.register("hole",
             () -> new BlockEntityType<>(TileHole::new, ModBlocks.HOLE.get()));
+    public static final Supplier<BlockEntityType<TileBanner>> BANNER = BLOCK_ENTITY_TYPES.register("banner",
+            () -> new BlockEntityType<>(TileBanner::new, Stream.concat(ModBlocks.BANNERS.values().stream(), Stream.of(ModBlocks.BANNER_CRIMSON_CULT))
+                    .map(DeferredBlock::get).toArray(Block[]::new)));
     public static final Supplier<BlockEntityType<TileNitor>> NITOR = BLOCK_ENTITY_TYPES.register("nitor",
             () -> new BlockEntityType<>(TileNitor::new, ModBlocks.NITOR.values().stream().map(b -> (Block) b.get()).toArray(Block[]::new)));
     public static final Supplier<BlockEntityType<TileSmelter>> SMELTER = BLOCK_ENTITY_TYPES.register("smelter",

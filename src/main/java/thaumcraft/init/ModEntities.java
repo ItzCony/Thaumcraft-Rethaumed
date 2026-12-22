@@ -24,6 +24,11 @@ import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntitySpellBat;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.common.entities.monster.boss.EntityCultistLeader;
+import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
+import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
+import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
@@ -36,6 +41,7 @@ import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
+import thaumcraft.common.entities.projectile.EntityGolemOrb;
 
 /** Port of 1.12.2 ConfigEntities. */
 public final class ModEntities {
@@ -95,6 +101,19 @@ public final class ModEntities {
     public static final Supplier<EntityType<EntityTaintSeedPrime>> TAINT_SEED_PRIME = ENTITY_TYPES.registerEntityType("taint_seed_prime",
             EntityTaintSeedPrime::new, MobCategory.MONSTER, b -> b.sized(2.0F, 2.0F).clientTrackingRange(4).notInPeaceful().updateInterval(20));
 
+    public static final Supplier<EntityType<EntityCultistPortalGreater>> CULTIST_PORTAL_GREATER = ENTITY_TYPES.registerEntityType("cultist_portal_greater",
+            EntityCultistPortalGreater::new, MobCategory.MONSTER, b -> b.sized(1.5F, 3.0F).noLootTable().fireImmune().clientTrackingRange(4).updateInterval(20).notInPeaceful());
+    public static final Supplier<EntityType<EntityCultistPortalLesser>> CULTIST_PORTAL_LESSER = ENTITY_TYPES.registerEntityType("cultist_portal_lesser",
+            EntityCultistPortalLesser::new, MobCategory.MONSTER, b -> b.sized(1.5F, 3.0F).noLootTable().fireImmune().clientTrackingRange(4).updateInterval(20).notInPeaceful());
+    public static final Supplier<EntityType<EntityCultistLeader>> CULTIST_LEADER = ENTITY_TYPES.registerEntityType("cultist_leader",
+            EntityCultistLeader::new, MobCategory.MONSTER, b -> b.sized(0.75F, 2.25F).noLootTable().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityCultistKnight>> CULTIST_KNIGHT = ENTITY_TYPES.registerEntityType("cultist_knight",
+            EntityCultistKnight::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityCultistCleric>> CULTIST_CLERIC = ENTITY_TYPES.registerEntityType("cultist_cleric",
+            EntityCultistCleric::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityGolemOrb>> GOLEM_ORB = ENTITY_TYPES.registerEntityType("golem_orb",
+            EntityGolemOrb::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(3));
+
     public static void createAttributes(EntityAttributeCreationEvent event) {
         event.put(BRAINY_ZOMBIE.get(), EntityBrainyZombie.createAttributes().build());
         event.put(GIANT_BRAINY_ZOMBIE.get(), EntityGiantBrainyZombie.createAttributes().build());
@@ -110,6 +129,11 @@ public final class ModEntities {
         event.put(TAINT_SWARM.get(), EntityTaintSwarm.createAttributes().build());
         event.put(TAINT_SEED.get(), EntityTaintSeed.createAttributes().build());
         event.put(TAINT_SEED_PRIME.get(), EntityTaintSeedPrime.createAttributes().build());
+        event.put(CULTIST_PORTAL_GREATER.get(), EntityCultistPortalGreater.createAttributes().build());
+        event.put(CULTIST_PORTAL_LESSER.get(), EntityCultistPortalLesser.createAttributes().build());
+        event.put(CULTIST_LEADER.get(), EntityCultistLeader.createAttributes().build());
+        event.put(CULTIST_KNIGHT.get(), EntityCultistKnight.createAttributes().build());
+        event.put(CULTIST_CLERIC.get(), EntityCultistCleric.createAttributes().build());
     }
 
     /** What else they ask for is in their checkSpawnRules. Where they live is in the biome modifiers. */

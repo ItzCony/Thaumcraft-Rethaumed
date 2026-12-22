@@ -100,6 +100,11 @@ public final class BiomeHandler {
         return level.getBiome(pos).is(BLACKLIST) || isDimension(level, DIMENSION_BLACKLIST) || hasNoOres(level, pos);
     }
 
+    /** Any level of the 1.12 blacklist of dimensions. */
+    public static boolean isDimensionBlacklisted(LevelReader level) {
+        return isDimension(level, DIMENSION_BLACKLIST) || isDimension(level, DIMENSION_ORE_BLACKLIST);
+    }
+
     /** Levels 0 and 2: no ores and crystals either. */
     public static boolean hasNoOres(LevelReader level, BlockPos pos) {
         return level.getBiome(pos).is(ORE_BLACKLIST) || isDimension(level, DIMENSION_ORE_BLACKLIST);

@@ -15,6 +15,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.world.objects.WorldGenCrystals;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
+import thaumcraft.common.world.objects.WorldGenSurface;
 import thaumcraft.common.world.objects.WorldGenVegetation;
 
 /**
@@ -34,6 +35,8 @@ public final class ModFeatures {
             (level, random, pos) -> new WorldGenSilverwoodTrees(level, random, false).generate(pos));
     /** Natural trees and flowers, once per chunk. */
     public static final Supplier<Feature<NoneFeatureConfiguration>> VEGETATION = feature("vegetation", WorldGenVegetation::generate);
+    /** Once per chunk too. */
+    public static final Supplier<Feature<NoneFeatureConfiguration>> SURFACE = feature("surface", WorldGenSurface::generate);
 
     private interface Generator {
         boolean generate(WorldGenLevel level, RandomSource random, BlockPos pos);

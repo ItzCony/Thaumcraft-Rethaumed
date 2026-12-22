@@ -37,6 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -163,6 +164,7 @@ import thaumcraft.api.research.theorycraft.AidBookshelf;
 import thaumcraft.api.research.theorycraft.ResearchTableData;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
+import thaumcraft.common.blocks.basic.BlockBannerTC;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockArcaneEar;
 import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
@@ -171,6 +173,7 @@ import thaumcraft.common.blocks.devices.BlockVisBattery;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockTube;
+import thaumcraft.common.blocks.world.BlockLoot;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
@@ -189,6 +192,7 @@ import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
+import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
@@ -196,6 +200,12 @@ import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntitySpellBat;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.common.entities.monster.boss.EntityCultistLeader;
+import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
+import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
+import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
@@ -207,7 +217,9 @@ import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
+import thaumcraft.common.entities.projectile.EntityGolemOrb;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.casters.CasterManager;
@@ -296,10 +308,12 @@ import thaumcraft.common.tiles.essentia.TileTube;
 import thaumcraft.common.tiles.essentia.TileTubeBuffer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.common.tiles.essentia.TileTubeValve;
+import thaumcraft.common.tiles.misc.TileBanner;
 import thaumcraft.common.world.ChunkRegeneration;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
+import thaumcraft.common.world.objects.WorldGenSurface;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModDataComponents;
 
@@ -427,6 +441,14 @@ public final class ModGameTests {
         test("focus_cloud_lingers", ModGameTests::focusCloud);
         test("focus_mine_waits", ModGameTests::focusMine);
         test("spell_bat_bites", ModGameTests::spellBat);
+        test("cult_gear", ModGameTests::cultistGear);
+        test("cultists_stand_together", ModGameTests::cultists);
+        test("golem_orb_follows", ModGameTests::golemOrb);
+        test("lesser_portal_wakes", ModGameTests::lesserPortal);
+        test("greater_portal_brings_praetor", ModGameTests::greaterPortal);
+        test("cultists_drop_rites", ModGameTests::crimsonRites);
+        test("warp_opens_portal", ModGameTests::warpPortal);
+        test("banner_painted", ModGameTests::banner);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -1484,9 +1506,9 @@ public final class ModGameTests {
     }
 
     private static void biomeFeatures(GameTestHelper helper) {
-        assertFeatures(helper, Biomes.PLAINS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "vegetation");
-        assertFeatures(helper, Biomes.END_HIGHLANDS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "vegetation");
-        assertFeatures(helper, Biomes.NETHER_WASTES, "crystals_nether");
+        assertFeatures(helper, Biomes.PLAINS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "surface", "vegetation");
+        assertFeatures(helper, Biomes.END_HIGHLANDS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "surface", "vegetation");
+        assertFeatures(helper, Biomes.NETHER_WASTES, "crystals_nether", "surface");
         helper.succeed();
     }
 
@@ -2258,18 +2280,20 @@ public final class ModGameTests {
         helper.setBlock(TABLE.above(3), Blocks.BEDROCK);
         Animal goat = helper.spawn(EntityType.GOAT, TABLE.above(3));
         setFlux(helper, 100.0F);
+        float least = 0.0F; // the events make it more stable again
         for (int i = 0; i < 700; i++) {
             goat.setPos(rift.position());
             goat.invulnerableTime = 0;
             rift.tickCount++;
             rift.tick();
+            least = Math.min(least, rift.getRiftStability());
         }
         helper.assertTrue(BlockPos.betweenClosedStream(TABLE.offset(-1, 2, -1), TABLE.offset(1, 4, 1))
                 .anyMatch(pos -> helper.getBlockState(pos).isAir()), "stone torn out");
         helper.assertBlockPresent(Blocks.BEDROCK, TABLE.above(3));
         helper.assertTrue(goat.isDeadOrDying(), "hurts");
         helper.assertTrue(rift.getRiftSize() > 30, "grows on flux");
-        helper.assertTrue(rift.getRiftStability() < 0.0F && !rift.getCollapse(), "less stable");
+        helper.assertTrue(least < 0.0F && !rift.getCollapse(), "less stable");
         rift.discard();
         setFlux(helper, 0.0F);
         clearItems(helper);
@@ -3393,11 +3417,12 @@ public final class ModGameTests {
                 helper.assertValueEqual(egg.getHoverName().getString(), "Spawn " + type.getDescription().getString(), "name of an egg");
                 helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get()
                         || type == ModEntities.WISP.get() // a wisp picks its own in its first tick
-                        || type == ModEntities.SPELL_BAT.get(), // 1.12 forgot this one
+                        || type == ModEntities.SPELL_BAT.get() // 1.12 forgot this one
+                                || type == ModEntities.CULTIST_PORTAL_LESSER.get() || type == ModEntities.CULTIST_PORTAL_GREATER.get(), // and these
                         "aspects of " + type);
             }
         }
-        helper.assertValueEqual(eggs, 13, "eggs");
+        helper.assertValueEqual(eggs, 18, "eggs");
         clearTaint(helper);
         helper.succeed();
     }
@@ -4698,6 +4723,231 @@ public final class ModGameTests {
             cow.discard();
             fluidFloor(helper);
         }).thenSucceed();
+    }
+
+    private static void cultistGear(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        for (var item : List.of(ModItems.CRIMSON_ROBE_HELM, ModItems.CRIMSON_ROBE_CHEST, ModItems.CRIMSON_ROBE_LEGS, ModItems.CRIMSON_BOOTS)) {
+            ItemCultistRobeArmor armor = item.get();
+            helper.assertValueEqual(armor.getWarp(new ItemStack(armor), player), 1, "warp of " + item.getId());
+            helper.assertValueEqual(armor.getVisDiscount(new ItemStack(armor), player), 1, "discount of " + item.getId());
+        }
+        BlockPos centre = fluidFloor(helper);
+        Cow cow = spawn(helper.getLevel(), EntityType.COW, centre);
+        ItemStack blade = new ItemStack(ModItems.CRIMSON_BLADE.get());
+        blade.getItem().hurtEnemy(blade, cow, spawn(helper.getLevel(), EntityType.PIG, centre));
+        helper.assertTrue(cow.hasEffect(MobEffects.WEAKNESS) && cow.hasEffect(MobEffects.HUNGER), "the blade weakens and starves");
+        blade.setDamageValue(5);
+        player.tickCount = 20;
+        blade.getItem().inventoryTick(blade, helper.getLevel(), player, null);
+        helper.assertValueEqual(blade.getDamageValue(), 4, "and mends");
+        helper.succeed();
+    }
+
+    private static <T extends Mob> T cultist(GameTestHelper helper, EntityType<T> type, BlockPos pos) {
+        T mob = spawn(helper.getLevel(), type, pos);
+        EventHooks.finalizeMobSpawn(mob, helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+        return mob;
+    }
+
+    private static void cultists(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityCultistKnight knight = cultist(helper, ModEntities.CULTIST_KNIGHT.get(), centre);
+        EntityCultistKnight other = cultist(helper, ModEntities.CULTIST_KNIGHT.get(), centre.east(3));
+        EntityCultistCleric cleric = cultist(helper, ModEntities.CULTIST_CLERIC.get(), centre.west(3));
+        EntityCultistLeader leader = cultist(helper, ModEntities.CULTIST_LEADER.get(), centre.north(3));
+        helper.assertTrue(knight.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.CRIMSON_PLATE_CHEST) && !knight.getMainHandItem().isEmpty(), "knight");
+        helper.assertTrue(cleric.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CRIMSON_ROBE_HELM), "cleric");
+        helper.assertTrue(leader.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.CRIMSON_PRAETOR_LEGS), "praetor");
+        helper.assertTrue(leader.isAlliedTo(knight) && knight.isAlliedTo(leader) && !knight.canAttack(cleric) && !leader.canAttack(knight), "one cult");
+        Cow cow = spawn(level, EntityType.COW, centre.south(3));
+        run(knight, 1); // what happens in tick 0 goes unnoticed
+        knight.hurtServer(level, level.damageSources().mobAttack(cow), 1.0F);
+        run(knight, 4);
+        helper.assertTrue(knight.getTarget() == cow && other.getTarget() == cow && cleric.getTarget() == cow, "all of them take revenge");
+
+        cleric.setHomeTo(centre.west(3), 8);
+        cleric.setRitualist(true);
+        helper.assertFalse(cleric.removeWhenFarAway(1.0E6), "a ritual goes on without anybody");
+        cleric.hurtServer(level, level.damageSources().mobAttack(cow), 1.0F);
+        helper.assertFalse(cleric.isRitualist(), "until somebody disturbs it");
+
+        leader.hurtServer(level, level.damageSources().mobAttack(cow), 1000.0F);
+        helper.assertTrue(leader.isAlive() && leader.getAnger() == 200 && leader.hasEffect(MobEffects.STRENGTH), "one hit only makes the praetor furious");
+        for (int i = 0; i < 40; i++) {
+            run(leader, 1);
+        }
+        helper.assertTrue(knight.hasEffect(MobEffects.REGENERATION), "the praetor heals those around");
+        helper.succeed();
+    }
+
+    private static void golemOrb(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityCultistLeader leader = cultist(helper, ModEntities.CULTIST_LEADER.get(), centre.west(5));
+        Cow cow = spawn(level, EntityType.COW, centre.east(3));
+        cow.setNoAi(true);
+        EntityGolemOrb orb = new EntityGolemOrb(level, leader, cow, true);
+        orb.shoot(1.0, 1.0, 0.0, 0.66F, 0.0F); // not at the cow: it finds its way
+        level.addFreshEntity(orb);
+        run(orb, 200);
+        helper.assertTrue(orb.isRemoved(), "the lightning is gone");
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), leader.getAttributeValue(Attributes.ATTACK_DAMAGE), "what the cow got");
+        EntityGolemOrb second = new EntityGolemOrb(level, leader, cow, false);
+        level.addFreshEntity(second);
+        cow.setYHeadRot(90.0F);
+        second.hurtServer(level, level.damageSources().mobAttack(cow), 1.0F);
+        helper.assertTrue(second.getDeltaMovement().distanceTo(cow.getLookAngle().scale(0.9)) < 0.01, "it goes where the one who hits it looks");
+        helper.succeed();
+    }
+
+    private static List<EntityCultist> cultistsAt(ServerLevel level, BlockPos centre) {
+        return level.getEntitiesOfClass(EntityCultist.class, new AABB(centre).inflate(32.0));
+    }
+
+    private static void lesserPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityCultistPortalLesser portal = spawn(level, ModEntities.CULTIST_PORTAL_LESSER.get(), centre);
+        run(portal, 200);
+        helper.assertTrue(!portal.isActive() && cultistsAt(level, centre).isEmpty(), "it sleeps while nobody is near");
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre.east(5)));
+        level.addFreshEntity(player);
+        try {
+            run(portal, 120);
+            helper.assertTrue(portal.isActive(), "somebody woke it up");
+            helper.assertFalse(cultistsAt(level, centre).isEmpty(), "cultists come");
+            helper.assertTrue(portal.getHealth() < portal.getMaxHealth(), "each costs it something");
+            int most = level.getDifficulty() == Difficulty.HARD ? 6 : level.getDifficulty() == Difficulty.NORMAL ? 4 : 2;
+            for (int i = 0; i < 600; i++) {
+                portal.setHealth(portal.getMaxHealth());
+                run(portal, 1);
+            }
+            helper.assertValueEqual(cultistsAt(level, centre).size(), most, "but not without an end");
+        } finally {
+            player.discard();
+        }
+        portal.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+        helper.assertTrue(portal.getActiveEffects().isEmpty() && !portal.isPushable(), "it is no living thing");
+        helper.succeed();
+    }
+
+    private static void greaterPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityCultistPortalGreater portal = spawn(level, ModEntities.CULTIST_PORTAL_GREATER.get(), centre);
+        run(portal, 201);
+        // sic: 1.12 rounds towards zero
+        BlockPos from = new BlockPos((int) portal.getX(), centre.getY(), (int) portal.getZ());
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockState banner = level.getBlockState(from.offset(-side.getStepX() * 6, 0, side.getStepZ() * 6));
+            helper.assertTrue(banner.is(ModBlocks.BANNER_CRIMSON_CULT.get()), "banner " + side);
+            helper.assertValueEqual(banner.getValue(BlockBannerTC.FACING), switch (side) {
+                case NORTH -> 8;
+                case WEST -> 12;
+                case EAST -> 4;
+                default -> 0;
+            }, "it looks to the " + side);
+        }
+        helper.assertTrue(BlockPos.betweenClosedStream(centre.offset(-5, 0, -5), centre.offset(5, 0, 5))
+                .anyMatch(pos -> level.getBlockState(pos).getBlock() instanceof BlockLoot), "some loot");
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre.east(5)));
+        level.addFreshEntity(player);
+        List<EntityCultistLeader> leaders = List.of();
+        try {
+            for (int i = 0; i < 12000 && leaders.isEmpty(); i++) {
+                run(portal, 1);
+                cultistsAt(level, centre).forEach(Entity::discard);
+                leaders = level.getEntitiesOfClass(EntityCultistLeader.class, new AABB(centre).inflate(32.0));
+            }
+        } finally {
+            player.discard();
+        }
+        helper.assertValueEqual(leaders.size(), 1, "a praetor comes at the end");
+        portal.kill(level);
+        helper.assertFalse(level.getEntitiesOfClass(EntitySpecialItem.class, new AABB(centre).inflate(8.0),
+                item -> item.getItem().is(ModItems.PRIMORDIAL_PEARL)).isEmpty(), "the pearl");
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void crimsonRites(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (int i = 0; i < 60; i++) {
+            spawn(level, ModEntities.CULTIST_KNIGHT.get(), centre).hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        }
+        int books = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(8.0), item -> item.getItem().is(ModItems.CURIO_RITES))
+                .stream().mapToInt(item -> item.getItem().getCount()).sum();
+        helper.assertTrue(books > 2 && books < 40, "one in four has the book, of 60: " + books); // chance to fail under 1 : 20000
+        clearItems(helper);
+
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(novice(helper));
+        helper.assertFalse(knowledge.isResearchKnown("CrimsonRites"), "nobody is born with it");
+        helper.assertTrue(ResearchCategories.getResearch(player, "CrimsonRites") != null
+                && ResearchCategories.getResearch(player, "!CrimsonCultist") != null, "research");
+        helper.assertTrue(TheorycraftManager.aids.values().stream().anyMatch(aid -> aid.getAidObject() == EntityCultistPortalLesser.class), "aid");
+        helper.succeed();
+    }
+
+    private static void warpPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -1, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre));
+        List<EntityCultistPortalLesser> portals = List.of();
+        for (int i = 0; i < 40 && portals.isEmpty(); i++) {
+            WarpEvents.event(player, 88, 10);
+            portals = level.getEntitiesOfClass(EntityCultistPortalLesser.class, new AABB(centre).inflate(30.0));
+        }
+        helper.assertValueEqual(portals.size(), 1, "a portal opens nearby");
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -1, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        portals.getFirst().discard();
+        level.setBlockAndUpdate(centre.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        helper.assertFalse(WorldGenSurface.portal(level, centre), "not on grass");
+        level.setBlockAndUpdate(centre.below(), Blocks.SAND.defaultBlockState());
+        helper.assertTrue(WorldGenSurface.portal(level, centre), "on sand");
+        level.setBlockAndUpdate(centre.below(), Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    private static void banner(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper);
+        BlockPos pos = helper.absolutePos(TABLE);
+        level.setBlockAndUpdate(pos.south(), Blocks.STONE.defaultBlockState());
+        ItemStack blue = new ItemStack(ModBlocks.BANNERS.get(DyeColor.BLUE).get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, blue);
+        blue.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos.south()), Direction.NORTH, pos.south(), false)));
+        BlockState state = level.getBlockState(pos);
+        helper.assertTrue(state.getBlock() instanceof BlockBannerTC && state.getValue(BlockBannerTC.WALL), "it hangs on the wall");
+        helper.assertValueEqual(state.getValue(BlockBannerTC.FACING), 8, "to the north");
+        TileBanner banner = (TileBanner) level.getBlockEntity(pos);
+
+        ItemStack phial = ModItems.PHIAL.get().makeStack(Aspect.FIRE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, phial);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        player.gameMode.useItemOn(player, level, phial, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(banner.aspect == Aspect.FIRE && phial.isEmpty(), "painted with the phial");
+        List<ItemStack> drops = Block.getDrops(state, level, pos, banner);
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().get(ModDataComponents.ASPECT_FILTER) == Aspect.FIRE, "the item keeps it");
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(banner.aspect == null, "wiped");
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos.south(), Blocks.AIR.defaultBlockState());
+        helper.succeed();
     }
 
     private static void gearNumbers(GameTestHelper helper) {

@@ -66,6 +66,12 @@ public final class ParticleEngine {
             .withFragmentShader(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "core/particle"))
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .build();
+    /** For a picture that 1.12 drew into the world with light, see-through and without depth. */
+    public static RenderType litTranslucent(String name, String texture) {
+        return RenderType.create(name, RenderSetup.builder(LIT_TRANSLUCENT)
+                .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Thaumcraft.MODID, texture)).useLightmap().createRenderSetup());
+    }
+
     public static final RenderPipeline GUI_ADDITIVE = RenderPipelines.GUI_TEXTURED.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/gui_additive"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))

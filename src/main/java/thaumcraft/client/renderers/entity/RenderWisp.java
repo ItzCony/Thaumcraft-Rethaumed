@@ -20,7 +20,7 @@ import thaumcraft.common.entities.monster.EntityWisp;
 public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
     public static final RenderType PARTICLES = type("thaumcraft_wisp", "textures/misc/particles.png");
     private static final RenderType NODES = type("thaumcraft_wisp_node", "textures/misc/auranodes.png");
-    private static final int LIGHT = 220;
+    static final int LIGHT = 220;
 
     public static class State extends EntityRenderState {
         boolean alive;

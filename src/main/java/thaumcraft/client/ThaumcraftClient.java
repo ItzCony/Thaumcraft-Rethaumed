@@ -46,6 +46,7 @@ import org.joml.Vector4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.client.color.AspectFilterItemTint;
 import thaumcraft.client.color.AspectItemTint;
 import thaumcraft.client.color.FocusItemTint;
 import thaumcraft.client.gui.BookRecipes;
@@ -69,6 +70,9 @@ import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.lib.EnderShader;
 import thaumcraft.client.renderers.entity.BaublesRenderLayer;
 import thaumcraft.client.renderers.entity.RenderBrainyZombie;
+import thaumcraft.client.renderers.entity.RenderCultist;
+import thaumcraft.client.renderers.entity.RenderCultistPortal;
+import thaumcraft.client.renderers.entity.RenderElectricOrb;
 import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFireBat;
 import thaumcraft.client.renderers.entity.RenderFluxRift;
@@ -85,7 +89,10 @@ import thaumcraft.client.renderers.entity.RenderWisp;
 import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.models.gear.CustomArmorExtension;
 import thaumcraft.client.renderers.models.gear.ModelFortressArmor;
+import thaumcraft.client.renderers.models.gear.ModelKnightArmor;
+import thaumcraft.client.renderers.models.gear.ModelLeaderArmor;
 import thaumcraft.client.renderers.models.gear.ModelRobe;
+import thaumcraft.client.renderers.tile.TileBannerRenderer;
 import thaumcraft.client.renderers.tile.TileBellowsRenderer;
 import thaumcraft.client.renderers.tile.TileCentrifugeRenderer;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
@@ -173,6 +180,7 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspect"), AspectItemTint.MAP_CODEC);
+        event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspect_filter"), AspectFilterItemTint.MAP_CODEC);
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "focus"), FocusItemTint.MAP_CODEC);
     }
 
@@ -245,6 +253,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.WAND_WORKBENCH.get(), TileFocalManipulatorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HOLE.get(), TileHoleRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BANNER.get(), TileBannerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.FOCUS_PROJECTILE.get(), RenderNoProjectile::new);
         event.registerEntityRenderer(ModEntities.FOCUS_CLOUD.get(), NoopRenderer::new);
@@ -265,6 +274,12 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.TAINT_CRAWLER.get(), RenderTaintCrawler::new);
         event.registerEntityRenderer(ModEntities.TAINTACLE.get(), context -> new RenderTaintacle(context, 0.6F, 10));
         event.registerEntityRenderer(ModEntities.TAINTACLE_TINY.get(), context -> new RenderTaintacle(context, 0.2F, 6));
+        event.registerEntityRenderer(ModEntities.CULTIST_KNIGHT.get(), context -> new RenderCultist(context, 1.0F));
+        event.registerEntityRenderer(ModEntities.CULTIST_CLERIC.get(), context -> new RenderCultist(context, 1.0F));
+        event.registerEntityRenderer(ModEntities.CULTIST_LEADER.get(), context -> new RenderCultist(context, 1.15F));
+        event.registerEntityRenderer(ModEntities.CULTIST_PORTAL_GREATER.get(), context -> new RenderCultistPortal(context, 1.3F, 1.5F, 0.1F));
+        event.registerEntityRenderer(ModEntities.CULTIST_PORTAL_LESSER.get(), context -> new RenderCultistPortal(context, 1.25F, 1.4F, 0.0F));
+        event.registerEntityRenderer(ModEntities.GOLEM_ORB.get(), RenderElectricOrb::new);
         event.registerEntityRenderer(ModEntities.TAINT_SWARM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.TAINT_SEED.get(), context -> new RenderTaintSeed(context, 0.4F));
         event.registerEntityRenderer(ModEntities.TAINT_SEED_PRIME.get(), context -> new RenderTaintSeed(context, 0.6F));
@@ -296,12 +311,16 @@ public class ThaumcraftClient {
 
     private static final CustomArmorExtension FORTRESS_MODELS = new CustomArmorExtension(ModelFortressArmor::new);
     private static final CustomArmorExtension ROBE_MODELS = new CustomArmorExtension(ModelRobe::new);
+    private static final CustomArmorExtension KNIGHT_MODELS = new CustomArmorExtension(ModelKnightArmor::new);
+    private static final CustomArmorExtension LEADER_MODELS = new CustomArmorExtension(ModelLeaderArmor::new);
 
     /** The renderers are new, and so is the armor that they show. */
     @SubscribeEvent
     static void onRenderersLoaded(EntityRenderersEvent.AddLayers event) {
         FORTRESS_MODELS.clear();
         ROBE_MODELS.clear();
+        KNIGHT_MODELS.clear();
+        LEADER_MODELS.clear();
         for (PlayerModelType skin : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
             renderer.addLayer(new BaublesRenderLayer(renderer));
@@ -314,7 +333,10 @@ public class ThaumcraftClient {
         event.registerFluidType(fog(LIQUID_DEATH_COLOR), ModFluids.LIQUID_DEATH_TYPE.get());
         event.registerFluidType(fog(-1), ModFluids.FLUX_GOO_TYPE.get());
         event.registerItem(FORTRESS_MODELS, ModItems.FORTRESS_HELM, ModItems.FORTRESS_CHEST, ModItems.FORTRESS_LEGS);
-        event.registerItem(ROBE_MODELS, ModItems.VOID_ROBE_HELM, ModItems.VOID_ROBE_CHEST, ModItems.VOID_ROBE_LEGS);
+        event.registerItem(ROBE_MODELS, ModItems.VOID_ROBE_HELM, ModItems.VOID_ROBE_CHEST, ModItems.VOID_ROBE_LEGS,
+                ModItems.CRIMSON_ROBE_HELM, ModItems.CRIMSON_ROBE_CHEST, ModItems.CRIMSON_ROBE_LEGS);
+        event.registerItem(KNIGHT_MODELS, ModItems.CRIMSON_PLATE_HELM, ModItems.CRIMSON_PLATE_CHEST, ModItems.CRIMSON_PLATE_LEGS);
+        event.registerItem(LEADER_MODELS, ModItems.CRIMSON_PRAETOR_HELM, ModItems.CRIMSON_PRAETOR_CHEST, ModItems.CRIMSON_PRAETOR_LEGS);
     }
 
     /** 1.12 Forge BlockFluidBase.getFogColor: the colour of the fluid, but no thicker fog. */

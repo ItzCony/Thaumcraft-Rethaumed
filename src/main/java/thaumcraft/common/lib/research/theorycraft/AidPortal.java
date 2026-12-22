@@ -3,8 +3,9 @@ package thaumcraft.common.lib.research.theorycraft;
 import net.minecraft.world.level.block.Blocks;
 import thaumcraft.api.research.theorycraft.ITheorycraftAid;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 
-/** Port of 1.12.2 AidPortal. TODO(mobs): the portal of the cultists is one of them. */
+/** Port of 1.12.2 AidPortal. */
 public class AidPortal implements ITheorycraftAid {
     Object portal;
 
@@ -21,6 +22,12 @@ public class AidPortal implements ITheorycraftAid {
     @SuppressWarnings("unchecked")
     public Class<TheorycraftCard>[] getCards() {
         return new Class[] {CardPortal.class};
+    }
+
+    public static class AidPortalCrimson extends AidPortal {
+        public AidPortalCrimson() {
+            super(EntityCultistPortalLesser.class);
+        }
     }
 
     public static class AidPortalEnd extends AidPortal {

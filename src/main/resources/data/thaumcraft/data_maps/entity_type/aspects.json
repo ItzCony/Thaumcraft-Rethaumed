@@ -305,6 +305,21 @@
     "thaumcraft:mind_spider": {
       "vitium": 5,
       "ignis": 5
+    },
+    "thaumcraft:cultist_knight": {
+      "alienis": 5,
+      "humanus": 15,
+      "aversio": 5
+    },
+    "thaumcraft:cultist_cleric": {
+      "alienis": 5,
+      "humanus": 15,
+      "aversio": 5
+    },
+    "thaumcraft:cultist_leader": {
+      "alienis": 40,
+      "aversio": 40,
+      "humanus": 40
     }
   }
 }

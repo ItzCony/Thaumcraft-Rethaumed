@@ -1,5 +1,6 @@
 package thaumcraft.common.lib.events;
 
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -38,6 +41,7 @@ import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.lib.network.MiscEventPayload;
 import thaumcraft.common.lib.potions.Incurable;
@@ -52,7 +56,7 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
- * TODO(mobs): the guardians in the mist and the portal of the cultists; nothing happens in their place.
+ * TODO(eldritch): the guardians in the mist; nothing happens in their place.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WarpEvents {
@@ -220,7 +224,7 @@ public final class WarpEvents {
             message(player, 2);
         } else if (eff <= 92) {
             if (eff <= 88) {
-                return; // TODO(mobs): a portal of the cultists
+                spawnPortal(player);
             }
             suddenlySpiders(player, warp, true);
         } else {
@@ -259,14 +263,30 @@ public final class WarpEvents {
         message(player, 7);
     }
 
-    /** Finds a free place on a full block, usually 7 to 24 blocks away. */
+    private static void spawnPortal(ServerPlayer player) {
+        ServerLevel level = player.level();
+        EntityCultistPortalLesser portal = new EntityCultistPortalLesser(ModEntities.CULTIST_PORTAL_LESSER.get(), level);
+        // sic: it hangs a block above the ground
+        if (placeAround(player, portal, new Vec3(0.5, 1.0, 0.5), floor -> level.getBlockState(floor).isSolidRender())) {
+            EventHooks.finalizeMobSpawn(portal, level, level.getCurrentDifficultyAt(portal.blockPosition()), EntitySpawnReason.EVENT, null);
+            level.addFreshEntity(portal);
+            message(player, 16);
+        }
+    }
+
     private static boolean placeAround(ServerPlayer player, Entity entity) {
+        ServerLevel level = player.level();
+        return placeAround(player, entity, Vec3.ZERO, floor -> level.getBlockState(floor).isCollisionShapeFullBlock(level, floor));
+    }
+
+    /** Finds a free place on a full block, usually 7 to 24 blocks away. */
+    private static boolean placeAround(ServerPlayer player, Entity entity, Vec3 inBlock, Predicate<BlockPos> floor) {
         ServerLevel level = player.level();
         RandomSource rand = level.getRandom();
         for (int tries = 0; tries < 50; tries++) {
             BlockPos pos = player.blockPosition().offset(away(rand), away(rand), away(rand));
-            if (level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())) {
-                entity.setPos(pos.getX(), pos.getY(), pos.getZ());
+            if (floor.test(pos.below())) {
+                entity.setPos(Vec3.atLowerCornerOf(pos).add(inBlock));
                 if (level.isUnobstructed(entity) && level.noCollision(entity) && !level.containsAnyLiquid(entity.getBoundingBox())) {
                     return true;
                 }

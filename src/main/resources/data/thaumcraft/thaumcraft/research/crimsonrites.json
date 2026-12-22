@@ -1,0 +1,34 @@
+{
+  "key": "CrimsonRites",
+  "name": "research.CrimsonRites.title",
+  "category": "BASICS",
+  "location": [
+    -6,
+    4
+  ],
+  "icons": [
+    "thaumcraft:curio_rites"
+  ],
+  "parents": [
+    "!CrimsonCultist"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN",
+    "REVERSE"
+  ],
+  "stages": [
+    {
+      "text": "research.CrimsonRites.stage.1",
+      "required_item": [
+        {
+          "ingredient": "thaumcraft:curio_rites",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "text": "research.CrimsonRites.stage.2"
+    }
+  ]
+}
