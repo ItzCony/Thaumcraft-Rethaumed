@@ -837,5 +837,15 @@
   "entity.thaumcraft.taint_seed": "Graine de corruption",
   "entity.thaumcraft.taint_seed_prime": "Graine de corruption géante",
   "research.BOTTLETAINT.title": "Bottled taint",
-  "research.BOTTLETAINT.stage.1": "I should be able to replicate the taint causing properties of flux. i am not exactly sure why i would want to, but sometimes progress requires risk.<br>the process should be fairly simple - i merely need to create a concentrated mixture of flux and it should easily react with almost anything to create taint."
+  "research.BOTTLETAINT.stage.1": "I should be able to replicate the taint causing properties of flux. i am not exactly sure why i would want to, but sometimes progress requires risk.<br>the process should be fairly simple - i merely need to create a concentrated mixture of flux and it should easily react with almost anything to create taint.",
+  "item.thaumcraft.pech_wand": "Baguette de pech",
+  "not.pechwand": "Vous n'en comprenez pas encore les fonctionnements.",
+  "entity.thaumcraft.brainy_zombie": "Zombie en colère",
+  "entity.thaumcraft.giant_brainy_zombie": "Zombie furieux",
+  "entity.thaumcraft.wisp": "Feu-follet",
+  "entity.thaumcraft.firebat": "Chauve-souris de feu",
+  "entity.thaumcraft.pech": "Fouineur Pech",
+  "entity.thaumcraft.pech.1": "Mage Pech",
+  "entity.thaumcraft.pech.2": "Archer Pech",
+  "entity.thaumcraft.mind_spider": "Araignée de l'esprit"
 }

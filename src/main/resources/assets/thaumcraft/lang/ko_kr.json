@@ -835,5 +835,15 @@
   "entity.thaumcraft.taint_seed": "테인트 씨앗",
   "entity.thaumcraft.taint_seed_prime": "거대 테인트 씨앗",
   "research.BOTTLETAINT.title": "테인트 병",
-  "research.BOTTLETAINT.stage.1": "플럭스를 일으킬 수 있는 테인트를 복제할 수 있어야 합니다. 왜 그러고 싶어하는지 정확히 알 수는 없지만, 가끔은 진보를 위한 위험도 있는 법이죠.<BR>과정은 상당히 간단합니다 - 단지 플럭스의 진한 혼합물을 만드는 것이며, 테인트를 발생시키려면 거의 모든 것과 쉽게 반응해야 합니다."
+  "research.BOTTLETAINT.stage.1": "플럭스를 일으킬 수 있는 테인트를 복제할 수 있어야 합니다. 왜 그러고 싶어하는지 정확히 알 수는 없지만, 가끔은 진보를 위한 위험도 있는 법이죠.<BR>과정은 상당히 간단합니다 - 단지 플럭스의 진한 혼합물을 만드는 것이며, 테인트를 발생시키려면 거의 모든 것과 쉽게 반응해야 합니다.",
+  "item.thaumcraft.pech_wand": "펙의 완드",
+  "not.pechwand": "아직 이 물건의 용도를 모르겠다.",
+  "entity.thaumcraft.brainy_zombie": "화난 좀비",
+  "entity.thaumcraft.giant_brainy_zombie": "격노한 좀비",
+  "entity.thaumcraft.wisp": "위습",
+  "entity.thaumcraft.firebat": "지옥박쥐",
+  "entity.thaumcraft.pech": "펙 약탈자",
+  "entity.thaumcraft.pech.1": "펙 마법사",
+  "entity.thaumcraft.pech.2": "펙 스토커",
+  "entity.thaumcraft.mind_spider": "환영 거미"
 }

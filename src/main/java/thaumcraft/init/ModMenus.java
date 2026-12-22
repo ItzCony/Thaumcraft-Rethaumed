@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
+import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPotionSprayer;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSmelter;
@@ -41,6 +42,8 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerPotionSprayer>> POTION_SPRAYER = MENUS.register("potion_sprayer",
             () -> IMenuTypeExtension.create(ContainerPotionSprayer::new));
+
+    public static final Supplier<MenuType<ContainerPech>> PECH = MENUS.register("pech", () -> IMenuTypeExtension.create(ContainerPech::new));
 
     private ModMenus() {}
 }

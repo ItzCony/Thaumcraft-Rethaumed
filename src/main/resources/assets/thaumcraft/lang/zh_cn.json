@@ -837,5 +837,15 @@
   "entity.thaumcraft.taint_seed": "腐化孢子",
   "entity.thaumcraft.taint_seed_prime": "腐化孢子巢穴",
   "research.BOTTLETAINT.title": "腐化瓶",
-  "research.BOTTLETAINT.stage.1": "我应该能重现咒波产生的腐化现象。我不知道我为什么要这么做，但是进步常会伴随着风险。 <BR>这个过程相当简单——我只要制作一团高浓度的咒波混合物，应该就能轻易的与任何物质进行反应并发生腐化。"
+  "research.BOTTLETAINT.stage.1": "我应该能重现咒波产生的腐化现象。我不知道我为什么要这么做，但是进步常会伴随着风险。 <BR>这个过程相当简单——我只要制作一团高浓度的咒波混合物，应该就能轻易的与任何物质进行反应并发生腐化。",
+  "item.thaumcraft.pech_wand": "岩精法杖",
+  "not.pechwand": "你暂时还无法理解它的作用。",
+  "entity.thaumcraft.brainy_zombie": "红眼僵尸",
+  "entity.thaumcraft.giant_brainy_zombie": "红眼僵尸巨人",
+  "entity.thaumcraft.wisp": "精灵",
+  "entity.thaumcraft.firebat": "九狱焱蝠",
+  "entity.thaumcraft.pech": "岩精强盗",
+  "entity.thaumcraft.pech.1": "岩精法师",
+  "entity.thaumcraft.pech.2": "岩精猎手",
+  "entity.thaumcraft.mind_spider": "心魔蜘蛛"
 }

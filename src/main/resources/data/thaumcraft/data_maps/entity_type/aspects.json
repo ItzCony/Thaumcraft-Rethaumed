@@ -284,6 +284,27 @@
       "herba": 30,
       "bestia": 30,
       "vitium": 30
+    },
+    "thaumcraft:firebat": {
+      "bestia": 5,
+      "volatus": 5,
+      "ignis": 10
+    },
+    "thaumcraft:brainy_zombie": {
+      "exanimis": 20,
+      "humanus": 10,
+      "cognitio": 5,
+      "aversio": 5
+    },
+    "thaumcraft:giant_brainy_zombie": {
+      "exanimis": 25,
+      "humanus": 15,
+      "cognitio": 5,
+      "aversio": 10
+    },
+    "thaumcraft:mind_spider": {
+      "vitium": 5,
+      "ignis": 5
     }
   }
 }

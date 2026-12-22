@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -11,12 +12,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
 import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
+import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 
 /** The client side of the 1.12 PacketFX classes. */
@@ -46,6 +50,14 @@ final class EffectPackets {
             }
         });
         event.register(BlockMistPayload.TYPE, (p, context) -> fx.drawBlockMistParticles(p.pos(), p.color()));
+        event.register(WispZapPayload.TYPE, (p, context) -> {
+            Entity source = context.player().level().getEntity(p.source());
+            Entity target = context.player().level().getEntity(p.target());
+            if (source != null && target != null) {
+                Aspect aspect = source instanceof EntityWisp wisp ? wisp.getAspect() : null;
+                fx.arcBolt(source.position(), target.position(), aspect == null ? 0xFFFFFF : aspect.getColor(), 0.6F);
+            }
+        });
         event.register(PollutePayload.TYPE, (p, context) -> {
             for (int i = 0; i < Math.min(40, p.amount()); i++) {
                 fx.drawPollutionParticles(p.pos());

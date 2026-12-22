@@ -38,11 +38,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
@@ -344,7 +346,13 @@ public class EntityFluxRift extends Entity {
     private boolean execute(ServerLevel level, RiftEvent event) {
         switch (event) {
             case WISP -> {
-                return false; // TODO(mobs): a wisp, of flux once in five times
+                EntityWisp wisp = new EntityWisp(ModEntities.WISP.get(), level);
+                wisp.snapTo(this.getX() + this.random.nextGaussian() * 5.0, this.getY() + this.random.nextGaussian() * 5.0,
+                        this.getZ() + this.random.nextGaussian() * 5.0, 0.0F, 0.0F);
+                if (this.random.nextInt(5) == 0) {
+                    wisp.setAspect(Aspect.FLUX);
+                }
+                return wisp.checkSpawnRules(level, EntitySpawnReason.MOB_SUMMONED) && level.addFreshEntity(wisp);
             }
             case TAINT_SEED -> {
                 if (TaintHelper.isNearTaintSeed(level, this.blockPosition())) {

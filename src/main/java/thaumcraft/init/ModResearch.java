@@ -41,6 +41,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
+import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.api.research.IScanThing;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
@@ -59,7 +60,11 @@ import thaumcraft.api.research.theorycraft.ITheorycraftAid;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.monster.EntityBrainyZombie;
+import thaumcraft.common.entities.monster.EntityFireBat;
+import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
+import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
@@ -98,6 +103,7 @@ import thaumcraft.common.lib.research.theorycraft.CardSpellbinding;
 import thaumcraft.common.lib.research.theorycraft.CardSynergy;
 import thaumcraft.common.lib.research.theorycraft.CardSynthesis;
 import thaumcraft.common.lib.research.theorycraft.CardTinker;
+import thaumcraft.init.ModItems;
 
 /** Port of 1.12.2 ConfigResearch: the Thaumonomicon's tabs and what the Thaumometer recognises. */
 public final class ModResearch {
@@ -156,8 +162,8 @@ public final class ModResearch {
         return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
     }
 
-    // TODO(entities): !Wisp, !Firebat, !Pech, !BrainyZombie (also f_BRAIN), the eldritch, cultist and golem
-    //  mobs and !Pechwand once they are ported.
+    // TODO(entities): the eldritch, cultist and golem
+    //  mobs once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
         ScanningManager.addScannableThing(ModResearch::enchantments);
@@ -169,6 +175,13 @@ public final class ModResearch {
 
         entity("f_toomuchflux", e -> e instanceof EntityFluxRift);
         entity("!FluxRift", e -> e instanceof EntityFluxRift);
+        entity("!Wisp", e -> e instanceof EntityWisp);
+        entity("!Firebat", e -> e instanceof EntityFireBat);
+        entity("!Pech", e -> e instanceof EntityPech);
+        entity("!BrainyZombie", e -> e instanceof EntityBrainyZombie);
+        entity("f_BRAIN", e -> e instanceof EntityBrainyZombie);
+        entity("!ORMOB", e -> e instanceof IEldritchMob);
+        things("!Pechwand", ModItems.PECH_WAND);
         entity("!ThaumSlime", e -> e instanceof EntityThaumicSlime);
         entity("!TaintCrawler", e -> e instanceof EntityTaintCrawler);
         entity("!Taintacle", e -> e instanceof EntityTaintacle);
@@ -176,9 +189,9 @@ public final class ModResearch {
         entity("!TaintSwarm", e -> e instanceof EntityTaintSwarm);
         entity("f_golem", e -> e instanceof AbstractGolem);
         entity("f_SPIDER", e -> e instanceof Spider);
-        entity("f_BAT", e -> e instanceof Bat);
+        entity("f_BAT", e -> e instanceof Bat || e instanceof EntityFireBat);
         entity("f_FLY", e -> e instanceof Bat || e instanceof Parrot || e instanceof Ghast || e instanceof Blaze
-                || e instanceof EntityTaintSwarm);
+                || e instanceof EntityFireBat || e instanceof EntityTaintSwarm || e instanceof EntityWisp);
         entity("f_TELEPORT", e -> e instanceof EnderMan);
         entity("f_arrow", e -> e instanceof AbstractArrow);
         entity("f_fireball", e -> e instanceof AbstractHurtingProjectile);

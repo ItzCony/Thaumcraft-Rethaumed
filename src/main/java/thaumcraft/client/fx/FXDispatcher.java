@@ -754,4 +754,34 @@ public class FXDispatcher {
         float distance = (this.rand.nextFloat() * 0.5F + 0.5F) * radius;
         return new Vec3(e.getX() + Mth.sin(angle) * distance, e.getBoundingBox().getCenter().y, e.getZ() + Mth.cos(angle) * distance);
     }
+
+    // ---- wisps ----
+
+    public void drawWispParticles(double x, double y, double z, int color) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(10 + this.rand.nextInt(5));
+        fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+        fb.setAlpha(0.5F);
+        fb.setLoop(true);
+        fb.setGridSize(64);
+        fb.setParticles(264, 8, 1);
+        fb.setScale(1.0F + this.rand.nextFloat() * 0.25F, 0.05F);
+        fb.setWind(2.5E-4);
+        fb.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void burst(double x, double y, double z, float size) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(31);
+        fb.setGridSize(16);
+        fb.setParticles(208, 31, 1);
+        fb.setScale(size);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void arcBolt(Vec3 from, Vec3 to, int color, float width) {
+        Minecraft.getInstance().particleEngine.add(new FXBolt(this.level(), from.x, from.y, from.z, to.x, to.y, to.z,
+                ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), width));
+    }
 }

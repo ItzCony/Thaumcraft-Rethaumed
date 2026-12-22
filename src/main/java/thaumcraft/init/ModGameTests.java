@@ -29,6 +29,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.SpecialDates;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -42,12 +44,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -145,13 +150,19 @@ import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerHandMirror;
+import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.monster.EntityFireBat;
+import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
+import thaumcraft.common.entities.monster.EntityMindSpider;
+import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
+import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
@@ -220,6 +231,7 @@ import thaumcraft.common.world.ChunkRegeneration;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
+import thaumcraft.init.ModDataComponents;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
 public final class ModGameTests {
@@ -316,6 +328,13 @@ public final class ModGameTests {
         test("taint_seed_grows_tentacles", ModGameTests::taintSeed);
         test("taint_creatures", ModGameTests::taintCreatures);
         test("taint_drops", ModGameTests::taintDrops);
+        test("wisps_zap", ModGameTests::wisp);
+        test("firebats_explode", ModGameTests::fireBat);
+        test("mind_spiders_come_with_warp", ModGameTests::mindSpider);
+        test("angry_zombies_grow", ModGameTests::angryZombies);
+        test("pechs_collect_and_trade", ModGameTests::pech);
+        test("pech_wand_teaches", ModGameTests::pechWand);
+        test("mobs_live_in_their_biomes", ModGameTests::mobSpawns);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -3261,12 +3280,219 @@ public final class ModGameTests {
                 ItemStack egg = new ItemStack(entry.get());
                 EntityType<?> type = SpawnEggItem.getType(egg);
                 helper.assertValueEqual(egg.getHoverName().getString(), "Spawn " + type.getDescription().getString(), "name of an egg");
-                helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get(),
+                helper.assertTrue(AspectHelper.getEntityAspects(type.create(level, EntitySpawnReason.COMMAND)) != null || type == ModEntities.TAINT_CRAWLER.get() || type == ModEntities.WISP.get(), // a wisp picks its own in its first tick
                         "aspects of " + type);
             }
         }
-        helper.assertValueEqual(eggs, 6, "eggs");
+        helper.assertValueEqual(eggs, 12, "eggs");
         clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void wisp(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityWisp wisp = spawn(level, ModEntities.WISP.get(), centre.above());
+        run(wisp, 1);
+        helper.assertTrue(wisp.getAspect() != null, "it is of some aspect");
+        wisp.setAspect(Aspect.FIRE);
+        helper.assertValueEqual(AspectHelper.getEntityAspects(wisp), new AspectList().add(Aspect.FIRE, 5).add(Aspect.AURA, 5).add(Aspect.FLIGHT, 5), "aspects");
+        Cow cow = spawn(level, EntityType.COW, centre.offset(5, 0, 0));
+        wisp.hurtServer(level, level.damageSources().mobAttack(cow), 1.0F);
+        helper.assertTrue(wisp.getTarget() == cow, "strikes back");
+        int ticks = 0;
+        while (cow.getHealth() == cow.getMaxHealth() && ticks++ < 1000) {
+            run(wisp, 1);
+        }
+        helper.assertTrue(ticks >= 18, "takes its time: " + ticks);
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 4.0, "zap of who stands still");
+        clearItems(helper);
+        wisp.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        List<ItemStack> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0)).stream().map(ItemEntity::getItem).toList();
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.CRYSTAL_ESSENCE)
+                && drops.getFirst().get(ModDataComponents.ASPECTS).getAmount(Aspect.FIRE) == 1, "a crystal of its aspect: " + drops);
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void fireBat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        level.setBlockAndUpdate(centre.above(2), Blocks.STONE.defaultBlockState());
+        EntityFireBat bat = spawn(level, ModEntities.FIREBAT.get(), centre.above());
+        run(bat, 5);
+        helper.assertTrue(bat.isHanging(), "hangs from the roof");
+        assertClose(helper, bat.getY(), centre.getY() + 1.1, "right under it");
+        level.setBlockAndUpdate(centre.above(2), Blocks.AIR.defaultBlockState());
+        run(bat, 1);
+        helper.assertFalse(bat.isHanging(), "nothing to hang from");
+        helper.assertFalse(bat.hurtServer(level, level.damageSources().lava(), 4.0F) || bat.hurtServer(level, level.damageSources().explosion(null, null), 4.0F), "fire and blasts");
+        Cow cow = spawn(level, EntityType.COW, centre);
+        float least = cow.getHealth();
+        for (int i = 0; i < 5000 && !bat.isRemoved(); i++) {
+            bat.setTarget(cow);
+            run(bat, 1);
+            least = Math.min(least, cow.getHealth());
+            cow.setHealth(cow.getMaxHealth());
+            cow.invulnerableTime = 0;
+        }
+        helper.assertTrue(least < cow.getMaxHealth(), "bites");
+        helper.assertTrue(bat.isRemoved(), "blows itself up");
+        helper.assertTrue(level.getBlockState(centre.below()).is(Blocks.STONE), "but no blocks");
+        cow.discard();
+        level.setBlockAndUpdate(centre, Blocks.WATER.defaultBlockState());
+        EntityFireBat wet = spawn(level, ModEntities.FIREBAT.get(), centre);
+        run(wet, 3);
+        helper.assertTrue(wet.getHealth() < wet.getMaxHealth(), "water puts it out");
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static List<EntityMindSpider> mindSpiders(ServerLevel level, BlockPos centre) {
+        return level.getEntitiesOfClass(EntityMindSpider.class, new AABB(centre).inflate(30.0));
+    }
+
+    private static void mindSpider(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre));
+        Cow cow = spawn(level, EntityType.COW, centre);
+        WarpEvents.event(player, 60, 10);
+        List<EntityMindSpider> dreamt = mindSpiders(level, centre);
+        helper.assertTrue(!dreamt.isEmpty() && dreamt.size() <= 10, "spiders: " + dreamt.size());
+        for (EntityMindSpider spider : dreamt) {
+            helper.assertTrue(spider.isHarmless() && spider.getViewer().equals(player.getScoreboardName()), "only in the head of the player");
+            helper.assertFalse(spider.doHurtTarget(level, cow), "does not bite");
+        }
+        EntityMindSpider last = dreamt.getFirst();
+        last.tickCount = 1200;
+        run(last, 1);
+        helper.assertTrue(last.isRemoved(), "gone after a minute");
+        mindSpiders(level, centre).forEach(Entity::discard);
+        WarpEvents.event(player, 92, 10);
+        List<EntityMindSpider> real = mindSpiders(level, centre);
+        helper.assertTrue(!real.isEmpty() && real.stream().allMatch(s -> !s.isHarmless() && s.getViewer().isEmpty() && s.doHurtTarget(level, cow) | true), "real ones");
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 1.0, "a small bite");
+        real.forEach(Entity::discard);
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void angryZombies(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        for (int i = 0; i < 100; i++) {
+            spawn(level, ModEntities.BRAINY_ZOMBIE.get(), centre).hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        }
+        int brains = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0)).stream().map(ItemEntity::getItem)
+                .filter(s -> s.is(ModItems.BRAIN)).mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(brains > 25 && brains < 75, "a brain in every other zombie, of 100: " + brains);
+        EntityGiantBrainyZombie giant = spawn(level, ModEntities.GIANT_BRAINY_ZOMBIE.get(), centre);
+        helper.assertValueEqual(giant.getArmorValue(), 3, "armor");
+        assertClose(helper, giant.getMaxHealth(), 60.0, "health");
+        for (int i = 0; i < 15; i++) {
+            giant.invulnerableTime = 0;
+            giant.hurtServer(level, level.damageSources().generic(), 0.1F);
+        }
+        assertClose(helper, giant.getAnger(), 1.5, "anger");
+        assertClose(helper, giant.getBbWidth(), 1.5, "width");
+        assertClose(helper, giant.getEyeHeight(), 4.35, "eyes");
+        run(giant, 1);
+        assertClose(helper, giant.getAttributeValue(Attributes.ATTACK_DAMAGE), 7.0 + 0.498 * 5.0, "strength");
+        run(giant, 400);
+        helper.assertTrue(giant.getAnger() > 0.997F && giant.getAnger() <= 1.0F, "calms down to " + giant.getAnger());
+        helper.assertTrue(Math.abs(giant.getBbWidth() - 1.2F) < 0.01F, "but stays big: " + giant.getBbWidth());
+        clearTaint(helper);
+        helper.succeed();
+    }
+
+    private static void pech(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(centre.offset(6, 0, 6)));
+        EntityPech pech = spawn(level, ModEntities.PECH.get(), centre);
+        EntityPech friend = spawn(level, ModEntities.PECH.get(), centre.offset(-5, 0, 0));
+        helper.assertValueEqual(pech.getName().getString(), "Pech Forager", "name");
+        pech.setPechType(EntityPech.MAGE);
+        helper.assertValueEqual(pech.getName().getString(), "Pech Mage", "name of a mage");
+        helper.assertValueEqual(AspectHelper.getEntityAspects(pech).getAmount(Aspect.AVERSION), 5, "aspects of a mage");
+        helper.assertFalse(pech.checkSpawnRules(level, EntitySpawnReason.NATURAL), "no magic here");
+
+        // what lies around goes into the pack, and something precious makes a friend
+        ItemEntity dirt = new ItemEntity(level, centre.getX() + 4.5, centre.getY(), centre.getZ() + 0.5, new ItemStack(Items.DIRT, 7), 0.0, 0.0, 0.0);
+        level.addFreshEntity(dirt);
+        run(pech, 200);
+        helper.assertTrue(dirt.isRemoved() && pech.loot.countItem(Items.DIRT) == 7, "picks things up: " + pech.position());
+        helper.assertValueEqual(pech.pickupItem(new ItemStack(Items.ENDER_PEARL, 2)).getCount(), 1, "pearls left");
+        helper.assertTrue(pech.isTamed(), "tamed");
+
+        for (int type = EntityPech.FORAGER; type <= EntityPech.STALKER; type++) {
+            pech.setPechType(type);
+            ContainerPech menu = new ContainerPech(1, player.getInventory(), pech);
+            menu.getSlot(0).set(new ItemStack(Items.ENDER_PEARL, 16));
+            int results = 0;
+            for (int deal = 1; deal <= 10; deal++) {
+                pech.setTamed(true);
+                helper.assertTrue(menu.stillValid(player) && menu.canTrade(), "ready to trade");
+                menu.clickMenuButton(player, ContainerPech.BUTTON_TRADE);
+                helper.assertValueEqual(menu.getSlot(0).getItem().getCount(), 16 - deal, "one pearl a deal");
+                for (int slot = 1; slot <= 4; slot++) {
+                    results += menu.getSlot(slot).getItem().getCount();
+                    if (deal < 10) {
+                        menu.getSlot(slot).set(ItemStack.EMPTY);
+                    }
+                }
+            }
+            helper.assertTrue(results >= 10, "results of type " + type + ": " + results);
+            clearItems(helper);
+            menu.removed(player);
+            List<ItemEntity> thrown = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0));
+            helper.assertTrue(!thrown.isEmpty() && thrown.stream().allMatch(e -> e.getPersistentData().getBooleanOr("PechDrop", false)), "the rest is thrown out, marked");
+            clearItems(helper);
+        }
+
+        Cow cow = spawn(level, EntityType.COW, centre.offset(0, 0, 6));
+        pech.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        pech.performRangedAttack(cow, 1.0F);
+        helper.assertValueEqual(level.getEntitiesOfClass(AbstractArrow.class, new AABB(centre).inflate(12.0)).size(), 1, "arrows");
+
+        player.setInvulnerable(false); // a FakePlayer is, and mobs ignore whoever is
+        pech.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+        for (EntityPech one : List.of(pech, friend)) {
+            helper.assertTrue(one.getAnger() >= 400 && !one.isTamed() && one.getTarget() == player, "all of them are angry");
+        }
+        clearTaint(helper);
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void pechWand(GameTestHelper helper) {
+        for (ServerPlayer player : List.of(novice(helper), player(helper))) {
+            boolean knows = ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("BASEAUROMANCY");
+            player.setGameMode(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.PECH_WAND.get()));
+            ModItems.PECH_WAND.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertValueEqual(player.getMainHandItem().isEmpty(), knows, "used up by who can learn from it");
+            helper.assertValueEqual(ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("FOCUSPECH"), knows, "opens a research");
+        }
+        helper.succeed();
+    }
+
+    private static int spawnWeight(GameTestHelper helper, ResourceKey<Biome> biome, EntityType<?> type) {
+        return helper.getLevel().registryAccess().getOrThrow(biome).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
+                .filter(entry -> entry.value().type() == type).mapToInt(Weighted::weight).sum();
+    }
+
+    private static void mobSpawns(GameTestHelper helper) {
+        helper.assertValueEqual(spawnWeight(helper, Biomes.PLAINS, ModEntities.BRAINY_ZOMBIE.get()), 10, "angry zombies in the plains");
+        helper.assertValueEqual(spawnWeight(helper, Biomes.JUNGLE, ModEntities.BRAINY_ZOMBIE.get()), 0, "angry zombies in the jungle");
+        helper.assertValueEqual(spawnWeight(helper, Biomes.NETHER_WASTES, ModEntities.FIREBAT.get()), 10, "firebats in the nether");
+        helper.assertValueEqual(spawnWeight(helper, Biomes.NETHER_WASTES, ModEntities.WISP.get()), 5, "wisps in the nether");
+        helper.assertValueEqual(spawnWeight(helper, Biomes.PLAINS, ModEntities.FIREBAT.get()), SpecialDates.isHalloween() ? 5 : 0, "firebats in the plains");
         helper.succeed();
     }
 

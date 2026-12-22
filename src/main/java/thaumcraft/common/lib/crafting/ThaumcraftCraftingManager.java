@@ -55,6 +55,8 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
 import thaumcraft.init.ModDataMaps;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.entities.monster.EntityPech;
+import thaumcraft.common.entities.monster.EntityWisp;
 
 /**
  * Port of the aspect half of 1.12.2 {@code thaumcraft.common.lib.crafting.ThaumcraftCraftingManager}
@@ -163,6 +165,13 @@ public final class ThaumcraftCraftingManager {
         }
         if (entity instanceof Creeper creeper && creeper.isPowered()) {
             return POWERED_CREEPER.copy();
+        }
+        if (entity instanceof EntityWisp wisp) {
+            return wisp.getAspect() == null ? null : new AspectList().add(wisp.getAspect(), 5).add(Aspect.AURA, 5).add(Aspect.FLIGHT, 5);
+        }
+        if (entity instanceof EntityPech pech) {
+            Aspect own = pech.getPechType() == EntityPech.MAGE ? Aspect.AVERSION : pech.getPechType() == EntityPech.STALKER ? Aspect.MAGIC : Aspect.DESIRE;
+            return new AspectList().add(Aspect.MAN, 10).add(Aspect.AURA, 5).add(Aspect.EXCHANGE, 10).add(own, 5);
         }
         AspectList tags = entity.getType().builtInRegistryHolder().getData(ModDataMaps.ENTITY_ASPECTS);
         return tags == null ? null : tags.copy();

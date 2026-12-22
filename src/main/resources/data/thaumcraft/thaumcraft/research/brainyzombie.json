@@ -1,0 +1,21 @@
+{
+  "key": "!BrainyZombie",
+  "name": "entity.BrainyZombie.name",
+  "category": "BASICS",
+  "location": [
+    -8,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_angryzombie.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.BrainyZombie.stage.1"
+    }
+  ]
+}

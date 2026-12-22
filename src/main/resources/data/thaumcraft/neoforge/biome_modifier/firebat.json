@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumcraft:spawn_allowed",
+      "mob": "firebat"
+    }
+  ],
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_nether",
+  "spawners": {
+    "weight": 10,
+    "type": "thaumcraft:firebat",
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

@@ -666,5 +666,7 @@
   "block.thaumcraft.flux_goo": "Fluxschleim",
   "item.thaumcraft.bottle_taint": "Taintflasche",
   "research.BOTTLETAINT.title": "Bottled Taint",
-  "research.BOTTLETAINT.stage.1": "I should be able to replicate the Taint causing properties of flux. I am not exactly sure why I would want to, but sometimes progress requires risk.<BR>The process should be fairly simple - I merely need to create a concentrated mixture of flux and it should easily react with almost anything to create Taint. "
+  "research.BOTTLETAINT.stage.1": "I should be able to replicate the Taint causing properties of flux. I am not exactly sure why I would want to, but sometimes progress requires risk.<BR>The process should be fairly simple - I merely need to create a concentrated mixture of flux and it should easily react with almost anything to create Taint. ",
+  "item.thaumcraft.pech_wand": "Pech Zauberstab",
+  "not.pechwand": "Du kannst die Funktionesweise noch nicht ermitteln."
 }

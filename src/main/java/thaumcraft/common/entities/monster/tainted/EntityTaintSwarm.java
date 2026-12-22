@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.entities.monster.Flight;
 import thaumcraft.init.ModSounds;
 
 /** Port of 1.12.2 EntityTaintSwarm: thirty insects, which are only particles, and fly about near a taint seed. */
@@ -91,16 +91,15 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
             if (way == null || !level.getBlockState(way).isAir() || way.getY() <= level.getMinY()
                     || way.getY() > level.getHeight(Heightmap.Types.MOTION_BLOCKING, way.getX(), way.getZ()) + 2
                     || !TaintHelper.isNearTaintSeed(level, way) || this.random.nextInt(30) == 0 || way.distToCenterSqr(this.position()) < 4.0) {
-                way = BlockPos.containing(this.position()).offset(this.random.nextInt(7) - this.random.nextInt(7), this.random.nextInt(6) - 2,
-                        this.random.nextInt(7) - this.random.nextInt(7));
+                way = Flight.somewhere(this);
                 this.currentFlightTarget = way;
             }
-            this.flyTo(new Vec3(way.getX() + 0.5, way.getY() + 0.1, way.getZ() + 0.5), 0.015);
+            Flight.towards(this, way, 0.015);
             if (!this.summoned) {
                 this.setTarget(level.getNearestPlayer(this, 8.0));
             }
         } else {
-            this.flyTo(target.getEyePosition(), 0.025);
+            Flight.towards(this, target.getEyePosition(), 0.025);
             if (!this.isAlive() || !target.isAlive()) {
                 this.setTarget(null);
             } else if (this.getSensing().hasLineOfSight(target)) {
@@ -110,15 +109,6 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
         if (this.getTarget() instanceof Player player && player.getAbilities().invulnerable) {
             this.setTarget(null);
         }
-    }
-
-    private void flyTo(Vec3 to, double haste) {
-        Vec3 way = to.subtract(this.position());
-        Vec3 motion = this.getDeltaMovement();
-        motion = motion.add((Math.signum(way.x) * 0.5 - motion.x) * haste, (Math.signum(way.y) * 0.7 - motion.y) * 0.1,
-                (Math.signum(way.z) * 0.5 - motion.z) * haste);
-        this.setDeltaMovement(motion);
-        this.setYRot((float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90.0F);
     }
 
     /** Weakens, and does not knock back. */

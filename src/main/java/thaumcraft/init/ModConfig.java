@@ -64,6 +64,11 @@ public final class ModConfig {
     public static final BooleanValue REGEN_CRYSTALS = BUILDER.define("regenCrystals", false);
     public static final BooleanValue REGEN_TREES = BUILDER.define("regenTrees", false);
 
+    public static final BooleanValue ALLOW_SPAWN_ANGRY_ZOMBIE = BUILDER.define("allowSpawnAngryZombie", true);
+    public static final BooleanValue ALLOW_SPAWN_FIRE_BAT = BUILDER.define("allowSpawnFireBat", true);
+    public static final BooleanValue ALLOW_SPAWN_WISP = BUILDER.define("allowSpawnWisp", true);
+    public static final BooleanValue ALLOW_SPAWN_PECH = BUILDER.define("allowSpawnPech", true);
+
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
 
     private static BooleanValue option(String name, boolean value, String... comment) {

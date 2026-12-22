@@ -1,5 +1,6 @@
 package thaumcraft.common.lib.events;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -8,9 +9,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -31,18 +34,21 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.entities.monster.EntityBrainyZombie;
+import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.lib.network.MiscEventPayload;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
+import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
- * TODO(mobs): the spiders, the guardians in the mist and the portal of the cultists; nothing happens in their place.
+ * TODO(mobs): the guardians in the mist and the portal of the cultists; nothing happens in their place.
  * TODO(gear): warping gear makes all of it worse, the mask of the fortress helmet makes it better.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
@@ -178,7 +184,7 @@ public final class WarpEvents {
             Incurable.add(player, new MobEffectInstance(ModMobEffects.DEATH_GAZE, 6000, amplifier, true, true));
             message(player, 4);
         } else if (eff <= 60) {
-            return; // TODO(mobs): spiders that are not there
+            suddenlySpiders(player, warp, false);
         } else if (eff <= 64) {
             message(player, 13);
         } else if (eff <= 68) {
@@ -192,7 +198,10 @@ public final class WarpEvents {
             Incurable.add(player, new MobEffectInstance(ModMobEffects.UNNATURAL_HUNGER, 6000, amplifier, true, true));
             message(player, 2);
         } else if (eff <= 92) {
-            return; // TODO(mobs): up to 88 a portal of the cultists, then real spiders
+            if (eff <= 88) {
+                return; // TODO(mobs): a portal of the cultists
+            }
+            suddenlySpiders(player, warp, true);
         } else {
             spawnMist(player);
         }
@@ -210,6 +219,43 @@ public final class WarpEvents {
     private static void spawnMist(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new MiscEventPayload(true));
         message(player, 6);
+    }
+
+    /** @param real whether they bite and everybody sees them */
+    private static void suddenlySpiders(ServerPlayer player, int warp, boolean real) {
+        ServerLevel level = player.level();
+        for (int i = Math.min(50, warp); i > 0; i--) {
+            EntityMindSpider spider = new EntityMindSpider(ModEntities.MIND_SPIDER.get(), level);
+            if (placeAround(player, spider)) {
+                spider.setTarget(player);
+                if (!real) {
+                    spider.setViewer(player.getScoreboardName());
+                    spider.setHarmless(true);
+                }
+                level.addFreshEntity(spider);
+            }
+        }
+        message(player, 7);
+    }
+
+    /** Finds a free place on a full block, usually 7 to 24 blocks away. */
+    private static boolean placeAround(ServerPlayer player, Entity entity) {
+        ServerLevel level = player.level();
+        RandomSource rand = level.getRandom();
+        for (int tries = 0; tries < 50; tries++) {
+            BlockPos pos = player.blockPosition().offset(away(rand), away(rand), away(rand));
+            if (level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())) {
+                entity.setPos(pos.getX(), pos.getY(), pos.getZ());
+                if (level.isUnobstructed(entity) && level.noCollision(entity) && !level.containsAnyLiquid(entity.getBoundingBox())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int away(RandomSource rand) {
+        return Mth.nextInt(rand, 7, 24) * Mth.nextInt(rand, -1, 1);
     }
 
     /** Whoever the player looks at withers. */
@@ -262,7 +308,7 @@ public final class WarpEvents {
     /** One zombie in ten had a brain worth keeping. */
     @SubscribeEvent
     static void onDrops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof Zombie zombie && event.isRecentlyHit()) {
+        if (event.getEntity() instanceof Zombie zombie && !(zombie instanceof EntityBrainyZombie) && event.isRecentlyHit()) {
             int looting = event.getSource().getEntity() instanceof LivingEntity killer
                     ? EnchantmentHelper.getEnchantmentLevel(zombie.registryAccess().getOrThrow(Enchantments.LOOTING), killer) : 0;
             if (zombie.level().getRandom().nextInt(10) - looting < 1) {

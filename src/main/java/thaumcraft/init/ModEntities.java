@@ -2,15 +2,26 @@ package thaumcraft.init;
 
 import java.util.function.Supplier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntitySpecialItem;
+import thaumcraft.common.entities.monster.EntityBrainyZombie;
+import thaumcraft.common.entities.monster.EntityFireBat;
+import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
+import thaumcraft.common.entities.monster.EntityMindSpider;
+import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
+import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
@@ -41,22 +52,40 @@ public final class ModEntities {
             EntityFallingTaint::new, MobCategory.MISC, b -> b.sized(0.98F, 0.98F).noLootTable().clientTrackingRange(4).updateInterval(3));
     public static final Supplier<EntityType<EntityBottleTaint>> BOTTLE_TAINT = ENTITY_TYPES.registerEntityType("bottle_taint",
             EntityBottleTaint::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
+    public static final Supplier<EntityType<EntityBrainyZombie>> BRAINY_ZOMBIE = ENTITY_TYPES.registerEntityType("brainy_zombie",
+            EntityBrainyZombie::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).eyeHeight(1.74F).passengerAttachments(2.0125F).ridingOffset(-0.7F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityGiantBrainyZombie>> GIANT_BRAINY_ZOMBIE = ENTITY_TYPES.registerEntityType("giant_brainy_zombie",
+            EntityGiantBrainyZombie::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).eyeHeight(1.74F).passengerAttachments(2.0125F).ridingOffset(-0.7F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityWisp>> WISP = ENTITY_TYPES.registerEntityType("wisp",
+            EntityWisp::new, MobCategory.MONSTER, b -> b.sized(0.9F, 0.9F).noLootTable().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityFireBat>> FIREBAT = ENTITY_TYPES.registerEntityType("firebat",
+            EntityFireBat::new, MobCategory.MONSTER, b -> b.sized(0.5F, 0.9F).fireImmune().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityPech>> PECH = ENTITY_TYPES.registerEntityType("pech",
+            EntityPech::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).eyeHeight(1.188F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityMindSpider>> MIND_SPIDER = ENTITY_TYPES.registerEntityType("mind_spider",
+            EntityMindSpider::new, MobCategory.MONSTER, b -> b.sized(0.7F, 0.5F).eyeHeight(0.45F).noLootTable().clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityThaumicSlime>> THAUM_SLIME = ENTITY_TYPES.registerEntityType("thaum_slime",
-            EntityThaumicSlime::new, MobCategory.MONSTER, b -> b.sized(0.51F, 0.51F).eyeHeight(0.31875F).clientTrackingRange(4));
+            EntityThaumicSlime::new, MobCategory.MONSTER, b -> b.sized(0.51F, 0.51F).eyeHeight(0.31875F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityTaintCrawler>> TAINT_CRAWLER = ENTITY_TYPES.registerEntityType("taint_crawler",
-            EntityTaintCrawler::new, MobCategory.MONSTER, b -> b.sized(0.5F, 0.4F).eyeHeight(0.1F).clientTrackingRange(4));
+            EntityTaintCrawler::new, MobCategory.MONSTER, b -> b.sized(0.5F, 0.4F).eyeHeight(0.1F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityTaintacle>> TAINTACLE = ENTITY_TYPES.registerEntityType("taintacle",
-            EntityTaintacle::new, MobCategory.MONSTER, b -> b.sized(0.8F, 3.0F).clientTrackingRange(4));
+            EntityTaintacle::new, MobCategory.MONSTER, b -> b.sized(0.8F, 3.0F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityTaintacleSmall>> TAINTACLE_TINY = ENTITY_TYPES.registerEntityType("taintacle_tiny",
-            EntityTaintacleSmall::new, MobCategory.MONSTER, b -> b.sized(0.22F, 1.0F).noLootTable().clientTrackingRange(4));
+            EntityTaintacleSmall::new, MobCategory.MONSTER, b -> b.sized(0.22F, 1.0F).noLootTable().clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityTaintSwarm>> TAINT_SWARM = ENTITY_TYPES.registerEntityType("taint_swarm",
-            EntityTaintSwarm::new, MobCategory.MONSTER, b -> b.sized(2.0F, 2.0F).clientTrackingRange(4));
+            EntityTaintSwarm::new, MobCategory.MONSTER, b -> b.sized(2.0F, 2.0F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityTaintSeed>> TAINT_SEED = ENTITY_TYPES.registerEntityType("taint_seed",
-            EntityTaintSeed::new, MobCategory.MONSTER, b -> b.sized(1.5F, 1.25F).clientTrackingRange(4).updateInterval(20));
+            EntityTaintSeed::new, MobCategory.MONSTER, b -> b.sized(1.5F, 1.25F).clientTrackingRange(4).notInPeaceful().updateInterval(20));
     public static final Supplier<EntityType<EntityTaintSeedPrime>> TAINT_SEED_PRIME = ENTITY_TYPES.registerEntityType("taint_seed_prime",
-            EntityTaintSeedPrime::new, MobCategory.MONSTER, b -> b.sized(2.0F, 2.0F).clientTrackingRange(4).updateInterval(20));
+            EntityTaintSeedPrime::new, MobCategory.MONSTER, b -> b.sized(2.0F, 2.0F).clientTrackingRange(4).notInPeaceful().updateInterval(20));
 
     public static void createAttributes(EntityAttributeCreationEvent event) {
+        event.put(BRAINY_ZOMBIE.get(), EntityBrainyZombie.createAttributes().build());
+        event.put(GIANT_BRAINY_ZOMBIE.get(), EntityGiantBrainyZombie.createAttributes().build());
+        event.put(WISP.get(), EntityWisp.createAttributes().build());
+        event.put(FIREBAT.get(), EntityFireBat.createAttributes().build());
+        event.put(PECH.get(), EntityPech.createAttributes().build());
+        event.put(MIND_SPIDER.get(), EntityMindSpider.createAttributes().build());
         event.put(THAUM_SLIME.get(), Monster.createMonsterAttributes().build());
         event.put(TAINT_CRAWLER.get(), EntityTaintCrawler.createAttributes().build());
         event.put(TAINTACLE.get(), EntityTaintacle.createAttributes().build());
@@ -64,6 +93,19 @@ public final class ModEntities {
         event.put(TAINT_SWARM.get(), EntityTaintSwarm.createAttributes().build());
         event.put(TAINT_SEED.get(), EntityTaintSeed.createAttributes().build());
         event.put(TAINT_SEED_PRIME.get(), EntityTaintSeedPrime.createAttributes().build());
+    }
+
+    /** What else they ask for is in their checkSpawnRules. Where they live is in the biome modifiers. */
+    public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        onGround(event, BRAINY_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, GIANT_BRAINY_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, PECH.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, WISP.get(), Mob::checkMobSpawnRules);
+        onGround(event, FIREBAT.get(), Mob::checkMobSpawnRules);
+    }
+
+    private static <T extends Mob> void onGround(RegisterSpawnPlacementsEvent event, EntityType<T> type, SpawnPlacements.SpawnPredicate<T> rules) {
+        event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private ModEntities() {}

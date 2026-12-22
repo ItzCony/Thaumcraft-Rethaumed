@@ -42,6 +42,7 @@ import thaumcraft.common.items.consumables.ItemZombieBrain;
 import thaumcraft.common.items.curios.ItemCelestialNotes;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemLootBag;
+import thaumcraft.common.items.curios.ItemPechWand;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.misc.ItemCreativeFluxSponge;
@@ -153,6 +154,7 @@ public final class ModItems {
                 Consumables.defaultFood().consumeSeconds(0.5F).build()));
     }
 
+    public static final DeferredItem<ItemPechWand> PECH_WAND = ITEMS.registerItem("pech_wand", ItemPechWand::new, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<ItemBottleTaint> BOTTLE_TAINT = ITEMS.registerItem("bottle_taint", ItemBottleTaint::new);
     public static final DeferredItem<ItemBathSalts> BATH_SALTS = ITEMS.registerItem("bath_salts", ItemBathSalts::new);
     public static final DeferredItem<ItemSanitySoap> SANITY_SOAP = ITEMS.registerItem("sanity_soap", ItemSanitySoap::new);
@@ -219,6 +221,12 @@ public final class ModItems {
 
     // the eggs of 1.12 EntityRegistry.registerModEntity
     static {
+        spawnEgg("brainy_zombie", ModEntities.BRAINY_ZOMBIE);
+        spawnEgg("giant_brainy_zombie", ModEntities.GIANT_BRAINY_ZOMBIE);
+        spawnEgg("wisp", ModEntities.WISP);
+        spawnEgg("firebat", ModEntities.FIREBAT);
+        spawnEgg("pech", ModEntities.PECH);
+        spawnEgg("mind_spider", ModEntities.MIND_SPIDER);
         spawnEgg("thaum_slime", ModEntities.THAUM_SLIME);
         spawnEgg("taint_crawler", ModEntities.TAINT_CRAWLER);
         spawnEgg("taintacle", ModEntities.TAINTACLE);

@@ -836,5 +836,15 @@
   "entity.thaumcraft.taint_seed": "腐蝕之種",
   "entity.thaumcraft.taint_seed_prime": "巨大腐蝕之種",
   "research.BOTTLETAINT.title": "腐蝕瓶",
-  "research.BOTTLETAINT.stage.1": "我應該能夠重現咒波產生的腐蝕現象。我不清楚為何我想這麼做，但畢竟進步往往都伴隨著風險。 <BR>這項製程相當單純——我只需要製作一團高濃度的咒波混合物，應該就能輕易的與任何物質反應並發生腐蝕。"
+  "research.BOTTLETAINT.stage.1": "我應該能夠重現咒波產生的腐蝕現象。我不清楚為何我想這麼做，但畢竟進步往往都伴隨著風險。 <BR>這項製程相當單純——我只需要製作一團高濃度的咒波混合物，應該就能輕易的與任何物質反應並發生腐蝕。",
+  "item.thaumcraft.pech_wand": "地精法杖",
+  "not.pechwand": "你尚未理解其作用。",
+  "entity.thaumcraft.brainy_zombie": "憤怒殭屍",
+  "entity.thaumcraft.giant_brainy_zombie": "暴怒屍魔",
+  "entity.thaumcraft.wisp": "精靈",
+  "entity.thaumcraft.firebat": "焱蝠",
+  "entity.thaumcraft.pech": "地精盜賊",
+  "entity.thaumcraft.pech.1": "地精法師",
+  "entity.thaumcraft.pech.2": "地精獵人",
+  "entity.thaumcraft.mind_spider": "心魔蛛"
 }

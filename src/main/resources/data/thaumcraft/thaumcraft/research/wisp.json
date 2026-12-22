@@ -1,0 +1,21 @@
+{
+  "key": "!Wisp",
+  "name": "entity.Wisp.name",
+  "category": "BASICS",
+  "location": [
+    -7,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_wisp.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.Wisp.stage.1"
+    }
+  ]
+}

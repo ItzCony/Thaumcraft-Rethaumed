@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumcraft:spawn_allowed",
+      "mob": "pech"
+    }
+  ],
+  "type": "neoforge:add_spawns",
+  "biomes": "#c:is_magical",
+  "spawners": {
+    "weight": 10,
+    "type": "thaumcraft:pech",
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

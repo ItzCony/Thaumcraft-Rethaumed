@@ -18,6 +18,7 @@ import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.slf4j.Logger;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
+import thaumcraft.common.lib.SpawnAllowed;
 import thaumcraft.common.world.OreCountPlacement;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModBlockEntities;
@@ -60,6 +61,7 @@ public class Thaumcraft {
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::createAttributes);
+        modEventBus.addListener(ModEntities::registerSpawnPlacements);
         modEventBus.addListener(ModCreativeTabs::addSpawnEggs);
         modEventBus.addListener(FMLCommonSetupEvent.class,
                 event -> event.enqueueWork(() -> {
@@ -88,6 +90,7 @@ public class Thaumcraft {
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RESEARCH_TABLE.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });
         ModLoot.CONDITIONS.register(modEventBus);
+        SpawnAllowed.CONDITIONS.register(modEventBus);
         ModLoot.MODIFIERS.register(modEventBus);
         OreCountPlacement.TYPES.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, thaumcraft.init.ModConfig.SPEC);

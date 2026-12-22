@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumcraft:spawn_allowed",
+      "mob": "brainy_zombie"
+    }
+  ],
+  "type": "neoforge:add_spawns",
+  "biomes": "#thaumcraft:has_angry_zombies",
+  "spawners": {
+    "weight": 10,
+    "type": "thaumcraft:brainy_zombie",
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -833,5 +833,15 @@
   "entity.thaumcraft.taint_seed": "汚染の種",
   "entity.thaumcraft.taint_seed_prime": "巨大な汚染の種",
   "research.BOTTLETAINT.title": "瓶詰めの汚染",
-  "research.BOTTLETAINT.stage.1": "フラックスの汚染を引き起こす特性を再現することができそうだ。どうして自分がこれを欲しかったのかよくわからないが、時として前進には危険が伴う。<BR>その過程は実に単純である。フラックスの濃縮混合物を作るだけで、大凡どんなものであろうと容易に汚染を作らせることができる。"
+  "research.BOTTLETAINT.stage.1": "フラックスの汚染を引き起こす特性を再現することができそうだ。どうして自分がこれを欲しかったのかよくわからないが、時として前進には危険が伴う。<BR>その過程は実に単純である。フラックスの濃縮混合物を作るだけで、大凡どんなものであろうと容易に汚染を作らせることができる。",
+  "item.thaumcraft.pech_wand": "ペックの杖",
+  "not.pechwand": "あなたはまだこれの働きを推測できない。",
+  "entity.thaumcraft.brainy_zombie": "怒れるゾンビ",
+  "entity.thaumcraft.giant_brainy_zombie": "激昂するゾンビ",
+  "entity.thaumcraft.wisp": "ウィスプ",
+  "entity.thaumcraft.firebat": "ファイヤーバット",
+  "entity.thaumcraft.pech": "ペックの略奪者",
+  "entity.thaumcraft.pech.1": "ペックの魔法使い",
+  "entity.thaumcraft.pech.2": "ペックのストーカー",
+  "entity.thaumcraft.mind_spider": "精神蜘蛛"
 }

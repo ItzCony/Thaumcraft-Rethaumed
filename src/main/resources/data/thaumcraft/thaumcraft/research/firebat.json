@@ -1,0 +1,21 @@
+{
+  "key": "!Firebat",
+  "name": "entity.Firebat.name",
+  "category": "BASICS",
+  "location": [
+    -10,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_firebat.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.Firebat.stage.1"
+    }
+  ]
+}

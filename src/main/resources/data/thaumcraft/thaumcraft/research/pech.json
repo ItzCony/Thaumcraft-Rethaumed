@@ -1,0 +1,21 @@
+{
+  "key": "!Pech",
+  "name": "research.Pech.title",
+  "category": "BASICS",
+  "location": [
+    -8,
+    0
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_pech.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.Pech.stage.1"
+    }
+  ]
+}
