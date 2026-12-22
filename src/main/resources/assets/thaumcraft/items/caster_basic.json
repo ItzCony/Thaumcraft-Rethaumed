@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "thaumcraft:item/caster_basic"
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "thaumcraft:focus",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "thaumcraft:item/caster_basic_focus",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "thaumcraft:focus"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "thaumcraft:item/caster_basic"
+    }
   }
 }

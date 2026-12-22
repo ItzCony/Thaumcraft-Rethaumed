@@ -766,5 +766,11 @@
   "research.VERDANTCHARMS.stage.2": "I have drawn op designs for a mystical charm that pulses with healing energy that will wash all poisons or similar afflictions from my body. Unfortunately it cannot heal actual wounds.<BR>The ring has an internal store of vis that needs to be charged with a recharge pedestal or similar item - it cannot draw vis from the aura directly.<LINE>There is also two specialized enchantments I can apply to the charm to improve its function.<PAGE>Â§nLifegiverÂ§r<BR>This infusion enchantment allows the Verdant Heart Charm to regenerate the health of whomever wears it.<LINE>Â§nSustainerÂ§r<BR>This infusion enchantment allows the Verdant Heart Charm to slowly feed and sustain whomever wears it. This includes providing breathable air.",
   "research.VISAMULET.title": "Vis Amulet",
   "research.VISAMULET.stage.1": "If I wish to recharge my vis storage items I currently need to return to the nearest recharge pedestal or carry one of them around. This is not always convenient however - I must find a portable way to recharge my items. ",
-  "research.VISAMULET.stage.2": "I have crafted an amulet capable of channeling vis from the aura, allowing me to recharge items in the field while it is worn.<BR>The amulet will only recharge items located in your hotbar, baubles or armor slots (in that order). It will only recharge items that can normally be recharged in a recharge pedestal."
+  "research.VISAMULET.stage.2": "I have crafted an amulet capable of channeling vis from the aura, allowing me to recharge items in the field while it is worn.<BR>The amulet will only recharge items located in your hotbar, baubles or armor slots (in that order). It will only recharge items that can normally be recharged in a recharge pedestal.",
+  "item.thaumcraft.focus_pouch": "Fokusbeutel",
+  "item.Focus.cost1": "Vis pro Zauber",
+  "tc.vis.cost": "Viskosten",
+  "research.FOCUSPOUCH.title": "Focus Pouch",
+  "research.FOCUSPOUCH.stage.1": "Once I have gathered a sizable collection of foci it will be quite annoying to carry them all with me. I should find a convenient way to carry them all.",
+  "research.FOCUSPOUCH.stage.2": "I have invented a special pouch I can carry with me to store my foci.<BR>Whenever I change the focus in my caster, it will check this pouch first and any foci that get removed will be placed inside it first. I can also right-click the pouch to place or remove foci by hand.<BR>It can also be carried in my belt bauble slot."
 }

@@ -1,0 +1,36 @@
+{
+  "key": "FOCUSADVANCED",
+  "name": "research.FOCUSADVANCED.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    -2
+  ],
+  "icons": [
+    "thaumcraft:focus_2"
+  ],
+  "parents": [
+    "BASEAUROMANCY",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSADVANCED.stage.1",
+      "recipes": [
+        "thaumcraft:focus_2"
+      ],
+      "required_craft": [
+        "thaumcraft:focus_2"
+      ],
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.FOCUSADVANCED.stage.2",
+      "recipes": [
+        "thaumcraft:focus_2"
+      ]
+    }
+  ]
+}

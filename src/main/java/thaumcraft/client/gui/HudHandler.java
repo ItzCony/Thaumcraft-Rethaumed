@@ -1,10 +1,11 @@
 package thaumcraft.client.gui;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,17 +22,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.casters.ICaster;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.client.fx.ParticleEngine;
 import thaumcraft.client.renderers.AspectTagRenderer;
+import thaumcraft.common.items.casters.ItemFocus;
 import thaumcraft.common.items.tools.ItemThaumometer;
 import thaumcraft.common.lib.events.SpecialArmorEvents;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
+import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
@@ -102,17 +107,21 @@ public final class HudHandler {
         }
         float partial = delta.getGameTimeDeltaPartialTick(false);
         renderOverlay(g, partial);
-        if (mc.options.hideGui) {
+        if (mc.options.hideGui || FocusRadial.hasMouse()) {
             return;
         }
         // one gauge under the other, the one of the main hand first
-        // TODO(casters): the gauntlet's dial
+        boolean dial = false;
         boolean aura = false;
         boolean warp = false;
         g.pose().pushMatrix();
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = mc.player.getItemInHand(hand);
-            if (!aura && held.getItem() instanceof ItemThaumometer) {
+            if (!dial && held.getItem() instanceof ICaster caster) {
+                dial = true;
+                renderDial(g, mc.player, held, caster);
+                g.pose().translate(0.0F, ModConfig.DIAL_BOTTOM.get() ? 0.0F : 33.0F);
+            } else if (!aura && held.getItem() instanceof ItemThaumometer) {
                 aura = true;
                 renderGauge(g, mc.player, partial);
                 g.pose().translate(0.0F, 80.0F);
@@ -241,6 +250,39 @@ public final class HudHandler {
             GuiUtil.rect(g, HUD, 3, 3, 216, 0, 20, 16);
             g.pose().popMatrix();
         }
+    }
+
+    /** The vis around, in a dial with the focus in it; sneaking shows the numbers. */
+    private static void renderDial(GuiGraphicsExtractor g, LocalPlayer player, ItemStack stack, ICaster caster) {
+        ItemStack focus = caster.getFocusStack(stack);
+        g.pose().pushMatrix();
+        if (ModConfig.DIAL_BOTTOM.get()) {
+            g.pose().identity().translate(0.0F, g.guiHeight() - 32);
+        }
+        g.pose().pushMatrix();
+        g.pose().scale(0.5F);
+        GuiUtil.rect(g, HUD, 0, 0, 0, 0, 64, 64);
+        g.pose().translate(64.0F, 12.0F);
+        int vis = (int) aura.vis();
+        int level = aura.base() <= 0 ? 0 : (int) (30.0F * vis / aura.base());
+        GuiUtil.rect(g, HUD, -4, 35 - level, 104, 0, 8, level, ARGB.color(0.8F, Aspect.ENERGY.getColor()));
+        GuiUtil.rect(g, HUD, -8, -3, 72, 0, 16, 42);
+        if (player.isShiftKeyDown()) {
+            DecimalFormat format = new DecimalFormat("#######.#");
+            g.pose().pushMatrix();
+            g.pose().rotate(-Mth.HALF_PI);
+            GuiUtil.text(g, format.format(vis), -32, -4, 1.0F, GuiUtil.WHITE, false, true);
+            g.pose().popMatrix();
+            float cost = focus.isEmpty() ? 0.0F : ItemFocus.getVisCost(focus);
+            if (cost > 0.0F) {
+                GuiUtil.text(g, format.format(cost * caster.getConsumptionModifier(stack, player, false)), -32, 32, 1.0F, GuiUtil.WHITE, true, true);
+            }
+        }
+        g.pose().popMatrix();
+        if (!focus.isEmpty()) {
+            g.fakeItem(focus, 8, 8);
+        }
+        g.pose().popMatrix();
     }
 
     private static void renderGauge(GuiGraphicsExtractor g, LocalPlayer player, float partial) {

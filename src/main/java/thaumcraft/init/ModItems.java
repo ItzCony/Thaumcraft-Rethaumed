@@ -45,6 +45,8 @@ import thaumcraft.common.items.baubles.ItemBauble;
 import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.baubles.ItemVoidseerCharm;
 import thaumcraft.common.items.casters.ItemCaster;
+import thaumcraft.common.items.casters.ItemFocus;
+import thaumcraft.common.items.casters.ItemFocusPouch;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemBathSalts;
 import thaumcraft.common.items.consumables.ItemBottleTaint;
@@ -161,6 +163,10 @@ public final class ModItems {
             p -> new ItemThaumonomicon(p, true), p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemFocus> FOCUS_1 = ITEMS.registerItem("focus_1", p -> new ItemFocus(p, 15), p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemFocus> FOCUS_2 = ITEMS.registerItem("focus_2", p -> new ItemFocus(p, 25), p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemFocus> FOCUS_3 = ITEMS.registerItem("focus_3", p -> new ItemFocus(p, 50), p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemFocusPouch> FOCUS_POUCH = ITEMS.registerItem("focus_pouch", ItemFocusPouch::new, p -> p.rarity(Rarity.UNCOMMON));
 
     /** 1.12 oredict "nuggetMeat": the bonus of an infernal furnace that smelts meat. */
     public static final TagKey<Item> NUGGET_MEAT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/meat"));

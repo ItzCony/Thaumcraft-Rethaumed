@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -69,6 +69,7 @@ import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
+import thaumcraft.common.blocks.misc.BlockEffect;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
 import thaumcraft.common.blocks.misc.BlockFluidPure;
 import thaumcraft.common.blocks.misc.BlockGlimmer;
@@ -537,6 +538,15 @@ public final class ModBlocks {
     /** 1.12 BlockEffect: Material.AIR, resistance 999, full light. */
     public static final DeferredBlock<BlockGlimmer> EFFECT_GLIMMER = BLOCKS.registerBlock("effect_glimmer", BlockGlimmer::new,
             p -> p.replaceable().noCollision().noOcclusion().noLootTable().strength(1.0F, 999.0F).lightLevel(s -> 15).pushReaction(PushReaction.DESTROY));
+
+    /** 1.12 BlockEffect "effect_shock" and "effect_sap": gone with their first random tick. */
+    public static final DeferredBlock<BlockEffect> EFFECT_SHOCK = BLOCKS.registerBlock("effect_shock", BlockEffect::new, ModBlocks::effect);
+    public static final DeferredBlock<BlockEffect> EFFECT_SAP = BLOCKS.registerBlock("effect_sap", BlockEffect::new, ModBlocks::effect);
+
+    private static Properties effect(Properties p) {
+        return p.replaceable().noCollision().noOcclusion().noLootTable().strength(1.0F, 999.0F).lightLevel(s -> 7).randomTicks()
+                .pushReaction(PushReaction.DESTROY);
+    }
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {

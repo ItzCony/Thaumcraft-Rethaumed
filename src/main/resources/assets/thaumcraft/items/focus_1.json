@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "thaumcraft:item/focus_1",
+    "tints": [
+      {
+        "type": "thaumcraft:focus"
+      }
+    ]
+  }
+}

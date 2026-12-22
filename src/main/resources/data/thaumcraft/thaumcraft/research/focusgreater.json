@@ -1,0 +1,39 @@
+{
+  "key": "FOCUSGREATER",
+  "name": "research.FOCUSGREATER.title",
+  "category": "AUROMANCY",
+  "location": [
+    0,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:focus_3"
+  ],
+  "parents": [
+    "FOCUSADVANCED",
+    "PRIMPEARL"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSGREATER.stage.1",
+      "recipes": [
+        "thaumcraft:focus_3"
+      ],
+      "required_craft": [
+        "thaumcraft:focus_3"
+      ],
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ],
+      "required_research": [
+        "f_onfire"
+      ]
+    },
+    {
+      "text": "research.FOCUSGREATER.stage.2",
+      "recipes": [
+        "thaumcraft:focus_3"
+      ]
+    }
+  ]
+}

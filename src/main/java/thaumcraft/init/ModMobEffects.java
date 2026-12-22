@@ -14,9 +14,9 @@ public final class ModMobEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Thaumcraft.MODID);
 
     public static final DeferredHolder<MobEffect, MobEffect> FLUX_TAINT = MOB_EFFECTS.register("flux_taint", PotionFluxTaint::new);
-    /** "Flux Flu". TODO(casters): makes casting cost more vis; it does nothing on its own, as in 1.12. */
+    /** "Flux Flu". Casting costs more vis, see CasterManager; it does nothing on its own, as in 1.12. */
     public static final DeferredHolder<MobEffect, MobEffect> VIS_EXHAUST = plain("vis_exhaust", MobEffectCategory.HARMFUL, 6702199);
-    /** "Flux Phage". TODO(casters): makes casting cost more vis as well. */
+    /** "Flux Phage". Casting costs more vis as well. */
     public static final DeferredHolder<MobEffect, MobEffect> INFECTIOUS_VIS_EXHAUST =
             MOB_EFFECTS.register("infectious_vis_exhaust", () -> new WarpPotion(6706551, 40, WarpPotion::infectiousVisExhaust));
     public static final DeferredHolder<MobEffect, MobEffect> UNNATURAL_HUNGER =

@@ -33,6 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.api.casters.ICaster;
 import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.init.ModBlockEntities;
@@ -135,8 +136,7 @@ public class BlockCrucible extends BaseEntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        // TODO(casters): 1.12 skipped this for ICaster items (wands / gauntlets)
-        if (!player.isShiftKeyDown() && !stack.isEmpty() && hit.getDirection() == Direction.UP && tile.isBoiling()) {
+        if (!player.isShiftKeyDown() && !stack.isEmpty() && !(stack.getItem() instanceof ICaster) && hit.getDirection() == Direction.UP && tile.isBoiling()) {
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }

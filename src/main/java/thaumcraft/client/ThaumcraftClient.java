@@ -47,8 +47,11 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.client.color.AspectItemTint;
+import thaumcraft.client.color.FocusItemTint;
 import thaumcraft.client.gui.BookRecipes;
+import thaumcraft.client.gui.FocusRadial;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
+import thaumcraft.client.gui.GuiFocusPouch;
 import thaumcraft.client.gui.GuiHandMirror;
 import thaumcraft.client.gui.GuiPech;
 import thaumcraft.client.gui.GuiPlayerExpanded;
@@ -69,6 +72,7 @@ import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFireBat;
 import thaumcraft.client.renderers.entity.RenderFluxRift;
 import thaumcraft.client.renderers.entity.RenderMindSpider;
+import thaumcraft.client.renderers.entity.RenderNoProjectile;
 import thaumcraft.client.renderers.entity.RenderPech;
 import thaumcraft.client.renderers.entity.RenderTaintCrawler;
 import thaumcraft.client.renderers.entity.RenderTaintSeed;
@@ -136,6 +140,7 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "hud"), HudHandler::render);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "foci"), FocusRadial::render);
         event.wrapLayer(VanillaGuiLayers.ARMOR_LEVEL, vanilla -> (graphics, delta) -> HudHandler.renderArmorLevel(graphics, delta, vanilla));
     }
 
@@ -163,6 +168,7 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspect"), AspectItemTint.MAP_CODEC);
+        event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "focus"), FocusItemTint.MAP_CODEC);
     }
 
     /** 1.12 ColorHandler: greatwood leaves use biome foliage colour, silverwood leaves stay white (untinted). */
@@ -233,6 +239,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.RECHARGE_PEDESTAL.get(), context -> new TilePedestalRenderer(context, 1.5F));
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
+        event.registerEntityRenderer(ModEntities.FOCUS_PROJECTILE.get(), RenderNoProjectile::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CAUSALITY_COLLAPSER.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FLUX_RIFT.get(), RenderFluxRift::new);
@@ -320,6 +327,7 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.BAUBLES.get(), GuiPlayerExpanded::new);
+        event.register(ModMenus.FOCUS_POUCH.get(), GuiFocusPouch::new);
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);

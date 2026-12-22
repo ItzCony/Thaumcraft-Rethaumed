@@ -49,6 +49,54 @@ public class FXDispatcher {
         return shape.isEmpty() ? new AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0) : shape.bounds();
     }
 
+    /** One in two is a third of the size. */
+    public void drawFireMote(float x, float y, float z, float vx, float vy, float vz, int color, float alpha, float scale) {
+        boolean small = this.level().getRandom().nextBoolean();
+        FXFireMote glow = new FXFireMote(this.level(), x, y, z, vx, vy, vz, ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color),
+                small ? scale / 3.0F : scale, small ? 1 : 0);
+        glow.setAlpha(alpha);
+        ParticleEngine.addEffect(glow);
+    }
+
+    /** 1.12 GenPart: a particle as numbers, which common code may have without the classes of the client. */
+    public static class GenPart {
+        public int grid = 64;
+        public int age;
+        public float redStart = 1.0F;
+        public float greenStart = 1.0F;
+        public float blueStart = 1.0F;
+        public float[] alpha = {1.0F};
+        public float[] scale = {1.0F};
+        public float rot;
+        public float rotstart;
+        public boolean loop;
+        public int partStart;
+        public int partNum = 1;
+        public int layer;
+        public double slowDown = 0.98F;
+        public float grav;
+        public int delay;
+        /** How far it strays at random each tick. */
+        public float[] wander = {0.0F, 0.0F, 0.0F};
+    }
+
+    public void drawGenericParticles(double x, double y, double z, double mx, double my, double mz, GenPart part) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, mx, my, mz);
+        fb.setMaxAge(part.age);
+        fb.setColor(part.redStart, part.greenStart, part.blueStart);
+        fb.setAlpha(part.alpha);
+        fb.setLoop(part.loop);
+        fb.setParticles(part.partStart, part.partNum, 1);
+        fb.setScale(part.scale);
+        fb.setLayer(part.layer);
+        fb.setRotationSpeed(part.rotstart, part.rot);
+        fb.setSlowDown(part.slowDown);
+        fb.setGravity(part.grav);
+        fb.setGridSize(part.grid);
+        fb.setRandomMovementScale(part.wander[0], part.wander[1], part.wander[2]);
+        ParticleEngine.addEffectWithDelay(fb, part.delay);
+    }
+
     public void drawAlumentum(float x, float y, float z, float vx, float vy, float vz, float r, float g, float b, float alpha,
             float scale) {
         FXFireMote glow = new FXFireMote(this.level(), x, y, z, vx, vy, vz, r, g, b, scale, 1);

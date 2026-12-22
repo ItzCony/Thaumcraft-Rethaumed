@@ -1,0 +1,24 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "UNLOCKAUROMANCY",
+  "catalyst": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "thaumcraft:crystal_essence",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "ordo",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  "aspects": {
+    "vitreus": 20,
+    "praecantatio": 10,
+    "auram": 5
+  },
+  "result": {
+    "id": "thaumcraft:focus_1"
+  }
+}

@@ -1,13 +1,16 @@
 package thaumcraft.init;
 
-import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Supplier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -71,6 +74,18 @@ public final class ModDataComponents {
     /** 1.12 NBT "type" of the verdant charm, see {@link thaumcraft.common.items.baubles.ItemVerdantCharm}. */
     public static final Supplier<DataComponentType<Integer>> CHARM_TYPE = DATA_COMPONENTS.registerComponentType("charm_type",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "package" of a focus, see {@link thaumcraft.api.casters.FocusPackage}. Not to be changed in place. */
+    public static final Supplier<DataComponentType<CompoundTag>> FOCUS_PACKAGE = DATA_COMPONENTS.registerComponentType("focus_package",
+            b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+
+    /** 1.12 NBT "focus" of a gauntlet. */
+    public static final Supplier<DataComponentType<ItemStackTemplate>> FOCUS = DATA_COMPONENTS.registerComponentType("focus",
+            b -> b.persistent(ItemStackTemplate.CODEC).networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
+    /** What is in a focus pouch. */
+    public static final Supplier<DataComponentType<ItemContainerContents>> FOCI = DATA_COMPONENTS.registerComponentType("foci",
+            b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     private ModDataComponents() {}
 }

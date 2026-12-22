@@ -32,11 +32,14 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 
 /** Port of 1.12.2 ConfigEntities. */
 public final class ModEntities {
     public static final DeferredRegister.Entities ENTITY_TYPES = DeferredRegister.createEntities(Thaumcraft.MODID);
 
+    public static final Supplier<EntityType<EntityFocusProjectile>> FOCUS_PROJECTILE = ENTITY_TYPES.registerEntityType("focus_projectile",
+            EntityFocusProjectile::new, MobCategory.MISC, b -> b.sized(0.15F, 0.15F).noLootTable().clientTrackingRange(4).updateInterval(20));
     public static final Supplier<EntityType<EntityAlumentum>> ALUMENTUM = ENTITY_TYPES.registerEntityType("alumentum",
             EntityAlumentum::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
 

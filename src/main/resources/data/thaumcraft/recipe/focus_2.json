@@ -1,0 +1,19 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "FOCUSADVANCED@1",
+  "instability": 3,
+  "aspects": {
+    "praecantatio": 25,
+    "ordo": 50
+  },
+  "central": "thaumcraft:focus_1",
+  "components": [
+    "thaumcraft:quicksilver",
+    "#c:gems/diamond",
+    "thaumcraft:quicksilver",
+    "minecraft:ender_pearl"
+  ],
+  "result": {
+    "id": "thaumcraft:focus_2"
+  }
+}

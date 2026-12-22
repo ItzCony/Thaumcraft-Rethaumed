@@ -63,9 +63,18 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.entities.ai.pech.AIPechItemEntityGoto;
 import thaumcraft.common.entities.ai.pech.AIPechTradePlayer;
+import thaumcraft.common.items.casters.foci.FocusEffectAir;
+import thaumcraft.common.items.casters.foci.FocusEffectCurse;
+import thaumcraft.common.items.casters.foci.FocusEffectEarth;
+import thaumcraft.common.items.casters.foci.FocusEffectFire;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumProjectile;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
@@ -131,8 +140,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         }
         this.goalSelector.removeGoal(this.meleeAttack);
         this.goalSelector.removeGoal(this.arrowAttack);
-        // shortcut: the mage strikes with its wand, give it the ranged attack once there are foci to cast. TODO(casters)
-        this.goalSelector.addGoal(2, this.getMainHandItem().is(Items.BOW) ? this.arrowAttack : this.meleeAttack);
+        this.goalSelector.addGoal(2, this.getMainHandItem().is(Items.BOW) || this.getMainHandItem().is(ModItems.PECH_WAND) ? this.arrowAttack : this.meleeAttack);
         if (this.isTamed()) {
             this.goalSelector.removeGoal(this.avoidPlayer);
         } else {
@@ -148,9 +156,32 @@ public class EntityPech extends Monster implements RangedAttackMob {
         }
     }
 
+    private void castAt(LivingEntity target) {
+        FocusMediumRoot root = new FocusMediumRoot();
+        root.setupFromCasterToTarget(this, target, this.distanceTo(target) / 6.0F);
+        FocusMediumProjectile projectile = new FocusMediumProjectile();
+        projectile.getSetting("speed").setValue(2);
+        FocusPackage pack = new FocusPackage(this);
+        pack.addNode(root);
+        pack.addNode(projectile);
+        if (this.random.nextBoolean()) {
+            pack.addNode(this.random.nextBoolean() ? new FocusEffectCurse() : new FocusEffectFlux());
+        } else if (this.random.nextBoolean()) {
+            pack.addNode(new FocusEffectEarth());
+        } else {
+            pack.addNode(this.random.nextBoolean() ? new FocusEffectAir() : new FocusEffectFire());
+        }
+        FocusEngine.castFocusPackage(this, pack, true);
+        this.swing(InteractionHand.MAIN_HAND);
+    }
+
     /** One arrow in five is poisoned. */
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
+        if (this.getPechType() == MAGE) {
+            this.castAt(target);
+            return;
+        }
         if (this.getPechType() != STALKER || !(this.level() instanceof ServerLevel level)) {
             return;
         }

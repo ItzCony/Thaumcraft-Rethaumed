@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
@@ -48,6 +49,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerPlayerExpanded>> BAUBLES = MENUS.register("baubles",
             () -> new MenuType<>(ContainerPlayerExpanded::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final Supplier<MenuType<ContainerFocusPouch>> FOCUS_POUCH = MENUS.register("focus_pouch",
+            () -> new MenuType<>(ContainerFocusPouch::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

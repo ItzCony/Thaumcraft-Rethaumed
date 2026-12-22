@@ -1,0 +1,18 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "FOCUSPOUCH",
+  "vis": 25,
+  "pattern": [
+    "LGL",
+    "LBL",
+    "LLL"
+  ],
+  "key": {
+    "B": "thaumcraft:girdle_mundane",
+    "L": "#c:leathers",
+    "G": "#c:ingots/gold"
+  },
+  "result": {
+    "id": "thaumcraft:focus_pouch"
+  }
+}

@@ -12,12 +12,15 @@ import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
+import thaumcraft.common.lib.network.fx.FocusEffectPayload;
+import thaumcraft.common.lib.network.fx.FocusImpactPayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
 import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
+import thaumcraft.common.lib.network.fx.ZapPayload;
 import thaumcraft.common.lib.research.ResearchManager;
 
 /** Payload registration (replaces the 1.12 SimpleNetworkWrapper in PacketHandler). */
@@ -40,6 +43,10 @@ public final class ModNetwork {
                 .playToClient(ShieldPayload.TYPE, ShieldPayload.STREAM_CODEC)
                 .playToServer(BaublesInventoryPayload.TYPE, BaublesInventoryPayload.STREAM_CODEC, (payload, context) -> payload.handle((ServerPlayer) context.player()))
                 .playToServer(PlayerFlagPayload.TYPE, PlayerFlagPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+                .playToClient(FocusEffectPayload.TYPE, FocusEffectPayload.STREAM_CODEC)
+                .playToClient(FocusImpactPayload.TYPE, FocusImpactPayload.STREAM_CODEC)
+                .playToClient(ZapPayload.TYPE, ZapPayload.STREAM_CODEC)
+                .playToServer(FocusChangePayload.TYPE, FocusChangePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(ItemKeyPayload.TYPE, ItemKeyPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)

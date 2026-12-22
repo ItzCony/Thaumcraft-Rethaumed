@@ -2,12 +2,19 @@ package thaumcraft.common.lib.utils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +29,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.common.lib.events.ServerTasks;
+import thaumcraft.init.ModItems;
 
 public final class BlockUtils {
     /** 1.12 EnumFacing.getDirectionFromEntityLiving: the side turned to whoever places the block. */
@@ -67,6 +75,15 @@ public final class BlockUtils {
      * @param skipEvent no one gets to prevent it
      */
     public static boolean harvestBlock(ServerPlayer player, BlockPos pos, boolean skipEvent) {
+        return harvestBlock(player, pos, false, false, 0, skipEvent);
+    }
+
+    /**
+     * As above, but better than with the tool in hand.
+     *
+     * @param alwaysDrop even what that tool cannot harvest
+     */
+    public static boolean harvestBlock(ServerPlayer player, BlockPos pos, boolean alwaysDrop, boolean silk, int fortune, boolean skipEvent) {
         ServerLevel level = player.level();
         BlockState state = level.getBlockState(pos);
         if (!skipEvent && CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled()) {
@@ -79,13 +96,24 @@ public final class BlockUtils {
         BlockEntity tile = level.getBlockEntity(pos);
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
         ItemStack tool = player.getMainHandItem().copy();
-        boolean harvest = !player.isCreative() && state.canHarvestBlock(level, pos, player);
+        boolean harvest = !player.isCreative() && (alwaysDrop || state.canHarvestBlock(level, pos, player));
         state = state.getBlock().playerWillDestroy(level, pos, state, player);
         if (!state.onDestroyedByPlayer(level, pos, player, tool, harvest, level.getFluidState(pos))) {
             return false;
         }
         state.getBlock().destroy(level, pos, state);
         if (harvest) {
+            HolderLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            Holder<Enchantment> fortunate = enchantments.getOrThrow(Enchantments.FORTUNE);
+            if (silk || fortune > tool.getEnchantmentLevel(fortunate)) {
+                ItemEnchantments.Mutable better = new ItemEnchantments.Mutable(tool.getEnchantments());
+                better.upgrade(fortunate, fortune);
+                if (silk) {
+                    better.upgrade(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+                }
+                tool = alwaysDrop || tool.isEmpty() ? new ItemStack(ModItems.ENCHANTED_PLACEHOLDER.get()) : tool;
+                tool.set(DataComponents.ENCHANTMENTS, better.toImmutable());
+            }
             state.getBlock().playerDestroy(level, player, pos, state, tile, tool);
         }
         return true;

@@ -21,7 +21,11 @@
       "text": "research.BASEAUROMANCY.stage.1",
       "recipes": [
         "thaumcraft:vis_resonator",
-        "thaumcraft:caster_basic"
+        "thaumcraft:caster_basic",
+        "thaumcraft:focus_1"
+      ],
+      "required_craft": [
+        "thaumcraft:focus_1"
       ]
     },
     {
@@ -29,6 +33,7 @@
       "recipes": [
         "thaumcraft:vis_resonator",
         "thaumcraft:caster_basic",
+        "thaumcraft:focus_1",
         "thaumcraft:tablestone"
       ],
       "required_research": [
@@ -40,6 +45,7 @@
       "recipes": [
         "thaumcraft:vis_resonator",
         "thaumcraft:caster_basic",
+        "thaumcraft:focus_1",
         "thaumcraft:tablestone"
       ]
     }

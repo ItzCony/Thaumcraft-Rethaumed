@@ -3,6 +3,7 @@ package thaumcraft.init;
 import com.google.common.collect.Multimaps;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +59,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -139,6 +142,10 @@ import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusNode;
+import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.api.casters.Trajectory;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IDustTrigger;
@@ -167,6 +174,7 @@ import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
@@ -191,10 +199,26 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.casters.CasterManager;
+import thaumcraft.common.items.casters.ItemCaster;
+import thaumcraft.common.items.casters.ItemFocus;
+import thaumcraft.common.items.casters.ItemFocusPouch;
+import thaumcraft.common.items.casters.foci.FocusEffectAir;
+import thaumcraft.common.items.casters.foci.FocusEffectBreak;
+import thaumcraft.common.items.casters.foci.FocusEffectCurse;
+import thaumcraft.common.items.casters.foci.FocusEffectEarth;
+import thaumcraft.common.items.casters.foci.FocusEffectFire;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusEffectFrost;
+import thaumcraft.common.items.casters.foci.FocusEffectHeal;
+import thaumcraft.common.items.casters.foci.FocusMediumBolt;
+import thaumcraft.common.items.casters.foci.FocusMediumTouch;
+import thaumcraft.common.items.casters.foci.FocusModScatter;
+import thaumcraft.common.items.casters.foci.FocusModSplitTarget;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
@@ -204,6 +228,7 @@ import thaumcraft.common.lib.crafting.EnchantedIngredient;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
+import thaumcraft.common.lib.events.BlockBreaker;
 import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.PlayerEvents;
 import thaumcraft.common.lib.events.SpecialArmorEvents;
@@ -374,6 +399,11 @@ public final class ModGameTests {
         test("bauble_slots", ModGameTests::baubleSlots);
         test("bauble_powers", ModGameTests::baublePowers);
         test("runic_shield", ModGameTests::runicShield);
+        test("focus_casting", ModGameTests::focusCasting);
+        test("focus_effects", ModGameTests::focusEffects);
+        test("focus_breaking", ModGameTests::focusBreaking);
+        test("focus_projectiles", ModGameTests::focusProjectiles);
+        test("focus_pouch", ModGameTests::focusPouch);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -4016,6 +4046,295 @@ public final class ModGameTests {
         recipe = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), third, level).orElseThrow().value();
         helper.assertValueEqual(List.of(recipe.getInstability(third), recipe.getAspects(third).getAmount(Aspect.PROTECT), PlayerEvents.getRunicCharge(recipe.assemble(third))), List.of(6, 100, 3), "third shield");
         helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), new InfusionRecipe.Input(new ItemStack(Items.STICK), List.of(amber, salis)), level).isEmpty(), "not on sticks");
+        helper.succeed();
+    }
+
+    /** A focus of these elements; the settings are given as name, value. */
+    private static FocusNode node(FocusNode node, Object... settings) {
+        node.initialize();
+        for (int i = 0; i < settings.length; i += 2) {
+            node.getSetting((String) settings[i]).setValue((Integer) settings[i + 1]);
+        }
+        return node;
+    }
+
+    private static FocusPackage focusPack(FocusNode... nodes) {
+        FocusPackage pack = new FocusPackage();
+        pack.addNode(new FocusMediumRoot());
+        int complexity = 0;
+        for (FocusNode node : nodes) {
+            pack.addNode(node);
+            complexity += node.getComplexity();
+        }
+        pack.setComplexity(complexity);
+        return pack;
+    }
+
+    private static ItemStack focus(FocusNode... nodes) {
+        ItemStack focus = new ItemStack(ModItems.FOCUS_1.get());
+        ItemFocus.setPackage(focus, focusPack(nodes));
+        return focus;
+    }
+
+    /** A new player each time, as they all have to wait after a cast. */
+    private static InteractionResult cast(GameTestHelper helper, BlockPos from, float pitch, FocusNode... nodes) {
+        ItemStack gauntlet = new ItemStack(ModItems.CASTER_BASIC.get());
+        ModItems.CASTER_BASIC.get().setFocus(gauntlet, focus(nodes));
+        ServerPlayer player = digger(helper, from, gauntlet);
+        player.setYRot(-90.0F);
+        player.setXRot(pitch);
+        return gauntlet.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+    }
+
+    private static <T extends Mob> T target(ServerLevel level, EntityType<T> type, BlockPos pos) {
+        T mob = spawn(level, type, pos);
+        mob.setNoAi(true);
+        return mob;
+    }
+
+    private static void focusCasting(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos table = helper.absolutePos(TABLE);
+        FocusNode fire = node(new FocusEffectFire(), "power", 3, "duration", 2);
+        ItemStack focus = focus(new FocusMediumTouch(), fire);
+        assertClose(helper, ItemFocus.getVisCost(focus), 2.0, "vis for a complexity of 10");
+        helper.assertValueEqual(ItemFocus.getActivationTime(focus), 5, "ticks between casts");
+        helper.assertValueEqual(ItemFocus.getFocusColor(focus), 16734721, "colour of fire");
+        helper.assertValueEqual(ItemFocus.getPackage(focus).serialize(), ItemFocus.getPackage(focus).serialize(), "saved focus");
+        helper.assertValueEqual(ItemFocus.getSortingHelper(focus), ItemFocus.getSortingHelper(focus(new FocusMediumTouch(), fire)), "same foci");
+        helper.assertFalse(ItemFocus.getSortingHelper(focus).equals(ItemFocus.getSortingHelper(focus(new FocusMediumTouch(), node(new FocusEffectFire())))),
+                "weaker fire is another focus");
+
+        setVis(helper, 50.0F);
+        Pig pig = target(level, EntityType.PIG, centre.east(2));
+        ItemStack gauntlet = new ItemStack(ModItems.CASTER_BASIC.get());
+        ModItems.CASTER_BASIC.get().setFocus(gauntlet, focus);
+        ServerPlayer player = digger(helper, centre, gauntlet);
+        player.setYRot(-90.0F);
+        player.setXRot(20.0F);
+        helper.assertTrue(gauntlet.use(level, player, InteractionHand.MAIN_HAND).consumesAction(), "casts");
+        assertClose(helper, pig.getHealth(), 4.0, "burnt pig");
+        helper.assertValueEqual(pig.getRemainingFireTicks(), 100, "on fire");
+        assertClose(helper, AuraHelper.getVis(level, table), 48.0, "vis after the cast");
+        helper.assertTrue(gauntlet.use(level, player, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "has to wait");
+        assertClose(helper, AuraHelper.getVis(level, table), 48.0, "vis while waiting");
+        pig.discard();
+
+        // a touch goes as far as a hand, a bolt 16 blocks
+        pig = target(level, EntityType.PIG, centre.east(6));
+        cast(helper, centre, 9.0F, new FocusMediumTouch(), node(new FocusEffectFlux()));
+        assertClose(helper, pig.getHealth(), 10.0, "too far to touch");
+        cast(helper, centre, 9.0F, new FocusMediumBolt(), node(new FocusEffectFlux()));
+        assertClose(helper, pig.getHealth(), 6.0, "in reach of a bolt");
+        pig.discard();
+
+        // both halves of a split hurt, with three quarters of the power
+        pig = target(level, EntityType.PIG, centre.east(2));
+        FocusModSplitTarget split = new FocusModSplitTarget();
+        for (FocusNode effect : new FocusNode[] {node(new FocusEffectFlux()), node(new FocusEffectFrost())}) {
+            FocusPackage part = new FocusPackage();
+            part.addNode(effect);
+            split.getSplitPackages().add(part);
+        }
+        cast(helper, centre, 20.0F, new FocusMediumTouch(), split);
+        assertClose(helper, pig.getHealth(), 4.0, "hurt by both");
+        helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "and slowed");
+        pig.discard();
+
+        FocusModScatter scatter = (FocusModScatter) node(new FocusModScatter(), "forks", 4, "cone", 90);
+        FocusPackage pack = focusPack(scatter);
+        pack.initialize(player);
+        scatter.setPackage(pack);
+        scatter.setParent((FocusNode) pack.nodes.getFirst());
+        helper.assertValueEqual(scatter.supplyTrajectories().length, 4, "forks");
+        helper.assertValueEqual(scatter.getComplexity(), 4, "complexity of the scatter");
+        assertClose(helper, scatter.getPowerMultiplier(), 0.5, "power of each fork");
+
+        setVis(helper, 1.0F);
+        helper.assertTrue(cast(helper, centre, 20.0F, new FocusMediumTouch(), fire) == InteractionResult.FAIL, "too little vis");
+        helper.succeed();
+    }
+
+    private static void focusEffects(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos at = centre.east(2);
+        setVis(helper, 200.0F);
+        FocusMediumTouch touch = new FocusMediumTouch();
+
+        Pig pig = target(level, EntityType.PIG, at);
+        cast(helper, centre, 20.0F, touch, node(new FocusEffectAir(), "power", 2));
+        assertClose(helper, pig.getHealth(), 7.0, "blown pig");
+        helper.assertTrue(pig.getDeltaMovement().x > 0.3, "pushed away, got " + pig.getDeltaMovement());
+        pig.setHealth(4.0F);
+        cast(helper, centre, 20.0F, touch, node(new FocusEffectHeal(), "power", 3));
+        assertClose(helper, pig.getHealth(), 7.0, "healed pig");
+        pig.invulnerableTime = 0;
+        cast(helper, centre, 20.0F, touch, node(new FocusEffectCurse(), "power", 2, "duration", 3));
+        assertClose(helper, pig.getHealth(), 4.0, "cursed pig");
+        MobEffectInstance poison = pig.getEffect(MobEffects.POISON);
+        helper.assertTrue(poison != null && poison.getDuration() == 60 && poison.getAmplifier() == 1, "poisoned, got " + poison);
+        pig.discard();
+
+        Zombie zombie = target(level, EntityType.ZOMBIE, at);
+        cast(helper, centre, 20.0F, touch, node(new FocusEffectHeal(), "power", 3));
+        assertClose(helper, zombie.getHealth(), 15.5, "healed zombie");
+        zombie.discard();
+        EnderMan enderMan = target(level, EntityType.ENDERMAN, at);
+        cast(helper, centre, 0.0F, touch, node(new FocusEffectFlux(), "power", 5));
+        assertClose(helper, enderMan.getHealth(), 40.0, "endermen dodge");
+        enderMan.discard();
+
+        // onto the floor
+        cast(helper, centre, 40.0F, touch, node(new FocusEffectCurse(), "power", 1));
+        helper.assertTrue(level.getBlockState(at).is(ModBlocks.EFFECT_SAP.get()), "sap on the floor");
+        helper.assertTrue(level.getBlockState(centre.west(3)).isAir(), "but not everywhere");
+        pig = target(level, EntityType.PIG, at);
+        level.getBlockState(at).entityInside(level, at, pig, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(pig.hasEffect(MobEffects.WITHER) && pig.hasEffect(MobEffects.SLOWNESS) && pig.hasEffect(MobEffects.HUNGER), "sapped pig");
+        level.setBlockAndUpdate(at, ModBlocks.EFFECT_SHOCK.get().defaultBlockState());
+        level.getBlockState(at).entityInside(level, at, pig, InsideBlockEffectApplier.NOOP, true);
+        assertClose(helper, pig.getHealth(), 9.0, "shocked pig");
+        pig.discard();
+        fluidFloor(helper);
+        level.setBlockAndUpdate(at.below(), Blocks.WATER.defaultBlockState());
+        cast(helper, centre, 45.0F, touch, node(new FocusEffectFrost(), "power", 2));
+        helper.assertTrue(level.getBlockState(at.below()).is(Blocks.FROSTED_ICE), "frozen water");
+        fluidFloor(helper);
+        cast(helper, centre, 40.0F, touch, node(new FocusEffectFire(), "duration", 1));
+        helper.assertTrue(level.getBlockState(at).is(Blocks.FIRE), "fire on the floor");
+        fluidFloor(helper);
+        helper.succeed();
+    }
+
+    /** Stone: the root of 150 is 12.2, at 5 a tick that takes three. */
+    private static void focusBreaking(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        setVis(helper, 100.0F);
+        BlockPos leaves = centre.east(2);
+        BlockPos stone = leaves.above();
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState());
+        cast(helper, centre, 0.0F, new FocusMediumTouch(), node(new FocusEffectBreak(), "power", 5, "silk", 1));
+        cast(helper, centre, 35.0F, new FocusMediumTouch(), node(new FocusEffectEarth(), "power", 5));
+        // 2 for the touch, 15 + 4 for the breaking, 15 for the earth
+        assertClose(helper, AuraHelper.getVis(level, centre), 100.0 - 21 / 5.0 - 17 / 5.0, "vis for both");
+        AuraHelper.drainVis(level, stone, Float.MAX_VALUE, false);
+        AuraHelper.addVis(level, stone, 50.0F);
+        for (int tick = 1; tick <= 3; tick++) {
+            helper.assertFalse(level.getBlockState(stone).isAir(), "stone before tick " + tick);
+            BlockBreaker.tick(level);
+        }
+        helper.assertTrue(level.getBlockState(stone).isAir(), "broken stone");
+        helper.assertTrue(level.getBlockState(leaves).isAir(), "broken leaves");
+        helper.assertValueEqual(dropped(level, stone, Items.STONE), 1, "stone by silk touch");
+        assertClose(helper, AuraHelper.getVis(level, stone), 50.0 - 0.5 - 0.1, "vis for the blocks");
+
+        level.setBlockAndUpdate(stone, Blocks.DIAMOND_ORE.defaultBlockState());
+        cast(helper, centre, 0.0F, new FocusMediumTouch(), node(new FocusEffectBreak(), "power", 5));
+        for (int tick = 0; tick < 4; tick++) {
+            BlockBreaker.tick(level);
+        }
+        helper.assertValueEqual(dropped(level, stone, Items.DIAMOND), 1, "a diamond without a pickaxe");
+        clearItems(helper);
+        fluidFloor(helper);
+        helper.succeed();
+    }
+
+    private static void focusProjectiles(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityPech pech = target(level, ModEntities.PECH.get(), centre.west(3));
+        // off a wall
+        for (int y = 0; y < 2; y++) {
+            level.setBlockAndUpdate(centre.above(y), Blocks.STONE.defaultBlockState());
+        }
+        FocusPackage pack = focusPack(node(new FocusEffectFlux()));
+        pack.initialize(pech);
+        pack.setCasterUUID(pech.getUUID());
+        Trajectory east = new Trajectory(pech.position().add(0.0, 1.0, 0.0), new Vec3(1.0, 0.0, 0.0));
+        EntityFocusProjectile ball = new EntityFocusProjectile(pack, 1.0F, east, EntityFocusProjectile.BOUNCY);
+        level.addFreshEntity(ball);
+        for (int i = 0; i < 4; i++) {
+            ball.tick();
+        }
+        helper.assertTrue(ball.isAlive() && ball.getDeltaMovement().x < -0.7, "bounced, got " + ball.getDeltaMovement());
+        ball.discard();
+        fluidFloor(helper);
+
+        // after a zombie on the side
+        Zombie zombie = target(level, EntityType.ZOMBIE, centre.east(3).north(2));
+        ball = new EntityFocusProjectile(pack, 0.5F, east, EntityFocusProjectile.SEEKING_HOSTILE);
+        level.addFreshEntity(ball);
+        for (int i = 0; i < 6; i++) {
+            ball.tickCount++;
+            ball.tick();
+        }
+        helper.assertTrue(ball.getDeltaMovement().z < -0.1, "turned to the zombie, got " + ball.getDeltaMovement());
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        ball.saveWithoutId(saved);
+        EntityFocusProjectile loaded = new EntityFocusProjectile(ModEntities.FOCUS_PROJECTILE.get(), level);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        helper.assertValueEqual(loaded.getSpecial(), EntityFocusProjectile.SEEKING_HOSTILE, "still seeking after loading");
+        ball.discard();
+        zombie.discard();
+
+        // and as the mages throw it
+        pech.setPechType(EntityPech.MAGE);
+        Cow cow = target(level, EntityType.COW, centre.east());
+        pech.performRangedAttack(cow, 1.0F);
+        helper.assertValueEqual(level.getEntitiesOfClass(EntityFocusProjectile.class, new AABB(centre).inflate(6.0)).size(), 1, "one ball");
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(cow.getHealth() < 10.0F, "the ball hit");
+            helper.assertTrue(level.getEntitiesOfClass(EntityFocusProjectile.class, new AABB(centre).inflate(6.0)).isEmpty(), "and is gone");
+            cow.discard();
+            pech.discard();
+            fluidFloor(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void focusPouch(GameTestHelper helper) {
+        ItemCaster caster = ModItems.CASTER_BASIC.get();
+        ItemStack gauntlet = new ItemStack(caster);
+        ServerPlayer player = digger(helper, helper.absolutePos(TABLE), new ItemStack(ModItems.FOCUS_POUCH.get()));
+        List<ItemStack> foci = new ArrayList<>(List.of(focus(new FocusMediumTouch(), node(new FocusEffectFire())),
+                focus(new FocusMediumTouch(), node(new FocusEffectAir())), focus(new FocusMediumBolt(), node(new FocusEffectFlux()))));
+        foci.sort(Comparator.comparing(ItemFocus::getSortingHelper));
+
+        // two go into the pouch, the pouch does not
+        for (int i = 0; i < 2; i++) {
+            player.getInventory().setItem(9 + i, foci.get(i).copy());
+        }
+        ContainerFocusPouch menu = new ContainerFocusPouch(1, player.getInventory());
+        for (int i = 0; i < 2; i++) {
+            menu.quickMoveStack(player, ItemFocusPouch.SLOTS + i);
+        }
+        int held = ItemFocusPouch.SLOTS + 27 + player.getInventory().getSelectedSlot();
+        helper.assertTrue(menu.quickMoveStack(player, held).isEmpty(), "the pouch stays");
+        menu.clicked(held, 0, ContainerInput.PICKUP, player);
+        ItemStack pouch = player.getMainHandItem();
+        helper.assertTrue(menu.getCarried().isEmpty() && pouch.is(ModItems.FOCUS_POUCH.get()), "in the hand");
+        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.STICK)), "no sticks");
+        helper.assertTrue(ItemStack.matches(ItemFocusPouch.getInventory(pouch).get(1), foci.get(1)), "saved in the pouch");
+
+        // on the belt it gives out its foci and takes them back
+        BaublesContainer baubles = BaublesApi.getBaubles(player);
+        baubles.setItem(3, pouch.copy());
+        player.setItemInHand(InteractionHand.MAIN_HAND, gauntlet);
+        player.getInventory().setItem(20, foci.get(2).copy());
+        helper.assertValueEqual(List.copyOf(CasterManager.getFoci(player).keySet()), foci.stream().map(ItemFocus::getSortingHelper).toList(), "all foci");
+        for (int i : new int[] {0, 2, 1}) {
+            CasterManager.changeFocus(gauntlet, player, ItemFocus.getSortingHelper(foci.get(i)));
+            helper.assertTrue(ItemStack.matches(caster.getFocusStack(gauntlet), foci.get(i)), "focus " + i);
+            helper.assertValueEqual(CasterManager.getFoci(player).size(), 2, "the others");
+        }
+        CasterManager.changeFocus(gauntlet, player, CasterManager.REMOVE);
+        helper.assertTrue(caster.getFocus(gauntlet) == null, "taken out");
+        helper.assertValueEqual(ItemFocusPouch.getInventory(baubles.getItem(3)).stream().filter(stack -> !stack.isEmpty()).count(), 3L, "all in the pouch");
         helper.succeed();
     }
 

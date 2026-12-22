@@ -1,0 +1,30 @@
+{
+  "key": "FOCUSPOUCH",
+  "name": "research.FOCUSPOUCH.title",
+  "category": "AUROMANCY",
+  "location": [
+    -2,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:focus_pouch"
+  ],
+  "parents": [
+    "BASEAUROMANCY"
+  ],
+  "stages": [
+    {
+      "text": "research.FOCUSPOUCH.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;AUROMANCY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.FOCUSPOUCH.stage.2",
+      "recipes": [
+        "thaumcraft:focuspouch"
+      ]
+    }
+  ]
+}

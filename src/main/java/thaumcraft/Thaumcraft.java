@@ -29,6 +29,7 @@ import thaumcraft.init.ModDustTriggers;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModFeatures;
 import thaumcraft.init.ModFluids;
+import thaumcraft.init.ModFoci;
 import thaumcraft.init.ModGameTests;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModLoot;
@@ -58,6 +59,7 @@ public class Thaumcraft {
         ModRecipes.INGREDIENT_TYPES.register(modEventBus);
         ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModFoci.register();
         ModFeatures.FEATURES.register(modEventBus);
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);

@@ -42,6 +42,7 @@ import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.lib.network.MiscEventPayload;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModEntities;
@@ -283,7 +284,7 @@ public final class WarpEvents {
         MobEffectInstance gaze = player.getEffect(ModMobEffects.DEATH_GAZE);
         int range = Math.min(8 + gaze.getAmplifier() * 3, 24);
         for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), e -> e != player)) {
-            if (e.isPickable() && e.isAlive() && isVisibleTo(player, e, range) && player.hasLineOfSight(e)
+            if (e.isPickable() && e.isAlive() && EntityUtils.isVisibleTo(0.75F, player, e, range) && player.hasLineOfSight(e)
                     && (!(e instanceof Player) || player.level().isPvpAllowed()) && !e.hasEffect(MobEffects.WITHER)) {
                 e.setLastHurtByMob(player);
                 e.setLastHurtMob(player);
@@ -293,13 +294,6 @@ public final class WarpEvents {
                 e.addEffect(new MobEffectInstance(MobEffects.WITHER, 80));
             }
         }
-    }
-
-    /** 1.12 EntityUtils.isVisibleTo with a field of view of 0.75. */
-    private static boolean isVisibleTo(ServerPlayer player, LivingEntity target, float range) {
-        Vec3 way = new Vec3(target.getX(), target.getY() + target.getBbHeight() / 2.0F, target.getZ()).subtract(player.getEyePosition());
-        double along = way.dot(player.getLookAngle());
-        return along / way.length() > Math.cos(0.75 / 2.0) && along < range;
     }
 
     /** Only rotten things help against the unnatural hunger. */

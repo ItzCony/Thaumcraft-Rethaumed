@@ -342,5 +342,15 @@
       "thaumcraft:wind1",
       "thaumcraft:wind2"
     ]
+  },
+  "ticks": {
+    "sounds": [
+      "thaumcraft:ticks"
+    ]
+  },
+  "jacobs": {
+    "sounds": [
+      "thaumcraft:jacobs"
+    ]
   }
 }

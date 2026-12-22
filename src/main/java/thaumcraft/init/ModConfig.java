@@ -20,6 +20,8 @@ public final class ModConfig {
             "This setting will disable certain thaumcraft shaders for those who experience FPS drops.");
     public static final BooleanValue NO_STRESS = option("nostress", false,
             "Set to true to disable anxiety triggers like the heartbeat sound.");
+    public static final BooleanValue DIAL_BOTTOM = option("dialBottom", false,
+            "Set to true to have the wand dial display in the bottom left instead of the top left.");
     public static final BooleanValue CROOKED = option("crooked", true,
             "Hate crooked labels, kittens, puppies and all things awesome? If yes, set this to false.");
     public static final BooleanValue SHOW_TAGS = option("showTags", false,

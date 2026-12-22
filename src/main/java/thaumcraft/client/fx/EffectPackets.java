@@ -1,11 +1,14 @@
 package thaumcraft.client.fx;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,17 +17,22 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
+import thaumcraft.common.lib.network.fx.FocusEffectPayload;
+import thaumcraft.common.lib.network.fx.FocusImpactPayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
 import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
+import thaumcraft.common.lib.network.fx.ZapPayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 
 /** The client side of the 1.12 PacketFX classes. */
@@ -54,6 +62,9 @@ final class EffectPackets {
             }
         });
         event.register(BlockMistPayload.TYPE, (p, context) -> fx.drawBlockMistParticles(p.pos(), p.color()));
+        event.register(ZapPayload.TYPE, (p, context) -> fx.arcBolt(p.source(), p.target(), p.color(), p.width()));
+        event.register(FocusEffectPayload.TYPE, (p, context) -> focusParticles(context.player().level(), p.at(), p.effects(), 10, p.motion(), 1.0 / 20.0));
+        event.register(FocusImpactPayload.TYPE, (p, context) -> focusParticles(context.player().level(), p.at(), p.effects(), 15, Vec3.ZERO, 0.15));
         event.register(WispZapPayload.TYPE, (p, context) -> {
             Entity source = context.player().level().getEntity(p.source());
             Entity target = context.player().level().getEntity(p.target());
@@ -125,5 +136,16 @@ final class EffectPackets {
     private static void shield(Entity shielded, float yaw, float pitch) {
         Minecraft.getInstance().particleEngine.add(
                 new FXShieldRunes((ClientLevel) shielded.level(), shielded.getX(), shielded.getY(), shielded.getZ(), shielded, 8, yaw, pitch));
+    }
+
+    /** @param amount shared by all the effects, but each has at least one */
+    private static void focusParticles(Level level, Vec3 at, List<String> effects, int amount, Vec3 motion, double spread) {
+        RandomSource random = level.getRandom();
+        for (String key : effects) {
+            for (int i = Math.max(1, amount / effects.size()); i > 0 && FocusEngine.getElement(key) instanceof FocusEffect effect; i--) {
+                effect.renderParticleFX(level, at.x, at.y, at.z, motion.x + random.nextGaussian() * spread, motion.y + random.nextGaussian() * spread,
+                        motion.z + random.nextGaussian() * spread);
+            }
+        }
     }
 }
