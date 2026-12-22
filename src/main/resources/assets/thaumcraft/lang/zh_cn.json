@@ -170,5 +170,8 @@
   "item.thaumcraft.phial.filled": "%s 源质安瓿",
   "item.thaumcraft.label": "空白标签",
   "item.thaumcraft.label.filled": "标记标签",
-  "entity.thaumcraft.alumentum": "源动之焰"
+  "entity.thaumcraft.alumentum": "源动之焰",
+  "block.thaumcraft.shimmerleaf": "水银花",
+  "block.thaumcraft.cinderpearl": "烈焰草",
+  "block.thaumcraft.vishroom": "纤毛菇"
 }

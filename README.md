@@ -27,13 +27,13 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 13.8 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 14.4 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
 | 🚧 | **Core & registries** | `███░░░░░░░` 28% | Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config, network packets and most events still to do. |
-| 🚧 | **World blocks & materials** | `██████░░░░` 57% | 56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura. |
-| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (388 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
+| 🚧 | **World blocks & materials** | `██████░░░░` 60% | 59 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura. |
+| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (391 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
 | 🚧 | **Alchemy & essentia** | `█████░░░░░` 50% | Crucible (48 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
 | 🚧 | **Arcane crafting & infusion** | `██░░░░░░░░` 15% | Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (21 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do. |
 | ⬜ | **Research & Thaumonomicon** | `░░░░░░░░░░` 0% | Knowledge, theorycrafting, research table, Thaumonomicon book. |
@@ -41,7 +41,7 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 | ⬜ | **Tools, armor & casting** | `░░░░░░░░░░` 0% | Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | 🚧 | **Entities & mobs** | `░░░░░░░░░░` 1% | Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
-| 🚧 | **Worldgen & structures** | `█░░░░░░░░░` 12% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Trees, plants, magical forests, obelisks and eldritch structures still to do. |
+| 🚧 | **Worldgen & structures** | `██░░░░░░░░` 25% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
 | 🚧 | **Rendering, GUI & FX** | `█░░░░░░░░░` 8% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar and alembic renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum). Other block entity renderers, GUIs and particles still to do. |
 <!-- progress:end -->
 
@@ -60,6 +60,8 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   server tick the same way the 1.12 aura thread did.
 - **World generation:** cinnabar, quartz and amber ores and clusters of vis crystals, in newly
   generated chunks. Crystals drop their essence, and grow, spread or dissolve with the aura.
+- **Trees and plants:** greatwood (four saplings, some wild ones hide a cave spider nest) and silverwood
+  (its leaves refill the aura) with shimmerleaf around it; cinderpearl in deserts. Vishroom waits for the magical forest.
 - **Salis Mundus:** crafted from a bowl, flint, redstone and three different vis crystals. It turns a cauldron into a crucible and a crafting table into an arcane workbench.
 - **Crucible:** boils over a heat source, dissolves items into aspects and crafts 48 alchemy recipes. Leftover
   essentia spills into the aura as flux.

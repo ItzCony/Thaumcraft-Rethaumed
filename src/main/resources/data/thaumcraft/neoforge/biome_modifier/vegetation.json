@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:not",
+    "value": "#minecraft:is_nether"
+  },
+  "features": "thaumcraft:vegetation",
+  "step": "top_layer_modification"
+}

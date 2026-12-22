@@ -168,5 +168,8 @@
   "item.thaumcraft.phial.filled": "Flacon met Essentia",
   "item.thaumcraft.label": "Leeg Label",
   "item.thaumcraft.label.filled": "Ingevuld Label",
-  "entity.thaumcraft.alumentum": "Alumentum"
+  "entity.thaumcraft.alumentum": "Alumentum",
+  "block.thaumcraft.shimmerleaf": "Schimmerblad",
+  "block.thaumcraft.cinderpearl": "Sintelparel",
+  "block.thaumcraft.vishroom": "Bovis"
 }

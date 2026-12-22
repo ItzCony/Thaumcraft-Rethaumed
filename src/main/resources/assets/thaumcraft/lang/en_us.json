@@ -170,5 +170,8 @@
   "item.thaumcraft.phial.filled": "Phial of %s Essentia",
   "item.thaumcraft.label": "Blank Label",
   "item.thaumcraft.label.filled": "Marked Label",
-  "entity.thaumcraft.alumentum": "Alumentum"
+  "entity.thaumcraft.alumentum": "Alumentum",
+  "block.thaumcraft.shimmerleaf": "Shimmerleaf",
+  "block.thaumcraft.cinderpearl": "Cinderpearl",
+  "block.thaumcraft.vishroom": "Vishroom"
 }

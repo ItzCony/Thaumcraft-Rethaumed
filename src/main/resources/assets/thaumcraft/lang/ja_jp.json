@@ -168,5 +168,8 @@
   "item.thaumcraft.phial.filled": "%sのエッセンシア瓶",
   "item.thaumcraft.label": "白紙のラベル",
   "item.thaumcraft.label.filled": "相ラベル",
-  "entity.thaumcraft.alumentum": "アルメンタム"
+  "entity.thaumcraft.alumentum": "アルメンタム",
+  "block.thaumcraft.shimmerleaf": "シマーリーフ",
+  "block.thaumcraft.cinderpearl": "シンダーパール",
+  "block.thaumcraft.vishroom": "ヴィシュルーム"
 }

@@ -170,5 +170,8 @@
   "item.thaumcraft.phial.filled": "Fiole d'essentia %s",
   "item.thaumcraft.label": "Étiquette vierge",
   "item.thaumcraft.label.filled": "Étiquette marquée",
-  "entity.thaumcraft.alumentum": "Alumentum"
+  "entity.thaumcraft.alumentum": "Alumentum",
+  "block.thaumcraft.shimmerleaf": "Feuille chatoyante",
+  "block.thaumcraft.cinderpearl": "Perle de cendre",
+  "block.thaumcraft.vishroom": "Champivis"
 }

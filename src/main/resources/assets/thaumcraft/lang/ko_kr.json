@@ -169,5 +169,8 @@
   "item.thaumcraft.phial.filled": "%s 에센시아 용기",
   "item.thaumcraft.label": "빈 라벨",
   "item.thaumcraft.label.filled": "표기된 라벨",
-  "entity.thaumcraft.alumentum": "알루멘텀"
+  "entity.thaumcraft.alumentum": "알루멘텀",
+  "block.thaumcraft.shimmerleaf": "시머리프",
+  "block.thaumcraft.cinderpearl": "신더펄",
+  "block.thaumcraft.vishroom": "비쉬룸"
 }

@@ -33,8 +33,10 @@ public class FXGeneric extends SingleQuadParticle {
 
     private final SpriteSet sprites;
     private final Layer layer;
-    /** Run through the sprites over and over, one per tick, instead of once per life. */
-    private boolean loop;
+    /** Run through this many sprites over and over, one per tick; 0 runs through them once per life. */
+    private int loopFrames;
+    /** Fade in over the first third of the life and out over the last. */
+    private boolean fade;
     private boolean glowing;
     private float startScale = 1.0F;
     private float endScale = 1.0F;
@@ -73,13 +75,17 @@ public class FXGeneric extends SingleQuadParticle {
     }
 
     private void updateSprite() {
-        if (this.loop) {
-            this.setSprite(this.sprites.get(this.age % 8, 7));
+        if (this.loopFrames > 0) {
+            this.setSprite(this.sprites.get(this.age % this.loopFrames, this.loopFrames - 1));
         } else {
             this.setSpriteFromAge(this.sprites);
         }
 
-        this.alpha = Mth.lerp((float) this.age / this.lifetime, this.startAlpha, this.endAlpha);
+        float life = (float) this.age / this.lifetime;
+        this.alpha = Mth.lerp(life, this.startAlpha, this.endAlpha);
+        if (this.fade) {
+            this.alpha *= Mth.clamp(3.0F * Math.min(life, 1.0F - life), 0.0F, 1.0F);
+        }
     }
 
     @Override
@@ -105,7 +111,7 @@ public class FXGeneric extends SingleQuadParticle {
             fx.setLifetime(10 + random.nextInt(5));
             fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
             fx.startAlpha = fx.endAlpha = 0.66F;
-            fx.loop = true;
+            fx.loopFrames = 8;
             fx.setScale(3.0F + random.nextFloat(), 0.05F);
             fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
             fx.updateSprite();
@@ -143,6 +149,21 @@ public class FXGeneric extends SingleQuadParticle {
             fx.setLifetime(8);
             fx.startAlpha = fx.endAlpha = 0.7F;
             fx.setScale(0.3F, 0.3F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    public static ParticleProvider<ColorParticleOption> wispyMote(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
+            fx.setLifetime((int) (10 + 5 * random.nextFloat()));
+            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            fx.startAlpha = fx.endAlpha = 0.6F;
+            fx.fade = true;
+            fx.loopFrames = 16;
+            fx.setScale(1.0F, 0.5F);
+            fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
             fx.updateSprite();
             return fx;
         };

@@ -85,5 +85,6 @@ public class ThaumcraftClient {
         event.registerSpriteSet(ModParticles.NITOR_CORE.get(), FXGeneric::nitorCore);
         event.registerSpriteSet(ModParticles.ALUMENTUM_TRAIL.get(), FXGeneric::alumentumTrail);
         event.registerSpriteSet(ModParticles.ALUMENTUM_SPARK.get(), FXGeneric::alumentumSpark);
+        event.registerSpriteSet(ModParticles.WISPY_MOTE.get(), FXGeneric::wispyMote);
     }
 }

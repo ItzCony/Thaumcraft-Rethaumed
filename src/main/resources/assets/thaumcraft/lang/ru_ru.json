@@ -168,5 +168,8 @@
   "item.thaumcraft.phial.filled": "Пузырёк с эссенцией %s",
   "item.thaumcraft.label": "Пустая бирка",
   "item.thaumcraft.label.filled": "Помеченная бирка",
-  "entity.thaumcraft.alumentum": "Алюментум"
+  "entity.thaumcraft.alumentum": "Алюментум",
+  "block.thaumcraft.shimmerleaf": "Мерцающий лист",
+  "block.thaumcraft.cinderpearl": "Тлеющая жемчужина",
+  "block.thaumcraft.vishroom": "Висомор"
 }

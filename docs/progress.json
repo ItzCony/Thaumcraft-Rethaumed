@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "88 / 896 classes"
+      "label": "96 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "24 GameTests passing",
+      "label": "29 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -46,8 +46,8 @@
       "name": "World blocks & materials",
       "short": "World",
       "weight": 5.1,
-      "progress": 0.57,
-      "notes": "56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura."
+      "progress": 0.6,
+      "notes": "59 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura."
     },
     {
       "id": "aspects",
@@ -55,7 +55,7 @@
       "short": "Aspects",
       "weight": 2.5,
       "progress": 0.8,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (388 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (391 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
     },
     {
       "id": "alchemy",
@@ -118,8 +118,8 @@
       "name": "Worldgen & structures",
       "short": "Worldgen",
       "weight": 3.0,
-      "progress": 0.12,
-      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Trees, plants, magical forests, obelisks and eldritch structures still to do."
+      "progress": 0.25,
+      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do."
     },
     {
       "id": "client",
@@ -134,7 +134,7 @@
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 78,
+      "done": 81,
       "total": 136
     },
     {

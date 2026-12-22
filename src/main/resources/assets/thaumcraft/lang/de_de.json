@@ -116,5 +116,8 @@
   "item.thaumcraft.phial.filled": "Essentiaphiole",
   "item.thaumcraft.label": "Leeres Schildchen",
   "item.thaumcraft.label.filled": "Markiertes Schildchen",
-  "entity.thaumcraft.alumentum": "Alumentum"
+  "entity.thaumcraft.alumentum": "Alumentum",
+  "block.thaumcraft.shimmerleaf": "Schimmerblatt",
+  "block.thaumcraft.cinderpearl": "Aschperle",
+  "block.thaumcraft.vishroom": "Vispilz"
 }

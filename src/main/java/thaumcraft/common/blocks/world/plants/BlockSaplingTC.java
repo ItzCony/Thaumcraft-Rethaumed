@@ -7,7 +7,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,8 +20,7 @@ import thaumcraft.Thaumcraft;
 /**
  * Port of 1.12.2 BlockSaplingTC.
  * 1.12.2: greatwood grows only from a 2x2 of saplings (like dark oak), silverwood from a single one.
- * The configured features thaumcraft:greatwood / thaumcraft:silverwood arrive with the worldgen port;
- * until then TreeGrower finds no feature and the sapling simply does not grow (no crash).
+ * The trees are the configured features thaumcraft:greatwood and thaumcraft:silverwood.
  */
 public class BlockSaplingTC extends SaplingBlock {
     public static final ResourceKey<ConfiguredFeature<?, ?>> GREATWOOD_TREE = featureKey("greatwood");
@@ -36,6 +37,11 @@ public class BlockSaplingTC extends SaplingBlock {
 
     private static ResourceKey<ConfiguredFeature<?, ?>> featureKey(String name) {
         return ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, name));
+    }
+
+    @Override
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+        return random.nextFloat() < 0.25F;
     }
 
     @Override

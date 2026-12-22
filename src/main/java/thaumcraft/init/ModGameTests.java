@@ -7,6 +7,13 @@ import java.util.function.Consumer;
 import com.mojang.authlib.GameProfile;
 
 import java.util.ArrayList;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
+import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -92,6 +99,11 @@ public final class ModGameTests {
         FUNCTIONS.register("crystal_grows_and_dissolves", () -> ModGameTests::crystalGrowth);
         FUNCTIONS.register("crystals_generate_on_rock", () -> ModGameTests::crystalFeature);
         FUNCTIONS.register("biomes_have_ores_and_crystals", () -> ModGameTests::biomeFeatures);
+        FUNCTIONS.register("greatwood_grows", () -> ModGameTests::greatwood);
+        FUNCTIONS.register("silverwood_grows", () -> ModGameTests::silverwood);
+        FUNCTIONS.register("trees_need_room_and_soil", () -> ModGameTests::blockedTrees);
+        FUNCTIONS.register("silverwood_leaves_refill_vis", () -> ModGameTests::silverwoodLeaves);
+        FUNCTIONS.register("plants_soil_and_recipes", () -> ModGameTests::plants);
     }
 
     private ModGameTests() {}
@@ -593,8 +605,8 @@ public final class ModGameTests {
     }
 
     private static void biomeFeatures(GameTestHelper helper) {
-        assertFeatures(helper, Biomes.PLAINS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz");
-        assertFeatures(helper, Biomes.END_HIGHLANDS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz");
+        assertFeatures(helper, Biomes.PLAINS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "vegetation");
+        assertFeatures(helper, Biomes.END_HIGHLANDS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz", "vegetation");
         assertFeatures(helper, Biomes.NETHER_WASTES, "crystals_nether");
         helper.succeed();
     }
@@ -605,5 +617,179 @@ public final class ModGameTests {
                 .map(feature -> feature.unwrapKey().orElseThrow().identifier())
                 .filter(id -> id.getNamespace().equals(Thaumcraft.MODID)).map(Identifier::getPath).sorted().toList();
         helper.assertValueEqual(found, List.of(expected), "features of " + biome.identifier());
+    }
+
+    // ------------------------------------------------------------------ trees and plants
+
+    /** High above the test, out of its barrier cage: 17x17 of soil in cleared air. */
+    private static BlockPos meadow(GameTestHelper helper, Block soil) {
+        BlockPos pos = helper.absolutePos(TABLE.above(20));
+        clearMeadow(helper, pos);
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-8, -1, -8), pos.offset(8, -1, 8))) {
+            helper.getLevel().setBlock(p, soil.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return pos;
+    }
+
+    private static Iterable<BlockPos> meadowBlocks(BlockPos pos) {
+        return BlockPos.betweenClosed(pos.offset(-18, -2, -18), pos.offset(18, 45, 18));
+    }
+
+    private static void clearMeadow(GameTestHelper helper, BlockPos pos) {
+        for (BlockPos p : meadowBlocks(pos)) {
+            if (!helper.getLevel().getBlockState(p).isAir()) {
+                helper.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+    }
+
+    private static int count(GameTestHelper helper, BlockPos pos, Block block) {
+        int count = 0;
+        for (BlockPos p : meadowBlocks(pos)) {
+            count += helper.getLevel().getBlockState(p).is(block) ? 1 : 0;
+        }
+        return count;
+    }
+
+    private static void placeSapling(GameTestHelper helper, BlockPos pos, Block sapling) {
+        helper.getLevel().setBlock(pos, sapling.defaultBlockState().setValue(SaplingBlock.STAGE, 1), Block.UPDATE_CLIENTS);
+    }
+
+    private static void growSapling(GameTestHelper helper, BlockPos pos) {
+        BlockState state = helper.getLevel().getBlockState(pos);
+        ((SaplingBlock) state.getBlock()).advanceTree(helper.getLevel(), pos, state, helper.getLevel().getRandom());
+    }
+
+    /** Every leaf knows its distance to the trunk, and nearly none is so far that it falls. */
+    private static void assertLeavesHold(GameTestHelper helper, BlockPos pos, Block leaf, Block log) {
+        int leaves = 0;
+        int falling = 0;
+        for (BlockPos p : meadowBlocks(pos)) {
+            BlockState state = helper.getLevel().getBlockState(p);
+            if (!state.is(leaf)) continue;
+            int expected = LeavesBlock.DECAY_DISTANCE;
+            for (Direction direction : Direction.values()) {
+                BlockState next = helper.getLevel().getBlockState(p.relative(direction));
+                expected = Math.min(expected, next.is(log) ? 1 : next.is(leaf) ? next.getValue(LeavesBlock.DISTANCE) + 1 : 7);
+            }
+            helper.assertValueEqual(state.getValue(LeavesBlock.DISTANCE), expected, "leaf distance at " + p.subtract(pos));
+            leaves++;
+            falling += expected == LeavesBlock.DECAY_DISTANCE ? 1 : 0;
+        }
+        Thaumcraft.LOGGER.info("{}: {} logs, {} leaves, {} falling", leaf, count(helper, pos, log), leaves, falling);
+        helper.assertTrue(leaves > 80 && falling * 10 < leaves, falling + " of " + leaves + " leaves fall");
+    }
+
+    private static void greatwood(GameTestHelper helper) {
+        Block sapling = ModBlocks.SAPLING_GREATWOOD.get();
+        Block log = ModBlocks.LOG_GREATWOOD.get();
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = meadow(helper, Blocks.GRASS_BLOCK);
+        placeSapling(helper, pos, sapling);
+        growSapling(helper, pos);
+        helper.assertTrue(level.getBlockState(pos).is(sapling), "a single greatwood sapling must not grow");
+
+        for (int run = 0; run < 5; run++) {
+            meadow(helper, Blocks.GRASS_BLOCK);
+            for (int i = 0; i < 4; i++) {
+                placeSapling(helper, pos.offset(i & 1, 0, i >> 1), sapling);
+            }
+            growSapling(helper, pos.offset(1, 0, 1));
+            for (int i = 0; i < 4; i++) {
+                helper.assertTrue(level.getBlockState(pos.offset(i & 1, 0, i >> 1)).is(log), "2x2 trunk");
+            }
+            assertLeavesHold(helper, pos, ModBlocks.LEAVES_GREATWOOD.get(), log);
+            helper.assertValueEqual(count(helper, pos, Blocks.SPAWNER), 0, "spawners under a grown tree");
+        }
+
+        meadow(helper, Blocks.GRASS_BLOCK);
+        helper.assertTrue(new WorldGenGreatwoodTrees(level, level.getRandom(), true).generate(pos), "natural greatwood");
+        helper.assertTrue(level.getBlockState(pos.below()).is(Blocks.SPAWNER), "spider spawner");
+        helper.assertTrue(level.getBlockEntity(pos.below(2)) instanceof ChestBlockEntity chest
+                && chest.getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON, "dungeon chest");
+        helper.assertTrue(count(helper, pos, Blocks.COBWEB) > 0, "cobwebs");
+        clearMeadow(helper, pos);
+        helper.succeed();
+    }
+
+    private static void silverwood(GameTestHelper helper) {
+        Block log = ModBlocks.LOG_SILVERWOOD.get();
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = meadow(helper, Blocks.GRASS_BLOCK);
+        for (int run = 0; run < 5; run++) {
+            meadow(helper, Blocks.GRASS_BLOCK);
+            placeSapling(helper, pos, ModBlocks.SAPLING_SILVERWOOD.get());
+            growSapling(helper, pos);
+            helper.assertTrue(level.getBlockState(pos).is(log), "trunk");
+            helper.assertTrue(level.getBlockState(pos.below()).is(Blocks.DIRT), "dirt under the trunk");
+            helper.assertValueEqual(level.getBlockState(pos.east(2)).getValue(RotatedPillarBlock.AXIS), Direction.Axis.X, "root axis");
+            assertLeavesHold(helper, pos, ModBlocks.LEAVES_SILVERWOOD.get(), log);
+            helper.assertValueEqual(count(helper, pos, ModBlocks.SHIMMERLEAF.get()), 0, "flowers around a grown tree");
+        }
+
+        int flowers = 0;
+        for (int run = 0; run < 5; run++) {
+            meadow(helper, Blocks.GRASS_BLOCK);
+            helper.assertTrue(new WorldGenSilverwoodTrees(level, level.getRandom(), true).generate(pos), "natural silverwood");
+            flowers += count(helper, pos, ModBlocks.SHIMMERLEAF.get());
+        }
+        helper.assertTrue(flowers > 0, "shimmerleaves around natural trees");
+        clearMeadow(helper, pos);
+        helper.succeed();
+    }
+
+    private static void blockedTrees(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (boolean soil : new boolean[] {false, true}) {
+            BlockPos pos = meadow(helper, soil ? Blocks.GRASS_BLOCK : Blocks.STONE);
+            if (soil) {
+                level.setBlock(pos.offset(1, 4, 0), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            helper.assertFalse(new WorldGenGreatwoodTrees(level, level.getRandom(), true).generate(pos), "greatwood, soil " + soil);
+            helper.assertFalse(new WorldGenSilverwoodTrees(level, level.getRandom(), true).generate(pos), "silverwood, soil " + soil);
+            helper.assertTrue(level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).is(soil ? Blocks.GRASS_BLOCK : Blocks.STONE),
+                    "a tree that does not fit changes nothing");
+            clearMeadow(helper, pos);
+        }
+        for (Block cover : new Block[] {Blocks.SHORT_GRASS, Blocks.LEAF_LITTER}) {
+            BlockPos pos = meadow(helper, Blocks.GRASS_BLOCK);
+            level.setBlock(pos, cover.defaultBlockState(), Block.UPDATE_CLIENTS);
+            helper.assertValueEqual(new WorldGenGreatwoodTrees(level, level.getRandom(), false).generate(pos),
+                    cover == Blocks.LEAF_LITTER, "greatwood on " + cover);
+            clearMeadow(helper, pos);
+        }
+        helper.succeed();
+    }
+
+    private static void silverwoodLeaves(GameTestHelper helper) {
+        BlockState growing = ModBlocks.LEAVES_SILVERWOOD.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1);
+        helper.assertTrue(growing.isRandomlyTicking(), "silverwood leaves tick");
+        helper.assertFalse(growing.setValue(LeavesBlock.PERSISTENT, true).isRandomlyTicking(), "placed leaves do not");
+        setVis(helper, 0);
+        helper.setBlock(TABLE, growing);
+        randomTicks(helper, TABLE, 100);
+        float vis = AuraHelper.getVis(helper.getLevel(), helper.absolutePos(TABLE));
+        helper.assertTrue(Math.abs(vis - 1.0F) < 0.001F, "vis from 100 ticks: " + vis);
+        float full = AuraHelper.getAuraBase(helper.getLevel(), helper.absolutePos(TABLE)) + 1.0F;
+        setVis(helper, full);
+        randomTicks(helper, TABLE, 100);
+        helper.assertValueEqual(AuraHelper.getVis(helper.getLevel(), helper.absolutePos(TABLE)), full, "full aura");
+        helper.succeed();
+    }
+
+    private static void plants(GameTestHelper helper) {
+        Block[] soils = {Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.SAND, Blocks.TERRACOTTA, Blocks.STONE};
+        for (int i = 0; i < soils.length; i++) {
+            helper.setBlock(TABLE, soils[i]);
+            BlockPos above = helper.absolutePos(TABLE.above());
+            boolean shimmerleaf = ModBlocks.SHIMMERLEAF.get().defaultBlockState().canSurvive(helper.getLevel(), above);
+            boolean cinderpearl = ModBlocks.CINDERPEARL.get().defaultBlockState().canSurvive(helper.getLevel(), above);
+            helper.assertValueEqual(shimmerleaf, i < 2, "shimmerleaf on " + soils[i]);
+            helper.assertValueEqual(cinderpearl, i > 0 && i < 4, "cinderpearl on " + soils[i]);
+            helper.assertTrue(ModBlocks.VISHROOM.get().defaultBlockState().canSurvive(helper.getLevel(), above), "vishroom on " + soils[i]);
+        }
+        assertStack(helper, craft(helper, new ItemStack(ModBlocks.SHIMMERLEAF.get())), ModItems.QUICKSILVER.get(), 1, "shimmerleaf");
+        assertStack(helper, craft(helper, new ItemStack(ModBlocks.CINDERPEARL.get())), Items.BLAZE_POWDER, 1, "cinderpearl");
+        helper.succeed();
     }
 }

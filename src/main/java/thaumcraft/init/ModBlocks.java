@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -36,6 +37,9 @@ import thaumcraft.common.blocks.misc.BlockBarrier;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
+import thaumcraft.common.blocks.world.plants.BlockPlantCinderpearl;
+import thaumcraft.common.blocks.world.plants.BlockPlantShimmerleaf;
+import thaumcraft.common.blocks.world.plants.BlockPlantVishroom;
 import thaumcraft.common.blocks.world.plants.BlockLogsTC;
 import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
 
@@ -159,9 +163,22 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockLogsTC> LOG_SILVERWOOD = BLOCKS.registerBlock("log_silverwood",
             BlockLogsTC::new, p -> log(p).lightLevel(s -> 5));
     public static final DeferredBlock<BlockLeavesTC> LEAVES_GREATWOOD = BLOCKS.registerBlock("leaves_greatwood",
-            BlockLeavesTC::new, p -> leaves(p, MapColor.PLANT));
+            p -> new BlockLeavesTC(false, p), p -> leaves(p, MapColor.PLANT));
     public static final DeferredBlock<BlockLeavesTC> LEAVES_SILVERWOOD = BLOCKS.registerBlock("leaves_silverwood",
-            BlockLeavesTC::new, p -> leaves(p, MapColor.COLOR_LIGHT_BLUE));
+            p -> new BlockLeavesTC(true, p), p -> leaves(p, MapColor.COLOR_LIGHT_BLUE));
+
+    public static final DeferredBlock<BlockPlantShimmerleaf> SHIMMERLEAF = BLOCKS.registerBlock("shimmerleaf",
+            BlockPlantShimmerleaf::new, p -> plant(p, 6));
+    public static final DeferredBlock<BlockPlantCinderpearl> CINDERPEARL = BLOCKS.registerBlock("cinderpearl",
+            BlockPlantCinderpearl::new, p -> plant(p, 7));
+    public static final DeferredBlock<BlockPlantVishroom> VISHROOM = BLOCKS.registerBlock("vishroom",
+            BlockPlantVishroom::new, p -> plant(p, 6));
+
+    private static Properties plant(Properties p, int light) {
+        return p.mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> light)
+                .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY);
+    }
+
     public static final DeferredBlock<BlockPlanksTC> PLANK_GREATWOOD = BLOCKS.registerBlock("plank_greatwood",
             BlockPlanksTC::new, ModBlocks::planks);
     public static final DeferredBlock<BlockPlanksTC> PLANK_SILVERWOOD = BLOCKS.registerBlock("plank_silverwood",

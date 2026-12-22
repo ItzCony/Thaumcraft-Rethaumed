@@ -22,6 +22,9 @@ public final class ModParticles {
     public static final Supplier<ParticleType<ColorParticleOption>> ALUMENTUM_TRAIL = colored("alumentum_trail");
     public static final Supplier<SimpleParticleType> ALUMENTUM_SPARK = simple("alumentum_spark");
 
+    /** Drifting glimmer of the magical plants. */
+    public static final Supplier<ParticleType<ColorParticleOption>> WISPY_MOTE = colored("wispy_mote");
+
     private static Supplier<SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false));
     }

@@ -170,5 +170,8 @@
   "item.thaumcraft.phial.filled": "%s 源質管型瓶",
   "item.thaumcraft.label": "空白標籤",
   "item.thaumcraft.label.filled": "標記標籤",
-  "entity.thaumcraft.alumentum": "熾焰之源"
+  "entity.thaumcraft.alumentum": "熾焰之源",
+  "block.thaumcraft.shimmerleaf": "銀光葉",
+  "block.thaumcraft.cinderpearl": "餘燼株",
+  "block.thaumcraft.vishroom": "魔蕈"
 }

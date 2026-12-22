@@ -2053,6 +2053,22 @@
       "herba": 15,
       "auram": 5
     },
+    "thaumcraft:shimmerleaf": {
+      "herba": 5,
+      "auram": 10,
+      "potentia": 5
+    },
+    "thaumcraft:cinderpearl": {
+      "herba": 5,
+      "auram": 5,
+      "ignis": 10
+    },
+    "thaumcraft:vishroom": {
+      "herba": 2,
+      "mortuus": 1,
+      "praecantatio": 1,
+      "perditio": 1
+    },
     "thaumcraft:stone_ancient": {
       "terra": 5,
       "alienis": 5
