@@ -19,30 +19,29 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.tiles.essentia.TileTube;
 
-/** Port of 1.12.2 BlockTube.getSelectedBoundingBox: one box around a tube, or the part that a caster or resonator would use. */
+/** Port of 1.12.2 getSelectedBoundingBox: one box around a tube, or the part that a caster or resonator would use; the button of a levitator. */
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
-final class TubeOutline {
-    private TubeOutline() {}
+final class DeviceOutline {
+    private DeviceOutline() {}
 
     @SubscribeEvent
     static void onOutline(ExtractBlockOutlineRenderStateEvent event) {
-        if (!(event.getBlockState().getBlock() instanceof BlockTube)) {
-            return;
-        }
-        AABB box = BlockTube.box(event.getBlockState());
         Player player = Minecraft.getInstance().player;
-        if (player != null && (isTool(player.getMainHandItem()) || isTool(player.getOffhandItem()))
-                && event.getLevel().getBlockEntity(event.getBlockPos()) instanceof TileTube tube) {
-            int hit = tube.subHit(player);
-            if (hit >= 0) {
-                box = tube.part(hit);
-            }
+        AABB box;
+        if (event.getBlockState().getBlock() instanceof BlockLevitator && player != null) {
+            box = BlockLevitator.pointedAt(event.getBlockState(), event.getBlockPos(), player);
+        } else if (event.getBlockState().getBlock() instanceof BlockTube) {
+            box = tubeBox(event, player);
+        } else {
+            return;
         }
         VoxelShape shape = Shapes.create(box);
         event.addCustomRenderer((state, buffer, poseStack, translucentPass, levelState) -> {
@@ -51,6 +50,17 @@ final class TubeOutline {
             }
             return true;
         });
+    }
+
+    private static AABB tubeBox(ExtractBlockOutlineRenderStateEvent event, @Nullable Player player) {
+        if (player != null && (isTool(player.getMainHandItem()) || isTool(player.getOffhandItem()))
+                && event.getLevel().getBlockEntity(event.getBlockPos()) instanceof TileTube tube) {
+            int hit = tube.subHit(player);
+            if (hit >= 0) {
+                return tube.part(hit);
+            }
+        }
+        return BlockTube.box(event.getBlockState());
     }
 
     private static boolean isTool(ItemStack stack) {

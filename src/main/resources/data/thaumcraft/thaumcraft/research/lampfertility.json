@@ -1,0 +1,43 @@
+{
+  "key": "LAMPFERTILITY",
+  "name": "research.LAMPFERTILITY.title",
+  "category": "ARTIFICE",
+  "location": [
+    -4,
+    -1
+  ],
+  "icons": [
+    "thaumcraft:lamp_fertility"
+  ],
+  "parents": [
+    "ARCANELAMP",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.LAMPFERTILITY.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:wheat",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:carrot",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!desiderium"
+      ]
+    },
+    {
+      "text": "research.LAMPFERTILITY.stage.2",
+      "recipes": [
+        "thaumcraft:lampfertility"
+      ]
+    }
+  ]
+}

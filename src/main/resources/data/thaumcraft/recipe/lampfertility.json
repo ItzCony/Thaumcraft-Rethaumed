@@ -1,0 +1,45 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "LAMPFERTILITY",
+  "instability": 4,
+  "aspects": {
+    "bestia": 20,
+    "lux": 15,
+    "victus": 15,
+    "desiderium": 15
+  },
+  "central": "thaumcraft:lamp_arcane",
+  "components": [
+    "#c:ingots/gold",
+    "minecraft:wheat",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "ignis",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "#c:ingots/gold",
+    "minecraft:carrot",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "ignis",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "id": "thaumcraft:lamp_fertility"
+  }
+}

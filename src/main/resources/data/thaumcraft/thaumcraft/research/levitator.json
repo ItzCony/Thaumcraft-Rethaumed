@@ -1,0 +1,33 @@
+{
+  "key": "LEVITATOR",
+  "name": "research.LEVITATOR.title",
+  "category": "ARTIFICE",
+  "location": [
+    5,
+    3
+  ],
+  "icons": [
+    "thaumcraft:levitator"
+  ],
+  "parents": [
+    "BASEARTIFICE",
+    "METALLURGY@3"
+  ],
+  "stages": [
+    {
+      "text": "research.LEVITATOR.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!volatus"
+      ]
+    },
+    {
+      "text": "research.LEVITATOR.stage.2",
+      "recipes": [
+        "thaumcraft:levitator"
+      ]
+    }
+  ]
+}

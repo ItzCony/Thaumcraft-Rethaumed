@@ -8,11 +8,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
@@ -95,6 +97,11 @@ public final class AuraHandler {
     public static int getAuraBase(Level level, BlockPos pos) {
         AuraChunk ac = getAuraChunk(level, pos);
         return ac != null ? ac.getBase() : 0;
+    }
+
+    public static boolean shouldPreserveAura(Level level, @Nullable Player player, BlockPos pos) {
+        return (player == null || ThaumcraftCapabilities.isResearchComplete(player, "AURAPRESERVE"))
+                && getVis(level, pos) / getAuraBase(level, pos) < 0.1;
     }
 
     public static float getVis(Level level, BlockPos pos) {

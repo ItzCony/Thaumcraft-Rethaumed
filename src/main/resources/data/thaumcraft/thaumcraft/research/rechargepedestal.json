@@ -1,0 +1,29 @@
+{
+  "key": "RECHARGEPEDESTAL",
+  "name": "research.RECHARGEPEDESTAL.title",
+  "category": "AUROMANCY",
+  "location": [
+    -3,
+    2
+  ],
+  "icons": [
+    "thaumcraft:recharge_pedestal"
+  ],
+  "parents": [
+    "BASEAUROMANCY"
+  ],
+  "stages": [
+    {
+      "text": "research.RECHARGEPEDESTAL.stage.1",
+      "required_knowledge": [
+        "THEORY;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.RECHARGEPEDESTAL.stage.2",
+      "recipes": [
+        "thaumcraft:rechargepedestal"
+      ]
+    }
+  ]
+}

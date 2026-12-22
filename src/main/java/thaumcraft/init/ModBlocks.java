@@ -40,8 +40,11 @@ import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.devices.BlockBellows;
 import thaumcraft.common.blocks.devices.BlockBrainBox;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
+import thaumcraft.common.blocks.devices.BlockLamp;
+import thaumcraft.common.blocks.devices.BlockLevitator;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.devices.BlockPedestal;
+import thaumcraft.common.blocks.devices.BlockRechargePedestal;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockCentrifuge;
 import thaumcraft.common.blocks.essentia.BlockEssentiaTransport;
@@ -50,6 +53,7 @@ import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
 import thaumcraft.common.blocks.essentia.BlockTube;
 import thaumcraft.common.blocks.misc.BlockBarrier;
+import thaumcraft.common.blocks.misc.BlockGlimmer;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
@@ -58,6 +62,10 @@ import thaumcraft.common.blocks.world.plants.BlockPlantCinderpearl;
 import thaumcraft.common.blocks.world.plants.BlockPlantShimmerleaf;
 import thaumcraft.common.blocks.world.plants.BlockPlantVishroom;
 import thaumcraft.common.blocks.world.plants.BlockSaplingTC;
+import thaumcraft.common.tiles.devices.TileLamp;
+import thaumcraft.common.tiles.devices.TileLampArcane;
+import thaumcraft.common.tiles.devices.TileLampFertility;
+import thaumcraft.common.tiles.devices.TileLampGrowth;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -310,6 +318,17 @@ public final class ModBlocks {
     }
 
     /** 1.12: basic loses 20 % of the essentia as flux, thaumium 10 %, void metal 5 %. */
+    /** 1.12 BlockLamp: Material.IRON, hardness 1, resistance 20. */
+    private static DeferredBlock<BlockLamp> lamp(String name, BiFunction<BlockPos, BlockState, TileLamp> tile) {
+        return BLOCKS.registerBlock(name, p -> new BlockLamp(tile, p), p -> p.mapColor(MapColor.METAL).strength(1.0F, 12.0F)
+                .sound(SoundType.METAL).lightLevel(s -> s.getValue(BlockLamp.ENABLED) ? 15 : 0).noOcclusion());
+    }
+
+    public static final DeferredBlock<BlockLamp> LAMP_ARCANE = lamp("lamp_arcane", TileLampArcane::new);
+    public static final DeferredBlock<BlockLamp> LAMP_FERTILITY = lamp("lamp_fertility", TileLampFertility::new);
+    public static final DeferredBlock<BlockLamp> LAMP_GROWTH = lamp("lamp_growth", TileLampGrowth::new);
+    public static final DeferredBlock<BlockLevitator> LEVITATOR = BLOCKS.registerBlock("levitator",
+            BlockLevitator::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
     public static final DeferredBlock<BlockCentrifuge> CENTRIFUGE = BLOCKS.registerBlock("centrifuge",
             BlockCentrifuge::new, p -> planks(p).strength(2.0F, 12.0F).noOcclusion());
     public static final DeferredBlock<BlockBellows> BELLOWS = BLOCKS.registerBlock("bellows",
@@ -338,6 +357,9 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockTube> TUBE_ONEWAY = tube("tube_oneway", TileTubeOneway::new);
     public static final DeferredBlock<BlockTube> TUBE_FILTER = tube("tube_filter", TileTubeFilter::new);
     public static final DeferredBlock<BlockTube> TUBE_BUFFER = tube("tube_buffer", TileTubeBuffer::new);
+
+    public static final DeferredBlock<BlockRechargePedestal> RECHARGE_PEDESTAL = BLOCKS.registerBlock("recharge_pedestal",
+            BlockRechargePedestal::new, ModBlocks::device);
 
     private static DeferredBlock<BlockTube> tube(String name, BiFunction<BlockPos, BlockState, TileTube> tile) {
         return BLOCKS.registerBlock(name, p -> new BlockTube(tile, p), p -> machine(p).strength(0.5F, 3.0F));
@@ -378,6 +400,10 @@ public final class ModBlocks {
     private static Properties jar(Properties p) {
         return p.mapColor(MapColor.NONE).strength(0.3F, 12.0F).sound(ModSounds.JAR_TYPE).noOcclusion();
     }
+
+    /** 1.12 BlockEffect: Material.AIR, resistance 999, full light. */
+    public static final DeferredBlock<BlockGlimmer> EFFECT_GLIMMER = BLOCKS.registerBlock("effect_glimmer", BlockGlimmer::new,
+            p -> p.replaceable().noCollision().noOcclusion().noLootTable().strength(1.0F, 999.0F).lightLevel(s -> 15).pushReaction(PushReaction.DESTROY));
 
     /** Blocks that get no BlockItem (1.12 registered them without a creative-tab item). */
     public static boolean hasItem(DeferredHolder<Block, ? extends Block> block) {

@@ -3,6 +3,8 @@ package thaumcraft.common.lib.utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 
 public final class BlockUtils {
     /** 1.12 EnumFacing.getDirectionFromEntityLiving: the side turned to whoever places the block. */
@@ -16,6 +18,16 @@ public final class BlockUtils {
             }
         }
         return placer.getDirection().getOpposite();
+    }
+
+    /** Whether nothing solid is between the centres of two blocks. */
+    public static boolean hasLOS(Level level, BlockPos source, BlockPos target) {
+        return BlockGetter.traverseBlocks(source.getCenter(), target.getCenter(), level, (blocks, pos) -> {
+            if (pos.equals(source) || pos.equals(target)) {
+                return null;
+            }
+            return blocks.getBlockState(pos).getCollisionShape(blocks, pos).clip(source.getCenter(), target.getCenter(), pos) == null ? null : false;
+        }, blocks -> true);
     }
 
     private BlockUtils() {}

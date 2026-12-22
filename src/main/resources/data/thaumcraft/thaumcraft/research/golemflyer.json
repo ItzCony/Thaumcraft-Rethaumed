@@ -1,0 +1,30 @@
+{
+  "key": "GOLEMFLYER",
+  "name": "research.GOLEMFLYER.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -6,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/misc/golem/legs_flyer.png"
+  ],
+  "parents": [
+    "GOLEMCLIMBER",
+    "LEVITATOR"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMFLYER.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "f_FLY"
+      ]
+    },
+    {
+      "text": "research.GOLEMFLYER.stage.2"
+    }
+  ]
+}

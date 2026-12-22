@@ -15,6 +15,7 @@ import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
+import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 
@@ -44,6 +45,7 @@ final class EffectPackets {
                 matrix.addSourceEffect(p);
             }
         });
+        event.register(BlockMistPayload.TYPE, (p, context) -> fx.drawBlockMistParticles(p.pos(), p.color()));
         event.register(PollutePayload.TYPE, (p, context) -> {
             for (int i = 0; i < Math.min(40, p.amount()); i++) {
                 fx.drawPollutionParticles(p.pos());

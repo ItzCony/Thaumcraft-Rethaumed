@@ -1,0 +1,43 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "BOOTSTRAVELLER",
+  "instability": 1,
+  "aspects": {
+    "volatus": 100,
+    "motus": 100
+  },
+  "central": "minecraft:leather_boots",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aer",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aer",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:fabric",
+    "thaumcraft:fabric",
+    "minecraft:feather",
+    "#c:foods/raw_fish"
+  ],
+  "result": {
+    "id": "thaumcraft:traveller_boots"
+  }
+}

@@ -12,6 +12,7 @@ import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
+import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.research.ResearchManager;
 
@@ -28,6 +29,7 @@ public final class ModNetwork {
                 .playToClient(BlockBamfPayload.TYPE, BlockBamfPayload.STREAM_CODEC)
                 .playToClient(EssentiaSourcePayload.TYPE, EssentiaSourcePayload.STREAM_CODEC)
                 .playToClient(InfusionSourcePayload.TYPE, InfusionSourcePayload.STREAM_CODEC)
+                .playToClient(BlockMistPayload.TYPE, BlockMistPayload.STREAM_CODEC)
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)

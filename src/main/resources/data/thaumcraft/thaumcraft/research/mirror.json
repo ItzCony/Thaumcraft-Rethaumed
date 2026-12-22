@@ -10,7 +10,7 @@
     "thaumcraft:mirror"
   ],
   "parents": [
-    "BASEARTIFICE",
+    "ARCANELAMP",
     "INFUSION"
   ],
   "stages": [

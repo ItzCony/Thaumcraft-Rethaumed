@@ -159,7 +159,8 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.TUBE_ONEWAY.get(), TileTubeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TUBE_VALVE.get(), TileTubeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TUBE_BUFFER.get(), TileTubeRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), context -> new TilePedestalRenderer(context, 1.25F));
+        event.registerBlockEntityRenderer(ModBlockEntities.RECHARGE_PEDESTAL.get(), context -> new TilePedestalRenderer(context, 1.5F));
         event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);

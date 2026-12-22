@@ -192,6 +192,7 @@ public final class ModResearch {
         things("!DRAGONBREATH", Items.DRAGON_BREATH);
         things("!TOTEMUNDYING", Items.TOTEM_OF_UNDYING);
         things("f_BRAIN", ModItems.BRAIN);
+        things("PRIMPEARL", ModItems.PRIMORDIAL_PEARL);
         things("f_TELEPORT", Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Items.ENDER_PEARL);
         things("f_DISPENSER", Blocks.DISPENSER);
         things("f_arrow", Items.ARROW);

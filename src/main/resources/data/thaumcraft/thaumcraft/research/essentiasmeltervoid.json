@@ -16,6 +16,9 @@
   "stages": [
     {
       "text": "research.ESSENTIASMELTERVOID.stage.1",
+      "recipes": [
+        "thaumcraft:advalchemyconstruct"
+      ],
       "required_item": [
         {
           "ingredient": "thaumcraft:plate_void",
@@ -30,6 +33,7 @@
     {
       "text": "research.ESSENTIASMELTERVOID.stage.2",
       "recipes": [
+        "thaumcraft:advalchemyconstruct",
         "thaumcraft:essentiasmeltervoid"
       ]
     }

@@ -1,0 +1,37 @@
+{
+  "key": "BOOTSTRAVELLER",
+  "name": "research.BOOTSTRAVELLER.title",
+  "category": "INFUSION",
+  "location": [
+    -2,
+    2
+  ],
+  "icons": [
+    "thaumcraft:traveller_boots"
+  ],
+  "parents": [
+    "INFUSION",
+    "RECHARGEPEDESTAL"
+  ],
+  "stages": [
+    {
+      "text": "research.BOOTSTRAVELLER.stage.1",
+      "required_knowledge": [
+        "THEORY;INFUSION;1"
+      ],
+      "required_research": [
+        "!motus",
+        "m_walker",
+        "m_runner",
+        "m_swimmer",
+        "m_jumper"
+      ]
+    },
+    {
+      "text": "research.BOOTSTRAVELLER.stage.2",
+      "recipes": [
+        "thaumcraft:bootstraveller"
+      ]
+    }
+  ]
+}

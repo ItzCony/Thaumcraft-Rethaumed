@@ -2,8 +2,10 @@ package thaumcraft.api.aura;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.world.aura.AuraHandler;
 
@@ -45,6 +47,11 @@ public final class AuraHelper {
 
     public static int getAuraBase(Level level, BlockPos pos) {
         return AuraHandler.getAuraBase(level, pos);
+    }
+
+    /** Whether little vis is left here and the player, or nobody in particular, knows to leave it alone. */
+    public static boolean shouldPreserveAura(Level level, @Nullable Player player, BlockPos pos) {
+        return AuraHandler.shouldPreserveAura(level, player, pos);
     }
 
     private AuraHelper() {}

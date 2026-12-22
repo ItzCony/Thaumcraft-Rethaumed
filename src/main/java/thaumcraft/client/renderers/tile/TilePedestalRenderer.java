@@ -15,13 +15,15 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import thaumcraft.common.tiles.crafting.TilePedestal;
+import thaumcraft.common.tiles.TileSingleItem;
 
-/** Port of 1.12.2 TilePedestalRenderer: the item turns above the pedestal like a dropped one. */
-public class TilePedestalRenderer implements BlockEntityRenderer<TilePedestal, TilePedestalRenderer.State> {
+/** Port of 1.12.2 TilePedestalRenderer and TileRechargePedestalRenderer: the item turns above the pedestal like a dropped one. */
+public class TilePedestalRenderer implements BlockEntityRenderer<TileSingleItem, TilePedestalRenderer.State> {
     private final ItemModelResolver itemModels;
+    private final float scale;
 
-    public TilePedestalRenderer(BlockEntityRendererProvider.Context context) {
+    public TilePedestalRenderer(BlockEntityRendererProvider.Context context, float scale) {
+        this.scale = scale;
         this.itemModels = context.itemModelResolver();
     }
 
@@ -36,7 +38,7 @@ public class TilePedestalRenderer implements BlockEntityRenderer<TilePedestal, T
     }
 
     @Override
-    public void extractRenderState(TilePedestal tile, State state, float partialTicks, Vec3 cameraPosition,
+    public void extractRenderState(TileSingleItem tile, State state, float partialTicks, Vec3 cameraPosition,
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(tile, state, partialTicks, cameraPosition, breakProgress);
         this.itemModels.updateForTopItem(state.item, tile.getTheItem(), ItemDisplayContext.GROUND, tile.getLevel(), null, 0);
@@ -50,7 +52,7 @@ public class TilePedestalRenderer implements BlockEntityRenderer<TilePedestal, T
         }
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
-        poseStack.scale(1.25F, 1.25F, 1.25F);
+        poseStack.scale(this.scale, this.scale, this.scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(state.angle));
         // as ItemEntityRenderer, without the bobbing
         poseStack.translate(0.0F, 0.1F + 0.0625F - (float) state.item.getModelBoundingBox().minY, 0.0F);
@@ -59,7 +61,7 @@ public class TilePedestalRenderer implements BlockEntityRenderer<TilePedestal, T
     }
 
     @Override
-    public AABB getRenderBoundingBox(TilePedestal tile) {
+    public AABB getRenderBoundingBox(TileSingleItem tile) {
         return new AABB(tile.getBlockPos()).expandTowards(0.0, 1.0, 0.0);
     }
 }

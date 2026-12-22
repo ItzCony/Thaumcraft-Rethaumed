@@ -67,7 +67,7 @@ public class BlockPedestal extends BaseEntityBlock implements IInfusionStabilise
         return InteractionResult.SUCCESS;
     }
 
-    private static void playPickup(Level level, BlockPos pos, float pitch) {
+    static void playPickup(Level level, BlockPos pos, float pitch) {
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F,
                 ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.7F + 1.0F) * pitch);
     }

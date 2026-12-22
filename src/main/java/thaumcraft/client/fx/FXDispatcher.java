@@ -57,6 +57,51 @@ public class FXDispatcher {
         ParticleEngine.addEffectWithDelay(fb, delay);
     }
 
+    public void drawLevitatorParticles(double x, double y, double z, double x2, double y2, double z2) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(200 + this.rand.nextInt(100));
+        fb.setColor(0.5F, 0.5F, 0.2F);
+        fb.setAlpha(0.3F, 0.0F);
+        fb.setGridSize(16);
+        fb.setParticles(56, 1, 1);
+        fb.setScale(2.0F, 5.0F);
+        fb.setLayer(0);
+        fb.setSlowDown(1.0);
+        fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    /** Mist rises from the shape of a block. */
+    public void drawBlockMistParticles(BlockPos p, int color) {
+        VoxelShape shape = this.level().getBlockState(p).getShape(this.level(), p);
+        AABB box = shape.isEmpty() ? new AABB(BlockPos.ZERO) : shape.bounds();
+        for (int a = 0; a < 8; a++) {
+            FXGeneric fb = new FXGeneric(this.level(), p.getX() + box.minX + this.rand.nextFloat() * box.getXsize(),
+                    p.getY() + box.minY + this.rand.nextFloat() * box.getYsize(), p.getZ() + box.minZ + this.rand.nextFloat() * box.getZsize(),
+                    this.rand.nextGaussian() * 0.01, this.rand.nextFloat() * 0.075, this.rand.nextGaussian() * 0.01);
+            fb.setMaxAge(50 + this.rand.nextInt(25));
+            fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+            fb.setAlpha(0.0F, 0.5F, 0.4F, 0.3F, 0.2F, 0.1F, 0.0F);
+            fb.setGridSize(16);
+            fb.setParticles(56, 1, 1);
+            fb.setScale(5.0F, 1.0F);
+            fb.setLayer(0);
+            fb.setSlowDown(1.0);
+            fb.setGravity(0.1F);
+            fb.setWind(0.001);
+            fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+            ParticleEngine.addEffect(fb);
+        }
+    }
+
+    /** A spark of vis flies from one block into another. */
+    public void visSparkle(int x, int y, int z, int x2, int y2, int z2, int color) {
+        FXVisSparkle fb = new FXVisSparkle(this.level(), x + this.rand.nextFloat(), y + this.rand.nextFloat(), z + this.rand.nextFloat(),
+                x2 + 0.4 + this.rand.nextFloat() * 0.2F, y2 + 0.4 + this.rand.nextFloat() * 0.2F, z2 + 0.4 + this.rand.nextFloat() * 0.2F);
+        fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+        ParticleEngine.addEffect(fb);
+    }
+
     public void drawPollutionParticles(BlockPos p) {
         float x = p.getX() + 0.2F + this.rand.nextFloat() * 0.6F;
         float y = p.getY() + 0.2F + this.rand.nextFloat() * 0.6F;

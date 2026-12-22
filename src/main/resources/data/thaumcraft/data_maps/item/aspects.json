@@ -2263,6 +2263,14 @@
       },
       "generate": true
     },
+    "thaumcraft:primordial_pearl": {
+      "aer": 10,
+      "ignis": 10,
+      "aqua": 10,
+      "terra": 10,
+      "ordo": 10,
+      "perditio": 10
+    },
     "thaumcraft:celestial_notes_sun": {
       "cognitio": 5,
       "tenebrae": 5,

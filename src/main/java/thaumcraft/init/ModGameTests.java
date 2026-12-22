@@ -34,12 +34,17 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,10 +59,12 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -103,6 +110,7 @@ import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
@@ -120,7 +128,9 @@ import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.curios.ItemCurio;
+import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
@@ -131,6 +141,7 @@ import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
 import thaumcraft.common.lib.research.theorycraft.CardSculpting;
+import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
@@ -141,9 +152,14 @@ import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
+import thaumcraft.common.tiles.devices.TileLampArcane;
+import thaumcraft.common.tiles.devices.TileLampFertility;
+import thaumcraft.common.tiles.devices.TileLampGrowth;
+import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorBase;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
+import thaumcraft.common.tiles.devices.TileRechargePedestal;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -211,6 +227,13 @@ public final class ModGameTests {
         test("infusion_goes_wrong", ModGameTests::infusionInstability);
         test("infusion_survives_reload", ModGameTests::infusionReload);
         test("pedestal_holds_one_item", ModGameTests::pedestal);
+        test("primordial_pearl_wears_off", ModGameTests::primordialPearl);
+        test("recharge_pedestal_charges_boots", ModGameTests::rechargePedestal);
+        test("traveller_boots_move_player", ModGameTests::travellerBoots);
+        test("arcane_lamp_spreads_light", ModGameTests::lampArcane);
+        test("lamp_of_growth_feeds_plants", ModGameTests::lampGrowth);
+        test("lamp_of_fertility_pairs_animals", ModGameTests::lampFertility);
+        test("levitator_lifts_and_changes_range", ModGameTests::levitator);
         test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
@@ -1578,7 +1601,7 @@ public final class ModGameTests {
         helper.succeed();
     }
 
-    private static void assertClose(GameTestHelper helper, float value, double expected, String what) {
+    private static void assertClose(GameTestHelper helper, double value, double expected, String what) {
         helper.assertTrue(Math.abs(value - expected) < 1.0E-4, what + ": expected " + expected + ", got " + value);
     }
 
@@ -1723,6 +1746,235 @@ public final class ModGameTests {
             transaction.commit();
         }
         assertStack(helper, tile.getTheItem(), Items.STICK, 1, "from the pipe");
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+        helper.succeed();
+    }
+
+    private static ItemStack pearl(int damage) {
+        ItemStack pearl = new ItemStack(ModItems.PRIMORDIAL_PEARL.get());
+        pearl.setDamageValue(damage);
+        return pearl;
+    }
+
+    private static void primordialPearl(GameTestHelper helper) {
+        TileArcaneWorkbench tile = placeTable(helper, 500);
+        ServerPlayer player = player(helper);
+        ContainerArcaneWorkbench menu = open(tile, player);
+        ItemStack construct = new ItemStack(ModBlocks.METAL_ALCHEMICAL.get(), 2);
+        ItemStack plate = new ItemStack(ModItems.PLATE_VOID.get(), 2);
+        ItemStack[] grid = {ItemStack.EMPTY, construct, ItemStack.EMPTY, plate, pearl(6), plate.copy(), ItemStack.EMPTY, construct.copy(), ItemStack.EMPTY};
+        for (int slot = 0; slot < grid.length; slot++) {
+            tile.inventoryCraft.setItem(slot, grid[slot]);
+        }
+        setCrystals(tile, Aspect.EARTH, 2);
+        setCrystals(tile, Aspect.FIRE, 2);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        assertStack(helper, menu.getCarried(), ModBlocks.METAL_ALCHEMICAL_ADVANCED.asItem(), 1, "crafted");
+        helper.assertValueEqual(tile.getAura(), 300, "aura after crafting");
+        helper.assertValueEqual(tile.inventoryCraft.getItem(4).getDamageValue(), 7, "the pearl wore off");
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(tile.inventoryCraft.getItem(4).isEmpty(), "the last use takes the pearl");
+        for (int damage = 0; damage < ItemPrimordialPearl.USES; damage++) {
+            String name = damage < 3 ? "Primordial Pearl" : damage < 6 ? "Primordial Nodule" : "Primordial Mote";
+            helper.assertValueEqual(pearl(damage).getHoverName().getString(), name, "name at " + damage);
+        }
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(TABLE)));
+        anvil.getSlot(0).set(pearl(5));
+        anvil.getSlot(1).set(pearl(5));
+        helper.assertTrue(anvil.getSlot(2).getItem().isEmpty(), "an anvil repairs no pearl");
+        helper.assertTrue(craft(helper, pearl(5), pearl(5)).isEmpty(), "nor does the grid");
+        helper.succeed();
+    }
+
+    private static void rechargePedestal(GameTestHelper helper) {
+        TileRechargePedestal tile = device(helper, TABLE, ModBlocks.RECHARGE_PEDESTAL.get(), Direction.UP, TileRechargePedestal.class);
+        setVis(helper, 12);
+        BlockPos absolute = helper.absolutePos(TABLE);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(absolute.above()));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        BlockState state = helper.getBlockState(TABLE);
+        state.useItemOn(new ItemStack(Items.STICK), helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(tile.isEmpty(), "nothing that holds no vis");
+        state.useItemOn(new ItemStack(ModItems.TRAVELLER_BOOTS.get()), helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        assertStack(helper, tile.getTheItem(), ModItems.TRAVELLER_BOOTS.get(), 1, "on the pedestal");
+        runDevices(helper, 10);
+        helper.assertValueEqual(RechargeHelper.getCharge(tile.getTheItem()), 5, "twice a second");
+        runDevices(helper, 40);
+        helper.assertValueEqual(RechargeHelper.getCharge(tile.getTheItem()), 12, "all of the aura");
+        helper.assertValueEqual(tile.getAspects().getAmount(Aspect.ENERGY), 12, "shown to goggles");
+        RechargeHelper.rechargeItemBlindly(tile.getTheItem(), player, 1000);
+        helper.assertValueEqual(RechargeHelper.getCharge(tile.getTheItem()), 240, "full");
+        state.useWithoutItem(helper.getLevel(), player, hit);
+        helper.assertTrue(tile.isEmpty(), "taken back");
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+        helper.succeed();
+    }
+
+    private static void travellerBoots(GameTestHelper helper) {
+        ItemStack boots = new ItemStack(ModItems.TRAVELLER_BOOTS.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(TABLE.above(2))));
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        player.zza = 1.0F;
+        player.tickCount = 20;
+        ItemBootsTraveller.tick(player);
+        helper.assertFalse(ItemBootsTraveller.isActive(player), "empty boots do nothing");
+        assertClose(helper, player.maxUpStep(), 0.6, "step without vis");
+        assertClose(helper, jump(player), 0.42, "jump without vis");
+        assertClose(helper, airSpeed(player), 0.02 * 0.91, "in the air without vis");
+
+        RechargeHelper.rechargeItemBlindly(boots, player, 2);
+        ItemBootsTraveller.tick(player);
+        helper.assertValueEqual(RechargeHelper.getCharge(boots), 1, "one vis");
+        helper.assertValueEqual(boots.get(ModDataComponents.ENERGY), 60, "lasts a minute");
+        assertClose(helper, player.maxUpStep(), 1.0, "step");
+        assertClose(helper, jump(player), 0.42 + 0.275, "jump");
+        assertClose(helper, airSpeed(player), 0.05 * 0.91, "in the air");
+        player.setShiftKeyDown(true);
+        ItemBootsTraveller.tick(player);
+        assertClose(helper, player.maxUpStep(), 0.6, "sneaking");
+
+        player.setHealth(20.0F);
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 3.0F);
+        assertClose(helper, player.getHealth(), 20.0, "a short fall");
+        player.invulnerableTime = 0;
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10.0F);
+        assertClose(helper, player.getHealth(), 16.0, "a long fall");
+        helper.succeed();
+    }
+
+    private static double jump(Player player) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.jumpFromGround();
+        return player.getDeltaMovement().y;
+    }
+
+    private static double airSpeed(Player player) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.setOnGround(false);
+        player.travel(new Vec3(0.0, 0.0, 1.0));
+        return player.getDeltaMovement().horizontalDistance();
+    }
+
+    private static List<BlockPos> glimmers(GameTestHelper helper, BlockPos lamp) {
+        BlockPos at = helper.absolutePos(lamp);
+        return BlockPos.betweenClosedStream(at.offset(-15, -15, -15), at.offset(15, 15, 15))
+                .filter(pos -> helper.getLevel().getBlockState(pos).is(ModBlocks.EFFECT_GLIMMER.get())).map(BlockPos::immutable).toList();
+    }
+
+    /** All in one tick: the lights reach into the neighbouring tests. */
+    private static void lampArcane(GameTestHelper helper) {
+        BlockPos at = TABLE.above();
+        helper.setBlock(TABLE, Blocks.STONE);
+        TileLampArcane lamp = device(helper, at, ModBlocks.LAMP_ARCANE.get(), Direction.DOWN, TileLampArcane.class);
+        helper.assertTrue(helper.getBlockState(at).getLightEmission() == 15, "lit");
+        for (int i = 0; i < 2000; i++) {
+            lamp.spreadLight(helper.getLevel());
+        }
+        List<BlockPos> lights = glimmers(helper, at);
+        helper.assertFalse(lights.isEmpty(), "no lights"); // few: the walls around the test are in the way
+        lights.forEach(pos -> helper.assertTrue(BlockUtils.hasLOS(helper.getLevel(), helper.absolutePos(at), pos), "in sight"));
+        helper.setBlock(at.above(2), Blocks.STONE);
+        helper.assertFalse(BlockUtils.hasLOS(helper.getLevel(), helper.absolutePos(at), helper.absolutePos(at.above(4))), "behind a stone");
+        helper.setBlock(at.east(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(helper.getBlockState(at).getLightEmission() == 0 && glimmers(helper, at).isEmpty(), "redstone puts out all lights");
+        helper.setBlock(at.east(), Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(at).getLightEmission() == 15, "lit again");
+        for (int i = 0; i < 2000; i++) {
+            lamp.spreadLight(helper.getLevel());
+        }
+        helper.setBlock(TABLE, Blocks.AIR);
+        helper.assertBlockPresent(Blocks.AIR, at);
+        helper.assertTrue(glimmers(helper, at).isEmpty(), "no lights without the lamp");
+        helper.assertItemEntityCountIs(ModBlocks.LAMP_ARCANE.asItem(), at, 2.0, 1);
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+        helper.succeed();
+    }
+
+    private static void lampGrowth(GameTestHelper helper) {
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.PLANT, 10);
+        TileLampGrowth lamp = device(helper, TABLE.above(), ModBlocks.LAMP_GROWTH.get(), Direction.DOWN, TileLampGrowth.class);
+        lamp.tick(helper.getLevel());
+        helper.assertTrue(helper.getBlockState(TABLE.above()).getLightEmission() == 0, "off without essentia");
+        for (int i = 0; i < 8; i++) {
+            lamp.tick(helper.getLevel());
+        }
+        helper.assertTrue(helper.getBlockState(TABLE.above()).getLightEmission() == 15, "lit");
+        helper.assertValueEqual(jar.amount, 8, "one to burn and one in store");
+
+        int before = fedPlants(helper, lamp);
+        BlockPos field = TABLE.offset(2, 0, 2);
+        helper.setBlock(field.below(), Blocks.FARMLAND);
+        helper.setBlock(field, Blocks.WHEAT);
+        helper.assertValueEqual(fedPlants(helper, lamp), before + 1, "young wheat");
+        helper.setBlock(field, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        helper.assertValueEqual(fedPlants(helper, lamp), before, "ripe wheat");
+        helper.setBlock(field, Blocks.GRASS_BLOCK);
+        helper.assertValueEqual(fedPlants(helper, lamp), before, "grass block");
+        helper.setBlock(field, Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** How many of the 169 columns around the lamp hold a plant that can grow. */
+    private static int fedPlants(GameTestHelper helper, TileLampGrowth lamp) {
+        lamp.charges = 1000;
+        for (int i = 0; i < 13 * 13; i++) {
+            lamp.tick(helper.getLevel());
+        }
+        return 1000 - lamp.charges;
+    }
+
+    private static void lampFertility(GameTestHelper helper) {
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.DESIRE, 20);
+        device(helper, TABLE.above(), ModBlocks.LAMP_FERTILITY.get(), Direction.DOWN, TileLampFertility.class);
+        Animal first = helper.spawn(EntityType.GOAT, TABLE.offset(2, 1, 2));
+        runDevices(helper, 20);
+        helper.assertFalse(first.isInLove(), "alone");
+        Animal second = helper.spawn(EntityType.GOAT, TABLE.offset(3, 1, 2));
+        runDevices(helper, 300);
+        helper.assertTrue(first.isInLove() && second.isInLove(), "a pair in love");
+        helper.assertValueEqual(jar.amount, 8, "ten charges, and two of the five that the pair took");
+        helper.killAllEntitiesOfClass(Goat.class);
+        helper.succeed();
+    }
+
+    private static void levitator(GameTestHelper helper) {
+        TileLevitator tile = device(helper, TABLE, ModBlocks.LEVITATOR.get(), Direction.UP, TileLevitator.class);
+        setVis(helper, 50);
+        ItemEntity item = helper.spawnItem(Items.STICK, new Vec3(0.5, 3.5, 0.5));
+        item.setDeltaMovement(Vec3.ZERO);
+        tick(helper.getLevel(), tile);
+        helper.assertTrue(item.getDeltaMovement().y == 0.0, "looks one block further every tick");
+        for (int i = 0; i < 8; i++) {
+            tick(helper.getLevel(), tile);
+        }
+        assertClose(helper, item.getDeltaMovement().y, 0.35, "lifted");
+        assertClose(helper, AuraHelper.getVis(helper.getLevel(), helper.absolutePos(TABLE)), 49.0, "one vis");
+        helper.setBlock(TABLE.east(), Blocks.REDSTONE_BLOCK);
+        item.setDeltaMovement(Vec3.ZERO);
+        tick(helper.getLevel(), tile);
+        helper.assertTrue(item.getDeltaMovement().y == 0.0, "off");
+        helper.setBlock(TABLE.east(), Blocks.AIR);
+        helper.setBlock(TABLE.above(2), Blocks.STONE);
+        for (int i = 0; i < 8; i++) {
+            tick(helper.getLevel(), tile);
+        }
+        item.setDeltaMovement(Vec3.ZERO);
+        tick(helper.getLevel(), tile);
+        helper.assertTrue(item.getDeltaMovement().y == 0.0, "behind a stone");
+
+        BlockPos absolute = helper.absolutePos(TABLE);
+        ServerPlayer player = player(helper);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        player.setPos(Vec3.atBottomCenterOf(absolute.above()));
+        player.setXRot(90.0F);
+        helper.assertValueEqual(tile.getCost(), 16, "8 blocks");
+        helper.getBlockState(TABLE).useWithoutItem(helper.getLevel(), player, hit);
+        helper.assertValueEqual(tile.getCost(), 32, "16 blocks");
+        player.setPos(player.position().add(0.4, 0.0, 0.0));
+        helper.getBlockState(TABLE).useWithoutItem(helper.getLevel(), player, hit);
+        helper.assertValueEqual(tile.getCost(), 32, "past the button");
         helper.killAllEntitiesOfClass(ItemEntity.class);
         helper.succeed();
     }

@@ -1,0 +1,39 @@
+{
+  "key": "LAMPGROWTH",
+  "name": "research.LAMPGROWTH.title",
+  "category": "ARTIFICE",
+  "location": [
+    -4,
+    1
+  ],
+  "icons": [
+    "thaumcraft:lamp_growth"
+  ],
+  "parents": [
+    "ARCANELAMP",
+    "INFUSION"
+  ],
+  "stages": [
+    {
+      "text": "research.LAMPGROWTH.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:bone_meal",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!herba"
+      ]
+    },
+    {
+      "text": "research.LAMPGROWTH.stage.2",
+      "recipes": [
+        "thaumcraft:lampgrowth"
+      ]
+    }
+  ]
+}

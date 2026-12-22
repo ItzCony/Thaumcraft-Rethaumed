@@ -11,7 +11,7 @@
   ],
   "parents": [
     "BASEARTIFICE",
-    "BASEAUROMANCY"
+    "RECHARGEPEDESTAL"
   ],
   "meta": [
     "REVERSE"

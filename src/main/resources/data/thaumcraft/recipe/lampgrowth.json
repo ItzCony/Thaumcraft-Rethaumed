@@ -1,0 +1,45 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "LAMPGROWTH",
+  "instability": 4,
+  "aspects": {
+    "herba": 20,
+    "lux": 15,
+    "victus": 15,
+    "instrumentum": 15
+  },
+  "central": "thaumcraft:lamp_arcane",
+  "components": [
+    "#c:ingots/gold",
+    "minecraft:bone_meal",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "terra",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "#c:ingots/gold",
+    "minecraft:bone_meal",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "terra",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "id": "thaumcraft:lamp_growth"
+  }
+}

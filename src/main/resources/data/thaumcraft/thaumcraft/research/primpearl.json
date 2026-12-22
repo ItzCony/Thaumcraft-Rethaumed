@@ -1,0 +1,21 @@
+{
+  "key": "PRIMPEARL",
+  "name": "research.PRIMPEARL.title",
+  "category": "BASICS",
+  "location": [
+    -8,
+    4
+  ],
+  "icons": [
+    "thaumcraft:primordial_pearl"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.PRIMPEARL.stage.1"
+    }
+  ]
+}

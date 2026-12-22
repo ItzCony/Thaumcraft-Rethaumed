@@ -54,6 +54,10 @@
     "thaumcraft:thaumatorium_top",
     "thaumcraft:brain_box",
     "thaumcraft:mirror",
-    "thaumcraft:mirror_essentia"
+    "thaumcraft:mirror_essentia",
+    "thaumcraft:lamp_arcane",
+    "thaumcraft:lamp_growth",
+    "thaumcraft:lamp_fertility",
+    "thaumcraft:recharge_pedestal"
   ]
 }

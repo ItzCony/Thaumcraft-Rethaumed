@@ -1,0 +1,32 @@
+{
+  "key": "ARCANELAMP",
+  "name": "research.ARCANELAMP.title",
+  "category": "ARTIFICE",
+  "location": [
+    -3,
+    0
+  ],
+  "icons": [
+    "thaumcraft:lamp_arcane"
+  ],
+  "parents": [
+    "BASEARTIFICE"
+  ],
+  "stages": [
+    {
+      "text": "research.ARCANELAMP.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "!lux"
+      ]
+    },
+    {
+      "text": "research.ARCANELAMP.stage.2",
+      "recipes": [
+        "thaumcraft:arcanelamp"
+      ]
+    }
+  ]
+}

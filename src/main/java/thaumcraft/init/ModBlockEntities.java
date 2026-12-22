@@ -15,8 +15,13 @@ import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.common.tiles.devices.TileJarBrain;
+import thaumcraft.common.tiles.devices.TileLampArcane;
+import thaumcraft.common.tiles.devices.TileLampFertility;
+import thaumcraft.common.tiles.devices.TileLampGrowth;
+import thaumcraft.common.tiles.devices.TileLevitator;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
+import thaumcraft.common.tiles.devices.TileRechargePedestal;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
 import thaumcraft.common.tiles.essentia.TileEssentiaTransfuser;
@@ -95,6 +100,17 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileMirror::new, ModBlocks.MIRROR.get()));
     public static final Supplier<BlockEntityType<TileMirrorEssentia>> MIRROR_ESSENTIA = BLOCK_ENTITY_TYPES.register("mirror_essentia",
             () -> new BlockEntityType<>(TileMirrorEssentia::new, ModBlocks.MIRROR_ESSENTIA.get()));
+
+    public static final Supplier<BlockEntityType<TileLampArcane>> LAMP_ARCANE = BLOCK_ENTITY_TYPES.register("lamp_arcane",
+            () -> new BlockEntityType<>(TileLampArcane::new, ModBlocks.LAMP_ARCANE.get()));
+    public static final Supplier<BlockEntityType<TileLampFertility>> LAMP_FERTILITY = BLOCK_ENTITY_TYPES.register("lamp_fertility",
+            () -> new BlockEntityType<>(TileLampFertility::new, ModBlocks.LAMP_FERTILITY.get()));
+    public static final Supplier<BlockEntityType<TileLampGrowth>> LAMP_GROWTH = BLOCK_ENTITY_TYPES.register("lamp_growth",
+            () -> new BlockEntityType<>(TileLampGrowth::new, ModBlocks.LAMP_GROWTH.get()));
+    public static final Supplier<BlockEntityType<TileLevitator>> LEVITATOR = BLOCK_ENTITY_TYPES.register("levitator",
+            () -> new BlockEntityType<>(TileLevitator::new, ModBlocks.LEVITATOR.get()));
+    public static final Supplier<BlockEntityType<TileRechargePedestal>> RECHARGE_PEDESTAL = BLOCK_ENTITY_TYPES.register("recharge_pedestal",
+            () -> new BlockEntityType<>(TileRechargePedestal::new, ModBlocks.RECHARGE_PEDESTAL.get()));
 
     private ModBlockEntities() {}
 }

@@ -10,7 +10,7 @@
     "thaumcraft:arcane_workbench_charger"
   ],
   "parents": [
-    "BASEAUROMANCY"
+    "RECHARGEPEDESTAL"
   ],
   "stages": [
     {

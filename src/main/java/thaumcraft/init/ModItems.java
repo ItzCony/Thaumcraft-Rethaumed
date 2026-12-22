@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -17,6 +18,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
+import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemLabel;
@@ -24,6 +26,7 @@ import thaumcraft.common.items.consumables.ItemPhial;
 import thaumcraft.common.items.consumables.ItemZombieBrain;
 import thaumcraft.common.items.curios.ItemCelestialNotes;
 import thaumcraft.common.items.curios.ItemCurio;
+import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
@@ -133,6 +136,12 @@ public final class ModItems {
     public static final DeferredItem<ItemCurio> CURIO_KNOWLEDGE = curio("knowledge", "INFUSION", false);
     public static final DeferredItem<ItemCurio> CURIO_TWISTED = curio("twisted", "ARTIFICE", false);
     public static final DeferredItem<ItemCurio> CURIO_RITES = curio("rites", "ELDRITCH", true);
+
+    /** 1.12: one item with the damage values 0 to 7. */
+    public static final DeferredItem<ItemPrimordialPearl> PRIMORDIAL_PEARL = ITEMS.registerItem("primordial_pearl", ItemPrimordialPearl::new,
+            p -> p.durability(ItemPrimordialPearl.USES).setNoCombineRepair().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemBootsTraveller> TRAVELLER_BOOTS = ITEMS.registerItem("traveller_boots", ItemBootsTraveller::new,
+            p -> p.humanoidArmor(ItemBootsTraveller.MATERIAL, ArmorType.BOOTS).durability(350).rarity(Rarity.RARE));
 
     private static DeferredItem<ItemCurio> curio(String variant, String category, boolean forbidden) {
         return ITEMS.registerItem("curio_" + variant, p -> new ItemCurio(p, category, forbidden, variant.equals("rites")), p -> p.rarity(Rarity.UNCOMMON));
