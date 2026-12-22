@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "essence",
+  "aspects": {
+    "bestia": 40,
+    "vitium": 60
+  },
+  "central": "minecraft:stone_sword",
+  "components": [
+    "minecraft:enchanted_book",
+    "thaumcraft:crystal_essence"
+  ]
+}

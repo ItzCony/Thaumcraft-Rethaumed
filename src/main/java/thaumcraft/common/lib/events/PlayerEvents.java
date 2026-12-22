@@ -2,6 +2,7 @@ package thaumcraft.common.lib.events;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,8 @@ import thaumcraft.api.items.IVisDiscountGear;
 import thaumcraft.api.items.IWarpingGear;
 import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
+import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
+import thaumcraft.init.ModDataComponents;
 
 /** Port of 1.12.2 PlayerEvents, the parts about ported equipment. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
@@ -45,9 +48,10 @@ public final class PlayerEvents {
         }
     }
 
-    /** The warp of worn or held gear. TODO(infusion enchantments): they may add some of their own. */
+    /** The warp of worn or held gear. Infusion enchantments may add some of their own. */
     public static int getFinalWarp(ItemStack stack, @Nullable Player player) {
-        return stack.getItem() instanceof IWarpingGear gear ? gear.getWarp(stack, player) : 0;
+        int warp = stack.getItem() instanceof IWarpingGear gear ? gear.getWarp(stack, player) : 0;
+        return warp + stack.getOrDefault(ModDataComponents.WARP.get(), 0);
     }
 
     @SubscribeEvent
@@ -63,6 +67,13 @@ public final class PlayerEvents {
         int charge = RechargeHelper.getCharge(event.getItemStack());
         if (charge >= 0) {
             event.getToolTip().add(Component.translatable("tc.charge").append(" " + charge).withStyle(ChatFormatting.YELLOW));
+        }
+        for (EnumInfusionEnchantment.Entry entry : EnumInfusionEnchantment.getInfusionEnchantments(event.getItemStack())) {
+            MutableComponent line = Component.translatable("enchantment.infusion." + entry.id()).withStyle(ChatFormatting.GOLD);
+            if (entry.id().maxLevel > 1) {
+                line.append(" ").append(Component.translatable("enchantment.level." + entry.lvl()));
+            }
+            event.getToolTip().add(1, line);
         }
     }
 }

@@ -245,6 +245,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.DIOPTRA.get(), TileDioptraRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PATTERN_CRAFTER.get(), TilePatternCrafterRenderer::new);
         event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.FOLLOWING_ITEM.get(), ItemEntityRenderer::new);
     }
 
     /** 1.12 gave its blue picture of water the colour 0x77FFCCAA. Now that picture is grey, so the blue is in the colour. */

@@ -1,6 +1,9 @@
 package thaumcraft.common.lib.utils;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +22,13 @@ public final class EntityUtils {
             }
         }
         return false;
+    }
+
+    /** Who not to hurt: oneself, passengers, allies, pets, and players where they may not fight. */
+    public static boolean isFriendly(Entity source, Entity target) {
+        return source == target || source.hasIndirectPassenger(target) || source.isAlliedTo(target)
+                || target instanceof OwnableEntity pet && pet.getOwner() == source
+                || target instanceof Player && target.level() instanceof ServerLevel level && !level.isPvpAllowed();
     }
 
     private EntityUtils() {}

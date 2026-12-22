@@ -1,0 +1,32 @@
+{
+  "key": "PRIMALCRUSHER",
+  "name": "research.PRIMALCRUSHER.title",
+  "category": "ELDRITCH",
+  "location": [
+    0,
+    -3
+  ],
+  "icons": [
+    "thaumcraft:primal_crusher"
+  ],
+  "parents": [
+    "BASEELDRITCH",
+    "ELEMENTALTOOLS"
+  ],
+  "stages": [
+    {
+      "text": "research.PRIMALCRUSHER.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;ELDRITCH;1",
+        "THEORY;ELDRITCH;1"
+      ],
+      "warp": 1
+    },
+    {
+      "text": "research.PRIMALCRUSHER.stage.2",
+      "recipes": [
+        "thaumcraft:primalcrusher"
+      ]
+    }
+  ]
+}

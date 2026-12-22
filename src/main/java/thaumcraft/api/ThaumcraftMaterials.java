@@ -14,8 +14,9 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.block.Block;
 
-/** Port of 1.12.2 ThaumcraftMaterials. TODO(gear): the materials of elemental tools, void robes, fortress and cultist armor. */
+/** Port of 1.12.2 ThaumcraftMaterials. TODO(gear): the materials of void robes, fortress and cultist armor. */
 public final class ThaumcraftMaterials {
     private static final TagKey<Item> INGOT_THAUMIUM = tag("c", "ingots/thaumium");
     private static final TagKey<Item> INGOT_VOID = tag("c", "ingots/void");
@@ -24,10 +25,18 @@ public final class ThaumcraftMaterials {
 
     public static final ToolMaterial TOOLMAT_THAUMIUM =
             new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 500, 7.0F, 2.5F, 22, INGOT_THAUMIUM);
+    public static final ToolMaterial TOOLMAT_ELEMENTAL =
+            new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1500, 9.0F, 3.0F, 18, INGOT_THAUMIUM);
     /** 1.12 harvest level 4: one more than diamond. */
     public static final ToolMaterial TOOLMAT_VOID =
             new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 150, 8.0F, 3.0F, 10, INGOT_VOID);
 
+    /** 1.12 ItemPrimalCrusher.material. */
+    public static final ToolMaterial TOOLMAT_PRIMALVOID =
+            new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 500, 8.0F, 4.0F, 20, INGOT_VOID);
+    /** What pickaxes and shovels dig, and the taint. */
+    public static final TagKey<Block> MINEABLE_WITH_CRUSHER =
+            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("thaumcraft", "mineable/primal_crusher"));
     public static final ArmorMaterial ARMORMAT_THAUMIUM =
             armor("thaumium", 25, 2, 5, 6, 2, 25, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, INGOT_THAUMIUM);
     public static final ArmorMaterial ARMORMAT_VOID =

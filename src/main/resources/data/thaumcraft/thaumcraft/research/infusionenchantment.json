@@ -1,0 +1,46 @@
+{
+  "key": "INFUSIONENCHANTMENT",
+  "name": "research.INFUSIONENCHANTMENT.title",
+  "category": "INFUSION",
+  "location": [
+    -6,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_inf_enchant.png"
+  ],
+  "parents": [
+    "ELEMENTALTOOLS"
+  ],
+  "stages": [
+    {
+      "text": "research.INFUSIONENCHANTMENT.stage.1",
+      "required_item": [
+        {
+          "ingredient": {
+            "neoforge:ingredient_type": "thaumcraft:enchanted",
+            "enchantment": "minecraft:sharpness",
+            "level": 1
+          },
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "THEORY;INFUSION;2"
+      ]
+    },
+    {
+      "text": "research.INFUSIONENCHANTMENT.stage.2",
+      "recipes": [
+        "thaumcraft:ieburrowing",
+        "thaumcraft:iecollector",
+        "thaumcraft:iedestructive",
+        "thaumcraft:ierefining",
+        "thaumcraft:iesounding",
+        "thaumcraft:iearcing",
+        "thaumcraft:ieessence",
+        "thaumcraft:ielamplight"
+      ]
+    }
+  ]
+}

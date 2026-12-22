@@ -1,17 +1,19 @@
 package thaumcraft.init;
 
 import com.mojang.serialization.Codec;
+import java.util.List;
 import java.util.function.Supplier;
-
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
+
+
 
 /** Item data components replacing the 1.12.2 item NBT tags. */
 public final class ModDataComponents {
@@ -40,6 +42,18 @@ public final class ModDataComponents {
 
     /** 1.12 NBT "energy": seconds until the boots of the traveller use up the next vis. */
     public static final Supplier<DataComponentType<Integer>> ENERGY = DATA_COMPONENTS.registerComponentType("energy",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "infench". */
+    public static final Supplier<DataComponentType<List<EnumInfusionEnchantment.Entry>>> INFUSION_ENCHANTMENTS = DATA_COMPONENTS.registerComponentType("infusion_enchantments",
+            b -> b.persistent(EnumInfusionEnchantment.Entry.CODEC.listOf()).networkSynchronized(EnumInfusionEnchantment.Entry.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
+    /** 1.12 NBT "TC.WARP": what infusion enchantments did to the item. */
+    public static final Supplier<DataComponentType<Integer>> WARP = DATA_COMPONENTS.registerComponentType("warp",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 1.12 NBT "or": which way the elemental shovel lays its blocks. */
+    public static final Supplier<DataComponentType<Integer>> ORIENTATION = DATA_COMPONENTS.registerComponentType("orientation",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {}

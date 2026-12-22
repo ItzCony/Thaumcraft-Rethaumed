@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "burrowing",
+  "aspects": {
+    "sensus": 80,
+    "terra": 150
+  },
+  "central": "minecraft:wooden_pickaxe",
+  "components": [
+    "minecraft:enchanted_book",
+    "minecraft:rabbit_foot"
+  ]
+}

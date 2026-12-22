@@ -10,11 +10,15 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.InfusionEnchantmentRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.common.lib.crafting.EnchantedIngredient;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.RecipeTripleMeatTreat;
 
@@ -52,6 +56,14 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<InfusionRecipe>> INFUSION_SERIALIZER = RECIPE_SERIALIZERS.register("infusion",
             () -> new RecipeSerializer<>(InfusionRecipe.MAP_CODEC, InfusionRecipe.STREAM_CODEC));
     public static final Supplier<RecipeBookCategory> INFUSION_CATEGORY = RECIPE_BOOK_CATEGORIES.register("infusion", RecipeBookCategory::new);
+
+    public static final Supplier<RecipeSerializer<InfusionEnchantmentRecipe>> INFUSION_ENCHANTMENT_SERIALIZER = RECIPE_SERIALIZERS.register("infusion_enchantment",
+            () -> new RecipeSerializer<>(InfusionEnchantmentRecipe.MAP_CODEC, InfusionEnchantmentRecipe.STREAM_CODEC));
+
+    public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES = DeferredRegister.create(NeoForgeRegistries.INGREDIENT_TYPES, Thaumcraft.MODID);
+
+    public static final Supplier<IngredientType<EnchantedIngredient>> ENCHANTED_INGREDIENT = INGREDIENT_TYPES.register("enchanted",
+            () -> new IngredientType<>(EnchantedIngredient.CODEC));
 
     private ModRecipes() {}
 }

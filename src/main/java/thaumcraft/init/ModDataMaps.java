@@ -37,6 +37,7 @@ public final class ModDataMaps {
     static void register(RegisterDataMapTypesEvent event) {
         event.register(ITEM_ASPECTS);
         event.register(SMELTING_BONUS);
+        event.register(SPECIAL_MINING_RESULT);
         event.register(ENTITY_ASPECTS);
     }
 
@@ -50,6 +51,18 @@ public final class ModDataMaps {
 
     public static final DataMapType<Item, List<SmeltingBonus>> SMELTING_BONUS = DataMapType
             .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "smelting_bonus"), Registries.ITEM, SmeltingBonus.CODEC.listOf())
+            .build();
+
+    /** 1.12 Utils.addSpecialMiningResult: what a refining tool may make of a drop. */
+    public record MiningResult(ItemStackTemplate result, float chance) {
+        public static final Codec<MiningResult> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(MiningResult::result),
+                Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(MiningResult::chance)
+        ).apply(i, MiningResult::new));
+    }
+
+    public static final DataMapType<Item, MiningResult> SPECIAL_MINING_RESULT = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "special_mining_result"), Registries.ITEM, MiningResult.CODEC)
             .build();
 
     private ModDataMaps() {}

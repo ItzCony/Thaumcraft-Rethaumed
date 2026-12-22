@@ -1,10 +1,5 @@
 package thaumcraft.common.lib.crafting;
 
-import thaumcraft.api.crafting.InfusionRecipe;
-import thaumcraft.init.ModRecipes;
-import thaumcraft.api.crafting.ArcaneRecipe;
-import thaumcraft.api.crafting.CrucibleRecipe;
-import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,6 +13,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -53,10 +49,15 @@ import thaumcraft.api.aspects.AspectEntry;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
-import thaumcraft.init.ModDataMaps;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.crafting.ArcaneRecipe;
+import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.InfusionEnchantmentRecipe;
+import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.init.ModDataMaps;
+import thaumcraft.init.ModRecipes;
 
 /**
  * Port of the aspect half of 1.12.2 {@code thaumcraft.common.lib.crafting.ThaumcraftCraftingManager}
@@ -374,7 +375,9 @@ public final class ThaumcraftCraftingManager {
                 this.crucibleByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
             }
             for (RecipeHolder<InfusionRecipe> holder : recipes.byType(ModRecipes.INFUSION_TYPE.get())) {
-                this.infusionByOutput.putIfAbsent(holder.value().result().create().getItem(), holder.value());
+                if (!(holder.value() instanceof InfusionEnchantmentRecipe)) {
+                    this.infusionByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
+                }
             }
         }
 
@@ -486,7 +489,7 @@ public final class ThaumcraftCraftingManager {
             List<Ingredient> ingredients = new ArrayList<>();
             ingredients.add(recipe.central());
             ingredients.addAll(recipe.components());
-            ItemStack output = recipe.result().create();
+            ItemStack output = recipe.getRecipeOutput();
             AspectList out = this.getAspectsFromIngredients(ingredients, output, null, history).copy();
             for (Aspect aspect : recipe.aspects().getAspects()) {
                 int amount = (int) (Math.sqrt(recipe.aspects().getAmount(aspect)) / output.getCount());

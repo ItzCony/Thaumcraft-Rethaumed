@@ -328,5 +328,19 @@
       "thaumcraft:pech_charge1",
       "thaumcraft:pech_charge2"
     ]
+  },
+  "wandfail": {
+    "sounds": [
+      {
+        "name": "thaumcraft:wandfail",
+        "stream": false
+      }
+    ]
+  },
+  "wind": {
+    "sounds": [
+      "thaumcraft:wind1",
+      "thaumcraft:wind2"
+    ]
   }
 }

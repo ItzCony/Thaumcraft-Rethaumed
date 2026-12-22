@@ -29,6 +29,9 @@ public final class ModCreativeTabs {
                 if (e.get() instanceof SpawnEggItem) {
                     return; // among those of vanilla
                 }
+                if (e == ModItems.ENCHANTED_PLACEHOLDER) {
+                    return; // only for show
+                }
                 if (e == ModItems.THAUMONOMICON_CHEAT && !ModConfig.ALLOW_CHEAT_SHEET.get()) {
                     return;
                 }
@@ -45,7 +48,7 @@ public final class ModCreativeTabs {
                 if (e.get() instanceof ItemGenericEssentiaContainer container) {
                     Aspect.aspects.values().forEach(a -> output.accept(container.makeStack(a)));
                 } else {
-                    output.accept(e.get());
+                    output.accept(ModItems.infused(e.get().getDefaultInstance()));
                 }
             }))
             .build());

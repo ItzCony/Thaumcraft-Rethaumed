@@ -1,0 +1,53 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "aspects": {
+    "aqua": 60,
+    "herba": 30
+  },
+  "central": "thaumcraft:thaumium_axe",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aqua",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aqua",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:rare_earth",
+    "thaumcraft:plank_greatwood"
+  ],
+  "result": {
+    "id": "thaumcraft:elemental_axe",
+    "components": {
+      "thaumcraft:infusion_enchantments": [
+        {
+          "id": "collector",
+          "lvl": 1
+        },
+        {
+          "id": "burrowing",
+          "lvl": 1
+        }
+      ]
+    }
+  }
+}

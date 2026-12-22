@@ -16,10 +16,12 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
+import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
-import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
+import thaumcraft.common.lib.network.fx.ScanSourcePayload;
+import thaumcraft.common.lib.network.fx.SlashPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 
@@ -58,6 +60,15 @@ final class EffectPackets {
                 fx.arcBolt(source.position(), target.position(), aspect == null ? 0xFFFFFF : aspect.getColor(), 0.6F);
             }
         });
+        event.register(SlashPayload.TYPE, (p, context) -> {
+            Entity source = context.player().level().getEntity(p.source());
+            Entity target = context.player().level().getEntity(p.target());
+            if (source != null && target != null) {
+                fx.drawSlash(source.getX(), source.getY() + source.getBbHeight() / 2.0F, source.getZ(),
+                        target.getX(), target.getY() + target.getBbHeight() / 2.0F, target.getZ(), 8);
+            }
+        });
+        event.register(ScanSourcePayload.TYPE, (p, context) -> fx.scanOres(p.pos(), p.size()));
         event.register(PollutePayload.TYPE, (p, context) -> {
             for (int i = 0; i < Math.min(40, p.amount()); i++) {
                 fx.drawPollutionParticles(p.pos());

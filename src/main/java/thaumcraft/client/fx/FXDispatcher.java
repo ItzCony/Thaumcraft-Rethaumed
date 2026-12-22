@@ -1,5 +1,11 @@
 package thaumcraft.client.fx;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -19,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
@@ -783,5 +790,70 @@ public class FXDispatcher {
     public void arcBolt(Vec3 from, Vec3 to, int color, float width) {
         Minecraft.getInstance().particleEngine.add(new FXBolt(this.level(), from.x, from.y, from.z, to.x, to.y, to.z,
                 ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), width));
+    }
+
+    // ---- tools
+
+    public void drawSlash(double x, double y, double z, double x2, double y2, double z2, int dur) {
+        ParticleEngine.addEffect(new FXPlane(this.level(), x, y, z, x2, y2, z2, dur));
+    }
+
+    public void smokeSpiral(double x, double y, double z, float rad, int start, int miny, int color) {
+        FXSmokeSpiral fx = new FXSmokeSpiral(this.level(), x, y, z, rad, start, miny);
+        fx.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+        ParticleEngine.addEffect(fx);
+    }
+
+    /** 1.12 PacketFXScanSource.startScan: every vein within reach lights up, the near ones first. */
+    public void scanOres(BlockPos pos, int size) {
+        int range = 4 + size * 4;
+        Set<BlockPos> left = new LinkedHashSet<>();
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-range, -range, -range), pos.offset(range, range, range))) {
+            if (BlockUtils.isOreBlock(this.level().getBlockState(near))) {
+                left.add(near.immutable());
+            }
+        }
+        while (!left.isEmpty()) {
+            BlockPos start = left.iterator().next();
+            BlockState ore = this.level().getBlockState(start);
+            List<BlockPos> vein = new ArrayList<>(List.of(start));
+            left.remove(start);
+            Vec3 sum = Vec3.ZERO;
+            for (int i = 0; i < vein.size(); i++) {
+                BlockPos at = vein.get(i);
+                sum = sum.add(at.getCenter());
+                for (BlockPos next : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                    if (this.level().getBlockState(next) == ore && left.remove(next)) {
+                        vein.add(next.immutable());
+                    }
+                }
+            }
+            Vec3 middle = sum.scale(1.0 / vein.size());
+            int color = oreColor(ore);
+            FXGeneric fb = new FXGeneric(this.level(), middle.x, middle.y, middle.z, 0.0, 0.0, 0.0);
+            fb.setMaxAge(44);
+            fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+            fb.setAlpha(0.0F, 1.0F, 0.8F, 0.0F);
+            fb.setParticles(240, 15, 1);
+            fb.setGridSize(16);
+            fb.setLoop(true);
+            fb.setScale(9.0F);
+            boolean dark = (ARGB.redFloat(color) + ARGB.greenFloat(color) + ARGB.blueFloat(color)) / 3.0F < 0.25F;
+            fb.setLayer(dark ? 3 : 2);
+            fb.setRotationSpeed(0.0F);
+            ParticleEngine.addEffectWithDelay(fb, (int) (middle.distanceTo(pos.getCenter()) * 3.0));
+        }
+    }
+
+    private static final int UNKNOWN_ORE = 0xC0C0C0;
+    private static final Map<String, Integer> ORE_COLORS = Map.ofEntries(
+            Map.entry("ores/iron", 14200723), Map.entry("ores/coal", 1052688), Map.entry("ores/redstone", 16711680),
+            Map.entry("ores/gold", 16576075), Map.entry("ores/lapis", 1328572), Map.entry("ores/diamond", 6155509),
+            Map.entry("ores/emerald", 1564002), Map.entry("ores/quartz", 15064789), Map.entry("ores/silver", 14342653),
+            Map.entry("ores/tin", 15724539), Map.entry("ores/copper", 16620629), Map.entry("ores/amber", 16626469),
+            Map.entry("ores/cinnabar", 10159368));
+
+    private static int oreColor(BlockState ore) {
+        return ore.typeHolder().tags().map(tag -> ORE_COLORS.get(tag.location().getPath())).filter(Objects::nonNull).findFirst().orElse(UNKNOWN_ORE);
     }
 }

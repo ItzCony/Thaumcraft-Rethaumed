@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "sounding",
+  "aspects": {
+    "sensus": 40,
+    "ignis": 60
+  },
+  "central": "minecraft:golden_pickaxe",
+  "components": [
+    "minecraft:enchanted_book",
+    "minecraft:map"
+  ]
+}

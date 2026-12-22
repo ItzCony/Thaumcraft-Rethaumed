@@ -1,0 +1,81 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumcraft:gameplay/rare_earth",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:diamond_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:deepslate_diamond_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:emerald_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:deepslate_emerald_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:lapis_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:deepslate_lapis_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:coal_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:deepslate_coal_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:redstone_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:deepslate_redstone_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "minecraft:nether_quartz_ore"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "thaumcraft:ore_amber"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "thaumcraft:ore_quartz"
+        }
+      ]
+    },
+    {
+      "condition": "minecraft:inverted",
+      "term": {
+        "condition": "minecraft:match_tool",
+        "predicate": {
+          "predicates": {
+            "minecraft:enchantments": [
+              {
+                "enchantments": "minecraft:silk_touch",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "aspects": {
+    "ordo": 30,
+    "herba": 30,
+    "perditio": 30
+  },
+  "central": "thaumcraft:thaumium_hoe",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "ordo",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "perditio",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:rare_earth",
+    "thaumcraft:plank_greatwood"
+  ],
+  "result": {
+    "id": "thaumcraft:elemental_hoe"
+  }
+}

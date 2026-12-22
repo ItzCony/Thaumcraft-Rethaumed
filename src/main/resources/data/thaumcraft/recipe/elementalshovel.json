@@ -1,0 +1,49 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "aspects": {
+    "terra": 60,
+    "fabrico": 30
+  },
+  "central": "thaumcraft:thaumium_shovel",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "terra",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "terra",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:rare_earth",
+    "thaumcraft:plank_greatwood"
+  ],
+  "result": {
+    "id": "thaumcraft:elemental_shovel",
+    "components": {
+      "thaumcraft:infusion_enchantments": [
+        {
+          "id": "destructive",
+          "lvl": 1
+        }
+      ]
+    }
+  }
+}

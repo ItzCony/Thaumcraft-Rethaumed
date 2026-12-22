@@ -245,8 +245,9 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             return;
         }
         AspectList essentia = new AspectList();
-        for (Aspect aspect : recipe.aspects().getAspects()) {
-            int amount = (int) (recipe.aspects().getAmount(aspect) * Math.max(0.5F, this.costMult));
+        AspectList cost = recipe.getAspects(recipeInput);
+        for (Aspect aspect : cost.getAspects()) {
+            int amount = (int) (cost.getAmount(aspect) * Math.max(0.5F, this.costMult));
             if (amount > 0) {
                 essentia.add(aspect, amount);
             }

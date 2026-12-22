@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "collector",
+  "aspects": {
+    "desiderium": 80,
+    "aqua": 100
+  },
+  "central": "minecraft:stone_axe",
+  "components": [
+    "minecraft:enchanted_book",
+    "minecraft:lead"
+  ]
+}

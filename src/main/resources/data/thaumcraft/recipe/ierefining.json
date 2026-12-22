@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "refining",
+  "aspects": {
+    "ordo": 80,
+    "permutatio": 60
+  },
+  "central": "minecraft:iron_pickaxe",
+  "components": [
+    "minecraft:enchanted_book",
+    "thaumcraft:salis_mundus"
+  ]
+}

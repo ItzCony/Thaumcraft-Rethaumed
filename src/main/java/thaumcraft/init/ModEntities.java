@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.EntityFireBat;
@@ -41,6 +42,9 @@ public final class ModEntities {
 
     public static final Supplier<EntityType<EntitySpecialItem>> SPECIAL_ITEM = ENTITY_TYPES.registerEntityType("special_item",
             EntitySpecialItem::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
+
+    public static final Supplier<EntityType<EntityFollowingItem>> FOLLOWING_ITEM = ENTITY_TYPES.registerEntityType("following_item",
+            EntityFollowingItem::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
 
     public static final Supplier<EntityType<EntityCausalityCollapser>> CAUSALITY_COLLAPSER = ENTITY_TYPES.registerEntityType("causality_collapser",
             EntityCausalityCollapser::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));

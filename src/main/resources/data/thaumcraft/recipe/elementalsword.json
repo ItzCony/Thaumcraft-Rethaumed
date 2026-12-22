@@ -1,0 +1,50 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "aspects": {
+    "aer": 30,
+    "motus": 30,
+    "aversio": 30
+  },
+  "central": "thaumcraft:thaumium_sword",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aer",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "aer",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:rare_earth",
+    "thaumcraft:plank_greatwood"
+  ],
+  "result": {
+    "id": "thaumcraft:elemental_sword",
+    "components": {
+      "thaumcraft:infusion_enchantments": [
+        {
+          "id": "arcing",
+          "lvl": 2
+        }
+      ]
+    }
+  }
+}

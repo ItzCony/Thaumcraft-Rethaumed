@@ -55,6 +55,7 @@ public class Thaumcraft {
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        ModRecipes.INGREDIENT_TYPES.register(modEventBus);
         ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);

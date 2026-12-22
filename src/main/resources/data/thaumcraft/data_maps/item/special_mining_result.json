@@ -1,0 +1,74 @@
+{
+  "values": {
+    "#c:ores/iron": {
+      "result": {
+        "id": "thaumcraft:cluster_iron"
+      }
+    },
+    "#c:raw_materials/iron": {
+      "result": {
+        "id": "thaumcraft:cluster_iron"
+      }
+    },
+    "#c:ores/gold": {
+      "result": {
+        "id": "thaumcraft:cluster_gold"
+      }
+    },
+    "#c:raw_materials/gold": {
+      "result": {
+        "id": "thaumcraft:cluster_gold"
+      }
+    },
+    "#c:ores/copper": {
+      "result": {
+        "id": "thaumcraft:cluster_copper"
+      }
+    },
+    "#c:raw_materials/copper": {
+      "result": {
+        "id": "thaumcraft:cluster_copper"
+      }
+    },
+    "#c:ores/tin": {
+      "result": {
+        "id": "thaumcraft:cluster_tin"
+      }
+    },
+    "#c:raw_materials/tin": {
+      "result": {
+        "id": "thaumcraft:cluster_tin"
+      }
+    },
+    "#c:ores/silver": {
+      "result": {
+        "id": "thaumcraft:cluster_silver"
+      }
+    },
+    "#c:raw_materials/silver": {
+      "result": {
+        "id": "thaumcraft:cluster_silver"
+      }
+    },
+    "#c:ores/lead": {
+      "result": {
+        "id": "thaumcraft:cluster_lead"
+      }
+    },
+    "#c:raw_materials/lead": {
+      "result": {
+        "id": "thaumcraft:cluster_lead"
+      }
+    },
+    "thaumcraft:ore_cinnabar": {
+      "result": {
+        "id": "thaumcraft:cluster_cinnabar"
+      }
+    },
+    "minecraft:quartz": {
+      "result": {
+        "id": "thaumcraft:cluster_quartz"
+      }
+    }
+  }
+}

@@ -16,9 +16,9 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.Consumables;
@@ -55,7 +55,13 @@ import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.misc.ItemCreativeFluxSponge;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
+import thaumcraft.common.items.tools.ItemElementalAxe;
+import thaumcraft.common.items.tools.ItemElementalHoe;
+import thaumcraft.common.items.tools.ItemElementalPickaxe;
+import thaumcraft.common.items.tools.ItemElementalShovel;
+import thaumcraft.common.items.tools.ItemElementalSword;
 import thaumcraft.common.items.tools.ItemHandMirror;
+import thaumcraft.common.items.tools.ItemPrimalCrusher;
 import thaumcraft.common.items.tools.ItemResonator;
 import thaumcraft.common.items.tools.ItemScribingTools;
 import thaumcraft.common.items.tools.ItemThaumometer;
@@ -64,6 +70,7 @@ import thaumcraft.common.items.tools.ItemVoidHoe;
 import thaumcraft.common.items.tools.ItemVoidPickaxe;
 import thaumcraft.common.items.tools.ItemVoidShovel;
 import thaumcraft.common.items.tools.ItemVoidSword;
+import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -224,6 +231,34 @@ public final class ModItems {
     public static final DeferredItem<ItemVoidShovel> VOID_SHOVEL = ITEMS.registerItem("void_shovel", ItemVoidShovel::new);
     public static final DeferredItem<ItemVoidPickaxe> VOID_PICK = ITEMS.registerItem("void_pick", ItemVoidPickaxe::new);
     public static final DeferredItem<ItemVoidHoe> VOID_HOE = ITEMS.registerItem("void_hoe", ItemVoidHoe::new);
+    public static final DeferredItem<ItemElementalAxe> ELEMENTAL_AXE = ITEMS.registerItem("elemental_axe", ItemElementalAxe::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemElementalSword> ELEMENTAL_SWORD = ITEMS.registerItem("elemental_sword", ItemElementalSword::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemElementalShovel> ELEMENTAL_SHOVEL = ITEMS.registerItem("elemental_shovel", ItemElementalShovel::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemElementalPickaxe> ELEMENTAL_PICK = ITEMS.registerItem("elemental_pick", ItemElementalPickaxe::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemElementalHoe> ELEMENTAL_HOE = ITEMS.registerItem("elemental_hoe", ItemElementalHoe::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<ItemPrimalCrusher> PRIMAL_CRUSHER = ITEMS.registerItem("primal_crusher", ItemPrimalCrusher::new);
+    /** Only seen in the Thaumonomicon, where any item with that enchantment will do. */
+    public static final DeferredItem<Item> ENCHANTED_PLACEHOLDER = ITEMS.registerSimpleItem("enchanted_placeholder");
+
+    /** 1.12 getSubItems: in the creative tab, and made on the altar, tools have these; not when they come from a command. */
+    static ItemStack infused(ItemStack stack) {
+        if (stack.is(ELEMENTAL_AXE)) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.BURROWING, 1);
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.COLLECTOR, 1);
+        } else if (stack.is(ELEMENTAL_PICK)) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.REFINING, 1);
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.SOUNDING, 2);
+        } else if (stack.is(ELEMENTAL_SWORD)) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.ARCING, 2);
+        } else if (stack.is(ELEMENTAL_SHOVEL)) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.DESTRUCTIVE, 1);
+        } else if (stack.is(PRIMAL_CRUSHER)) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.DESTRUCTIVE, 1);
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, EnumInfusionEnchantment.REFINING, 1);
+        }
+        return stack;
+    }
+
     public static final DeferredItem<ItemGoggles> GOGGLES = ITEMS.registerItem("goggles", ItemGoggles::new);
     public static final DeferredItem<Item> THAUMIUM_HELM = thaumiumArmor("helm", ArmorType.HELMET);
     public static final DeferredItem<Item> THAUMIUM_CHEST = thaumiumArmor("chest", ArmorType.CHESTPLATE);

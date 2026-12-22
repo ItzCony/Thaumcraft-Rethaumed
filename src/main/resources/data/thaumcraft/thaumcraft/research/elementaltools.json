@@ -1,0 +1,46 @@
+{
+  "key": "ELEMENTALTOOLS",
+  "name": "research.ELEMENTALTOOLS.title",
+  "category": "INFUSION",
+  "location": [
+    -4,
+    3
+  ],
+  "icons": [
+    "thaumcraft:elemental_axe",
+    "thaumcraft:elemental_sword",
+    "thaumcraft:elemental_pick",
+    "thaumcraft:elemental_shovel",
+    "thaumcraft:elemental_hoe"
+  ],
+  "parents": [
+    "BOOTSTRAVELLER",
+    "METALLURGY@3"
+  ],
+  "stages": [
+    {
+      "text": "research.ELEMENTALTOOLS.stage.1",
+      "required_craft": [
+        "thaumcraft:thaumium_axe",
+        "thaumcraft:thaumium_sword",
+        "thaumcraft:thaumium_pick",
+        "thaumcraft:thaumium_shovel",
+        "thaumcraft:thaumium_hoe"
+      ],
+      "required_knowledge": [
+        "THEORY;INFUSION;1",
+        "THEORY;BASICS;1"
+      ]
+    },
+    {
+      "text": "research.ELEMENTALTOOLS.stage.2",
+      "recipes": [
+        "thaumcraft:elementalaxe",
+        "thaumcraft:elementalsword",
+        "thaumcraft:elementalpick",
+        "thaumcraft:elementalshovel",
+        "thaumcraft:elementalhoe"
+      ]
+    }
+  ]
+}

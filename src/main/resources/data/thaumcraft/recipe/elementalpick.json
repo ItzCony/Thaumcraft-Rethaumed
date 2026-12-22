@@ -1,0 +1,54 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "aspects": {
+    "ignis": 30,
+    "metallum": 30,
+    "sensus": 30
+  },
+  "central": "thaumcraft:thaumium_pick",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "ignis",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumcraft:crystal_essence",
+      "components": {
+        "thaumcraft:aspects": [
+          {
+            "key": "ignis",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "thaumcraft:rare_earth",
+    "thaumcraft:plank_greatwood"
+  ],
+  "result": {
+    "id": "thaumcraft:elemental_pick",
+    "components": {
+      "thaumcraft:infusion_enchantments": [
+        {
+          "id": "refining",
+          "lvl": 1
+        },
+        {
+          "id": "sounding",
+          "lvl": 2
+        }
+      ]
+    }
+  }
+}

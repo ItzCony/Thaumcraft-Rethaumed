@@ -20,6 +20,8 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
@@ -44,6 +46,12 @@ public final class ParticleEngine {
         pipeline("particle_additive", BlendFunction.LIGHTNING, true), pipeline("particle_translucent", BlendFunction.TRANSLUCENT, true),
         pipeline("particle_additive_no_depth", BlendFunction.LIGHTNING, false), pipeline("particle_translucent_no_depth", BlendFunction.TRANSLUCENT, false)
     };
+
+    /** For what is drawn in the world with the additive layer that shows through walls. */
+    public static RenderType seeThroughAdditive(String name, String texture) {
+        return RenderType.create(name, RenderSetup.builder(PIPELINES[2])
+                .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Thaumcraft.MODID, texture)).createRenderSetup());
+    }
     /** For what 1.12 gave to the vanilla engine: with light and fog, but without its limit of opacity. */
     public static final RenderPipeline LIT_ADDITIVE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/particle_lit_additive"))
@@ -86,6 +94,7 @@ public final class ParticleEngine {
                 .withVertexFormat(DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS)
                 .withColorTargetState(new ColorTargetState(blend))
                 .withDepthStencilState(depth ? Optional.of(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false)) : Optional.empty())
+                .withCull(false)
                 .build();
     }
 

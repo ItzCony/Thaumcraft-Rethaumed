@@ -18,6 +18,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.AspectEntry;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.init.ModRecipes;
@@ -30,11 +31,10 @@ import thaumcraft.init.ModRecipes;
  * <pre>{"research": "CRYSTALFARMER", "instability": 4, "aspects": {"vitreus": 10}, "central": "minecraft:stick",
  *  "components": ["minecraft:wheat_seeds"], "result": {"id": "minecraft:stone"}}</pre>
  *
- * <p>TODO(infusion): 1.12 results could also be a tag or an enchantment put on the central item (masks, runic shielding,
- * infusion enchantments, which also cost experience).
+ * <p>What changes the central item instead of replacing it is a subclass, see {@link InfusionEnchantmentRecipe}.
+ * TODO(infusion): masks and runic shielding.
  */
-public record InfusionRecipe(String research, int instability, AspectList aspects, Ingredient central,
-        List<Ingredient> components, ItemStackTemplate result) implements Recipe<InfusionRecipe.Input> {
+public class InfusionRecipe implements Recipe<InfusionRecipe.Input> {
 
     public static final MapCodec<InfusionRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.optionalFieldOf("research", "").forGetter(InfusionRecipe::research),
@@ -42,7 +42,7 @@ public record InfusionRecipe(String research, int instability, AspectList aspect
             AspectEntry.ASPECT_MAP_CODEC.fieldOf("aspects").forGetter(InfusionRecipe::aspects),
             Ingredient.CODEC.fieldOf("central").forGetter(InfusionRecipe::central),
             Ingredient.CODEC.listOf(1, Integer.MAX_VALUE).fieldOf("components").forGetter(InfusionRecipe::components),
-            ItemStackTemplate.CODEC.fieldOf("result").forGetter(InfusionRecipe::result)
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result)
     ).apply(i, InfusionRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, InfusionRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -51,8 +51,56 @@ public record InfusionRecipe(String research, int instability, AspectList aspect
             AspectList.STREAM_CODEC.cast(), InfusionRecipe::aspects,
             Ingredient.CONTENTS_STREAM_CODEC, InfusionRecipe::central,
             Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), InfusionRecipe::components,
-            ItemStackTemplate.STREAM_CODEC, InfusionRecipe::result,
+            ItemStackTemplate.STREAM_CODEC, r -> r.result,
             InfusionRecipe::new);
+
+    private final String research;
+    private final int instability;
+    private final AspectList aspects;
+    private final Ingredient central;
+    private final List<Ingredient> components;
+    private final @Nullable ItemStackTemplate result;
+
+    /** @param result null only in subclasses that make their own */
+    public InfusionRecipe(String research, int instability, AspectList aspects, Ingredient central,
+            List<Ingredient> components, @Nullable ItemStackTemplate result) {
+        this.research = research;
+        this.instability = instability;
+        this.aspects = aspects;
+        this.central = central;
+        this.components = components;
+        this.result = result;
+    }
+
+    public String research() {
+        return this.research;
+    }
+
+    public int instability() {
+        return this.instability;
+    }
+
+    public AspectList aspects() {
+        return this.aspects;
+    }
+
+    public Ingredient central() {
+        return this.central;
+    }
+
+    public List<Ingredient> components() {
+        return this.components;
+    }
+
+    /** The essentia for these very items. */
+    public AspectList getAspects(Input input) {
+        return this.aspects;
+    }
+
+    /** The result as the book shows it. */
+    public ItemStack getRecipeOutput() {
+        return this.result.create();
+    }
 
     /** The central item and everything on the surrounding pedestals, in any order. */
     public record Input(ItemStack central, List<ItemStack> components) implements RecipeInput {
@@ -74,7 +122,7 @@ public record InfusionRecipe(String research, int instability, AspectList aspect
 
     @Override
     public ItemStack assemble(Input input) {
-        return this.result.create();
+        return this.getRecipeOutput();
     }
 
     @Override
@@ -93,7 +141,7 @@ public record InfusionRecipe(String research, int instability, AspectList aspect
     }
 
     @Override
-    public RecipeSerializer<InfusionRecipe> getSerializer() {
+    public RecipeSerializer<? extends InfusionRecipe> getSerializer() {
         return ModRecipes.INFUSION_SERIALIZER.get();
     }
 

@@ -26,6 +26,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> INFUSERSTART = register("infuserstart");
     public static final Supplier<SoundEvent> INFUSER = register("infuser");
     public static final Supplier<SoundEvent> WAND = register("wand");
+    public static final Supplier<SoundEvent> WANDFAIL = register("wandfail");
+    public static final Supplier<SoundEvent> WIND = register("wind");
     public static final Supplier<SoundEvent> SCAN = register("scan");
     public static final Supplier<SoundEvent> LEARN = register("learn");
     public static final Supplier<SoundEvent> WRITE = register("write");

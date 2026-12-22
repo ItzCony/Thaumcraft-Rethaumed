@@ -10,10 +10,12 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
+import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
-import thaumcraft.common.lib.network.fx.BlockMistPayload;
 import thaumcraft.common.lib.network.fx.PollutePayload;
+import thaumcraft.common.lib.network.fx.ScanSourcePayload;
+import thaumcraft.common.lib.network.fx.SlashPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.lib.research.ResearchManager;
 
@@ -32,6 +34,9 @@ public final class ModNetwork {
                 .playToClient(InfusionSourcePayload.TYPE, InfusionSourcePayload.STREAM_CODEC)
                 .playToClient(BlockMistPayload.TYPE, BlockMistPayload.STREAM_CODEC)
                 .playToClient(WispZapPayload.TYPE, WispZapPayload.STREAM_CODEC)
+                .playToClient(SlashPayload.TYPE, SlashPayload.STREAM_CODEC)
+                .playToClient(ScanSourcePayload.TYPE, ScanSourcePayload.STREAM_CODEC)
+                .playToServer(ItemKeyPayload.TYPE, ItemKeyPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)

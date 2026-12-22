@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "arcing",
+  "aspects": {
+    "potentia": 40,
+    "aer": 60
+  },
+  "central": "minecraft:wooden_sword",
+  "components": [
+    "minecraft:enchanted_book",
+    "minecraft:redstone_block"
+  ]
+}

@@ -1,5 +1,6 @@
 package thaumcraft.init;
 
+import com.google.common.collect.Multimaps;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -49,6 +50,7 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -71,6 +73,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
@@ -107,6 +110,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
@@ -124,15 +128,16 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerKnowledge;
-import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.items.IArchitect;
 import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchCategories;
@@ -163,6 +168,7 @@ import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
@@ -182,21 +188,24 @@ import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
+import thaumcraft.common.items.tools.ItemElementalShovel;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.common.lib.crafting.EnchantedIngredient;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.PlayerEvents;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.potions.Incurable;
+import thaumcraft.common.lib.potions.WarpPotion;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.theorycraft.AidGlyphedStone;
 import thaumcraft.common.lib.research.theorycraft.CardSculpting;
 import thaumcraft.common.lib.utils.BlockUtils;
+import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.lib.utils.LootBags;
-import thaumcraft.common.lib.potions.WarpPotion;
-import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -343,6 +352,11 @@ public final class ModGameTests {
         test("angry_zombies_grow", ModGameTests::angryZombies);
         test("pechs_collect_and_trade", ModGameTests::pech);
         test("pech_wand_teaches", ModGameTests::pechWand);
+        test("axe_fells_from_the_far_end", ModGameTests::burrowing);
+        test("crusher_digs_three_by_three", ModGameTests::destructiveAndRefining);
+        test("sword_arcs_and_harvests_essence", ModGameTests::arcingAndEssence);
+        test("elemental_tools_work", ModGameTests::elementalWork);
+        test("infusion_enchants_tools", ModGameTests::infusionEnchanting);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -3505,11 +3519,236 @@ public final class ModGameTests {
         return sum[0];
     }
 
+    private static ItemStack infused(Item item, Object... enchantments) {
+        ItemStack stack = new ItemStack(item);
+        for (int i = 0; i < enchantments.length; i += 2) {
+            EnumInfusionEnchantment.addInfusionEnchantment(stack, (EnumInfusionEnchantment) enchantments[i], (int) enchantments[i + 1]);
+        }
+        return stack;
+    }
+
+    private static ServerPlayer digger(GameTestHelper helper, BlockPos at, ItemStack tool) {
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(at));
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        return player;
+    }
+
+    private static int dropped(ServerLevel level, BlockPos centre, Item item) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(6.0)).stream()
+                .map(ItemEntity::getItem).filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void burrowing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        for (int y = 0; y < 5; y++) {
+            level.setBlockAndUpdate(centre.above(y), Blocks.OAK_LOG.defaultBlockState());
+        }
+        ItemStack axe = infused(ModItems.ELEMENTAL_AXE.get(), EnumInfusionEnchantment.BURROWING, 1, EnumInfusionEnchantment.COLLECTOR, 1);
+        ServerPlayer player = digger(helper, centre.offset(2, 0, 0), axe);
+        player.gameMode.destroyBlock(centre);
+        helper.assertTrue(level.getBlockState(centre).is(Blocks.OAK_LOG), "the log at hand stays");
+        helper.assertTrue(level.isEmptyBlock(centre.above(4)), "the far end goes");
+        helper.assertValueEqual(axe.getDamageValue(), 1, "wear");
+        List<EntityFollowingItem> logs = level.getEntitiesOfClass(EntityFollowingItem.class, new AABB(centre).inflate(12.0));
+        helper.assertTrue(logs.size() == 1 && logs.getFirst().getItem().is(Items.OAK_LOG), "the log follows: " + logs);
+        for (int i = 0; i < 60; i++) {
+            logs.getFirst().tickCount++;
+            logs.getFirst().tick();
+        }
+        helper.assertTrue(logs.getFirst().distanceTo(player) < 2.0F, "it comes to the player: " + logs.getFirst().distanceTo(player));
+        player.setShiftKeyDown(true);
+        player.gameMode.destroyBlock(centre);
+        helper.assertTrue(level.isEmptyBlock(centre) && level.getBlockState(centre.above()).is(Blocks.OAK_LOG), "not when sneaking");
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void destructiveAndRefining(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, -1, 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.IRON_ORE.defaultBlockState()));
+        level.setBlockAndUpdate(centre.offset(1, -1, 1), Blocks.BEDROCK.defaultBlockState());
+        ItemStack crusher = infused(ModItems.PRIMAL_CRUSHER.get(), EnumInfusionEnchantment.DESTRUCTIVE, 1, EnumInfusionEnchantment.LAMPLIGHT, 1);
+        ServerPlayer player = digger(helper, centre, crusher);
+        player.gameMode.destroyBlock(centre.below());
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, -1, 1))) {
+            helper.assertTrue(level.isEmptyBlock(pos) != (pos.getX() == centre.getX() + 1 && pos.getZ() == centre.getZ() + 1), "3x3 but the bedrock: " + pos);
+        }
+        helper.assertValueEqual(crusher.getDamageValue(), 8, "wear");
+        helper.assertTrue(level.getBlockState(centre.offset(2, -1, 0)).is(Blocks.STONE), "no further");
+        clearItems(helper);
+
+        ItemStack pick = infused(ModItems.ELEMENTAL_PICK.get(), EnumInfusionEnchantment.REFINING, 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        for (int i = 0; i < 100; i++) {
+            level.setBlockAndUpdate(centre, Blocks.IRON_ORE.defaultBlockState());
+            player.gameMode.destroyBlock(centre);
+        }
+        int clusters = dropped(level, centre, ModItems.CLUSTER_IRON.get());
+        int raw = dropped(level, centre, Items.RAW_IRON);
+        helper.assertTrue(clusters + raw == 100 && clusters > 40 && clusters < 85, "five in eight are clusters: " + clusters + " and " + raw);
+        clearItems(helper);
+
+        BlockState diamond = Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState();
+        ItemStack silk = new ItemStack(Items.DIAMOND_PICKAXE);
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        int rare = 0;
+        int rareSilk = 0;
+        for (int i = 0; i < 2000; i++) {
+            rare += (int) Block.getDrops(diamond, level, centre, null, null, new ItemStack(Items.DIAMOND_PICKAXE)).stream().filter(s -> s.is(ModItems.RARE_EARTH)).count();
+            rareSilk += (int) Block.getDrops(diamond, level, centre, null, null, silk).stream().filter(s -> s.is(ModItems.RARE_EARTH)).count();
+        }
+        helper.assertTrue(rare > 50 && rare < 160 && rareSilk == 0, "rare earth in one of twenty: " + rare + ", silk " + rareSilk);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(level.getBlockState(centre.below()).is(ModBlocks.EFFECT_GLIMMER.get()) || level.getMaxLocalRawBrightness(centre.below()) >= 10, "a light in the dark");
+            helper.succeed();
+        });
+    }
+
+    private static void arcingAndEssence(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ItemStack sword = infused(ModItems.ELEMENTAL_SWORD.get(), EnumInfusionEnchantment.ARCING, 2, EnumInfusionEnchantment.ESSENCE, 5);
+        ServerPlayer player = digger(helper, centre.offset(-2, 0, 0), sword);
+        player.getAttributes().addTransientAttributeModifiers(Multimaps.forMap(Map.of(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.withDefaultNamespace("test"), 6.0, AttributeModifier.Operation.ADD_VALUE))));
+        List<Cow> cows = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            cows.add(spawn(level, EntityType.COW, centre.offset(i % 2, 0, i / 2)));
+        }
+        player.attack(cows.getFirst());
+        long hurt = cows.stream().skip(1).filter(c -> c.getHealth() < c.getMaxHealth()).count();
+        helper.assertValueEqual(hurt, 2L, "two more are hit");
+        assertClose(helper, cows.stream().skip(1).mapToDouble(c -> c.getMaxHealth() - c.getHealth()).max().orElse(0), 3.5, "by half the damage");
+        clearItems(helper);
+        cows.get(3).hurtServer(level, level.damageSources().playerAttack(player), Float.MAX_VALUE);
+        int crystals = dropped(level, centre, ModItems.CRYSTAL_ESSENCE.get());
+        helper.assertTrue(crystals >= 1 && crystals <= 5, "its essence crystallizes: " + crystals);
+        cows.forEach(Entity::discard);
+
+        // the whirlwind
+        Cow cow = spawn(level, EntityType.COW, centre);
+        player.setDeltaMovement(0.0, -0.5, 0.0);
+        sword.getItem().onUseTick(level, player, sword, 72000 - 20);
+        helper.assertTrue(player.getDeltaMovement().y > -0.35 && cow.getDeltaMovement().x > 0.3, "lifts and pushes: " + player.getDeltaMovement() + cow.getDeltaMovement());
+        cow.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void elementalWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        BlockPos floor = centre.below();
+        ItemStack shovel = new ItemStack(ModItems.ELEMENTAL_SHOVEL.get());
+        ServerPlayer player = digger(helper, centre.offset(3, 0, 0), shovel);
+        level.setBlockAndUpdate(floor, Blocks.GRASS_BLOCK.defaultBlockState());
+        player.getInventory().add(new ItemStack(Items.GRASS_BLOCK, 4));
+        player.getInventory().add(new ItemStack(Items.DIRT, 4));
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false);
+        helper.assertTrue(((IArchitect) shovel.getItem()).getArchitectBlocks(shovel, level, floor, Direction.UP, player).isEmpty(), "nothing shown");
+        player.setShiftKeyDown(true);
+        helper.assertValueEqual(((IArchitect) shovel.getItem()).getArchitectBlocks(shovel, level, floor, Direction.UP, player).size(), 9, "outlined when sneaking");
+        shovel.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, top));
+        helper.assertValueEqual(count(level, centre, Blocks.GRASS_BLOCK), 5, "one there, four laid");
+        helper.assertValueEqual(count(level, centre, Blocks.DIRT), 4, "dirt for the rest");
+        helper.assertValueEqual(shovel.getDamageValue(), 8, "wear");
+        BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
+        ItemElementalShovel.setOrientation(shovel, 1);
+        helper.assertTrue(((IArchitect) shovel.getItem()).getArchitectBlocks(shovel, level, floor, Direction.UP, player).stream().anyMatch(p -> p.getY() == centre.getY() + 1), "turned upright");
+        ItemElementalShovel.setOrientation(shovel, 3);
+        helper.assertValueEqual(ItemElementalShovel.getOrientation(shovel), 0, "and back");
+
+        ItemStack hoe = new ItemStack(ModItems.ELEMENTAL_HOE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
+        player.setShiftKeyDown(false);
+        BlockPos.betweenClosed(floor.offset(-1, 0, -1), floor.offset(1, 0, 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.GRASS_BLOCK.defaultBlockState()));
+        hoe.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, top));
+        helper.assertValueEqual(count(level, centre, Blocks.FARMLAND), 9, "tilled");
+        level.setBlockAndUpdate(centre, Blocks.WHEAT.defaultBlockState());
+        hoe.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(centre), Direction.UP, centre, false)));
+        helper.assertTrue(level.getBlockState(centre).getValue(CropBlock.AGE) > 0 && hoe.getDamageValue() == 12, "grown, wear " + hoe.getDamageValue());
+
+        ItemEntity gem = new ItemEntity(level, centre.getX() - 3, centre.getY(), centre.getZ() + 0.5, new ItemStack(Items.EMERALD), 0.0, 0.0, 0.0);
+        level.addFreshEntity(gem);
+        ItemStack axe = new ItemStack(ModItems.ELEMENTAL_AXE.get());
+        axe.getItem().onUseTick(level, player, axe, 100);
+        assertClose(helper, gem.getDeltaMovement().x, 0.25, "drawn to the axe");
+
+        ItemStack pick = infused(ModItems.ELEMENTAL_PICK.get(), EnumInfusionEnchantment.SOUNDING, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        player.setShiftKeyDown(true);
+        CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, floor, top);
+        helper.assertValueEqual(pick.getDamageValue(), 5, "sounding wears");
+        Cow cow = spawn(level, EntityType.COW, centre);
+        pick.getItem().onLeftClickEntity(pick, player, cow);
+        helper.assertTrue(cow.isOnFire(), "the pickaxe burns");
+        cow.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void infusionEnchanting(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        TileInfusionMatrix tile = matrix(helper, centre);
+        ((TilePedestal) level.getBlockEntity(centre)).setTheItem(new ItemStack(Items.IRON_PICKAXE));
+        pedestalAt(helper, centre.offset(4, 0, 0), new ItemStack(Items.ENCHANTED_BOOK));
+        pedestalAt(helper, centre.offset(-4, 0, 0), new ItemStack(ModItems.SALIS_MUNDUS.get()));
+        jarAt(helper, centre.offset(0, 0, 5), Aspect.ORDER, 200);
+        jarAt(helper, centre.offset(0, 0, -5), Aspect.EXCHANGE, 200);
+        click(helper, tile);
+        click(helper, tile);
+        helper.assertTrue(tile.crafting, "an enchantment can be infused");
+        tile.stability = TileInfusionMatrix.STABILITY_CAP;
+        for (int i = 0; i < 8000 && tile.crafting; i++) {
+            tile.stability = TileInfusionMatrix.STABILITY_CAP;
+            run(helper, tile, 1);
+        }
+        ItemStack made = ((TilePedestal) level.getBlockEntity(centre)).getTheItem();
+        helper.assertTrue(made.is(Items.IRON_PICKAXE), "still the pickaxe: " + made);
+        helper.assertValueEqual(EnumInfusionEnchantment.getInfusionEnchantmentLevel(made, EnumInfusionEnchantment.REFINING), 1, "refining");
+
+        // what more of it costs, and where it ends
+        List<ItemStack> things = List.of(new ItemStack(Items.ENCHANTED_BOOK), new ItemStack(ModItems.SALIS_MUNDUS.get()));
+        EnumInfusionEnchantment.addInfusionEnchantment(made, EnumInfusionEnchantment.ESSENCE, 1);
+        InfusionRecipe.Input input = new InfusionRecipe.Input(made, things);
+        InfusionRecipe recipe = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).orElseThrow().value();
+        helper.assertValueEqual(recipe.getAspects(input).getAmount(Aspect.ORDER), (int) (80 * 2.33F), "the second level, beside another");
+        helper.assertValueEqual(EnumInfusionEnchantment.getInfusionEnchantmentLevel(recipe.assemble(input), EnumInfusionEnchantment.REFINING), 2, "raised");
+        EnumInfusionEnchantment.addInfusionEnchantment(made, EnumInfusionEnchantment.REFINING, 4);
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), input, level).isEmpty(), "four at most");
+        helper.assertTrue(level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), new InfusionRecipe.Input(new ItemStack(Items.IRON_AXE), things), level).isEmpty(), "only pickaxes refine");
+        int warped = 0;
+        for (int i = 0; i < 200; i++) {
+            warped += PlayerEvents.getFinalWarp(recipe.assemble(new InfusionRecipe.Input(infused(Items.IRON_PICKAXE,
+                    EnumInfusionEnchantment.ESSENCE, 1, EnumInfusionEnchantment.ARCING, 1, EnumInfusionEnchantment.COLLECTOR, 1), things)), null);
+        }
+        helper.assertTrue(warped > 30 && warped < 95, "three in ten warp: " + warped);
+
+        ItemStack crusher = level.recipeAccess().getRecipeFor(ModRecipes.INFUSION_TYPE.get(), new InfusionRecipe.Input(new ItemStack(ModItems.PRIMORDIAL_PEARL.get()), List.of(
+                new ItemStack(ModItems.VOID_PICK.get()), new ItemStack(ModItems.VOID_SHOVEL.get()), new ItemStack(ModItems.ELEMENTAL_PICK.get()), new ItemStack(ModItems.ELEMENTAL_SHOVEL.get()))), level)
+                .orElseThrow().value().getRecipeOutput();
+        helper.assertValueEqual(EnumInfusionEnchantment.getInfusionEnchantments(crusher).size(), 2, "the crusher is made with two");
+
+        Ingredient sharp = new EnchantedIngredient(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1).toVanilla();
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        helper.assertFalse(sharp.test(sword), "a plain sword");
+        sword.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
+        helper.assertTrue(sharp.test(sword), "a sharp one");
+        clearItems(helper);
+        helper.succeed();
+    }
+
     private static void gearNumbers(GameTestHelper helper) {
         // damage and speed on top of the 1 and the 4 of a bare hand
         Object[][] tools = {
                 {ModItems.THAUMIUM_SWORD, 5.5, -2.4, 500}, {ModItems.THAUMIUM_AXE, 8.0, -3.0, 500}, {ModItems.THAUMIUM_PICK, 3.5, -2.8, 500},
                 {ModItems.THAUMIUM_SHOVEL, 4.0, -3.0, 500}, {ModItems.THAUMIUM_HOE, 0.0, -0.5, 500},
+                {ModItems.ELEMENTAL_SWORD, 6.0, -2.4, 1500}, {ModItems.ELEMENTAL_AXE, 8.0, -3.0, 1500}, {ModItems.ELEMENTAL_PICK, 4.0, -2.8, 1500},
+                {ModItems.ELEMENTAL_SHOVEL, 4.5, -3.0, 1500}, {ModItems.ELEMENTAL_HOE, 0.0, 0.0, 1500}, {ModItems.PRIMAL_CRUSHER, 7.5, -2.8, 500},
                 {ModItems.VOID_SWORD, 6.0, -2.4, 150}, {ModItems.VOID_AXE, 8.0, -3.0, 150}, {ModItems.VOID_PICK, 4.0, -2.8, 150},
                 {ModItems.VOID_SHOVEL, 4.5, -3.0, 150}, {ModItems.VOID_HOE, 0.0, 0.0, 150}};
         for (Object[] tool : tools) {

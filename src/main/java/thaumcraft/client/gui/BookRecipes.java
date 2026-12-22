@@ -93,7 +93,7 @@ public final class BookRecipes {
         return switch (get(id)) {
             case ArcaneRecipe r -> r.recipe().assemble(CraftingInput.EMPTY);
             case CrucibleRecipe r -> r.getRecipeOutput();
-            case InfusionRecipe r -> r.result().create();
+            case InfusionRecipe r -> r.getRecipeOutput();
             case CraftingRecipe r -> r.assemble(CraftingInput.EMPTY);
             case null, default -> ItemStack.EMPTY;
         };
