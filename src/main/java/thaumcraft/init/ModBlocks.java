@@ -105,7 +105,6 @@ public final class ModBlocks {
     }
 
     // ---- ores ----
-    // TODO(items): ore_amber has a 6.6 % chance to drop a curio instead of amber (needs ItemsTC.curio port).
     public static final DeferredBlock<DropExperienceBlock> ORE_AMBER = BLOCKS.registerBlock("ore_amber",
             p -> new DropExperienceBlock(UniformInt.of(1, 4), p), p -> ore(p, 1.5F));
     public static final DeferredBlock<DropExperienceBlock> ORE_CINNABAR = BLOCKS.registerBlock("ore_cinnabar",
@@ -121,10 +120,10 @@ public final class ModBlocks {
     public static final DeferredBlock<BlockCrystal> CRYSTAL_PERDITIO = crystal("crystal_perditio", Aspect.ENTROPY);
     public static final DeferredBlock<BlockCrystal> CRYSTAL_VITIUM = crystal("crystal_vitium", Aspect.FLUX);
 
-    /** Material.GLASS, hardness 0.25, light value 1, no collision. TODO(sounds): SoundsTC.CRYSTAL. */
+    /** Material.GLASS, hardness 0.25, light value 1, no collision. */
     private static DeferredBlock<BlockCrystal> crystal(String name, Aspect aspect) {
         return BLOCKS.registerBlock(name, p -> new BlockCrystal(aspect, p), p -> p.mapColor(MapColor.NONE).strength(0.25F).randomTicks()
-                .sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollision().lightLevel(state -> 1));
+                .sound(ModSounds.CRYSTAL_TYPE).noOcclusion().noCollision().lightLevel(state -> 1));
     }
 
     // ---- stone ----
@@ -140,7 +139,6 @@ public final class ModBlocks {
             p -> stone(p).strength(-1.0F, 6.0F));
     public static final DeferredBlock<Block> STONE_ELDRITCH_TILE = BLOCKS.registerSimpleBlock("stone_eldritch_tile",
             p -> stone(p).strength(15.0F, 600.0F));
-    // TODO(items): stone_porous rare drops (1/15, +fortune): crystals, clusters, amber, gems... For now gravel / silk touch.
     public static final DeferredBlock<Block> STONE_POROUS = BLOCKS.registerSimpleBlock("stone_porous",
             p -> stone(p).strength(1.0F, 3.0F));
 

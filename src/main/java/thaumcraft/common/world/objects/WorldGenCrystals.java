@@ -1,8 +1,7 @@
 package thaumcraft.common.world.objects;
 
-import java.util.List;
-
 import com.mojang.serialization.Codec;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -16,6 +15,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModConfig;
 
 /**
  * Crystal part of 1.12.2 ThaumcraftWorldGenerator.generateOres. Runs once per chunk and tries {@code count} clusters,
@@ -35,9 +35,13 @@ public class WorldGenCrystals extends Feature<CountConfiguration> {
     public boolean place(FeaturePlaceContext<CountConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
+        if (!ModConfig.GENERATE_CRYSTALS.get() || BiomeHandler.hasNoOres(level, context.origin())) {
+            return false;
+        }
         int spikes = 0;
-        int tries = context.config().count().sample(random);
-        for (int i = 0; i < tries && spikes <= MAX_CRYSTALS; i++) {
+        float density = ModConfig.ORE_DENSITY.get() / 100.0F;
+        int tries = Math.round(context.config().count().sample(random) * density);
+        for (int i = 0; i < tries && spikes <= Math.round(MAX_CRYSTALS * density); i++) {
             int x = context.origin().getX() + 2 + random.nextInt(13);
             int z = context.origin().getZ() + 2 + random.nextInt(13);
             int minY = level.getMinY();

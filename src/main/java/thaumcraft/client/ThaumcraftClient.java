@@ -1,8 +1,9 @@
 package thaumcraft.client;
 
 import java.util.List;
-
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -10,47 +11,40 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.client.color.AspectItemTint;
-import thaumcraft.client.fx.FXBlockRunes;
-import thaumcraft.client.fx.FXBore;
-import thaumcraft.client.fx.FXGeneric;
+import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
+import thaumcraft.client.gui.GuiResearchBrowser;
 import thaumcraft.client.gui.GuiSmelter;
+import thaumcraft.client.gui.HudHandler;
+import thaumcraft.client.gui.ResearchToast;
+import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
 import thaumcraft.client.renderers.tile.TilePedestalRenderer;
-import thaumcraft.init.ModBlockEntities;
-import thaumcraft.init.ModBlocks;
-import thaumcraft.init.ModEntities;
-import thaumcraft.init.ModMenus;
-import thaumcraft.init.ModParticles;
-import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
-import thaumcraft.api.research.ResearchCategories;
-import thaumcraft.api.research.ResearchEntry;
-import thaumcraft.client.gui.BookRecipes;
-import thaumcraft.client.gui.GuiResearchBrowser;
-import thaumcraft.client.gui.HudHandler;
-import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
-import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import thaumcraft.client.gui.StructureRenderer;
+import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModMenus;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
 @Mod(value = Thaumcraft.MODID, dist = Dist.CLIENT)
@@ -80,6 +74,13 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "hud"), HudHandler::render);
+    }
+
+    @SubscribeEvent
+    static void onScreen(ScreenEvent.Render.Post event) {
+        if (Minecraft.getInstance().player != null) {
+            HudHandler.renderOverlay(event.getGuiGraphics(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        }
     }
 
     @SubscribeEvent
@@ -123,6 +124,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPECIAL_ITEM.get(), ItemEntityRenderer::new);
     }
 
     @SubscribeEvent
@@ -134,24 +136,5 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "jar_fill"), JarFillProperty.MAP_CODEC);
-    }
-
-    @SubscribeEvent
-    static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(FXGeneric.ADDITIVE_PIPELINE);
-    }
-
-    @SubscribeEvent
-    static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticles.NITOR_FLAME.get(), FXGeneric::nitorFlame);
-        event.registerSpriteSet(ModParticles.NITOR_CORE.get(), FXGeneric::nitorCore);
-        event.registerSpriteSet(ModParticles.ALUMENTUM_TRAIL.get(), FXGeneric::alumentumTrail);
-        event.registerSpriteSet(ModParticles.ALUMENTUM_SPARK.get(), FXGeneric::alumentumSpark);
-        event.registerSpriteSet(ModParticles.WISPY_MOTE.get(), FXGeneric::wispyMote);
-        event.registerSpriteSet(ModParticles.SPARK.get(), FXGeneric::spark);
-        event.registerSpriteSet(ModParticles.SPARKLE.get(), FXGeneric::sparkle);
-        event.registerSpriteSet(ModParticles.INFUSION_SPARKLE.get(), FXBore::sparkle);
-        event.registerSpecial(ModParticles.INFUSION_ITEM.get(), new FXBore.ItemProvider());
-        event.registerSpriteSet(ModParticles.BLOCK_RUNES.get(), FXBlockRunes::provider);
     }
 }

@@ -1,7 +1,6 @@
 package thaumcraft.common.lib.events;
 
 import java.util.List;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -30,6 +29,7 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModItems;
 
 /** The research parts of 1.12.2 PlayerEvents, CraftingEvents, EntityEvents and ConfigResearch.checkPeriodicStuff. */
@@ -56,6 +56,9 @@ public final class ResearchEvents {
         ItemStack stack = event.getOriginalStack();
         if (stack.is(ModItems.CRYSTAL_ESSENCE) && ResearchManager.addResearch(player, "!gotcrystals")) {
             player.sendSystemMessage(Component.translatable("got.crystals").withStyle(ChatFormatting.DARK_PURPLE));
+            if (ModConfig.NO_SLEEP.get()) {
+                giveDreamJournal(player);
+            }
         }
         if (stack.is(ModItems.THAUMONOMICON)) {
             ResearchManager.addResearch(player, "!gotthaumonomicon");
@@ -65,9 +68,13 @@ public final class ResearchEvents {
     /** Whoever sleeps after having held a vis crystal dreams of Salis Mundus and writes it down. */
     @SubscribeEvent
     static void onWakeUp(PlayerWakeUpEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("!gotcrystals")
-                && ResearchManager.addResearch(player, "!gotdream")) {
+        if (event.getEntity() instanceof ServerPlayer player && ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("!gotcrystals")) {
+            giveDreamJournal(player);
+        }
+    }
+
+    private static void giveDreamJournal(ServerPlayer player) {
+        if (ResearchManager.addResearch(player, "!gotdream")) {
             player.getInventory().placeItemBackInInventory(dreamJournal(player));
             player.sendSystemMessage(Component.translatable("got.dream").withStyle(ChatFormatting.DARK_PURPLE));
         }

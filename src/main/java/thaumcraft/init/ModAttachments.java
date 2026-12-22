@@ -1,15 +1,18 @@
 package thaumcraft.init;
 
+import com.mojang.serialization.Codec;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
-
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
-import thaumcraft.common.world.aura.AuraChunk;
 import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.common.world.aura.AuraChunk;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
 public final class ModAttachments {
@@ -30,7 +33,18 @@ public final class ModAttachments {
 
     /** 1.12 IPlayerWarp capability. */
     public static final Supplier<AttachmentType<PlayerWarp>> WARP = ATTACHMENT_TYPES.register("warp", () ->
-            AttachmentType.builder(() -> new PlayerWarp()).serialize(PlayerWarp.CODEC).copyOnDeath().build());
+            AttachmentType.builder(() -> new PlayerWarp()).serialize(PlayerWarp.CODEC).copyOnDeath()
+                    .sync((holder, to) -> holder == to, PlayerWarp.STREAM_CODEC).build());
+
+    /** See {@link thaumcraft.common.lib.potions.Incurable}. */
+    public static final Supplier<AttachmentType<Set<Holder<MobEffect>>>> INCURABLE = ATTACHMENT_TYPES.register("incurable", () ->
+            AttachmentType.<Set<Holder<MobEffect>>>builder(() -> Set.of())
+                    .serialize(MobEffect.CODEC.listOf().<Set<Holder<MobEffect>>>xmap(Set::copyOf, List::copyOf).fieldOf("effects")).build());
+
+    /** The values of {@link ModConfig#REGEN_KEY} this chunk was generated with. */
+    public static final Supplier<AttachmentType<Set<String>>> REGENERATED = ATTACHMENT_TYPES.register("regenerated", () ->
+            AttachmentType.<Set<String>>builder(() -> Set.of())
+                    .serialize(Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("keys")).build());
 
     private ModAttachments() {}
 }

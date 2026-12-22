@@ -9,10 +9,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.common.tiles.TileThaumcraft;
 
 /** The part 1.12.2 TileJarFillable and TileAlembic had in common: one kind of essentia and an optional label. */
-public abstract class TileEssentiaStorage extends TileThaumcraft {
+public abstract class TileEssentiaStorage extends TileThaumcraft implements IAspectContainer {
     public final int capacity;
     public @Nullable Aspect aspect;
     /** Aspect on the label; nothing else is accepted while it is there. */
@@ -26,11 +28,28 @@ public abstract class TileEssentiaStorage extends TileThaumcraft {
         this.capacity = capacity;
     }
 
+    @Override
+    public AspectList getAspects() {
+        return this.aspect != null && this.amount > 0 ? new AspectList().add(this.aspect, this.amount) : new AspectList();
+    }
+
+    @Override
+    public boolean doesContainerContainAmount(Aspect tag, int am) {
+        return this.amount >= am && tag == this.aspect;
+    }
+
+    @Override
+    public int containerContains(Aspect tag) {
+        return tag == this.aspect ? this.amount : 0;
+    }
+
+    @Override
     public boolean doesContainerAccept(Aspect tag) {
         return this.aspectFilter == null || this.aspectFilter == tag;
     }
 
     /** Returns what did not fit. */
+    @Override
     public int addToContainer(Aspect tag, int am) {
         if (am <= 0 || !this.doesContainerAccept(tag) || this.amount > 0 && tag != this.aspect) {
             return am;
@@ -47,6 +66,7 @@ public abstract class TileEssentiaStorage extends TileThaumcraft {
     }
 
     /** All or nothing. */
+    @Override
     public boolean takeFromContainer(@Nullable Aspect tag, int am) {
         if (tag == null || tag != this.aspect || this.amount < am) {
             return false;

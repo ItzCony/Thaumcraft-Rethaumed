@@ -1,0 +1,12 @@
+{
+  "type": "thaumcraft:replace_each",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumcraft:blocks/ore_amber"
+    }
+  ],
+  "item": "thaumcraft:amber",
+  "replacement": "thaumcraft:curio_preserved",
+  "chance": 0.066
+}

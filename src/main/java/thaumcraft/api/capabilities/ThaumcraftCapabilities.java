@@ -7,6 +7,10 @@ import thaumcraft.init.ModAttachments;
 
 /** Port of the 1.12.2 ThaumcraftCapabilities research questions. Works on both sides. */
 public final class ThaumcraftCapabilities {
+    public static PlayerWarp getWarp(Player player) {
+        return player.getData(ModAttachments.WARP);
+    }
+
     public static PlayerKnowledge getKnowledge(Player player) {
         return player.getData(ModAttachments.KNOWLEDGE);
     }

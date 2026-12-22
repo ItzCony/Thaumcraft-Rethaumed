@@ -61,9 +61,9 @@ public final class ModDustTriggers {
         DustTriggerMultiblock trigger = new DustTriggerMultiblock(research, new Part[][][] {
                 {{null, null, null}, {null, matrix, null}, {null, null, null}},
                 {{top, null, top}, {null, null, null}, {top, null, top}},
-                {{pillar(stone, pillar, Direction.NORTH), null, pillar(stone, pillar, Direction.WEST)},
+                {{pillar(stone, pillar, Direction.EAST), null, pillar(stone, pillar, Direction.NORTH)},
                         {null, centre, null},
-                        {pillar(stone, pillar, Direction.EAST), null, pillar(stone, pillar, Direction.SOUTH)}}
+                        {pillar(stone, pillar, Direction.SOUTH), null, pillar(stone, pillar, Direction.WEST)}}
         });
         IDustTrigger.registerDustTrigger(trigger);
         BLUEPRINTS.put(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, id), trigger);

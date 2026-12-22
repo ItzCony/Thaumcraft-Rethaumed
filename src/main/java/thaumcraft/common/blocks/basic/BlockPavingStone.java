@@ -43,6 +43,4 @@ public class BlockPavingStone extends Block {
         }
         super.stepOn(level, pos, state, entity);
     }
-
-    // TODO(fx): 1.12 randomDisplayTick spawned FXDispatcher.blockRunes (travel: always; barrier: when unpowered).
 }

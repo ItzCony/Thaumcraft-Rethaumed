@@ -1,228 +1,231 @@
 package thaumcraft.client.fx;
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.math.Axis;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
-import thaumcraft.Thaumcraft;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.joml.Quaternionf;
 
-/**
- * Port of 1.12.2 FXGeneric (and FXFireMote): an animated sprite whose size and opacity run evenly from a start to an
- * end value. The providers are the matching FXDispatcher methods.
- */
-public class FXGeneric extends SingleQuadParticle {
-    /** 1.12 particle layer 0: additive blending, no depth writes. */
-    public static final RenderPipeline ADDITIVE_PIPELINE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
-            .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/additive_particle"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .build();
-    static final Layer ADDITIVE = new Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
-
-    private final SpriteSet sprites;
-    private final Layer layer;
-    /** Run through this many sprites over and over, one per tick; 0 runs through them once per life. */
-    private int loopFrames;
-    /** The first of the looped sprites, and how many there are in all when that is more than one loop. */
-    private int firstFrame;
-    private int frames;
-    /** One of the three sparks of 8 frames, -1 for the other particles. */
-    private int sparkRow = -1;
-    /** Fade in over the first third of the life and out over the last. */
-    private boolean fade;
-    /** Opacity at even intervals of the life, in place of the start and end value. */
-    private float @Nullable [] alphas;
-    /** Ticks before the life begins. */
-    private int delay;
-    private boolean glowing;
-    private float startScale = 1.0F;
-    private float endScale = 1.0F;
-    private float startAlpha = 1.0F;
-    private float endAlpha = 1.0F;
+/** Port of 1.12.2 FXGeneric: a cell of the particle sheet, or several one after another, with all that can be set about it. */
+public class FXGeneric extends FXParticle {
+    private boolean doneFrames;
+    private boolean flipped;
+    private double windX;
+    private double windZ;
+    private int layer;
+    private float redEnd;
+    private float greenEnd;
+    private float blueEnd;
+    private boolean loop;
+    private float rotationSpeed;
+    private int startParticle;
+    private int numParticles = 1;
+    private int particleInc = 1;
+    private float[] scaleKeys = {1.0F};
+    private float[] scaleFrames = {0.0F};
+    private float[] alphaKeys = {1.0F};
+    private float[] alphaFrames = {0.0F};
+    private double slowDown = 0.98F;
     private float randomX;
     private float randomY;
     private float randomZ;
+    private int[] finalFrames = {};
+    private boolean angled;
+    private float angleYaw;
+    private float anglePitch;
+    /** Cells in a row of the sheet; index is one of them. */
+    protected int gridSize = 64;
+    protected int index;
 
-    private FXGeneric(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites, Layer layer) {
-        super(level, x, y, z, sprites.first());
-        this.setParticleSpeed(xd, yd, zd);
+    public FXGeneric(ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
+        super(level, x, y, z, xd, yd, zd);
         this.setSize(0.1F, 0.1F);
-        this.sprites = sprites;
+        this.setPos(x, y, z);
+    }
+
+    /** The keys spread evenly over the life. */
+    private float[] frames(float[] keys) {
+        float[] frames = new float[this.lifetime + 1];
+        float inc = (float) (keys.length - 1) / this.lifetime;
+        float at = 0.0F;
+        for (int i = 0; i <= this.lifetime; i++) {
+            int key = Mth.floor(at);
+            float diff = key < keys.length - 1 ? keys[key + 1] - keys[key] : 0.0F;
+            frames[i] = keys[key] + diff * (at - key);
+            at += inc;
+        }
+        return frames;
+    }
+
+    @Override
+    public void tick() {
+        if (!this.doneFrames) {
+            this.doneFrames = true;
+            this.alphaFrames = this.frames(this.alphaKeys);
+            this.scaleFrames = this.frames(this.scaleKeys);
+        }
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        if (this.age++ >= this.lifetime) {
+            this.remove();
+        }
+        this.angleO = this.angle;
+        this.angle += Mth.PI * this.rotationSpeed * 2.0F;
+        this.yd -= 0.04 * this.gravity;
+        this.move(this.xd, this.yd, this.zd);
+        this.xd *= this.slowDown;
+        this.yd *= this.slowDown;
+        this.zd *= this.slowDown;
+        this.xd += this.random.nextGaussian() * this.randomX;
+        this.yd += this.random.nextGaussian() * this.randomY;
+        this.zd += this.random.nextGaussian() * this.randomZ;
+        this.xd += this.windX;
+        this.zd += this.windZ;
+        if (this.onGround && this.slowDown != 1.0) {
+            this.xd *= 0.7F;
+            this.zd *= 0.7F;
+        }
+    }
+
+    /** Sets the cell, opacity and size of this moment. */
+    protected final void updateFrame() {
+        if (this.loop) {
+            this.index = this.startParticle + this.age / this.particleInc % this.numParticles;
+        } else {
+            float life = (float) this.age / this.lifetime;
+            this.index = (int) (this.startParticle + Math.min(this.numParticles * life, this.numParticles - 1));
+        }
+        if (this.finalFrames.length > 0 && this.age > this.lifetime - this.finalFrames.length) {
+            this.index = this.finalFrames[Math.max(0, this.lifetime - this.age)];
+        }
+        this.alpha = this.alphaFrames[Math.min(this.age, this.alphaFrames.length - 1)];
+        this.scale = this.scaleFrames[Math.min(this.age, this.scaleFrames.length - 1)];
+    }
+
+    protected final int colorAt(float partialTick) {
+        float life = Mth.clamp((this.age + partialTick) / this.lifetime, 0.0F, 1.0F);
+        return color(Mth.lerp(life, this.red, this.redEnd), Mth.lerp(life, this.green, this.greenEnd), Mth.lerp(life, this.blue, this.blueEnd), this.alpha);
+    }
+
+    @Override
+    void extract(FXRenderState state, Camera camera, float partialTick) {
+        this.updateFrame();
+        float cell = 1.0F / this.gridSize;
+        float u = this.index % this.gridSize * cell;
+        float v = this.index / this.gridSize * cell;
+        Quaternionf rotation = this.angled
+                // seen from the other side, hence the half turn
+                ? Axis.YP.rotationDegrees(-this.angleYaw + 90.0F).rotateX((this.anglePitch + 90.0F) * Mth.DEG_TO_RAD)
+                        .rotateZ(Mth.lerp(partialTick, this.angleO, this.angle)).rotateY(Mth.PI)
+                : this.facing(camera, partialTick);
+        square(state, ParticleEngine.sheet(this.layer), this.fromCamera(camera, partialTick), rotation, 0.1F * this.scale,
+                this.flipped ? u + cell : u, v, this.flipped ? u : u + cell, v + cell, this.colorAt(partialTick), LightCoordsUtil.FULL_BRIGHT);
+    }
+
+    @Override
+    public ParticleRenderType getGroup() {
+        return ParticleEngine.group(this.layer);
+    }
+
+    public void setFlipped(boolean flip) {
+        this.flipped = flip;
+    }
+
+    /** Drifts with the wind, which follows the phase of the moon. */
+    public void setWind(double strength) {
+        int moon = this.level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, BlockPos.containing(this.x, this.y, this.z)).index();
+        float angle = moon * (40 + this.random.nextInt(10)) / 180.0F * Mth.PI;
+        this.windX = 0.1 * Mth.cos(angle) * strength;
+        this.windZ = -0.1 * Mth.sin(angle) * strength;
+    }
+
+    public void setLayer(int layer) {
         this.layer = layer;
     }
 
-    private void setScale(float start, float end) {
-        this.startScale = start;
-        this.endScale = end;
+    @Override
+    public void setColor(float r, float g, float b) {
+        this.setColor(r, g, b, r, g, b);
     }
 
-    private void setRandomMovementScale(float x, float y, float z) {
+    public void setColor(float r, float g, float b, float r2, float g2, float b2) {
+        super.setColor(r, g, b);
+        this.redEnd = r2;
+        this.greenEnd = g2;
+        this.blueEnd = b2;
+    }
+
+    public void setLoop(boolean loop) {
+        this.loop = loop;
+    }
+
+    public void setRotationSpeed(float speed) {
+        this.rotationSpeed = speed * Mth.DEG_TO_RAD;
+    }
+
+    public void setRotationSpeed(float start, float speed) {
+        this.angle = start * Mth.TWO_PI;
+        this.setRotationSpeed(speed);
+    }
+
+    public void setMaxAge(int max) {
+        this.lifetime = max;
+    }
+
+    public void setParticles(int start, int num, int inc) {
+        this.startParticle = start;
+        this.numParticles = num;
+        this.particleInc = inc;
+    }
+
+    public void setParticle(int start) {
+        this.setParticles(start, 1, 1);
+    }
+
+    public void setScale(float... scale) {
+        this.scaleKeys = scale;
+    }
+
+    public void setAlpha(float... alpha) {
+        this.alphaKeys = alpha;
+    }
+
+    public void setSlowDown(double slowDown) {
+        this.slowDown = slowDown;
+    }
+
+    public void setRandomMovementScale(float x, float y, float z) {
         this.randomX = x;
         this.randomY = y;
         this.randomZ = z;
     }
 
-    @Override
-    public void tick() {
-        if (this.delay-- > 0) {
-            return;
-        }
-        super.tick();
-        this.xd += this.random.nextGaussian() * this.randomX;
-        this.yd += this.random.nextGaussian() * this.randomY;
-        this.zd += this.random.nextGaussian() * this.randomZ;
-        this.updateSprite();
+    public void setFinalFrames(int... frames) {
+        this.finalFrames = frames;
     }
 
-    private void updateSprite() {
-        if (this.sparkRow >= 0) {
-            this.setSprite(this.sprites.get(this.sparkRow * 8 + Math.min(this.age * 8 / this.lifetime, 7), 23));
-        } else if (this.loopFrames > 0) {
-            this.setSprite(this.sprites.get(this.firstFrame + this.age % this.loopFrames, Math.max(this.frames, this.loopFrames) - 1));
-        } else {
-            this.setSpriteFromAge(this.sprites);
-        }
-
-        float life = (float) this.age / this.lifetime;
-        this.alpha = Mth.lerp(life, this.startAlpha, this.endAlpha);
-        if (this.alphas != null) {
-            float at = Math.min(life, 1.0F) * (this.alphas.length - 1);
-            int i = Math.min((int) at, this.alphas.length - 2);
-            this.alpha = Mth.lerp(at - i, this.alphas[i], this.alphas[i + 1]);
-        }
-        if (this.fade) {
-            this.alpha *= Mth.clamp(3.0F * Math.min(life, 1.0F - life), 0.0F, 1.0F);
-        }
+    /** Lies still at these angles in place of facing the camera. */
+    public void setAngles(float yaw, float pitch) {
+        this.angleYaw = yaw;
+        this.anglePitch = pitch;
+        this.angled = true;
     }
 
-    @Override
-    public float getQuadSize(float partialTick) {
-        return 0.1F * Mth.lerp(Math.min(1.0F, (this.age + partialTick) / this.lifetime), this.startScale, this.endScale);
+    public void setGravity(float gravity) {
+        this.gravity = gravity;
     }
 
-    @Override
-    protected int getLightCoords(float partialTick) {
-        return this.glowing ? LightCoordsUtil.FULL_BRIGHT : super.getLightCoords(partialTick);
+    public void setGridSize(int gridSize) {
+        this.gridSize = gridSize;
     }
 
-    @Override
-    protected Layer getLayer() {
-        return this.layer;
-    }
-
-    // ------------------------------------------------------------------ FXDispatcher
-
-    public static ParticleProvider<ColorParticleOption> nitorFlame(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
-            fx.setLifetime(10 + random.nextInt(5));
-            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
-            fx.startAlpha = fx.endAlpha = 0.66F;
-            fx.loopFrames = 8;
-            fx.setScale(3.0F + random.nextFloat(), 0.05F);
-            fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    public static ParticleProvider<SimpleParticleType> nitorCore(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
-            fx.setLifetime(10);
-            fx.setRandomMovementScale(2.0E-4F, 2.0E-4F, 2.0E-4F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    public static ParticleProvider<ColorParticleOption> alumentumTrail(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
-            fx.setLifetime(14);
-            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
-            fx.startAlpha = 0.5F;
-            fx.endAlpha = 0.0F;
-            fx.glowing = true;
-            fx.setScale(4.0F, 0.0F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    public static ParticleProvider<SimpleParticleType> alumentumSpark(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, Layer.TRANSLUCENT);
-            fx.setLifetime(8);
-            fx.startAlpha = fx.endAlpha = 0.7F;
-            fx.setScale(0.3F, 0.3F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    public static ParticleProvider<ColorParticleOption> wispyMote(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
-            fx.setLifetime((int) (10 + 5 * random.nextFloat()));
-            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
-            fx.startAlpha = fx.endAlpha = 0.6F;
-            fx.fade = true;
-            fx.loopFrames = 16;
-            fx.setScale(1.0F, 0.5F);
-            fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    /** 1.12 drawSimpleSparkle with the values of scanHighlight. */
-    public static ParticleProvider<ColorParticleOption> sparkle(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, xd, yd, zd, sprites, ADDITIVE);
-            fx.setLifetime(16 + random.nextInt(4));
-            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
-            fx.alphas = new float[6 + random.nextInt(fx.lifetime / 3)];
-            for (int i = 1; i < fx.alphas.length - 1; i++) {
-                fx.alphas[i] = random.nextFloat();
-            }
-            fx.loopFrames = 16;
-            fx.frames = 32;
-            fx.firstFrame = random.nextFloat() < 0.2F ? 16 : 0;
-            fx.delay = random.nextInt(10);
-            float size = 0.4F + (float) random.nextGaussian() * 0.1F;
-            fx.setScale(size, size * 2.0F);
-            fx.setRandomMovementScale(5.0E-4F, 0.001F, 5.0E-4F);
-            fx.updateSprite();
-            return fx;
-        };
-    }
-
-    public static ParticleProvider<ColorParticleOption> spark(SpriteSet sprites) {
-        return (option, level, x, y, z, xd, yd, zd, random) -> {
-            FXGeneric fx = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0, sprites, ADDITIVE);
-            fx.setLifetime(5 + random.nextInt(5));
-            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
-            fx.startAlpha = fx.endAlpha = 0.8F;
-            fx.glowing = true;
-            fx.sparkRow = random.nextInt(3);
-            float size = 2.0F + random.nextFloat() * 3.0F;
-            fx.setScale(size, size);
-            fx.updateSprite();
-            return fx;
-        };
+    /** The name is of 1.12: false is what lets it through blocks. */
+    public void setNoClip(boolean clip) {
+        this.hasPhysics = clip;
     }
 }

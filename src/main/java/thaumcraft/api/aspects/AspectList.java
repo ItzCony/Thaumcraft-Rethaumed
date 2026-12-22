@@ -1,16 +1,15 @@
 package thaumcraft.api.aspects;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Port of 1.12.2 thaumcraft.api.aspects.AspectList. Mutable, insertion ordered.
@@ -73,7 +72,14 @@ public class AspectList {
         return out;
     }
 
-    // TODO(aspects): 1.12 AspectList(ItemStack) filled itself from AspectHelper.getObjectAspects(stack).
+
+    /** The aspects of an item. */
+    public AspectList(ItemStack stack) {
+        AspectList temp = AspectHelper.getObjectAspects(stack);
+        if (temp != null) {
+            this.add(temp);
+        }
+    }
 
     public AspectList() {
     }

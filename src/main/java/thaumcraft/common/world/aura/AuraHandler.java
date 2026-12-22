@@ -2,9 +2,6 @@ package thaumcraft.common.world.aura;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -15,9 +12,10 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-
+import org.jspecify.annotations.Nullable;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModAttachments;
+import thaumcraft.init.ModConfig;
 
 /**
  * Port of 1.12.2 AuraHandler. Keeps an index of the aura of every loaded chunk per dimension
@@ -71,11 +69,14 @@ public final class AuraHandler {
      * 1.12 generateAura: base = average biome modifier of this chunk and its 4 neighbours * 500, +-10 % noise.
      * 1.12 biomes were 2D and sampled at y=50; with 3D biomes that often hits a cave biome, so the surface
      * height of the chunk centre is used instead.
-     * TODO(config): 1.12 biome blacklist (config) — blacklisted biomes got no aura at all.
+     * Blacklisted biomes get none.
      */
     static AuraChunk generateAura(ServerLevel level, LevelChunk chunk, RandomSource rand) {
         ChunkPos cp = chunk.getPos();
         int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, 8, 8);
+        if (!ModConfig.GENERATE_AURA.get() || BiomeHandler.isBlacklisted(level, new BlockPos(cp.x() * 16 + 8, y, cp.z() * 16 + 8))) {
+            return new AuraChunk((short) 0, 0.0F, 0.0F);
+        }
         float life = BiomeHandler.getBiomeAuraModifier(level.getBiome(new BlockPos(cp.x() * 16 + 8, y, cp.z() * 16 + 8)));
         for (int a = 0; a < 4; a++) {
             Direction dir = Direction.from2DDataValue(a);

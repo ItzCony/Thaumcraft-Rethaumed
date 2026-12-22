@@ -86,7 +86,7 @@ public final class ModResearch {
         return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
     }
 
-    // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (f_BRAIN), the eldritch, cultist, golem and taint
+    // TODO(entities): !Wisp, !ThaumSlime, !Firebat, !Pech, !BrainyZombie (also f_BRAIN), the eldritch, cultist, golem and taint
     //  mobs, !FluxRift (f_toomuchflux), !Pechwand and PRIMPEARL once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
@@ -127,6 +127,7 @@ public final class ModResearch {
 
         things("!DRAGONBREATH", Items.DRAGON_BREATH);
         things("!TOTEMUNDYING", Items.TOTEM_OF_UNDYING);
+        things("f_BRAIN", ModItems.BRAIN);
         things("f_TELEPORT", Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Items.ENDER_PEARL);
         things("f_DISPENSER", Blocks.DISPENSER);
         things("f_arrow", Items.ARROW);

@@ -1,13 +1,18 @@
 package thaumcraft.common.lib.network;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import thaumcraft.Thaumcraft;
-import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
-import net.minecraft.server.level.ServerPlayer;
-import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.capabilities.PlayerKnowledge.ResearchFlag;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.lib.network.fx.BlockArcPayload;
+import thaumcraft.common.lib.network.fx.BlockBamfPayload;
+import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
+import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
+import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.research.ResearchManager;
 
 /** Payload registration (replaces the 1.12 SimpleNetworkWrapper in PacketHandler). */
@@ -18,10 +23,16 @@ public final class ModNetwork {
         event.registrar("1")
                 .playToClient(SyncAspectsPayload.TYPE, SyncAspectsPayload.STREAM_CODEC,
                         (payload, context) -> ThaumcraftCraftingManager.setObjectTags(payload.tags()))
-                // their client handlers are in ThaumcraftClient
+                // their client handlers are in ThaumcraftClient, EffectPackets and WarpVision
+                .playToClient(BlockArcPayload.TYPE, BlockArcPayload.STREAM_CODEC)
+                .playToClient(BlockBamfPayload.TYPE, BlockBamfPayload.STREAM_CODEC)
+                .playToClient(EssentiaSourcePayload.TYPE, EssentiaSourcePayload.STREAM_CODEC)
+                .playToClient(InfusionSourcePayload.TYPE, InfusionSourcePayload.STREAM_CODEC)
+                .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)
                 .playToClient(AuraPayload.TYPE, AuraPayload.STREAM_CODEC)
+                .playToClient(MiscEventPayload.TYPE, MiscEventPayload.STREAM_CODEC)
                 .playToServer(ResearchProgressPayload.TYPE, ResearchProgressPayload.STREAM_CODEC,
                         (payload, context) -> ResearchManager.advanceFromBook((ServerPlayer) context.player(), payload.key()))
                 .playToServer(ResearchSeenPayload.TYPE, ResearchSeenPayload.STREAM_CODEC, (payload, context) -> {

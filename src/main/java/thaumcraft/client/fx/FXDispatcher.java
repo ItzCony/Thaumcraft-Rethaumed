@@ -1,0 +1,477 @@
+package thaumcraft.client.fx;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.init.ModSounds;
+
+/**
+ * Port of 1.12.2 FXDispatcher: every visual effect of the mod by name, with the numbers of 1.12. Client only, so common code
+ * may call it only where the level is known to be a client one. Effects of content that is not ported yet are still missing.
+ */
+public class FXDispatcher {
+    public static final FXDispatcher INSTANCE = new FXDispatcher();
+
+    private final RandomSource rand = RandomSource.create();
+
+    private ClientLevel level() {
+        return Minecraft.getInstance().level;
+    }
+
+    /** 1.12 getBoundingBox: a full block where there is no shape. */
+    private AABB bounds(BlockPos pos) {
+        VoxelShape shape = this.level().getBlockState(pos).getShape(this.level(), pos);
+        return shape.isEmpty() ? new AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0) : shape.bounds();
+    }
+
+    public void drawAlumentum(float x, float y, float z, float vx, float vy, float vz, float r, float g, float b, float alpha,
+            float scale) {
+        FXFireMote glow = new FXFireMote(this.level(), x, y, z, vx, vy, vz, r, g, b, scale, 1);
+        glow.setAlpha(alpha);
+        ParticleEngine.addEffect(glow);
+    }
+
+    public void drawGenericParticles(double x, double y, double z, double x2, double y2, double z2, float r, float g, float b, float alpha,
+            boolean loop, int start, int num, int inc, int age, int delay, float scale, float rot, int layer) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(age);
+        fb.setColor(r, g, b);
+        fb.setAlpha(alpha);
+        fb.setLoop(loop);
+        fb.setParticles(start, num, inc);
+        fb.setScale(scale);
+        fb.setLayer(layer);
+        fb.setRotationSpeed(rot);
+        ParticleEngine.addEffectWithDelay(fb, delay);
+    }
+
+    public void drawPollutionParticles(BlockPos p) {
+        float x = p.getX() + 0.2F + this.rand.nextFloat() * 0.6F;
+        float y = p.getY() + 0.2F + this.rand.nextFloat() * 0.6F;
+        float z = p.getZ() + 0.2F + this.rand.nextFloat() * 0.6F;
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.005, 0.02,
+                (this.rand.nextFloat() - this.rand.nextFloat()) * 0.005);
+        fb.setMaxAge(100 + this.rand.nextInt(60));
+        fb.setColor(1.0F, 0.3F, 0.9F);
+        fb.setAlpha(0.5F, 0.0F);
+        fb.setGridSize(16);
+        fb.setParticles(56, 1, 1);
+        fb.setScale(2.0F, 5.0F);
+        fb.setLayer(1);
+        fb.setSlowDown(1.0);
+        fb.setWind(0.001);
+        fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawBlockSparkles(BlockPos p, Vec3 start) {
+        AABB bs = this.bounds(p);
+        int num = (int)(bs.getSize() * 20.0);
+        for (Direction face : Direction.values()) {
+            BlockState state = this.level().getBlockState(p.relative(face));
+            if (!state.isSolidRender() && !state.isFaceSturdy(this.level(), p.relative(face), face.getOpposite())) {
+                boolean rx = face.getStepX() == 0;
+                boolean ry = face.getStepY() == 0;
+                boolean rz = face.getStepZ() == 0;
+                double mx = 0.5 + face.getStepX() * 0.51;
+                double my = 0.5 + face.getStepY() * 0.51;
+                double mz = 0.5 + face.getStepZ() * 0.51;
+                for (int a = 0; a < num * 2; a++) {
+                    double x = mx;
+                    double y = my;
+                    double z = mz;
+                    if (rx) {
+                        x += this.rand.nextGaussian() * 0.6;
+                    }
+                    if (ry) {
+                        y += this.rand.nextGaussian() * 0.6;
+                    }
+                    if (rz) {
+                        z += this.rand.nextGaussian() * 0.6;
+                    }
+                    x = Mth.clamp(x, bs.minX, bs.maxX);
+                    y = Mth.clamp(y, bs.minY, bs.maxY);
+                    z = Mth.clamp(z, bs.minZ, bs.maxZ);
+                    float r = Mth.nextInt(this.rand, 255, 255) / 255.0F;
+                    float g = Mth.nextInt(this.rand, 189, 255) / 255.0F;
+                    float b = Mth.nextInt(this.rand, 64, 255) / 255.0F;
+                    Vec3 v1 = new Vec3(p.getX() + x, p.getY() + y, p.getZ() + z);
+                    double delay = this.rand.nextInt(5) + v1.distanceTo(start) * 16.0;
+                    this.drawSimpleSparkle(this.rand, p.getX() + x, p.getY() + y, p.getZ() + z, 0.0, 0.0025, 0.0,
+                            0.4F + (float)this.rand.nextGaussian() * 0.1F, r, g, b, (int)delay, 1.0F, 0.01F, 16);
+                }
+            }
+        }
+    }
+
+    public void drawSimpleSparkle(RandomSource rand, double x, double y, double z, double x2, double y2, double z2, float scale, float r,
+            float g, float b, int delay, float decay, float grav, int baseAge) {
+        boolean sp = rand.nextFloat() < 0.2;
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        int age = baseAge * 4 + this.rand.nextInt(baseAge);
+        fb.setMaxAge(age);
+        fb.setColor(r, g, b);
+        float[] alphas = new float[6 + rand.nextInt(age / 3)];
+        for (int a = 1; a < alphas.length - 1; a++) {
+            alphas[a] = rand.nextFloat();
+        }
+        fb.setAlpha(alphas);
+        fb.setParticles(sp ? 320 : 512, 16, 1);
+        fb.setLoop(true);
+        fb.setGravity(grav);
+        fb.setScale(scale, scale * 2.0F);
+        fb.setLayer(0);
+        fb.setSlowDown(decay);
+        fb.setRandomMovementScale(5.0E-4F, 0.001F, 5.0E-4F);
+        fb.setWind(5.0E-4);
+        ParticleEngine.addEffectWithDelay(fb, delay);
+    }
+
+    public void drawSimpleSparkleGui(RandomSource rand, double x, double y, double x2, double y2, float scale, float r, float g, float b,
+            int delay, float decay, float grav) {
+        boolean sp = rand.nextFloat() < 0.2;
+        FXGenericGui fb = new FXGenericGui(this.level(), x, y, 0.0, x2, y2, 0.0);
+        fb.setMaxAge(32 + this.rand.nextInt(8));
+        fb.setColor(r, g, b);
+        fb.setAlpha(0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+        fb.setParticles(sp ? 320 : 512, 16, 1);
+        fb.setLoop(true);
+        fb.setGravity(grav);
+        fb.setScale(scale, scale * 2.0F);
+        fb.setNoClip(false);
+        fb.setLayer(4);
+        fb.setSlowDown(decay);
+        fb.setRandomMovementScale(0.025F, 0.025F, 0.0F);
+        ParticleEngine.addEffectWithDelay(fb, delay);
+    }
+
+    public void drawWispyMotes(double d, double e, double f, double vx, double vy, double vz, int age, float grav) {
+        this.drawWispyMotes(d, e, f, vx, vy, vz, age, 0.25F + this.rand.nextFloat() * 0.75F, 0.25F + this.rand.nextFloat() * 0.75F,
+                0.25F + this.rand.nextFloat() * 0.75F, grav);
+    }
+
+    public void drawWispyMotes(double d, double e, double f, double vx, double vy, double vz, int age, float r, float g, float b,
+            float grav) {
+        FXGeneric fb = new FXGeneric(this.level(), d, e, f, vx, vy, vz);
+        fb.setMaxAge((int)(age + age / 2 * this.rand.nextFloat()));
+        fb.setColor(r, g, b);
+        fb.setAlpha(0.0F, 0.6F, 0.6F, 0.0F);
+        fb.setGridSize(64);
+        fb.setParticles(512, 16, 1);
+        fb.setScale(1.0F, 0.5F);
+        fb.setLoop(true);
+        fb.setWind(0.001);
+        fb.setGravity(grav);
+        fb.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void crucibleBubble(float x, float y, float z, float cr, float cg, float cb) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(15 + this.rand.nextInt(10));
+        fb.setScale(this.rand.nextFloat() * 0.3F + 0.3F);
+        fb.setColor(cr, cg, cb);
+        fb.setRandomMovementScale(0.002F, 0.002F, 0.002F);
+        fb.setGravity(-0.001F);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66, 66);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void crucibleBoil(BlockPos pos, TileCrucible tile, int j) {
+        for (int a = 0; a < 2; a++) {
+            FXGeneric fb = new FXGeneric(this.level(), pos.getX() + 0.2F + this.rand.nextFloat() * 0.6F,
+                    pos.getY() + 0.1F + tile.getFluidHeight(), pos.getZ() + 0.2F + this.rand.nextFloat() * 0.6F, 0.0, 0.002, 0.0);
+            fb.setMaxAge((int)(7.0 + 8.0 / (Math.random() * 0.8 + 0.2)));
+            fb.setScale(this.rand.nextFloat() * 0.3F + 0.2F);
+            if (tile.aspects.size() == 0) {
+                fb.setColor(1.0F, 1.0F, 1.0F);
+            } else {
+                int color = tile.aspects.getAspects()[this.rand.nextInt(tile.aspects.getAspects().length)].getColor();
+                fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+            }
+            fb.setRandomMovementScale(0.001F, 0.001F, 0.001F);
+            fb.setGravity(-0.025F * j);
+            fb.setParticle(64);
+            fb.setFinalFrames(65, 66);
+            ParticleEngine.addEffect(fb);
+        }
+    }
+
+    public void crucibleFroth(float x, float y, float z) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(4 + this.rand.nextInt(3));
+        fb.setScale(this.rand.nextFloat() * 0.2F + 0.2F);
+        fb.setColor(0.5F, 0.5F, 0.7F);
+        fb.setRandomMovementScale(0.001F, 0.001F, 0.001F);
+        fb.setGravity(0.1F);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void crucibleFrothDown(float x, float y, float z) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(12 + this.rand.nextInt(12));
+        fb.setScale(this.rand.nextFloat() * 0.2F + 0.4F);
+        fb.setColor(0.25F, 0.0F, 0.75F);
+        fb.setAlpha(0.8F);
+        fb.setRandomMovementScale(0.001F, 0.001F, 0.001F);
+        fb.setGravity(0.05F);
+        fb.setNoClip(false);
+        fb.setParticle(73);
+        fb.setFinalFrames(65, 66);
+        fb.setLayer(1);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawBamf(BlockPos p, boolean sound, boolean flair, Direction side) {
+        this.drawBamf(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, sound, flair, side);
+    }
+
+    public void drawBamf(BlockPos p, float r, float g, float b, boolean sound, boolean flair, Direction side) {
+        this.drawBamf(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, r, g, b, sound, flair, side);
+    }
+
+    public void drawBamf(BlockPos p, int color, boolean sound, boolean flair, Direction side) {
+        this.drawBamf(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, color, sound, flair, side);
+    }
+
+    public void drawBamf(double x, double y, double z, int color, boolean sound, boolean flair, Direction side) {
+        float r = ARGB.redFloat(color);
+        float g = ARGB.greenFloat(color);
+        float b = ARGB.blueFloat(color);
+        this.drawBamf(x, y, z, r, g, b, sound, flair, side);
+    }
+
+    public void drawBamf(double x, double y, double z, boolean sound, boolean flair, Direction side) {
+        this.drawBamf(x, y, z, 0.5F, 0.1F, 0.6F, sound, flair, side);
+    }
+
+    public void drawBamf(double x, double y, double z, float r, float g, float b, boolean sound, boolean flair, Direction side) {
+        if (sound) {
+            this.level().playLocalSound(x, y, z, ModSounds.POOF.get(), SoundSource.BLOCKS, 0.4F,
+                    1.0F + (float)this.rand.nextGaussian() * 0.05F, false);
+        }
+        for (int a = 0; a < 6 + this.rand.nextInt(3) + 2; a++) {
+            double vx = (0.05F + this.rand.nextFloat() * 0.05F) * (this.rand.nextBoolean() ? -1 : 1);
+            double vy = (0.05F + this.rand.nextFloat() * 0.05F) * (this.rand.nextBoolean() ? -1 : 1);
+            double vz = (0.05F + this.rand.nextFloat() * 0.05F) * (this.rand.nextBoolean() ? -1 : 1);
+            if (side != null) {
+                vx += side.getStepX() * 0.1F;
+                vy += side.getStepY() * 0.1F;
+                vz += side.getStepZ() * 0.1F;
+            }
+            FXGeneric fb2 = new FXGeneric(this.level(), x + vx * 2.0, y + vy * 2.0, z + vz * 2.0, vx / 2.0, vy / 2.0, vz / 2.0);
+            fb2.setMaxAge(20 + this.rand.nextInt(15));
+            fb2.setColor(Mth.clamp(r * (1.0F + (float)this.rand.nextGaussian() * 0.1F), 0.0F, 1.0F),
+                    Mth.clamp(g * (1.0F + (float)this.rand.nextGaussian() * 0.1F), 0.0F, 1.0F),
+                    Mth.clamp(b * (1.0F + (float)this.rand.nextGaussian() * 0.1F), 0.0F, 1.0F));
+            fb2.setAlpha(1.0F, 0.1F);
+            fb2.setGridSize(16);
+            fb2.setParticles(123, 5, 1);
+            fb2.setScale(3.0F, 4.0F + this.rand.nextFloat() * 3.0F);
+            fb2.setLayer(1);
+            fb2.setSlowDown(0.7);
+            fb2.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+            ParticleEngine.addEffect(fb2);
+        }
+        if (flair) {
+            for (int a = 0; a < 2 + this.rand.nextInt(3); a++) {
+                double vx = (0.025F + this.rand.nextFloat() * 0.025F) * (this.rand.nextBoolean() ? -1 : 1);
+                double vy = (0.025F + this.rand.nextFloat() * 0.025F) * (this.rand.nextBoolean() ? -1 : 1);
+                double vz = (0.025F + this.rand.nextFloat() * 0.025F) * (this.rand.nextBoolean() ? -1 : 1);
+                this.drawWispyMotes(x + vx * 2.0, y + vy * 2.0, z + vz * 2.0, vx, vy, vz, 15 + this.rand.nextInt(10), -0.01F);
+            }
+            FXGeneric fb = new FXGeneric(this.level(), x, y, z, 0.0, 0.0, 0.0);
+            fb.setMaxAge(10 + this.rand.nextInt(5));
+            fb.setColor(1.0F, 0.9F, 1.0F);
+            fb.setAlpha(1.0F, 0.0F);
+            fb.setGridSize(16);
+            fb.setParticles(77, 1, 1);
+            fb.setScale(10.0F + this.rand.nextFloat() * 2.0F, 0.0F);
+            fb.setLayer(0);
+            fb.setRotationSpeed(this.rand.nextFloat(), (float)this.rand.nextGaussian());
+            ParticleEngine.addEffect(fb);
+        }
+        for (int a = 0; a < (flair ? 2 : 0) + this.rand.nextInt(3); a++) {
+            this.drawCurlyWisp(x, y, z, 0.0, 0.0, 0.0, 1.0F, (0.9F + this.rand.nextFloat() * 0.1F + r) / 2.0F, (0.1F + g) / 2.0F,
+                    (0.5F + this.rand.nextFloat() * 0.1F + b) / 2.0F, 0.75F, side, a, 0, 0);
+        }
+    }
+
+    public void drawCurlyWisp(double x, double y, double z, double vx, double vy, double vz, float scale, float r, float g, float b,
+            float a, Direction side, int seed, int layer, int delay) {
+        if (this.level() != null) {
+            vx += (0.0025F + this.rand.nextFloat() * 0.005F) * (this.rand.nextBoolean() ? -1 : 1);
+            vy += (0.0025F + this.rand.nextFloat() * 0.005F) * (this.rand.nextBoolean() ? -1 : 1);
+            vz += (0.0025F + this.rand.nextFloat() * 0.005F) * (this.rand.nextBoolean() ? -1 : 1);
+            if (side != null) {
+                vx += side.getStepX() * 0.025F;
+                vy += side.getStepY() * 0.025F;
+                vz += side.getStepZ() * 0.025F;
+            }
+            FXGeneric fb2 = new FXGeneric(this.level(), x + vx * 5.0, y + vy * 5.0, z + vz * 5.0, vx, vy, vz);
+            if (seed > 0 && this.rand.nextBoolean()) {
+                fb2.setAngles(90.0F * (float)this.rand.nextGaussian(), 90.0F * (float)this.rand.nextGaussian());
+            }
+            fb2.setMaxAge(25 + this.rand.nextInt(20 + 20 * seed));
+            fb2.setColor(r, g, b, 0.1F, 0.0F, 0.1F);
+            fb2.setAlpha(a, 0.0F);
+            fb2.setGridSize(16);
+            fb2.setParticles(60 + this.rand.nextInt(4), 1, 1);
+            fb2.setScale(5.0F * scale, (10.0F + this.rand.nextFloat() * 4.0F) * scale);
+            fb2.setLayer(layer);
+            fb2.setRotationSpeed(this.rand.nextFloat(),
+                    this.rand.nextBoolean() ? -2.0F - this.rand.nextFloat() * 2.0F : 2.0F + this.rand.nextFloat() * 2.0F);
+            ParticleEngine.addEffectWithDelay(fb2, delay);
+        }
+    }
+
+    public void scanHighlight(BlockPos p) {
+        AABB bb = this.bounds(p);
+        bb = bb.move(p);
+        this.scanHighlight(bb);
+    }
+
+    public void scanHighlight(Entity e) {
+        AABB bb = e.getBoundingBox();
+        this.scanHighlight(bb);
+    }
+
+    public void scanHighlight(AABB bb) {
+        int num = Mth.ceil(bb.getSize() * 2.0);
+        double ax = (bb.minX + bb.maxX) / 2.0;
+        double ay = (bb.minY + bb.maxY) / 2.0;
+        double az = (bb.minZ + bb.maxZ) / 2.0;
+        for (Direction face : Direction.values()) {
+            double mx = 0.5 + face.getStepX() * 0.51;
+            double my = 0.5 + face.getStepY() * 0.51;
+            double mz = 0.5 + face.getStepZ() * 0.51;
+            for (int a = 0; a < num * 2; a++) {
+                double x = mx;
+                double y = my;
+                double z = mz;
+                x += this.rand.nextGaussian() * (bb.maxX - bb.minX);
+                y += this.rand.nextGaussian() * (bb.maxY - bb.minY);
+                z += this.rand.nextGaussian() * (bb.maxZ - bb.minZ);
+                x = Mth.clamp(x, bb.minX - ax, bb.maxX - ax);
+                y = Mth.clamp(y, bb.minY - ay, bb.maxY - ay);
+                z = Mth.clamp(z, bb.minZ - az, bb.maxZ - az);
+                float r = Mth.nextInt(this.rand, 16, 32) / 255.0F;
+                float g = Mth.nextInt(this.rand, 132, 165) / 255.0F;
+                float b = Mth.nextInt(this.rand, 223, 239) / 255.0F;
+                this.drawSimpleSparkle(this.rand, ax + x, ay + y, az + z, 0.0, 0.0, 0.0, 0.4F + (float)this.rand.nextGaussian() * 0.1F, r,
+                        g, b, this.rand.nextInt(10), 1.0F, 0.0F, 4);
+            }
+        }
+    }
+
+    public void drawInfusionParticles1(double x, double y, double z, BlockPos pos, ItemStack stack) {
+        FXBoreParticles fb = new FXBoreParticles(this.level(), x, y, z, pos.getX() + 0.5, pos.getY() - 0.5, pos.getZ() + 0.5,
+                (float)this.rand.nextGaussian() * 0.03F, (float)this.rand.nextGaussian() * 0.03F, (float)this.rand.nextGaussian() * 0.03F,
+                stack).tinted();
+        Minecraft.getInstance().particleEngine.add(fb);
+    }
+
+    public void drawInfusionParticles2(double x, double y, double z, BlockPos pos, ItemStack block) {
+        FXBoreParticles fb = new FXBoreParticles(this.level(), x, y, z, pos.getX() + 0.5, pos.getY() - 0.5, pos.getZ() + 0.5, block);
+        Minecraft.getInstance().particleEngine.add(fb);
+    }
+
+    public void drawInfusionParticles3(double x, double y, double z, int x2, int y2, int z2) {
+        FXBoreSparkle fb = new FXBoreSparkle(this.level(), x, y, z, x2 + 0.5, y2 - 0.5, z2 + 0.5);
+        fb.setColor(0.4F + this.rand.nextFloat() * 0.2F, 0.2F, 0.6F + this.rand.nextFloat() * 0.3F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawInfusionParticles4(double x, double y, double z, int x2, int y2, int z2) {
+        FXBoreSparkle fb = new FXBoreSparkle(this.level(), x, y, z, x2 + 0.5, y2 - 0.5, z2 + 0.5);
+        fb.setColor(0.2F, 0.6F + this.rand.nextFloat() * 0.3F, 0.3F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void spark(double d, double e, double f, float size, float r, float g, float b, float a) {
+        FXGeneric fb = new FXGeneric(this.level(), d, e, f, 0.0, 0.0, 0.0);
+        fb.setMaxAge(5 + this.rand.nextInt(5));
+        fb.setAlpha(a);
+        fb.setColor(r, g, b);
+        fb.setGridSize(16);
+        fb.setParticles(8 + this.rand.nextInt(3) * 16, 8, 1);
+        fb.setScale(size);
+        fb.setFlipped(this.rand.nextBoolean());
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void essentiaTrailFx(BlockPos p1, BlockPos p2, int count, int color, float scale, int ext) {
+        FXEssentiaStream fb = new FXEssentiaStream(this.level(), p1.getX() + 0.5, p1.getY() + 0.5, p1.getZ() + 0.5, p2.getX() + 0.5,
+                p2.getY() + 0.5, p2.getZ() + 0.5, count, color, scale, ext, 0.0);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void essentiaDropFx(double x, double y, double z, float r, float g, float b, float alpha) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, this.rand.nextGaussian() * 0.005F, this.rand.nextGaussian() * 0.005F,
+                this.rand.nextGaussian() * 0.005F);
+        fb.setMaxAge(20 + this.rand.nextInt(10));
+        fb.setColor(r, g, b);
+        fb.setAlpha(alpha);
+        fb.setLoop(false);
+        fb.setParticles(25, 1, 1);
+        fb.setScale(0.4F + this.rand.nextFloat() * 0.2F, 0.2F);
+        fb.setLayer(1);
+        fb.setGravity(0.01F);
+        fb.setRotationSpeed(0.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void blockRunes(double x, double y, double z, float r, float g, float b, int dur, float grav) {
+        FXBlockRunes fb = new FXBlockRunes(this.level(), x + 0.5, y + 0.5, z + 0.5, r, g, b, dur);
+        fb.setGravity(grav);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void arcLightning(double x, double y, double z, double tx, double ty, double tz, float r, float g, float b, float h) {
+        if (h <= 0.0F) {
+            h = 0.1F;
+        }
+        FXArc efa = new FXArc(this.level(), x, y, z, tx, ty, tz, r, g, b, h);
+        Minecraft.getInstance().particleEngine.add(efa);
+    }
+
+    public void drawNitorCore(double x, double y, double z, double x2, double y2, double z2) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(10);
+        fb.setColor(1.0F, 1.0F, 1.0F);
+        fb.setAlpha(1.0F);
+        fb.setParticles(457, 1, 1);
+        fb.setScale(1.0F, 1.0F + (float)this.rand.nextGaussian() * 0.1F, 1.0F);
+        fb.setLayer(1);
+        fb.setRandomMovementScale(2.0E-4F, 2.0E-4F, 2.0E-4F);
+        ParticleEngine.addEffect(fb);
+    }
+
+    public void drawNitorFlames(double x, double y, double z, double x2, double y2, double z2, int color, int a) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(10 + this.rand.nextInt(5));
+        fb.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+        fb.setAlpha(0.66F);
+        fb.setLoop(true);
+        fb.setGridSize(64);
+        fb.setParticles(264, 8, 1);
+        fb.setScale(3.0F + this.rand.nextFloat(), 0.05F);
+        fb.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+        ParticleEngine.addEffectWithDelay(fb, a);
+    }
+}

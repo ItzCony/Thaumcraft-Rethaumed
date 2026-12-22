@@ -30,6 +30,36 @@
               ]
             },
             {
+              "type": "minecraft:loot_table",
+              "value": "thaumcraft:gameplay/stone_porous",
+              "conditions": [
+                {
+                  "condition": "minecraft:survives_explosion"
+                },
+                {
+                  "condition": "minecraft:table_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "chances": [
+                    0.066667,
+                    0.133333,
+                    0.2,
+                    0.266667,
+                    0.333333,
+                    0.4,
+                    0.466667,
+                    0.533333,
+                    0.6,
+                    0.666667,
+                    0.733333,
+                    0.8,
+                    0.866667,
+                    0.933333,
+                    1.0
+                  ]
+                }
+              ]
+            },
+            {
               "type": "minecraft:item",
               "name": "minecraft:gravel",
               "conditions": [

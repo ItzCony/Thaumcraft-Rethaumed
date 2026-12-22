@@ -1,50 +1,272 @@
 package thaumcraft.common.lib.events;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.lib.network.MiscEventPayload;
+import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModAttachments;
+import thaumcraft.init.ModConfig;
+import thaumcraft.init.ModItems;
+import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModSounds;
 
 /**
- * Port of 1.12.2 WarpEvents and InternalMethodHandler.addWarpToPlayer.
- * TODO(warp): what warp does to a player (hallucinations, potions, spiders, guardians) needs its mobs and potions first.
+ * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
+ * TODO(mobs): the spiders, the guardians in the mist and the portal of the cultists; nothing happens in their place.
+ * TODO(gear): warping gear makes all of it worse, the mask of the fortress helmet makes it better.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WarpEvents {
     private static final int INTERVAL = 2000;
 
-    /** Temporary warp fades a point at a time. */
     @SubscribeEvent
     static void onTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount > 0 && player.tickCount % INTERVAL == 0) {
-            addWarp(player, WarpType.TEMPORARY, -1);
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount == 0) {
+            return;
+        }
+        if (player.tickCount % INTERVAL == 0 && !ModConfig.WUSS_MODE.get() && !player.hasEffect(ModMobEffects.WARP_WARD)) {
+            checkWarpEvent(player);
+        }
+        if (player.tickCount % 20 == 0 && player.hasEffect(ModMobEffects.DEATH_GAZE)) {
+            checkDeathGaze(player);
         }
     }
 
     public static void addWarp(ServerPlayer player, WarpType type, int amount) {
-        player.setData(ModAttachments.WARP, player.getData(ModAttachments.WARP).add(type, amount));
-        if (amount <= 0) {
+        PlayerWarp old = ThaumcraftCapabilities.getWarp(player);
+        PlayerWarp warp = old.add(type, amount);
+        if (amount == 0 || warp.equals(old) && amount < 0) {
             return;
         }
-        player.sendOverlayMessage(Component.translatable(type.message));
-        if (type != WarpType.TEMPORARY) {
+        if (amount > 0) {
+            warp = warp.withCounter(warp.total());
+        }
+        player.setData(ModAttachments.WARP, warp);
+
+        // 1.12 kept quiet about permanent warp but for the whispers
+        if (type == WarpType.NORMAL) {
+            player.sendOverlayMessage(Component.translatable(amount < 0 ? "tc.removewarpsticky" : "tc.addwarpsticky"));
+        } else if (type == WarpType.TEMPORARY && amount > 0) {
+            player.sendOverlayMessage(Component.translatable("tc.addwarptemp"));
+        }
+        if (type != WarpType.TEMPORARY && amount > 0) {
             // only this player hears the whispers
             player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.WHISPERS.get()),
                     SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.5F, 1.0F, player.getRandom().nextLong()));
             if (ThaumcraftCapabilities.knowsResearchStrict(player, "FIRSTSTEPS")
                     && ResearchManager.completeResearch(player, "WARP")) {
                 ResearchManager.purpleMessage(player, "research.WARP.warn");
+            }
+        }
+    }
+
+    /** Now and then the warp of a player shows. The more there is, the worse it gets. */
+    public static void checkWarpEvent(ServerPlayer player) {
+        addWarp(player, WarpType.TEMPORARY, -1);
+        PlayerWarp stored = ThaumcraftCapabilities.getWarp(player);
+        RandomSource rand = player.level().getRandom();
+        int warp = stored.total();
+        int counter = stored.counter();
+        int roll = rand.nextInt(100);
+        if (counter <= 0 || warp <= 0 || roll > Math.sqrt(counter)) {
+            return;
+        }
+        warp = Math.min(100, (warp + warp + counter) / 3);
+        counter = (int) (counter - Math.max(5.0, Math.sqrt(counter) * 2.0));
+        player.setData(ModAttachments.WARP, stored.withCounter(counter));
+
+        PacketDistributor.sendToPlayer(player, new MiscEventPayload(false));
+        event(player, rand.nextInt(warp), warp);
+
+        int actual = stored.actual();
+        if (actual > 10 && !knows(player, "BATHSALTS") && !knows(player, "!BATHSALTS")) {
+            message(player, 8);
+            ResearchManager.completeResearch(player, "!BATHSALTS");
+        }
+        if (actual > 25 && !knows(player, "ELDRITCHMINOR")) {
+            ResearchManager.completeResearch(player, "ELDRITCHMINOR");
+        }
+        if (actual > 50 && !knows(player, "ELDRITCHMAJOR")) {
+            ResearchManager.completeResearch(player, "ELDRITCHMAJOR");
+        }
+    }
+
+    private static boolean knows(ServerPlayer player, String key) {
+        return ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(key);
+    }
+
+    /**
+     * @param eff  which event, up to 100
+     * @param warp how long or how bad it is
+     */
+    public static void event(ServerPlayer player, int eff, int warp) {
+        ServerLevel level = player.level();
+        RandomSource rand = level.getRandom();
+        int amplifier = Math.min(3, warp / 15);
+        if (eff <= 0) {
+            return;
+        }
+        if (eff <= 4) {
+            if (!ModConfig.NO_STRESS.get()) { // sic: as in 1.12, everybody nearby hears it but the player
+                level.playSound(player, player.blockPosition(), SoundEvents.CREEPER_PRIMED, SoundSource.AMBIENT, 1.0F, 0.5F);
+            }
+        } else if (eff <= 8) {
+            if (!ModConfig.NO_STRESS.get()) {
+                level.playSound(player, player.getX() + spread(rand) * 10.0F, player.getY() + spread(rand) * 10.0F, player.getZ() + spread(rand) * 10.0F,
+                        SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 4.0F, (1.0F + spread(rand) * 0.2F) * 0.7F);
+            }
+        } else if (eff <= 12) {
+            message(player, 11);
+        } else if (eff <= 16) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.VIS_EXHAUST, 5000, amplifier, true, true));
+            message(player, 1);
+        } else if (eff <= 20) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.THAUMARHIA, Math.min(32000, 10 * warp), 0, true, true));
+            message(player, 15);
+        } else if (eff <= 24) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.UNNATURAL_HUNGER, 5000, amplifier, true, true));
+            message(player, 2);
+        } else if (eff <= 28) {
+            message(player, 12);
+        } else if (eff <= 32) {
+            spawnMist(player);
+        } else if (eff <= 36) {
+            player.addEffect(new MobEffectInstance(ModMobEffects.BLURRED_VISION, Math.min(32000, 10 * warp), 0, true, true));
+        } else if (eff <= 40) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.SUN_SCORNED, 5000, amplifier, true, true));
+            message(player, 5);
+        } else if (eff <= 44) {
+            player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 1200, amplifier, true, true));
+            message(player, 9);
+        } else if (eff <= 48) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.INFECTIOUS_VIS_EXHAUST, 6000, amplifier));
+            message(player, 1);
+        } else if (eff <= 52) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, Math.min(40 * warp, 6000), 0, true, true));
+            message(player, 10);
+        } else if (eff <= 56) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.DEATH_GAZE, 6000, amplifier, true, true));
+            message(player, 4);
+        } else if (eff <= 60) {
+            return; // TODO(mobs): spiders that are not there
+        } else if (eff <= 64) {
+            message(player, 13);
+        } else if (eff <= 68) {
+            spawnMist(player);
+        } else if (eff <= 72) {
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(32000, 5 * warp), 0, true, true));
+        } else if (eff == 76) {
+            addWarp(player, WarpType.NORMAL, -1);
+            message(player, 14);
+        } else if (eff <= 80) {
+            Incurable.add(player, new MobEffectInstance(ModMobEffects.UNNATURAL_HUNGER, 6000, amplifier, true, true));
+            message(player, 2);
+        } else if (eff <= 92) {
+            return; // TODO(mobs): up to 88 a portal of the cultists, then real spiders
+        } else {
+            spawnMist(player);
+        }
+    }
+
+    private static float spread(RandomSource rand) {
+        return rand.nextFloat() - rand.nextFloat();
+    }
+
+    /** The old texts are purple and slanted. */
+    private static void message(ServerPlayer player, int text) {
+        player.sendOverlayMessage(Component.literal("§5§o").append(Component.translatable("warp.text." + text)));
+    }
+
+    private static void spawnMist(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new MiscEventPayload(true));
+        message(player, 6);
+    }
+
+    /** Whoever the player looks at withers. */
+    private static void checkDeathGaze(ServerPlayer player) {
+        MobEffectInstance gaze = player.getEffect(ModMobEffects.DEATH_GAZE);
+        int range = Math.min(8 + gaze.getAmplifier() * 3, 24);
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), e -> e != player)) {
+            if (e.isPickable() && e.isAlive() && isVisibleTo(player, e, range) && player.hasLineOfSight(e)
+                    && (!(e instanceof Player) || player.level().isPvpAllowed()) && !e.hasEffect(MobEffects.WITHER)) {
+                e.setLastHurtByMob(player);
+                e.setLastHurtMob(player);
+                if (e instanceof PathfinderMob mob) {
+                    mob.setTarget(player);
+                }
+                e.addEffect(new MobEffectInstance(MobEffects.WITHER, 80));
+            }
+        }
+    }
+
+    /** 1.12 EntityUtils.isVisibleTo with a field of view of 0.75. */
+    private static boolean isVisibleTo(ServerPlayer player, LivingEntity target, float range) {
+        Vec3 way = new Vec3(target.getX(), target.getY() + target.getBbHeight() / 2.0F, target.getZ()).subtract(player.getEyePosition());
+        double along = way.dot(player.getLookAngle());
+        return along / way.length() > Math.cos(0.75 / 2.0) && along < range;
+    }
+
+    /** Only rotten things help against the unnatural hunger. */
+    @SubscribeEvent
+    static void onEaten(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        MobEffectInstance hunger = player.getEffect(ModMobEffects.UNNATURAL_HUNGER);
+        if (hunger == null) {
+            return;
+        }
+        if (event.getItem().is(Items.ROTTEN_FLESH) || event.getItem().is(ModItems.BRAIN)) {
+            int amplifier = hunger.getAmplifier() - 1;
+            int duration = hunger.getDuration() - 600;
+            player.removeEffect(ModMobEffects.UNNATURAL_HUNGER);
+            if (duration > 0 && amplifier >= 0) {
+                Incurable.add(player, new MobEffectInstance(ModMobEffects.UNNATURAL_HUNGER, duration, amplifier, true, false));
+            }
+            player.sendSystemMessage(Component.literal("§2§o").append(Component.translatable("warp.text.hunger.2")));
+        } else if (event.getItem().has(DataComponents.FOOD)) {
+            player.sendSystemMessage(Component.literal("§4§o").append(Component.translatable("warp.text.hunger.1")));
+        }
+    }
+
+    /** One zombie in ten had a brain worth keeping. */
+    @SubscribeEvent
+    static void onDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof Zombie zombie && event.isRecentlyHit()) {
+            int looting = event.getSource().getEntity() instanceof LivingEntity killer
+                    ? EnchantmentHelper.getEnchantmentLevel(zombie.registryAccess().getOrThrow(Enchantments.LOOTING), killer) : 0;
+            if (zombie.level().getRandom().nextInt(10) - looting < 1) {
+                event.getDrops().add(new ItemEntity(zombie.level(), zombie.getX(), zombie.getEyeY(), zombie.getZ(), new ItemStack(ModItems.BRAIN.get())));
             }
         }
     }

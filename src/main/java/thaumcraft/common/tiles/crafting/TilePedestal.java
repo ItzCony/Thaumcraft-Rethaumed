@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.ticks.ContainerSingleItem;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
@@ -61,5 +62,21 @@ public class TilePedestal extends TileThaumcraft implements ContainerSingleItem.
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.item = input.read("item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+    }
+
+    /** 11: an unstable infusion threw the item off, 12: the infusion is done. TODO(inlay): 5, a stabilizer held the item. */
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (id != 11 && id != 12) {
+            return super.triggerEvent(id, param);
+        }
+        if (this.level != null && this.level.isClientSide()) {
+            if (id == 11) {
+                FXDispatcher.INSTANCE.drawBamf(this.worldPosition.above(), 0.75F, 0.0F, 0.5F, true, true, null);
+            } else {
+                FXDispatcher.INSTANCE.drawBamf(this.worldPosition.above(), true, true, null);
+            }
+        }
+        return true;
     }
 }

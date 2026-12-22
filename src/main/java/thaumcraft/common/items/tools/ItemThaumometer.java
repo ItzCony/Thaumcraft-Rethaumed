@@ -1,13 +1,10 @@
 package thaumcraft.common.items.tools;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,21 +16,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ScanningManager;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.world.aura.AuraChunk;
 import thaumcraft.common.world.aura.AuraHandler;
-import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModSounds;
 
 /**
@@ -57,19 +52,18 @@ public class ItemThaumometer extends Item {
         } else if (level.isClientSide()) {
             level.playLocalSound(player, ModSounds.SCAN.get(), player.getSoundSource(), 0.5F, 1.0F);
             if (target != null) {
-                runes(level, target.position().add(0.0, target.getEyeHeight() / 2.0F, 0.0));
+                runes(level, target.position().add(-0.5, target.getEyeHeight() / 2.0F, -0.5), (int) (target.getBbHeight() * 15.0F));
             } else if (pos != null) {
-                runes(level, Vec3.atBottomCenterOf(pos).add(0.0, 0.25, 0.0));
+                runes(level, Vec3.atLowerCornerOf(pos).add(0.0, 0.25, 0.0), 15);
             }
         }
         return InteractionResult.SUCCESS;
     }
 
-    private static void runes(Level level, Vec3 at) {
+    private static void runes(Level level, Vec3 at, int duration) {
         RandomSource rand = level.getRandom();
         for (int i = 0; i < 10; i++) {
-            level.addParticle(ModParticles.colored(ModParticles.BLOCK_RUNES, 0.3F + rand.nextFloat() * 0.7F, 0.0F,
-                    0.3F + rand.nextFloat() * 0.7F), at.x, at.y, at.z, 0.0, 0.0, 0.0);
+            FXDispatcher.INSTANCE.blockRunes(at.x, at.y, at.z, 0.3F + rand.nextFloat() * 0.7F, 0.0F, 0.3F + rand.nextFloat() * 0.7F, duration, 0.03F);
         }
     }
 
@@ -101,7 +95,7 @@ public class ItemThaumometer extends Item {
     public static @Nullable Entity hint(Player player) {
         Entity target = pointedEntity(player, HINT_RANGE);
         if (target != null && ScanningManager.isThingStillScannable(player, target)) {
-            sparkle(player.level(), target.getBoundingBox());
+            FXDispatcher.INSTANCE.scanHighlight(target);
         }
         RandomSource rand = player.getRandom();
         Vec3 eye = player.getEyePosition();
@@ -110,29 +104,9 @@ public class ItemThaumometer extends Item {
         BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(HINT_RANGE)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
         if (hit.getType() == HitResult.Type.BLOCK && ScanningManager.isThingStillScannable(player, hit.getBlockPos())) {
-            VoxelShape shape = player.level().getBlockState(hit.getBlockPos()).getShape(player.level(), hit.getBlockPos());
-            sparkle(player.level(), (shape.isEmpty() ? new AABB(BlockPos.ZERO) : shape.bounds()).move(hit.getBlockPos()));
+            FXDispatcher.INSTANCE.scanHighlight(hit.getBlockPos());
         }
         return target;
-    }
-
-    /** 1.12 FXDispatcher.scanHighlight: blue sparkles over all six sides of the box. */
-    private static void sparkle(Level level, AABB box) {
-        RandomSource rand = level.getRandom();
-        Vec3 centre = box.getCenter();
-        int num = Mth.ceil(box.getSize() * 2.0);
-        for (Direction face : Direction.values()) {
-            for (int i = 0; i < num * 2; i++) {
-                ParticleOptions sparkle = ModParticles.colored(ModParticles.SPARKLE, Mth.nextInt(rand, 16, 32) / 255.0F,
-                        Mth.nextInt(rand, 132, 165) / 255.0F, Mth.nextInt(rand, 223, 239) / 255.0F);
-                level.addParticle(sparkle, on(centre.x, box.getXsize(), face.getStepX(), rand), on(centre.y, box.getYsize(), face.getStepY(), rand),
-                        on(centre.z, box.getZsize(), face.getStepZ(), rand), 0.0, 0.0, 0.0);
-            }
-        }
-    }
-
-    private static double on(double centre, double size, int step, RandomSource rand) {
-        return centre + (step != 0 ? step * (size / 2.0 + 0.01) : Mth.clamp(rand.nextGaussian() * 0.5, -0.5, 0.5) * size);
     }
 
     /** 1.12 EntityUtils.getPointedEntity, dropped items included. */

@@ -1,7 +1,6 @@
 package thaumcraft.client.gui;
 
 import java.util.List;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +16,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.init.ModConfig;
 
 /** The drawing helpers of 1.12.2 UtilsFX and Gui that the Thaumonomicon and the HUD share. */
 public final class GuiUtil {
@@ -71,7 +71,8 @@ public final class GuiUtil {
         full(g, aspect.getImage(), x, y, 16, ARGB.opaque(aspect.getColor()));
         if (amount > 0) {
             String s = Integer.toString(amount);
-            text(g, s, x + 16 - Minecraft.getInstance().font.width(s) / 2.0F, y + 11.5F, 0.5F, WHITE, false, true);
+            float scale = ModConfig.LARGE_TAG_TEXT.get() ? 1.0F : 0.5F;
+            text(g, s, x + 16 - Minecraft.getInstance().font.width(s) / 2.0F, y + 11.5F, scale, WHITE, false, true);
         }
     }
 

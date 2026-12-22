@@ -4,10 +4,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -21,13 +22,13 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
-import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.ResearchFlag;
+import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
-import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.api.research.ResearchEntry.Meta;
+import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.network.ResearchProgressPayload;
 import thaumcraft.common.lib.network.ResearchSeenPayload;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -35,8 +36,7 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 GuiResearchBrowser: the map of research, a tab per category. Drag to move, scroll to zoom.
- * shortcut: all the tabs are on the left, which is enough for the seven of Thaumcraft; 1.12 put those of addons in a
- * scrolling column on the right.
+ * The categories of addons have a column on the right, which scrolls when there are too many.
  */
 public class GuiResearchBrowser extends Screen {
     private static final Identifier TEX = GuiUtil.texture("gui/gui_research_browser");
@@ -44,7 +44,10 @@ public class GuiResearchBrowser extends Screen {
     private static final int CELL = 24;
 
     // kept while the player reads an entry, and until the next time the book is opened
+    private static final Set<String> TC_CATEGORIES = Set.of("BASICS", "ALCHEMY", "AUROMANCY", "ARTIFICE", "INFUSION", "GOLEMANCY", "ELDRITCH");
     private static String category = "BASICS";
+    /** How many tabs of addons are above the first one shown. */
+    private static int tabScroll;
     private static double mapX = Double.NaN;
     private static double mapY;
 
@@ -326,19 +329,42 @@ public class GuiResearchBrowser extends Screen {
         GuiUtil.rect(g, TEX, this.width - 20, this.height - 20, 13, 13, 22, 22);
     }
 
-    private static int tabY(int index) {
-        return 10 + (index + 1) * CELL;
+    private static boolean isAddon(ResearchCategory c) {
+        return !TC_CATEGORIES.contains(c.key());
+    }
+
+    /** Where the tab is, null when it is scrolled away. */
+    private @Nullable ScreenPosition tabAt(ResearchCategory c) {
+        int index = this.tabs.stream().filter(t -> isAddon(t) == isAddon(c)).toList().indexOf(c);
+        if (!isAddon(c)) {
+            return new ScreenPosition(1, 10 + (index + 1) * CELL);
+        }
+        int row = index - tabScroll;
+        return row < 0 || row >= this.addonRows() ? null
+                : new ScreenPosition(this.width - 17, 10 + (row + 1) * CELL + (this.maxTabScroll() > 0 ? this.areaH % CELL / 2 : 0));
+    }
+
+    private int addonRows() {
+        return Math.max(1, (this.areaH - 28) / CELL);
+    }
+
+    private int maxTabScroll() {
+        return Math.max(0, (int) this.tabs.stream().filter(GuiResearchBrowser::isAddon).count() - this.addonRows());
     }
 
     private void drawTabs(GuiGraphicsExtractor g, int mx, int my) {
         PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(this.player());
-        for (int i = 0; i < this.tabs.size(); i++) {
-            ResearchCategory c = this.tabs.get(i);
-            int y = tabY(i);
-            boolean hovered = GuiUtil.inside(1, y, 16, 16, mx, my);
+        for (ResearchCategory c : this.tabs) {
+            ScreenPosition at = this.tabAt(c);
+            if (at == null) {
+                continue;
+            }
+            int x = at.x();
+            int y = at.y();
+            boolean hovered = GuiUtil.inside(x, y, 16, 16, mx, my);
             boolean selected = c.key().equals(category);
-            GuiUtil.rect(g, TEX, -2, y - 3, 13, 13, 22, 22, selected ? 0xFF99FFFF : 0xFFFFFFFF);
-            GuiUtil.full(g, c.icon(), 1, y, 16, selected || hovered ? 0xFFFFFFFF : 0xCCA8A8A8);
+            GuiUtil.rect(g, TEX, x - 3, y - 3, 13, 13, 22, 22, selected ? 0xFF99FFFF : 0xFFFFFFFF);
+            GuiUtil.full(g, c.icon(), x, y, 16, selected || hovered ? 0xFFFFFFFF : 0xCCA8A8A8);
 
             int total = 0;
             int known = 0;
@@ -355,15 +381,19 @@ public class GuiResearchBrowser extends Screen {
                     newPage |= knowledge.hasResearchFlag(e.key(), ResearchFlag.PAGE);
                 }
             }
-            if (newResearch) mark(g, -1, y - 2, 176, 0.25F, 0xB3FFFFFF);
-            if (newPage) mark(g, -1, y + 9, 208, 0.25F, 0xB3FFFFFF);
+            if (newResearch) mark(g, x - 2, y - 2, 176, 0.25F, 0xB3FFFFFF);
+            if (newPage) mark(g, x - 2, y + 9, 208, 0.25F, 0xB3FFFFFF);
             if (hovered) {
                 List<Component> tip = new ArrayList<>();
                 tip.add(Component.translatable("tc.research_category." + c.key()).append(" (" + (total == 0 ? 0 : known * 100 / total) + "%)"));
                 if (newResearch) tip.add(Component.translatable("tc.research.newresearch"));
                 if (newPage) tip.add(Component.translatable("tc.research.newpage"));
-                g.setComponentTooltipForNextFrame(this.font, tip, 10, y + 12);
+                g.setComponentTooltipForNextFrame(this.font, tip, isAddon(c) ? x : 10, y + 12);
             }
+        }
+        if (this.maxTabScroll() > 0) {
+            this.drawScroll(g, 20, 51, mx, my);
+            this.drawScroll(g, this.areaH + 1, 71, mx, my);
         }
         boolean hovered = GuiUtil.inside(1, this.height - 17, 16, 16, mx, my);
         GuiUtil.rect(g, TEX, 1, this.height - 17, 160, 16, 16, 16, hovered ? 0xFFFFFFFF : 0xFFCCCCCC);
@@ -454,15 +484,26 @@ public class GuiResearchBrowser extends Screen {
         }
     }
 
+    private void drawScroll(GuiGraphicsExtractor g, int y, int u, int mx, int my) {
+        GuiUtil.rect(g, TEX, this.width - 14, y, u, 55, 10, 11, GuiUtil.inside(this.width - 14, y, 10, 11, mx, my) ? 0xFFFFFFFF : 0xFFB3B3B3);
+    }
+
     // ------------------------------------------------------------------------- input
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x();
         double my = event.y();
-        for (int i = 0; i < this.tabs.size(); i++) {
-            if (GuiUtil.inside(1, tabY(i), 16, 16, mx, my)) {
-                this.select(this.tabs.get(i).key());
+        for (ResearchCategory c : this.tabs) {
+            ScreenPosition at = this.tabAt(c);
+            if (at != null && GuiUtil.inside(at.x(), at.y(), 16, 16, mx, my)) {
+                this.select(c.key());
+                return true;
+            }
+        }
+        for (int way : new int[] {-1, 1}) {
+            if (this.maxTabScroll() > 0 && GuiUtil.inside(this.width - 14, way < 0 ? 20 : this.areaH + 1, 10, 11, mx, my)) {
+                tabScroll = Mth.clamp(tabScroll + way, 0, this.maxTabScroll());
                 return true;
             }
         }

@@ -6,20 +6,22 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -34,39 +36,40 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.api.crafting.IInfusionStabiliser;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.lib.events.EssentiaHandler;
+import thaumcraft.common.lib.events.WarpEvents;
+import thaumcraft.common.lib.network.fx.BlockArcPayload;
+import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
+import thaumcraft.common.lib.potions.Incurable;
+import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModMobEffects;
-import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.init.ModSounds;
-import thaumcraft.api.capabilities.ThaumcraftCapabilities;
-import thaumcraft.common.lib.research.ResearchManager;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.SimpleContainer;
-import net.neoforged.neoforge.event.EventHooks;
-import java.util.UUID;
-import thaumcraft.api.capabilities.PlayerWarp.WarpType;
-import thaumcraft.common.lib.events.WarpEvents;
 
 /**
  * Port of 1.12.2 TileInfusionMatrix. A caster wakes the altar up and a second click starts a recipe: every cycle takes one
  * point of essentia from a jar nearby, then the items on the pedestals go one by one. Stability changes every cycle by what
  * stands around the altar and by the instability of the recipe; below zero things start to go wrong.
  */
-public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithCaster {
+public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithCaster, IAspectContainer {
     public static final int STABILITY_CAP = 25;
     private static final int ESSENTIA_RANGE = 12;
 
@@ -82,8 +85,6 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
     private int recipeInstability;
     /** Who started the infusion; credited with crafting the result. */
     private @Nullable UUID recipePlayer;
-    /** Pedestal whose item is being taken apart; 1.12 told the clients with PacketFXInfusionSource. */
-    private @Nullable BlockPos draining;
 
     // ---- worked out from the surroundings
     private boolean checkSurroundings = true;
@@ -102,14 +103,45 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
 
     // ---- client animation
     public int craftCount;
+    /** What is being drawn in, and for how many ticks yet. */
+    private final Map<InfusionSourcePayload, Integer> sourceEffects = new HashMap<>();
     public float startUp;
 
     public TileInfusionMatrix(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INFUSION_MATRIX.get(), pos, state);
     }
 
+    @Override
     public AspectList getAspects() {
         return this.recipeEssentia;
+    }
+
+    @Override
+    public void setAspects(AspectList aspects) {}
+
+    @Override
+    public boolean doesContainerAccept(Aspect tag) {
+        return true;
+    }
+
+    @Override
+    public int addToContainer(Aspect tag, int amount) {
+        return 0;
+    }
+
+    @Override
+    public boolean takeFromContainer(@Nullable Aspect tag, int amount) {
+        return false;
+    }
+
+    @Override
+    public boolean doesContainerContainAmount(Aspect tag, int amount) {
+        return false;
+    }
+
+    @Override
+    public int containerContains(Aspect tag) {
+        return 0;
     }
 
     // ------------------------------------------------------------------ ticking
@@ -261,10 +293,11 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
 
     private void drainEssentia(ServerLevel level) {
         for (Aspect aspect : this.recipeEssentia.getAspects()) {
-            if (this.recipeEssentia.getAmount(aspect) <= 0) {
+            int amount = this.recipeEssentia.getAmount(aspect);
+            if (amount <= 0) {
                 continue;
             }
-            if (EssentiaHandler.drainEssentia(level, this.worldPosition, aspect, ESSENTIA_RANGE)) {
+            if (EssentiaHandler.drainEssentia(this, aspect, null, ESSENTIA_RANGE, amount > 1 ? this.countDelay : 0)) {
                 this.recipeEssentia.reduce(aspect, 1);
                 this.sync();
                 return;
@@ -284,13 +317,12 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
                 }
                 if (this.itemCount == 0) {
                     this.itemCount = 5;
-                    this.draining = pos;
-                    this.sync();
+                    PacketDistributor.sendToPlayersNear(level, null, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), 32.0,
+                            new InfusionSourcePayload(this.worldPosition, pos, 0));
                 } else if (this.itemCount-- <= 1) {
                     ItemStackTemplate remainder = pedestal.getTheItem().getCraftingRemainder();
                     pedestal.setTheItem(remainder == null ? ItemStack.EMPTY : remainder.create());
                     this.recipeIngredients.remove(a);
-                    this.draining = null;
                     this.sync();
                 }
                 return;
@@ -316,7 +348,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         if (player != null) {
             EventHooks.firePlayerCraftingEvent(player, result, new SimpleContainer(input));
         }
-        this.bamf(level, central.getBlockPos().above());
+        level.blockEvent(central.getBlockPos(), central.getBlockState().getBlock(), 12, 0);
         this.playSound(ModSounds.WAND.get(), 0.5F, 1.0F);
         this.craftingEnd();
     }
@@ -328,7 +360,6 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         this.recipeInput = ItemStack.EMPTY;
         this.recipeOutput = ItemStack.EMPTY;
         this.recipeInstability = 0;
-        this.draining = null;
         this.sync();
     }
 
@@ -375,16 +406,19 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
 
     private void zap(ServerLevel level, boolean all) {
         for (LivingEntity target : this.targets(level, all)) {
-            this.arc(level, target.getBoundingBox().getCenter());
+            RandomSource rand = level.getRandom();
+            this.arc(level, this.worldPosition, new BlockArcPayload(this.worldPosition, target, this.shade(rand), 0.0F, this.shade(rand)));
             target.hurtServer(level, level.damageSources().magic(), 4 + level.getRandom().nextInt(4));
         }
     }
 
     private void harm(ServerLevel level, boolean all) {
         for (LivingEntity target : this.targets(level, all)) {
-            target.addEffect(level.getRandom().nextBoolean()
-                    ? new MobEffectInstance(ModMobEffects.FLUX_TAINT, 120, 0, false, true)
-                    : new MobEffectInstance(ModMobEffects.VIS_EXHAUST, 2400, 0, true, true));
+            if (level.getRandom().nextBoolean()) {
+                target.addEffect(new MobEffectInstance(ModMobEffects.FLUX_TAINT, 120, 0, false, true));
+            } else {
+                Incurable.add(target, new MobEffectInstance(ModMobEffects.VIS_EXHAUST, 2400, 0, true, true));
+            }
         }
     }
 
@@ -411,8 +445,8 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
             } else if (type == 5) {
                 level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1.0F, Level.ExplosionInteraction.NONE);
             }
-            this.bamf(level, pos.above());
-            this.arc(level, Vec3.atCenterOf(pos.above()));
+            level.blockEvent(pos, level.getBlockState(pos).getBlock(), 11, 0);
+            this.arc(level, pos.above(), new BlockArcPayload(this.worldPosition, Vec3.atCenterOf(pos.above()), this.shade(rand), 0.0F, this.shade(rand)));
             return;
         }
     }
@@ -508,36 +542,33 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
 
     // ------------------------------------------------------------------ effects
 
-    /** 1.12 drawBamf: a puff of smoke. */
-    private void bamf(ServerLevel level, BlockPos pos) {
-        level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
+    private float shade(RandomSource rand) {
+        return 0.3F - rand.nextFloat() * 0.1F;
     }
 
-    /** TODO(fx): 1.12 drew a lightning bolt (PacketFXBlockArc); here sparks along its way. */
-    private void arc(ServerLevel level, Vec3 to) {
-        Vec3 from = Vec3.atCenterOf(this.worldPosition);
-        int steps = Mth.ceil(from.distanceTo(to) * 3.0);
-        for (int i = 0; i <= steps; i++) {
-            Vec3 pos = from.lerp(to, (double) i / steps);
-            level.sendParticles(ModParticles.spark(level.getRandom()), pos.x, pos.y, pos.z, 1, 0.05, 0.05, 0.05, 0.0);
-        }
+    private void arc(ServerLevel level, BlockPos near, BlockArcPayload arc) {
+        PacketDistributor.sendToPlayersNear(level, null, near.getX(), near.getY(), near.getZ(), 32.0, arc);
+    }
+
+    /** Client: 1.12 PacketFXInfusionSource. */
+    public void addSourceEffect(InfusionSourcePayload source) {
+        this.sourceEffects.put(source, this.level.getBlockEntity(source.source()) instanceof TilePedestal ? 60 : 15);
     }
 
     private void doEffects(Level level) {
         RandomSource rand = level.getRandom();
         BlockPos pos = this.worldPosition;
+        FXDispatcher fx = FXDispatcher.INSTANCE;
         if (this.crafting) {
             if (this.craftCount % 65 == 0) {
-                level.playLocalSound(pos, this.craftCount == 0 ? ModSounds.INFUSERSTART.get() : ModSounds.INFUSER.get(),
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), this.craftCount == 0 ? ModSounds.INFUSERSTART.get() : ModSounds.INFUSER.get(),
                         SoundSource.BLOCKS, 0.5F, 1.0F, false);
             }
             this.craftCount++;
-            level.addParticle(ModParticles.colored(ModParticles.BLOCK_RUNES, 0.5F + rand.nextFloat() * 0.2F, 0.1F, 0.7F + rand.nextFloat() * 0.3F),
-                    pos.getX() + 0.5, pos.getY() - 1.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+            fx.blockRunes(pos.getX(), pos.getY() - 2, pos.getZ(), 0.5F + rand.nextFloat() * 0.2F, 0.1F, 0.7F + rand.nextFloat() * 0.3F, 25, -0.03F);
         } else if (this.craftCount > 0) {
             this.craftCount = Mth.clamp(this.craftCount - 2, 0, 50);
         }
-
         if (this.active) {
             this.startUp += Math.max(this.startUp / 10.0F, 0.001F);
             if (this.startUp > 0.999F) {
@@ -549,36 +580,52 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
                 this.startUp = 0.0F;
             }
         }
-
-        if (this.draining != null && level.getBlockEntity(this.draining) instanceof TilePedestal pedestal && !pedestal.isEmpty()) {
-            this.drawDraining(level, rand, this.draining, pedestal.getTheItem());
-        }
+        this.sourceEffects.entrySet().removeIf(entry -> entry.getValue() <= 0);
+        this.sourceEffects.replaceAll((source, ticks) -> this.drawSource(level, rand, source) ? ticks - 1 : 0);
         if (this.crafting && this.stability < 0.0F && rand.nextInt(250) <= Math.abs(this.stability)) {
-            drawSpark(level, rand, pos);
+            fx.spark(pos.getX() + rand.nextFloat(), pos.getY() + rand.nextFloat(), pos.getZ() + rand.nextFloat(),
+                    3.0F + rand.nextFloat() * 2.0F, 0.7F + rand.nextFloat() * 0.1F, 0.1F, 0.65F + rand.nextFloat() * 0.1F, 0.8F);
         }
         if (this.active && !this.problemBlocks.isEmpty() && rand.nextInt(25) == 0) {
-            drawSpark(level, rand, this.problemBlocks.get(rand.nextInt(this.problemBlocks.size())));
+            BlockPos p = this.problemBlocks.get(rand.nextInt(this.problemBlocks.size()));
+            fx.spark(p.getX() + rand.nextFloat(), p.getY() + rand.nextFloat(), p.getZ() + rand.nextFloat(),
+                    2.0F + rand.nextFloat(), 0.7F + rand.nextFloat() * 0.1F, 0.1F, 0.65F + rand.nextFloat() * 0.1F, 0.8F);
         }
     }
 
-    private static void drawSpark(Level level, RandomSource rand, BlockPos pos) {
-        level.addParticle(ModParticles.spark(rand), pos.getX() + rand.nextFloat(), pos.getY() + rand.nextFloat(), pos.getZ() + rand.nextFloat(), 0.0, 0.0, 0.0);
-    }
-
-    /** Crumbs and sparkles of the item fly to the matrix. */
-    private void drawDraining(Level level, RandomSource rand, BlockPos from, ItemStack item) {
-        boolean sparkle = rand.nextInt(3) == 0;
-        boolean block = sparkle || item.getItem() instanceof BlockItem;
-        for (int i = 0; i < (sparkle ? 1 : 4); i++) {
-            double x = from.getX() + (block ? rand.nextFloat() : 0.4F + rand.nextFloat() * 0.2F);
-            double y = from.getY() + (block ? 1.0F + rand.nextFloat() : 1.23F + rand.nextFloat() * 0.2F);
-            double z = from.getZ() + (block ? rand.nextFloat() : 0.4F + rand.nextFloat() * 0.2F);
-            level.addParticle(sparkle
-                            ? ModParticles.sparkle(ARGB.colorFromFloat(1.0F, 0.4F + rand.nextFloat() * 0.2F, 0.2F, 0.6F + rand.nextFloat() * 0.3F))
-                            : new ItemParticleOption(ModParticles.INFUSION_ITEM.get(), ItemStackTemplate.fromNonEmptyStack(item)),
-                    x, y, z,
-                    this.worldPosition.getX() + 0.5 - x, this.worldPosition.getY() - 0.5 - y, this.worldPosition.getZ() + 0.5 - z);
+    /** @return false when there is nothing left to draw in */
+    private boolean drawSource(Level level, RandomSource rand, InfusionSourcePayload source) {
+        BlockPos pos = this.worldPosition;
+        BlockPos from = source.source();
+        FXDispatcher fx = FXDispatcher.INSTANCE;
+        if (from.equals(pos)) {
+            Entity entity = level.getEntity(source.entity());
+            for (int i = 0; entity != null && i < 4; i++) {
+                fx.drawInfusionParticles4(entity.getX() + (rand.nextFloat() - rand.nextFloat()) * entity.getBbWidth(), entity.getY() + rand.nextFloat() * entity.getBbHeight(),
+                        entity.getZ() + (rand.nextFloat() - rand.nextFloat()) * entity.getBbWidth(), pos.getX(), pos.getY(), pos.getZ());
+            }
+            return true;
         }
+        if (!(level.getBlockEntity(from) instanceof TilePedestal pedestal)) {
+            return false;
+        }
+        ItemStack stack = pedestal.getTheItem();
+        if (stack.isEmpty()) {
+            return true;
+        }
+        if (rand.nextInt(3) == 0) {
+            fx.drawInfusionParticles3(from.getX() + rand.nextFloat(), from.getY() + rand.nextFloat() + 1.0F, from.getZ() + rand.nextFloat(), pos.getX(), pos.getY(), pos.getZ());
+        } else {
+            for (int i = 0; i < 4; i++) {
+                if (stack.getItem() instanceof BlockItem) {
+                    fx.drawInfusionParticles2(from.getX() + rand.nextFloat(), from.getY() + rand.nextFloat() + 1.0F, from.getZ() + rand.nextFloat(), pos, stack);
+                } else {
+                    fx.drawInfusionParticles1(from.getX() + 0.4F + rand.nextFloat() * 0.2F, from.getY() + 1.23F + rand.nextFloat() * 0.2F,
+                            from.getZ() + 0.4F + rand.nextFloat() * 0.2F, pos, stack);
+                }
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ persistence
@@ -595,7 +642,6 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         output.store("recipein", ItemStack.CODEC.listOf(), this.recipeIngredients);
         output.store("recipeinput", ItemStack.OPTIONAL_CODEC, this.recipeInput);
         output.store("recipeout", ItemStack.OPTIONAL_CODEC, this.recipeOutput);
-        output.storeNullable("draining", BlockPos.CODEC, this.draining);
     }
 
     @Override
@@ -610,6 +656,5 @@ public class TileInfusionMatrix extends TileThaumcraft implements IInteractWithC
         this.recipeIngredients = new ArrayList<>(input.read("recipein", ItemStack.CODEC.listOf()).orElse(List.of()));
         this.recipeInput = input.read("recipeinput", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         this.recipeOutput = input.read("recipeout", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        this.draining = input.read("draining", BlockPos.CODEC).orElse(null);
     }
 }

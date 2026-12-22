@@ -131,5 +131,23 @@
         "stream": false
       }
     ]
+  },
+  "crystal": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "thaumcraft:crystal",
+        "stream": false
+      }
+    ]
+  },
+  "heartbeat": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "thaumcraft:heartbeat",
+        "stream": false
+      }
+    ]
   }
 }

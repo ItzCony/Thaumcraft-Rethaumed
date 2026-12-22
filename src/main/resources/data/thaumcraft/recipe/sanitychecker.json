@@ -1,0 +1,22 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "WARP",
+  "vis": 20,
+  "crystals": {
+    "ordo": 1,
+    "perditio": 1
+  },
+  "pattern": [
+    "BN ",
+    "M N",
+    "BN "
+  ],
+  "key": {
+    "N": "#c:nuggets/brass",
+    "B": "thaumcraft:brain",
+    "M": "thaumcraft:mirrored_glass"
+  },
+  "result": {
+    "id": "thaumcraft:sanity_checker"
+  }
+}

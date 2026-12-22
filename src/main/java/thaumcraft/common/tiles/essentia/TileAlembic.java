@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.init.ModBlockEntities;
 
@@ -13,6 +14,10 @@ public class TileAlembic extends TileEssentiaStorage {
     public TileAlembic(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ALEMBIC.get(), pos, state, 128);
     }
+
+    /** Nothing, as in 1.12. */
+    @Override
+    public void setAspects(AspectList aspects) {}
 
     /** Put one point into the stack of alembics above {@code pos}; one that already holds the aspect goes first. */
     public static boolean processAlembics(Level level, BlockPos pos, Aspect aspect) {

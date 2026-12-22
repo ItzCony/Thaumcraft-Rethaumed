@@ -1,7 +1,6 @@
 package thaumcraft.common.items.curios;
 
 import java.util.function.Consumer;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +16,7 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.init.ModConfig;
 
 /** Port of 1.12.2 ItemThaumonomicon. The creative-only one teaches everything when it is opened. */
 public class ItemThaumonomicon extends Item {
@@ -43,7 +43,7 @@ public class ItemThaumonomicon extends Item {
             // 1.12 only counted picking the book up, which the creative inventory does not do
             ResearchManager.addResearch(serverPlayer, "!gotthaumonomicon");
             for (ResearchEntry entry : ResearchCategories.getResearch(player)) {
-                if (this.cheat) {
+                if (this.cheat && ModConfig.ALLOW_CHEAT_SHEET.get()) {
                     learnWithParents(serverPlayer, entry.key());
                 } else if (ThaumcraftCapabilities.isResearchComplete(player, entry.key())) {
                     // siblings added to an entry the player had finished before

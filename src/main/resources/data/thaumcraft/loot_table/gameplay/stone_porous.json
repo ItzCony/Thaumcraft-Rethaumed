@@ -1,0 +1,669 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "vacuos",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "lux",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "motus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "gelum",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "vitreus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "metallum",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "victus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "mortuus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "potentia",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "permutatio",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "praecantatio",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "auram",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "alkimia",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "vitium",
+                    "amount": 100
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "tenebrae",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "alienis",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "volatus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "herba",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "instrumentum",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "fabrico",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "machina",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "vinculum",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "spiritus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "cognitio",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "sensus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "aversio",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "praemunio",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "desiderium",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "exanimis",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "bestia",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:crystal_essence",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "thaumcraft:aspects": [
+                  {
+                    "key": "humanus",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:amber",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_iron",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_gold",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_cinnabar",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_copper",
+          "weight": 10,
+          "conditions": [
+            {
+              "condition": "thaumcraft:tag_filled",
+              "tag": "c:ingots/copper"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_tin",
+          "weight": 10,
+          "conditions": [
+            {
+              "condition": "thaumcraft:tag_filled",
+              "tag": "c:ingots/tin"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_silver",
+          "weight": 8,
+          "conditions": [
+            {
+              "condition": "thaumcraft:tag_filled",
+              "tag": "c:ingots/silver"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:cluster_lead",
+          "weight": 10,
+          "conditions": [
+            {
+              "condition": "thaumcraft:tag_filled",
+              "tag": "c:ingots/lead"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:prismarine_crystals",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:prismarine_shard",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:quartz",
+          "weight": 15
+        }
+      ]
+    }
+  ],
+  "random_sequence": "thaumcraft:gameplay/stone_porous"
+}

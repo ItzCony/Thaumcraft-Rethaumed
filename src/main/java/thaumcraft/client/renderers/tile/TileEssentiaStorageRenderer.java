@@ -29,6 +29,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.tiles.essentia.TileEssentiaStorage;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
+import thaumcraft.init.ModConfig;
 
 /** Port of 1.12.2 TileJarRenderer and TileAlembicRenderer: the label, and for a jar the contents and the brace. */
 public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
@@ -75,7 +76,7 @@ public class TileEssentiaStorageRenderer<T extends TileEssentiaStorage>
         state.blocked = tile instanceof TileJarFillable jar && jar.blocked;
         state.level = state.jar && tile.aspect != null ? 0.625F * tile.amount / tile.capacity : 0.0F;
         state.color = tile.aspect == null ? -1 : ARGB.opaque(tile.aspect.getColor());
-        state.roll = state.jar && state.label != null
+        state.roll = state.jar && state.label != null && ModConfig.CROOKED.get()
                 ? (state.label.getTag().hashCode() + tile.getBlockPos().getX() + state.facing.get3DDataValue()) % 4 - 2 : 0.0F;
     }
 

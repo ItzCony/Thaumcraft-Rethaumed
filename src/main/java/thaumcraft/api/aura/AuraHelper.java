@@ -1,8 +1,10 @@
 package thaumcraft.api.aura;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-
+import net.neoforged.neoforge.network.PacketDistributor;
+import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.world.aura.AuraHandler;
 
 /**
@@ -27,9 +29,14 @@ public final class AuraHelper {
         return AuraHandler.getVis(level, pos);
     }
 
-    /** Adds flux to the aura at pos. TODO(fx): 1.12 also sent the pollution particle packet when showEffect. */
+    /** Adds flux to the aura at pos. */
     public static void polluteAura(Level level, BlockPos pos, float amount, boolean showEffect) {
-        if (!level.isClientSide()) AuraHandler.addFlux(level, pos, amount);
+        if (level instanceof ServerLevel server) {
+            AuraHandler.addFlux(level, pos, amount);
+            if (showEffect && amount > 0.0F) {
+                PacketDistributor.sendToPlayersNear(server, null, pos.getX(), pos.getY(), pos.getZ(), 32.0, new PollutePayload(pos, amount));
+            }
+        }
     }
 
     public static float getFlux(Level level, BlockPos pos) {

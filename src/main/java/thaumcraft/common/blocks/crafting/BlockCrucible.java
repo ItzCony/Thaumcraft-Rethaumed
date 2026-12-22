@@ -15,7 +15,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -25,12 +24,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.init.ModBlockEntities;
 
@@ -105,7 +108,7 @@ public class BlockCrucible extends BaseEntityBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof TileCrucible tile) {
-            if (entity instanceof ItemEntity item && !item.entityTags().contains(TileCrucible.EJECTED_TAG) && tile.isBoiling()) {
+            if (entity instanceof ItemEntity item && !(item instanceof EntitySpecialItem) && tile.isBoiling()) {
                 tile.attemptSmelt(item);
             } else if (++tile.hurtDelay >= 10) {
                 tile.hurtDelay = 0;
@@ -124,14 +127,9 @@ public class BlockCrucible extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof TileCrucible tile)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        // 1.12: any container holding >= 1000 mB of water; here the water bucket (fills to the brim)
-        if (stack.is(Items.WATER_BUCKET)) {
-            if (tile.getWater() >= TileCrucible.CAPACITY) {
-                return InteractionResult.PASS;
-            }
-            if (!level.isClientSide()) {
-                tile.fillWater();
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+        FluidStack fluid = FluidUtil.getFirstStackContained(stack);
+        if (fluid.is(Fluids.WATER) && fluid.getAmount() >= 1000) {
+            if (!level.isClientSide() && tile.getWater() < TileCrucible.CAPACITY && FluidUtil.interactWithFluidHandler(player, hand, pos, tile.tank, null)) {
                 level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.33F,
                         1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.3F);
             }

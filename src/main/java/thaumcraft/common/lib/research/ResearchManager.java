@@ -1,7 +1,6 @@
 package thaumcraft.common.lib.research;
 
 import java.util.List;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,18 +8,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.PacketDistributor;
-import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
 import thaumcraft.api.capabilities.PlayerKnowledge.ResearchFlag;
+import thaumcraft.api.capabilities.PlayerKnowledge;
+import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
 import thaumcraft.init.ModAttachments;
-import thaumcraft.api.capabilities.PlayerWarp.WarpType;
-import thaumcraft.common.lib.events.WarpEvents;
+import thaumcraft.init.ModConfig;
 
 /** Port of 1.12.2 ResearchManager: how players gain knowledge and move through research. */
 public final class ResearchManager {
@@ -93,6 +93,9 @@ public final class ResearchManager {
             finished = stage >= stages.size();
             if (finished) {
                 warp += stages.getLast().warp();
+            }
+            if (ModConfig.WUSS_MODE.get()) {
+                warp = 0;
             }
             if (warp > 0) { // the larger half is permanent
                 WarpEvents.addWarp(player, WarpType.PERMANENT, warp - warp / 2);

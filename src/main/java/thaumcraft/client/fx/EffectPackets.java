@@ -1,0 +1,69 @@
+package thaumcraft.client.fx;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import thaumcraft.Thaumcraft;
+import thaumcraft.common.lib.network.fx.BlockArcPayload;
+import thaumcraft.common.lib.network.fx.BlockBamfPayload;
+import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
+import thaumcraft.common.lib.network.fx.InfusionSourcePayload;
+import thaumcraft.common.lib.network.fx.PollutePayload;
+import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+
+/** The client side of the 1.12 PacketFX classes. */
+@EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
+final class EffectPackets {
+    /** Streams to start with the next tick, one for each pair of ends and colour (1.12 EssentiaHandler.sourceFX). */
+    private static final Map<EssentiaSourcePayload, Integer> STREAMS = new LinkedHashMap<>();
+    private static int tickCount;
+
+    @SubscribeEvent
+    static void register(RegisterClientPayloadHandlersEvent event) {
+        FXDispatcher fx = FXDispatcher.INSTANCE;
+        event.register(BlockArcPayload.TYPE, (p, context) -> fx.arcLightning(p.from().x, p.from().y, p.from().z,
+                p.to().getX() + 0.5, p.to().getY() + 0.5, p.to().getZ() + 0.5, p.r(), p.g(), p.b(), 0.5F));
+        event.register(BlockBamfPayload.TYPE, (p, context) -> {
+            Vec3 at = p.at();
+            if (p.color().isPresent()) {
+                fx.drawBamf(at.x, at.y, at.z, p.color().get(), p.sound(), p.flair(), p.side().orElse(null));
+            } else {
+                fx.drawBamf(at.x, at.y, at.z, p.sound(), p.flair(), p.side().orElse(null));
+            }
+        });
+        event.register(EssentiaSourcePayload.TYPE, (p, context) -> STREAMS.putIfAbsent(new EssentiaSourcePayload(p.to(), p.from(), p.color(), 0), p.extend()));
+        event.register(InfusionSourcePayload.TYPE, (p, context) -> {
+            if (context.player().level().getBlockEntity(p.matrix()) instanceof TileInfusionMatrix matrix) {
+                matrix.addSourceEffect(p);
+            }
+        });
+        event.register(PollutePayload.TYPE, (p, context) -> {
+            for (int i = 0; i < Math.min(40, p.amount()); i++) {
+                fx.drawPollutionParticles(p.pos());
+            }
+        });
+    }
+
+    @SubscribeEvent
+    static void onTick(ClientTickEvent.Pre event) {
+        tickCount++;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            STREAMS.forEach((stream, extend) -> {
+                // a matrix sucks it in from below
+                BlockPos to = mc.level.getBlockEntity(stream.to()) instanceof TileInfusionMatrix ? stream.to().below() : stream.to();
+                FXDispatcher.INSTANCE.essentiaTrailFx(stream.from(), to, tickCount, stream.color(), 0.1F, extend);
+            });
+        }
+        STREAMS.clear();
+    }
+
+    private EffectPackets() {}
+}

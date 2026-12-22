@@ -9,16 +9,22 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.Tags;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModConfig;
 
 /** Port of 1.12.2 ThaumcraftWorldGenerator.generateVegetation and WorldGenCustomFlowers. Runs once per chunk. */
 public final class WorldGenVegetation {
     private WorldGenVegetation() {}
 
     public static boolean generate(WorldGenLevel level, RandomSource random, BlockPos chunk) {
+        if (!ModConfig.GENERATE_TREES.get() || BiomeHandler.isBlacklisted(level, chunk)
+                || level.getLevel().getChunkSource().getGenerator() instanceof FlatLevelSource) {
+            return false;
+        }
         boolean placed = false;
         if (random.nextInt(80) == 3) {
             placed |= generateSilverwood(level, random, surface(level, treeSpot(random, chunk)));

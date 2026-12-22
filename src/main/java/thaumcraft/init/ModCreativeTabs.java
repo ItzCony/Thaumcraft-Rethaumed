@@ -19,6 +19,9 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.thaumcraft"))
             .icon(() -> ModItems.AMBER.get().getDefaultInstance())
             .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
+                if (e == ModItems.THAUMONOMICON_CHEAT && !ModConfig.ALLOW_CHEAT_SHEET.get()) {
+                    return;
+                }
                 // 1.12 getSubItems: essentia containers list one stack per aspect
                 if (e.get() instanceof ItemPhial) {
                     output.accept(e.get());

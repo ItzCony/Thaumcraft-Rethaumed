@@ -2,15 +2,18 @@ package thaumcraft.common.world.biomes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import org.jspecify.annotations.Nullable;
-
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.neoforge.common.Tags;
-
+import org.jspecify.annotations.Nullable;
+import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 
 /**
@@ -20,6 +23,10 @@ import thaumcraft.api.aspects.Aspect;
 public final class BiomeHandler {
     public record BiomeInfo(float auraLevel, Aspect tag, boolean greatwood, float greatwoodChance) {}
 
+    private static final TagKey<Biome> BLACKLIST = TagKey.create(Registries.BIOME, id("blacklist"));
+    private static final TagKey<Biome> ORE_BLACKLIST = TagKey.create(Registries.BIOME, id("ore_blacklist"));
+    private static final TagKey<DimensionType> DIMENSION_BLACKLIST = TagKey.create(Registries.DIMENSION_TYPE, id("blacklist"));
+    private static final TagKey<DimensionType> DIMENSION_ORE_BLACKLIST = TagKey.create(Registries.DIMENSION_TYPE, id("ore_blacklist"));
     private static final Map<TagKey<Biome>, BiomeInfo> BIOME_INFO = new LinkedHashMap<>();
 
     static {
@@ -58,6 +65,10 @@ public final class BiomeHandler {
         // TODO(worldgen): Thaumcraft's own biomes (eerie, eldritch, magical forest) are not ported yet.
     }
 
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, path);
+    }
+
     private static void reg(TagKey<Biome> tag, float aura, Aspect aspect, boolean greatwood, float chance) {
         BIOME_INFO.put(tag, new BiomeInfo(aura, aspect, greatwood, chance));
     }
@@ -79,6 +90,23 @@ public final class BiomeHandler {
             }
         }
         return count == 0 ? 0.5F : sum / count;
+    }
+
+    /**
+     * Where Thaumcraft generates nothing but ores (levels 0 to 2 of the 1.12 biome and dimension blacklists, which other
+     * mods filled with messages; now there are tags for biomes and for dimension types).
+     */
+    public static boolean isBlacklisted(LevelReader level, BlockPos pos) {
+        return level.getBiome(pos).is(BLACKLIST) || isDimension(level, DIMENSION_BLACKLIST) || hasNoOres(level, pos);
+    }
+
+    /** Levels 0 and 2: no ores and crystals either. */
+    public static boolean hasNoOres(LevelReader level, BlockPos pos) {
+        return level.getBiome(pos).is(ORE_BLACKLIST) || isDimension(level, DIMENSION_ORE_BLACKLIST);
+    }
+
+    private static boolean isDimension(LevelReader level, TagKey<DimensionType> tag) {
+        return level.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).wrapAsHolder(level.dimensionType()).is(tag);
     }
 
     /** 1.12 getRandomBiomeTag: the aspect of one random type of the biome, or null. */

@@ -8,19 +8,33 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModDataComponents;
 
 /** Port of 1.12.2 TileJarFillable and TileJarFillableVoid. TODO(tubes): suction and filling from a tube above. */
-public class TileJarFillable extends TileEssentiaStorage {
+public class TileJarFillable extends TileEssentiaStorage implements IAspectSource {
     public static final int CAPACITY = 250;
     /** Closed with a jar brace: tubes no longer take essentia out. */
     public boolean blocked;
 
     public TileJarFillable(BlockPos pos, BlockState state) {
         super(ModBlockEntities.JAR.get(), pos, state, CAPACITY);
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return this.blocked;
+    }
+
+    @Override
+    public void setAspects(AspectList aspects) {
+        if (aspects.size() > 0) {
+            this.aspect = aspects.getAspectsSortedByAmount()[0];
+            this.amount = aspects.getAmount(this.aspect);
+        }
     }
 
     /** The void jar swallows what does not fit; 1 in 250 overflows leaks a point of flux. */

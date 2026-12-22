@@ -30,7 +30,11 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> WRITE = register("write");
     public static final Supplier<SoundEvent> CLACK = register("clack");
     public static final Supplier<SoundEvent> WHISPERS = register("whispers");
+    public static final Supplier<SoundEvent> CRYSTAL = register("crystal");
+    public static final Supplier<SoundEvent> HEARTBEAT = register("heartbeat");
 
+    /** 1.12 SoundsTC.CRYSTAL */
+    public static final SoundType CRYSTAL_TYPE = new DeferredSoundType(0.5F, 1.0F, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL, CRYSTAL);
     /** 1.12 SoundsTC.JAR */
     public static final SoundType JAR_TYPE = new DeferredSoundType(0.5F, 1.0F, JAR, JAR, JAR, JAR, JAR);
 

@@ -15,7 +15,10 @@
   ],
   "stages": [
     {
-      "text": "research.WARP.stage.1"
+      "text": "research.WARP.stage.1",
+      "recipes": [
+        "thaumcraft:sanitychecker"
+      ]
     }
   ]
 }

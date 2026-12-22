@@ -1,35 +1,47 @@
 package thaumcraft.client.gui;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
-
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
+import thaumcraft.api.capabilities.PlayerWarp;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchCategory;
+import thaumcraft.client.fx.ParticleEngine;
+import thaumcraft.client.renderers.AspectTagRenderer;
 import thaumcraft.common.items.tools.ItemThaumometer;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
-import net.minecraft.world.entity.Entity;
-import org.jspecify.annotations.Nullable;
-import thaumcraft.client.renderers.AspectTagRenderer;
 
 /**
  * Port of 1.12.2 HudHandler: the aura gauge of the Thaumometer, and the knowledge that flies into the book when it is
- * gained. TODO(casters): the gauntlet's dial; TODO(warp): the sanity checker.
+ * gained.
  */
 public final class HudHandler {
     private static final Identifier HUD = GuiUtil.texture("gui/hud");
     private static final Identifier BOOK = GuiUtil.texture("item/thaumonomicon");
     private static final float GAUGE_MAX = 525.0F;
     private static final int GAUGE_H = 64;
+    private static final int SANITY_H = 48;
 
     public static AuraPayload aura = new AuraPayload(0, 0.0F, 0.0F);
     private static final List<Gain> GAINS = new ArrayList<>();
@@ -38,31 +50,34 @@ public final class HudHandler {
     private static @Nullable Entity creature;
 
     private static final class Gain {
-        final KnowledgeType type;
-        final String category;
+        final Identifier picture;
+        final @Nullable Identifier category;
         final int max;
-        final int fromX;
-        final int fromY;
+        final long seed;
         int left;
 
-        Gain(KnowledgeGainPayload p, Random rand) {
-            this.type = p.knowledge();
-            this.category = p.category();
-            this.max = this.left = 40 + rand.nextInt(20);
-            this.fromX = rand.nextInt(32);
-            this.fromY = rand.nextInt(32);
+        Gain(KnowledgeGainPayload p, RandomSource rand) {
+            this.picture = GuiUtil.texture("research/knowledge_" + p.knowledge().name().toLowerCase(Locale.ROOT));
+            ResearchCategory c = ResearchCategories.CATEGORIES.get(p.category());
+            this.category = c == null ? null : c.icon();
+            this.max = this.left = 40 + rand.nextInt(20) + (p.knowledge() == KnowledgeType.THEORY ? 10 : 0);
+            this.seed = rand.nextLong();
         }
     }
 
     public static void onGain(KnowledgeGainPayload payload) {
         LocalPlayer player = Minecraft.getInstance().player;
-        GAINS.add(new Gain(payload, new Random()));
+        GAINS.add(new Gain(payload, player.getRandom()));
         player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), ModSounds.LEARN.get(), SoundSource.AMBIENT, 1.0F, 1.0F, false);
     }
 
     public static void tick(LocalPlayer player) {
-        GAINS.removeIf(gain -> gain.left-- <= 0);
-        bookFade = Mth.clamp(bookFade + (GAINS.isEmpty() ? -1.0F : 10.0F), 0.0F, 40.0F);
+        if (GAINS.isEmpty()) {
+            bookFade = Math.max(0.0F, bookFade - 1.0F);
+        } else {
+            bookFade = Math.min(40.0F, bookFade + 10.0F);
+            GAINS.removeIf(gain -> gain.left-- <= 0);
+        }
         if (!holdsThaumometer(player)) {
             creature = null;
         } else if (player.tickCount % 5 == 0) {
@@ -77,31 +92,129 @@ public final class HudHandler {
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) {
+        if (mc.player == null || mc.screen != null) {
             return;
         }
         float partial = delta.getGameTimeDeltaPartialTick(false);
+        renderOverlay(g, partial);
+        if (mc.options.hideGui) {
+            return;
+        }
+        // one gauge under the other, the one of the main hand first
+        // TODO(casters): the gauntlet's dial
+        boolean aura = false;
+        boolean warp = false;
+        g.pose().pushMatrix();
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack held = mc.player.getItemInHand(hand);
+            if (!aura && held.getItem() instanceof ItemThaumometer) {
+                aura = true;
+                renderGauge(g, mc.player, partial);
+                g.pose().translate(0.0F, 80.0F);
+            } else if (!warp && held.is(ModItems.SANITY_CHECKER)) {
+                warp = true;
+                renderSanity(g, mc.player);
+                g.pose().translate(0.0F, 75.0F);
+            }
+        }
+        g.pose().popMatrix();
+    }
+
+    /** What is seen over an open screen as well. */
+    public static void renderOverlay(GuiGraphicsExtractor g, float partial) {
         if (bookFade > 0.0F) {
             renderGains(g, partial);
         }
-        if (holdsThaumometer(mc.player)) {
-            renderGauge(g, mc.player, partial);
-        }
+        ParticleEngine.renderGui(g, partial);
     }
 
-    /** Each point grows somewhere near the corner, then flies into the book. */
+    /** Each point pops up somewhere left of the corner with a flash, then flies into the book, with another one. */
     private static void renderGains(GuiGraphicsExtractor g, float partial) {
         int w = g.guiWidth();
         int h = g.guiHeight();
         GuiUtil.full(g, BOOK, w - 17, h - 17, 16, ARGB.white(bookFade / 40.0F));
         for (Gain gain : GAINS) {
-            float left = Math.max(0.0F, gain.left - partial) / gain.max;
-            float flight = left < 0.66F ? Mth.sin(left / 0.66F * Mth.HALF_PI) : 1.0F; // 1 to 0
-            float size = left < 0.66F ? left / 0.66F : Mth.sin((1.0F - left) / 0.34F * Mth.HALF_PI);
+            Random rand = new Random(gain.seed);
+            float size = 16.0F;
+            float x = w / 4 + rand.nextInt(32);
+            float y = h / 3 + rand.nextInt(32);
+            float shown = 0.0F;
+            if (gain.left < gain.max * 0.66F) {
+                float way = (gain.left - partial) / (gain.max * 0.66F);
+                size *= way;
+                float rise = wave(way / 2.0F) * 0.5F + 0.5F;
+                y *= rise;
+                x *= (float) Math.sin(rise * Math.PI * 0.5);
+            } else {
+                shown = gain.max - gain.left + partial;
+                float pop = shown / (gain.max * 0.33F);
+                if (pop < 0.5F) {
+                    size *= pop * 2.0F;
+                }
+                size *= wave(pop) * 0.5F + 1.5F;
+            }
             g.pose().pushMatrix();
-            g.pose().translate(w - 9 - (w / 4.0F + gain.fromX) * flight, h - 9 - (h / 3.0F + gain.fromY) * flight);
-            g.pose().scale(Math.max(0.01F, size));
-            GuiResearchPage.drawKnowledgeIcon(g, gain.type, gain.category, -8, -8);
+            g.pose().translate(w - 12 + rand.nextInt(8) - x, h - 12 + rand.nextInt(8) - y);
+            // the pictures of 1.12 lay on their side
+            g.pose().rotate((90 - (84 + rand.nextInt(12))) * Mth.DEG_TO_RAD);
+            quad(g, RenderPipelines.GUI_TEXTURED, gain.picture, size, 0, 0, 1, GuiUtil.WHITE);
+            if (gain.category != null) {
+                quad(g, RenderPipelines.GUI_TEXTURED, gain.category, size * 0.75F, 0, 0, 1, GuiUtil.WHITE);
+            }
+            if (gain.left > gain.max * 0.9F) {
+                flash(g, rand, 64.0F * (wave(shown / (gain.max * 0.1F)) * 0.25F + 0.25F));
+            }
+            if (gain.left < gain.max * 0.1F) {
+                flash(g, rand, 32.0F * (wave(1.0F - (gain.left - partial) / (gain.max * 0.1F)) * 0.25F + 0.25F));
+            }
+            g.pose().popMatrix();
+        }
+    }
+
+    /** From -1 up to 1 and back again while {@code t} goes from 0 to 1. */
+    private static float wave(float t) {
+        return (float) Math.sin(t * Math.PI * 2.0 - Math.PI / 2.0);
+    }
+
+    private static void flash(GuiGraphicsExtractor g, Random rand, float size) {
+        g.pose().rotate(-rand.nextInt(360) * Mth.DEG_TO_RAD);
+        int color = ARGB.color(255, 189 + rand.nextInt(67), 64 + rand.nextInt(192));
+        quad(g, ParticleEngine.GUI_ADDITIVE, ParticleEngine.TEXTURE, size, rand.nextInt(16), 5, 64, color);
+    }
+
+    /** 1.12 UtilsFX.renderQuadCentered: one cell of a picture that is {@code grid} cells wide and tall. */
+    private static void quad(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier texture, float size, int u, int v, int grid, int color) {
+        g.pose().pushMatrix();
+        g.pose().scale(size / 2.0F);
+        g.blit(pipeline, texture, -1, -1, u, v, 2, 2, 1, 1, grid, grid, color);
+        g.pose().popMatrix();
+    }
+
+    /** The Sanity Checker: temporary warp on top, then normal, and permanent at the bottom. */
+    private static void renderSanity(GuiGraphicsExtractor g, LocalPlayer player) {
+        PlayerWarp warp = ThaumcraftCapabilities.getWarp(player);
+        float total = Math.min(100.0F, warp.total());
+        float mod = warp.total() > 100 ? 100.0F / warp.total() : 1.0F;
+        GuiUtil.rect(g, HUD, 1, 1, 152, 0, 20, 76);
+        int gap = (int) ((100.0F - total) / 100.0F * SANITY_H);
+        int temporary = (int) (warp.temporary() / 100.0F * SANITY_H * mod);
+        int normal = (int) (warp.normal() / 100.0F * SANITY_H * mod);
+        // sic: 1.12 made each part as long as everything above it as well, which the parts drawn later cover
+        if (warp.temporary() > 0) {
+            GuiUtil.rect(g, HUD, 7, 21 + gap, 200, gap, 8, temporary + gap, 0xFFFF80FF);
+        }
+        if (warp.normal() > 0) {
+            GuiUtil.rect(g, HUD, 7, 21 + temporary + gap, 200, temporary + gap, 8, temporary + normal + gap, 0xFFBF00BF);
+        }
+        if (warp.permanent() > 0) {
+            GuiUtil.rect(g, HUD, 7, 21 + temporary + normal + gap, 200, temporary + normal + gap, 8, SANITY_H, 0xFF800080);
+        }
+        GuiUtil.rect(g, HUD, 1, 1, 176, 0, 20, 76);
+        if (total >= 100.0F) { // the lid rattles
+            g.pose().pushMatrix();
+            g.pose().scale(0.75F, 0.75F);
+            g.pose().translate(player.getRandom().nextInt(2), player.getRandom().nextInt(2));
+            GuiUtil.rect(g, HUD, 3, 3, 216, 0, 20, 16);
             g.pose().popMatrix();
         }
     }

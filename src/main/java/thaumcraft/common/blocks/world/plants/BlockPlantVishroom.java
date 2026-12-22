@@ -3,7 +3,6 @@ package thaumcraft.common.blocks.world.plants;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import thaumcraft.init.ModParticles;
+import thaumcraft.client.fx.FXDispatcher;
 
 /**
  * Port of 1.12.2 BlockPlantVishroom: a mushroom that makes whoever walks through it dizzy.
@@ -46,10 +45,8 @@ public class BlockPlantVishroom extends BlockPlantTC {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(3) == 0) {
-            level.addParticle(ColorParticleOption.create(ModParticles.WISPY_MOTE.get(), 0.5F, 0.3F, 0.8F),
-                    pos.getX() + 0.5 + (random.nextFloat() - random.nextFloat()) * 0.4,
-                    pos.getY() + 0.3,
-                    pos.getZ() + 0.5 + (random.nextFloat() - random.nextFloat()) * 0.4, 0.0, 0.0, 0.0);
+            FXDispatcher.INSTANCE.drawWispyMotes(pos.getX() + 0.5F + (random.nextFloat() - random.nextFloat()) * 0.4F, pos.getY() + 0.3F,
+                    pos.getZ() + 0.5F + (random.nextFloat() - random.nextFloat()) * 0.4F, 0.0, 0.0, 0.0, 10, 0.5F, 0.3F, 0.8F, 0.001F);
         }
     }
 }

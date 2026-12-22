@@ -1,5 +1,16 @@
 package thaumcraft.init;
 
+import thaumcraft.common.world.ChunkRegeneration;
+import thaumcraft.common.lib.potions.Incurable;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.api.crafting.IDustTrigger;
+import java.util.Set;
+import java.util.concurrent.locks.LockSupport;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.level.material.Fluids;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -119,55 +130,78 @@ public final class ModGameTests {
     private static final BlockPos TABLE = BlockPos.ZERO;
 
     static {
-        FUNCTIONS.register("arcane_craft_spends_vis_and_crystals", () -> ModGameTests::arcaneCraft);
-        FUNCTIONS.register("arcane_result_locked_without_vis", () -> ModGameTests::arcaneWithoutVis);
-        FUNCTIONS.register("arcane_shift_click_stops_when_vis_runs_out", () -> ModGameTests::arcaneShiftClick);
-        FUNCTIONS.register("arcane_two_players_no_duplication", () -> ModGameTests::arcaneTwoPlayers);
-        FUNCTIONS.register("arcane_workbench_crafts_vanilla_recipes", () -> ModGameTests::vanillaRecipe);
-        FUNCTIONS.register("arcane_workbench_charger_shares_cost", () -> ModGameTests::charger);
-        FUNCTIONS.register("recipe_aspects", () -> ModGameTests::recipeAspects);
-        FUNCTIONS.register("salis_mundus_transmutes", () -> ModGameTests::salisMundus);
-        FUNCTIONS.register("crystal_attaches_and_breaks", () -> ModGameTests::crystal);
-        FUNCTIONS.register("smelter_drips_into_alembics", () -> ModGameTests::smelter);
-        FUNCTIONS.register("phial_moves_essentia", () -> ModGameTests::phial);
-        FUNCTIONS.register("jar_label_filters", () -> ModGameTests::jarLabel);
-        FUNCTIONS.register("jar_item_keeps_contents", () -> ModGameTests::jarItem);
-        FUNCTIONS.register("void_jar_swallows_overflow", () -> ModGameTests::voidJar);
-        FUNCTIONS.register("void_jar_recipe_keeps_contents", () -> ModGameTests::voidJarRecipe);
-        FUNCTIONS.register("label_recipes", () -> ModGameTests::labelRecipes);
-        FUNCTIONS.register("alumentum_explodes", () -> ModGameTests::alumentum);
-        FUNCTIONS.register("nitor_heats_crucible", () -> ModGameTests::nitor);
-        FUNCTIONS.register("salis_mundus_recipe", () -> ModGameTests::salisMundusRecipe);
-        FUNCTIONS.register("crystal_drops", () -> ModGameTests::crystalDrops);
-        FUNCTIONS.register("crystal_grows_and_dissolves", () -> ModGameTests::crystalGrowth);
-        FUNCTIONS.register("crystals_generate_on_rock", () -> ModGameTests::crystalFeature);
-        FUNCTIONS.register("biomes_have_ores_and_crystals", () -> ModGameTests::biomeFeatures);
-        FUNCTIONS.register("greatwood_grows", () -> ModGameTests::greatwood);
-        FUNCTIONS.register("silverwood_grows", () -> ModGameTests::silverwood);
-        FUNCTIONS.register("trees_need_room_and_soil", () -> ModGameTests::blockedTrees);
-        FUNCTIONS.register("silverwood_leaves_refill_vis", () -> ModGameTests::silverwoodLeaves);
-        FUNCTIONS.register("plants_soil_and_recipes", () -> ModGameTests::plants);
-        FUNCTIONS.register("infusion_altar_from_dust", () -> ModGameTests::altarFromDust);
-        FUNCTIONS.register("infusion_crafts_crystal", () -> ModGameTests::infusion);
-        FUNCTIONS.register("infusion_surroundings", () -> ModGameTests::altarSurroundings);
-        FUNCTIONS.register("infusion_goes_wrong", () -> ModGameTests::infusionInstability);
-        FUNCTIONS.register("infusion_survives_reload", () -> ModGameTests::infusionReload);
-        FUNCTIONS.register("pedestal_holds_one_item", () -> ModGameTests::pedestal);
-        FUNCTIONS.register("flux_taint_hurts_the_living", () -> ModGameTests::fluxTaint);
+        test("arcane_craft_spends_vis_and_crystals", ModGameTests::arcaneCraft);
+        test("arcane_result_locked_without_vis", ModGameTests::arcaneWithoutVis);
+        test("arcane_shift_click_stops_when_vis_runs_out", ModGameTests::arcaneShiftClick);
+        test("arcane_two_players_no_duplication", ModGameTests::arcaneTwoPlayers);
+        test("arcane_workbench_crafts_vanilla_recipes", ModGameTests::vanillaRecipe);
+        test("arcane_workbench_charger_shares_cost", ModGameTests::charger);
+        test("recipe_aspects", ModGameTests::recipeAspects);
+        test("salis_mundus_transmutes", ModGameTests::salisMundus);
+        test("crystal_attaches_and_breaks", ModGameTests::crystal);
+        test("smelter_drips_into_alembics", ModGameTests::smelter);
+        test("phial_moves_essentia", ModGameTests::phial);
+        test("jar_label_filters", ModGameTests::jarLabel);
+        test("jar_item_keeps_contents", ModGameTests::jarItem);
+        test("void_jar_swallows_overflow", ModGameTests::voidJar);
+        test("void_jar_recipe_keeps_contents", ModGameTests::voidJarRecipe);
+        test("label_recipes", ModGameTests::labelRecipes);
+        test("alumentum_explodes", ModGameTests::alumentum);
+        test("nitor_heats_crucible", ModGameTests::nitor);
+        test("salis_mundus_recipe", ModGameTests::salisMundusRecipe);
+        test("crystal_drops", ModGameTests::crystalDrops);
+        test("crystal_grows_and_dissolves", ModGameTests::crystalGrowth);
+        test("crystals_generate_on_rock", ModGameTests::crystalFeature);
+        test("biomes_have_ores_and_crystals", ModGameTests::biomeFeatures);
+        test("greatwood_grows", ModGameTests::greatwood);
+        test("silverwood_grows", ModGameTests::silverwood);
+        test("trees_need_room_and_soil", ModGameTests::blockedTrees);
+        test("silverwood_leaves_refill_vis", ModGameTests::silverwoodLeaves);
+        test("plants_soil_and_recipes", ModGameTests::plants);
+        test("infusion_altar_from_dust", ModGameTests::altarFromDust);
+        test("infusion_crafts_crystal", ModGameTests::infusion);
+        test("infusion_surroundings", ModGameTests::altarSurroundings);
+        test("infusion_goes_wrong", ModGameTests::infusionInstability);
+        test("infusion_survives_reload", ModGameTests::infusionReload);
+        test("pedestal_holds_one_item", ModGameTests::pedestal);
+        test("flux_taint_hurts_the_living", ModGameTests::fluxTaint);
     }
 
     static {
-        FUNCTIONS.register("research_entries_are_sound", () -> ModGameTests::researchEntries);
-        FUNCTIONS.register("research_locks_recipes", () -> ModGameTests::researchLocks);
-        FUNCTIONS.register("research_goes_through_stages", () -> ModGameTests::researchStages);
-        FUNCTIONS.register("thaumometer_scans", () -> ModGameTests::scanning);
-        FUNCTIONS.register("research_gives_warp", () -> ModGameTests::researchWarp);
-        FUNCTIONS.register("thaumometer_scans_enchantments_and_effects", () -> ModGameTests::scanMagic);
-        FUNCTIONS.register("thaumometer_scans_the_sky", () -> ModGameTests::scanSky);
-        FUNCTIONS.register("bookshelf_becomes_thaumonomicon", () -> ModGameTests::thaumonomicon);
+        test("research_entries_are_sound", ModGameTests::researchEntries);
+        test("research_locks_recipes", ModGameTests::researchLocks);
+        test("research_goes_through_stages", ModGameTests::researchStages);
+        test("thaumometer_scans", ModGameTests::scanning);
+        test("research_gives_warp", ModGameTests::researchWarp);
+        test("thaumometer_scans_enchantments_and_effects", ModGameTests::scanMagic);
+        test("thaumometer_scans_the_sky", ModGameTests::scanSky);
+        test("crucible_pipes_and_flux", ModGameTests::cruciblePipes);
+        test("porous_stone_hides_things", ModGameTests::porousStone);
+        test("milk_does_not_cure_warp", ModGameTests::milk);
+        test("warp_events_strike", ModGameTests::warpEvents);
+        test("dust_finds_turned_structures", ModGameTests::turnedStructure);
+        test("old_chunks_regenerate", ModGameTests::regeneration);
+        test("bookshelf_becomes_thaumonomicon", ModGameTests::thaumonomicon);
     }
 
     private ModGameTests() {}
+
+    /** The game waits only for the chunk of the structure, but the tests reach into the ones around it. */
+    private static void test(String name, Consumer<GameTestHelper> test) {
+        FUNCTIONS.register(name, () -> helper -> {
+            ServerLevel level = helper.getLevel();
+            List<ChunkPos> around = ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(BlockPos.ZERO)), 1).toList();
+            around.forEach(pos -> level.setChunkForced(pos.x(), pos.z(), true));
+            helper.startSequence()
+                    .thenWaitUntil(() -> {
+                        boolean ready = around.stream().allMatch(level::areEntitiesActuallyLoadedAndTicking);
+                        // the test server ticks as fast as it can, the disk needs real time
+                        if (!ready) LockSupport.parkNanos(5_000_000L);
+                        helper.assertTrue(ready, "chunks not ready");
+                    })
+                    .thenExecute(() -> test.accept(helper));
+        });
+    }
 
     public static void register(IEventBus modEventBus) {
         FUNCTIONS.register(modEventBus);
@@ -176,7 +210,7 @@ public final class ModGameTests {
             for (DeferredHolder<Consumer<GameTestHelper>, ? extends Consumer<GameTestHelper>> function : FUNCTIONS.getEntries()) {
                 Holder<TestEnvironmentDefinition<?>> batch = event.registerEnvironment(function.getId());
                 event.registerTest(function.getId(), new FunctionGameTestInstance(function.unwrapKey().orElseThrow(),
-                        new TestData<>(batch, Identifier.withDefaultNamespace("empty"), 100, 0, true)));
+                        new TestData<>(batch, Identifier.withDefaultNamespace("empty"), 1000, 0, true)));
             }
         });
     }
@@ -554,7 +588,7 @@ public final class ModGameTests {
         helper.setBlock(TABLE, ModBlocks.NITOR.get(DyeColor.BLUE).get());
         helper.setBlock(TABLE.above(), ModBlocks.CRUCIBLE.get());
         TileCrucible crucible = helper.getBlockEntity(TABLE.above(), TileCrucible.class);
-        crucible.fillWater();
+        crucible.setWater(TileCrucible.CAPACITY);
         helper.succeedWhen(() -> helper.assertTrue(crucible.heat > 5, "crucible heat " + crucible.heat));
     }
 
@@ -638,20 +672,25 @@ public final class ModGameTests {
         helper.succeed();
     }
 
-    /** Fills the chunk above the test with stone pillars, runs the feature there and clears it again. */
-    private static void crystalFeature(GameTestHelper helper) {
+    /** Fills the chunk above the test with pillars of the block, room for crystals between them; returns its lowest corner. */
+    private static BlockPos pillars(GameTestHelper helper, Block block) {
         ServerLevel level = helper.getLevel();
         BlockPos corner = ChunkPos.containing(helper.absolutePos(TABLE)).getWorldPosition().atY(level.getMinY());
-        List<BlockPos> pillars = new ArrayList<>();
         int top = helper.absolutePos(TABLE).getY() + 40;
         for (int x = 0; x < 16; x += 2) {
             for (int z = 0; z < 16; z += 2) {
                 for (int y = helper.absolutePos(TABLE).getY() + 4; y < top; y++) {
-                    pillars.add(new BlockPos(corner.getX() + x, y, corner.getZ() + z));
+                    level.setBlock(new BlockPos(corner.getX() + x, y, corner.getZ() + z), block.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
         }
-        pillars.forEach(p -> level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+        return corner;
+    }
+
+    /** Fills the chunk above the test with stone pillars, runs the feature there and clears it again. */
+    private static void crystalFeature(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = pillars(helper, Blocks.STONE);
         ConfiguredFeature<?, ?> feature = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
                 .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "crystals"))).value();
         int most = 0;
@@ -659,7 +698,7 @@ public final class ModGameTests {
         for (int run = 0; run < 10; run++) {
             feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), corner);
             int spikes = 0;
-            for (BlockPos p : BlockPos.betweenClosed(corner, new BlockPos(corner.getX() + 15, top, corner.getZ() + 15))) {
+            for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(15, 110, 15))) {
                 BlockState state = level.getBlockState(p);
                 if (!(state.getBlock() instanceof BlockCrystal)) continue;
                 spikes += state.getValue(BlockCrystal.SIZE);
@@ -668,7 +707,7 @@ public final class ModGameTests {
             }
             most = Math.max(most, spikes);
         }
-        pillars.forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        pillars(helper, Blocks.AIR);
         helper.assertTrue(error == null, "badly attached crystal " + error);
         // the chunk limit is checked after a cluster of up to 27 * 3
         helper.assertTrue(most > 0 && most <= 64 + 81, "spikes in a chunk: " + most);
@@ -1067,6 +1106,7 @@ public final class ModGameTests {
         BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
         // no essentia at all: 3 x 0.25 stability lost per cycle
         TileInfusionMatrix tile = startCrystal(helper, centre, Aspect.FIRE);
+        level.getRandom().setSeed(42); // an event of its own accord would give some stability back
         run(helper, tile, 5 * 20);
         helper.assertTrue(tile.crafting && tile.getAspects().visSize() == 25, "waits for essentia");
         assertClose(helper, tile.stability, -15.0, "stability without essentia");
@@ -1311,7 +1351,8 @@ public final class ModGameTests {
         helper.assertValueEqual(dust.getCount(), 1, "dust after the dream");
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, shelf);
-            helper.assertItemEntityPresent(ModItems.THAUMONOMICON.get(), shelf, 2.0);
+            helper.assertTrue(helper.getEntities(ModEntities.SPECIAL_ITEM.get(), shelf, 2.0).stream()
+                    .anyMatch(item -> item.getItem().is(ModItems.THAUMONOMICON.get())), "hovering book");
         });
     }
 
@@ -1320,13 +1361,13 @@ public final class ModGameTests {
         ItemThaumonomicon.learnWithParents(player, "FIRSTSTEPS");
         helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(), "harmless research");
         ItemThaumonomicon.learnWithParents(player, "UNLOCKELDRITCH");
-        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0), "5 warp, the larger half permanent");
+        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0, 5), "5 warp, the larger half permanent");
         helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, "WARP"), "warp noticed");
         helper.assertTrue(Language.getInstance().has("research.WARP.warn"), "text of the first warning");
 
         WarpEvents.addWarp(player, WarpType.TEMPORARY, 2);
         WarpEvents.addWarp(player, WarpType.TEMPORARY, -5);
-        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0), "temporary warp gone");
+        helper.assertValueEqual(player.getData(ModAttachments.WARP), new PlayerWarp(3, 2, 0, 7), "temporary warp gone");
         helper.succeed();
     }
 
@@ -1354,8 +1395,8 @@ public final class ModGameTests {
 
     private static void scanSky(GameTestHelper helper) {
         ServerPlayer player = novice(helper);
-        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 1))));
-        player.setYRot(-90.0F);
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(TABLE.above(120))));
+        player.setYRot(-90.0F); // that high no tree of another test hides the sky
         player.setXRot(-90.0F); // both the sun at noon and the moon at midnight are straight up
         Consumer<String> time = when -> helper.getLevel().getServer().getCommands()
                 .performPrefixedCommand(helper.getLevel().getServer().createCommandSourceStack().withSuppressedOutput(), "time set " + when);
@@ -1383,5 +1424,122 @@ public final class ModGameTests {
             }
             helper.succeed();
         });
+    }
+
+    private static void cruciblePipes(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(TABLE);
+        helper.setBlock(TABLE, ModBlocks.CRUCIBLE.get());
+        TileCrucible crucible = helper.getBlockEntity(TABLE, TileCrucible.class);
+        ResourceHandler<FluidResource> pipe = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, pos, Direction.NORTH);
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(pipe.insert(FluidResource.of(Fluids.LAVA), 1000, transaction), 0, "lava taken");
+            helper.assertValueEqual(pipe.insert(FluidResource.of(Fluids.WATER), 1500, transaction), 1000, "water taken");
+            transaction.commit();
+        }
+        helper.assertValueEqual(crucible.getWater(), 1000, "water");
+        crucible.aspects.add(Aspect.FIRE, 20).add(Aspect.FLUX, 10);
+        helper.assertFalse(crucible.takeFromContainer(Aspect.FIRE, 1), "the crucible is no essentia source");
+        float flux = AuraHelper.getFlux(helper.getLevel(), pos);
+        crucible.spillRemnants();
+        helper.assertValueEqual(crucible.getWater() + crucible.aspects.visSize(), 0, "left in the crucible");
+        // a quarter of everything, and three quarters more of the flux
+        assertClose(helper, AuraHelper.getFlux(helper.getLevel(), pos) - flux, 30 * 0.25F + 10 * 0.75F, "flux of the spill");
+        helper.succeed();
+    }
+
+    private static void porousStone(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(TABLE);
+        BlockState stone = ModBlocks.STONE_POROUS.get().defaultBlockState();
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        int gravel = 0;
+        for (int i = 0; i < 600; i++) {
+            List<ItemStack> drops = Block.getDrops(stone, helper.getLevel(), pos, null, null, pickaxe);
+            helper.assertValueEqual(drops.size(), 1, "drops of porous stone");
+            if (drops.getFirst().is(Items.GRAVEL)) gravel++;
+        }
+        // one in fifteen is something better; five sigma around that
+        helper.assertTrue(gravel > 529 && gravel < 591, "gravel " + gravel + " of 600");
+        helper.succeed();
+    }
+
+    private static void milk(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        Incurable.add(player, new MobEffectInstance(ModMobEffects.VIS_EXHAUST, 5000, 1, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.SPEED, 5000));
+        ItemStack milk = new ItemStack(Items.MILK_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, milk);
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        milk.finishUsingItem(helper.getLevel(), player);
+        player.stopUsingItem();
+        helper.assertFalse(player.hasEffect(MobEffects.SPEED), "milk still cures speed");
+        helper.assertTrue(player.hasEffect(ModMobEffects.VIS_EXHAUST), "milk does not cure vis exhaustion");
+        player.removeEffect(ModMobEffects.VIS_EXHAUST);
+        helper.assertFalse(player.hasEffect(ModMobEffects.VIS_EXHAUST) || player.hasData(ModAttachments.INCURABLE), "other cures work");
+        helper.succeed();
+    }
+
+    private static void warpEvents(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        WarpEvents.event(player, 16, 50);
+        MobEffectInstance exhaust = player.getEffect(ModMobEffects.VIS_EXHAUST);
+        helper.assertTrue(exhaust != null && exhaust.getDuration() == 5000 && exhaust.getAmplifier() == 3, "vis exhaustion: " + exhaust);
+        WarpEvents.event(player, 24, 30);
+        MobEffectInstance hunger = player.getEffect(ModMobEffects.UNNATURAL_HUNGER);
+        helper.assertTrue(hunger != null && hunger.getDuration() == 5000 && hunger.getAmplifier() == 2, "hunger: " + hunger);
+        NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(player, new ItemStack(Items.BREAD), 0, ItemStack.EMPTY));
+        helper.assertValueEqual(player.getEffect(ModMobEffects.UNNATURAL_HUNGER).getAmplifier(), 2, "hunger after bread");
+        NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(player, new ItemStack(Items.ROTTEN_FLESH), 0, ItemStack.EMPTY));
+        hunger = player.getEffect(ModMobEffects.UNNATURAL_HUNGER);
+        helper.assertTrue(hunger.getDuration() == 4400 && hunger.getAmplifier() == 1, "hunger after rotten flesh: " + hunger);
+        helper.succeed();
+    }
+
+    private static void turnedStructure(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper);
+        DustTriggerMultiblock trigger = new DustTriggerMultiblock("FIRSTSTEPS", new DustTriggerMultiblock.Part[][][] {{{
+                new DustTriggerMultiblock.Part(() -> Blocks.STONE, Blocks.GOLD_BLOCK::defaultBlockState),
+                new DustTriggerMultiblock.Part(() -> Blocks.DIRT, Blocks.IRON_BLOCK::defaultBlockState)}}});
+        BlockPos base = helper.absolutePos(TABLE.above(20));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = base.relative(side, 3);
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            helper.assertTrue(trigger.getValidFace(level, player, pos, Direction.UP) == null, "half a structure");
+            level.setBlockAndUpdate(pos.relative(side), Blocks.DIRT.defaultBlockState());
+            IDustTrigger.Placement placement = trigger.getValidFace(level, player, pos, Direction.UP);
+            helper.assertTrue(placement != null, "found facing " + side);
+            trigger.execute(level, player, pos, placement, Direction.UP);
+        }
+        helper.succeedWhen(() -> {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos pos = base.relative(side, 3);
+                helper.assertTrue(level.getBlockState(pos).is(Blocks.GOLD_BLOCK)
+                        && level.getBlockState(pos.relative(side)).is(Blocks.IRON_BLOCK), "turned " + side);
+            }
+        });
+    }
+
+    private static void regeneration(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = ChunkPos.containing(helper.absolutePos(TABLE));
+        helper.assertTrue(level.getChunk(chunk.x(), chunk.z()).getExistingData(ModAttachments.REGENERATED.get())
+                .orElse(Set.of()).contains(ModConfig.REGEN_KEY.get()), "the chunk knows it was generated with the mod");
+        BlockPos corner = pillars(helper, Blocks.STONE);
+        ChunkRegeneration.regenerate(level, chunk);
+        helper.assertValueEqual(crystalsIn(level, corner), 0L, "crystals nobody asked for");
+        ModConfig.REGEN_CRYSTALS.set(true);
+        try {
+            ChunkRegeneration.regenerate(level, chunk);
+        } finally {
+            ModConfig.REGEN_CRYSTALS.set(false);
+        }
+        helper.assertTrue(crystalsIn(level, corner) > 0, "no crystals regenerated");
+        pillars(helper, Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static long crystalsIn(ServerLevel level, BlockPos corner) {
+        return BlockPos.betweenClosedStream(corner.offset(-1, 0, -1), corner.offset(16, 110, 16))
+                .filter(p -> level.getBlockState(p).getBlock() instanceof BlockCrystal).count();
     }
 }

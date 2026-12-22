@@ -1,16 +1,14 @@
 package thaumcraft.common.entities.projectile;
 
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.init.ModEntities;
-import thaumcraft.init.ModParticles;
 
 /** Port of 1.12.2 EntityAlumentum: explodes on whatever it hits. Drawn only by its particles. */
 public class EntityAlumentum extends ThrowableProjectile {
@@ -43,15 +41,12 @@ public class EntityAlumentum extends ThrowableProjectile {
         if (level.isClientSide()) {
             for (int i = 0; i < 3; i++) {
                 double coeff = i / 3.0;
-                int color = ARGB.colorFromFloat(1.0F, this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.1F, this.random.nextFloat() * 0.1F);
-                level.addParticle(ColorParticleOption.create(ModParticles.ALUMENTUM_TRAIL.get(), color),
-                        Mth.lerp(coeff, this.xo, this.getX()), Mth.lerp(coeff, this.yo, this.getY()) + this.getBbHeight() / 2.0F,
-                        Mth.lerp(coeff, this.zo, this.getZ()), 0.0125F * (this.random.nextFloat() - 0.5F),
-                        0.0125F * (this.random.nextFloat() - 0.5F), 0.0125F * (this.random.nextFloat() - 0.5F));
+                FXDispatcher.INSTANCE.drawAlumentum((float) Mth.lerp(coeff, this.xo, this.getX()), (float) Mth.lerp(coeff, this.yo, this.getY()) + this.getBbHeight() / 2.0F,
+                        (float) Mth.lerp(coeff, this.zo, this.getZ()), 0.0125F * (this.random.nextFloat() - 0.5F), 0.0125F * (this.random.nextFloat() - 0.5F),
+                        0.0125F * (this.random.nextFloat() - 0.5F), this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.1F, this.random.nextFloat() * 0.1F, 0.5F, 4.0F);
+                FXDispatcher.INSTANCE.drawGenericParticles(this.getX() + this.random.nextGaussian() * 0.2F, this.getY() + this.random.nextGaussian() * 0.2F,
+                        this.getZ() + this.random.nextGaussian() * 0.2F, 0.0, 0.0, 0.0, 1.0F, 1.0F, 1.0F, 0.7F, false, 448, 8, 1, 8, 0, 0.3F, 0.0F, 1);
             }
-
-            level.addParticle(ModParticles.ALUMENTUM_SPARK.get(), this.getX() + this.random.nextGaussian() * 0.2,
-                    this.getY() + this.random.nextGaussian() * 0.2, this.getZ() + this.random.nextGaussian() * 0.2, 0.0, 0.0, 0.0);
         }
     }
 

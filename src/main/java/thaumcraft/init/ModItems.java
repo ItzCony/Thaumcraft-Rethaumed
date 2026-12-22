@@ -1,25 +1,31 @@
 package thaumcraft.init;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
+import thaumcraft.common.items.consumables.ItemZombieBrain;
+import thaumcraft.common.items.curios.ItemCelestialNotes;
+import thaumcraft.common.items.curios.ItemCurio;
+import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.resources.ItemCrystalEssence;
 import thaumcraft.common.items.resources.ItemMagicDust;
 import thaumcraft.common.items.tools.ItemThaumometer;
-import thaumcraft.common.items.curios.ItemThaumonomicon;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import thaumcraft.common.items.curios.ItemCelestialNotes;
 
 /** Port of 1.12.2 ConfigItems / ItemsTC. */
 public final class ModItems {
@@ -99,6 +105,24 @@ public final class ModItems {
             p -> new ItemThaumonomicon(p, true), p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<ItemZombieBrain> BRAIN = ITEMS.registerItem("brain", ItemZombieBrain::new, p -> p
+            .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.2F).build(), Consumables.defaultFood()
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 30, 0), 0.8F)).build()));
+    /** Shows the warp of whoever holds it: see HudHandler. */
+    public static final DeferredItem<Item> SANITY_CHECKER = ITEMS.registerSimpleItem("sanity_checker", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<ItemCurio> CURIO_ARCANE = curio("arcane", "AUROMANCY", false);
+    public static final DeferredItem<ItemCurio> CURIO_PRESERVED = curio("preserved", "ALCHEMY", false);
+    public static final DeferredItem<ItemCurio> CURIO_ANCIENT = curio("ancient", "GOLEMANCY", false);
+    public static final DeferredItem<ItemCurio> CURIO_ELDRITCH = curio("eldritch", "ELDRITCH", true);
+    public static final DeferredItem<ItemCurio> CURIO_KNOWLEDGE = curio("knowledge", "INFUSION", false);
+    public static final DeferredItem<ItemCurio> CURIO_TWISTED = curio("twisted", "ARTIFICE", false);
+    public static final DeferredItem<ItemCurio> CURIO_RITES = curio("rites", "ELDRITCH", true);
+
+    private static DeferredItem<ItemCurio> curio(String variant, String category, boolean forbidden) {
+        return ITEMS.registerItem("curio_" + variant, p -> new ItemCurio(p, category, forbidden, variant.equals("rites")), p -> p.rarity(Rarity.UNCOMMON));
+    }
 
     /** Needed to take notes and, once there is a research table, to do research. */
     public static final DeferredItem<Item> SCRIBING_TOOLS = ITEMS.registerSimpleItem("scribing_tools", p -> p.durability(100));

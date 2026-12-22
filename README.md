@@ -27,22 +27,22 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 ## Progress
 
 <!-- progress:start -->
-**Overall: 24.7 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 29.6 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
-| 🚧 | **Core & registries** | `███░░░░░░░` 33% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config and many events still to do. |
-| 🚧 | **World blocks & materials** | `██████░░░░` 63% | 75 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura. |
-| 🚧 | **Aspects & aura** | `████████░░` 85% | All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer. Flux effects missing. |
-| 🚧 | **Alchemy & essentia** | `█████░░░░░` 50% | Crucible (56 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
-| 🚧 | **Arcane crafting & infusion** | `████░░░░░░` 40% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (29 of 73 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, recipe type with 7 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do. |
-| 🚧 | **Research & Thaumonomicon** | `████░░░░░░` 39% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp from research, Thaumonomicon with browser, pages, recipes and search, 49 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table, theorycrafting and the effects of warp still to do. |
+| 🚧 | **Core & registries** | `████░░░░░░` 42% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
+| 🚧 | **World blocks & materials** | `██████░░░░` 65% | 75 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. |
+| 🚧 | **Aspects & aura** | `█████████░` 92% | All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows. Flux rifts still to do. |
+| 🚧 | **Alchemy & essentia** | `█████░░░░░` 52% | Crucible (56 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
+| 🚧 | **Arcane crafting & infusion** | `████░░░░░░` 42% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (29 of 73 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 7 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do. |
+| 🚧 | **Research & Thaumonomicon** | `█████░░░░░` 47% | Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 49 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table, theorycrafting and the creatures warp calls still to do. |
 | 🚧 | **Devices** | `░░░░░░░░░░` 1% | Only the paving stone barrier block entity so far. |
 | 🚧 | **Tools, armor & casting** | `░░░░░░░░░░` 2% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, no casting yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
-| 🚧 | **Entities & mobs** | `░░░░░░░░░░` 1% | Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
-| 🚧 | **Worldgen & structures** | `██░░░░░░░░` 25% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
-| 🚧 | **Rendering, GUI & FX** | `██░░░░░░░░` 23% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, first particles (nitor, alumentum, infusion, scanning). Other block entity renderers, GUIs and particles still to do. |
+| 🚧 | **Entities & mobs** | `░░░░░░░░░░` 2% | Thrown alumentum and the hovering item done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
+| 🚧 | **Worldgen & structures** | `███░░░░░░░` 31% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
+| 🚧 | **Rendering, GUI & FX** | `███░░░░░░░` 33% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench, smeltery and Thaumonomicon GUIs, aura gauge, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, mist and vignette of warp, sanity gauge, knowledge gains. Other block entity renderers, GUIs and effects still to do. |
 <!-- progress:end -->
 
 ### What works right now
@@ -62,25 +62,34 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   generated chunks. Crystals drop their essence, and grow, spread or dissolve with the aura.
 - **Trees and plants:** greatwood (four saplings, some wild ones hide a cave spider nest) and silverwood
   (its leaves refill the aura) with shimmerleaf around it; cinderpearl in deserts. Vishroom waits for the magical forest.
+  Chunks from before the mod can get all of this too, one kind at a time, with the `regen` options of the config.
 - **Salis Mundus:** crafted from a bowl, flint, redstone and three different vis crystals. It turns a
   bookshelf into the Thaumonomicon, a crafting table into an arcane workbench and a cauldron into a crucible.
 - **Crucible:** boils over a heat source, dissolves items into aspects and crafts 56 alchemy recipes. Leftover
-  essentia spills into the aura as flux.
+  essentia spills into the aura as flux. Pipes can fill it with water.
 - **Arcane workbench:** crafts vanilla recipes and 29 arcane ones, paid with vis from the chunk aura and with vis
   crystals. The workbench charger lets it draw from the 3x3 chunks around it.
 - **Essentia:** the three smelteries melt items down, alembics on top collect the essentia by aspect, and phials or
   the jars themselves carry it off. Warded and void jars keep their contents and label when broken. No tubes yet.
 - **Infusion altar:** Salis Mundus on the finished structure raises the pillars, a caster's gauntlet starts it. It
   draws essentia from open jars within 12 blocks, then takes the pedestal items one by one. Symmetry, candles and
-  skulls keep it stable; below zero things go wrong. Recipes so far: the seven vis crystal clusters.
+  skulls keep it stable; below zero things go wrong.
+  Essentia streams, arcs and runes look as they did. Recipes so far: the seven vis crystal clusters.
 - **Research:** pick up a vis crystal and sleep on it, and the dream tells you how to begin. The thaumometer scans blocks,
   items, creatures, enchantments and potion effects for observations, and shows the aspects of the creature in sight. The
   Thaumonomicon spends them on 49 of the 148 original entries, stage by stage, and shows the recipes; drag a structure to
   turn it. Arcane, crucible and infusion recipes and the Salis Mundus tricks need their research. Until
   the research table is ported, a theory costs two observations instead.
-- **Sky and warp:** with scribing tools and paper, the thaumometer takes celestial notes on the sun, moon and stars.
-  Forbidden research and failing infusions give warp; it is counted, but does nothing to the player yet.
+- **Sky:** with scribing tools and paper, the thaumometer takes celestial notes on the sun, moon and stars.
+- **Warp:** forbidden research, failing infusions and some curios give warp, and warp has its consequences: whispers,
+  mist, unnatural hunger, blurred vision, a deadly gaze, skin that burns in the sun and more. Milk does not help. The
+  sanity checker shows how bad it is. The spiders, guardians and cultists it calls wait for their entities.
+- **Curios:** amber ore hides one now and then; use it to learn. The other kinds wait for loot bags and creatures.
+  Porous stone hides crystals, native clusters and gems, and some zombies still have a brain.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
+- **Tooltips:** hold shift over an item to see its aspects.
+- **Config:** `config/thaumcraft-common.toml` has the original options of what is ported, among them wuss mode, the
+  density of ores and crystals, and switches for the shaders and each kind of world generation.
 
 ## Building
 

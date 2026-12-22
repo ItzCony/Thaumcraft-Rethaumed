@@ -2,7 +2,6 @@ package thaumcraft.common.items.resources;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.init.ModSounds;
 
 /**
@@ -58,28 +58,21 @@ public class ItemMagicDust extends Item {
         return InteractionResult.PASS;
     }
 
-    // TODO(fx): FXDispatcher.drawSimpleSparkle / drawBlockSparkles are approximated with vanilla dust particles.
     private static void doSparkles(Level level, Player player, InteractionHand hand, BlockPos pos, Vec3 hit, IDustTrigger trigger, IDustTrigger.Placement place) {
         RandomSource rand = level.getRandom();
         Vec3 from = posToHand(player, hand);
         Vec3 path = Vec3.atCenterOf(pos).subtract(from);
         for (int a = 0; a < 50; a++) {
             boolean floaty = a < 50 / 3;
-            double t = rand.nextDouble();
-            int color = 0xFF0000 | Mth.nextInt(rand, 189, 255) << 8 | Mth.nextInt(rand, 64, 255);
-            level.addParticle(new DustParticleOptions(color, floaty ? 0.5F : 0.8F),
-                    from.x + path.x * t + rand.nextGaussian() * 0.05,
-                    from.y + path.y * t + rand.nextGaussian() * 0.05,
-                    from.z + path.z * t + rand.nextGaussian() * 0.05,
-                    0.0, floaty ? 0.05 : 0.0, 0.0);
+            FXDispatcher.INSTANCE.drawSimpleSparkle(rand, from.x, from.y, from.z, path.x / 6.0 + rand.nextGaussian() * 0.05,
+                    path.y / 6.0 + rand.nextGaussian() * 0.05 + (floaty ? 0.05 : 0.15), path.z / 6.0 + rand.nextGaussian() * 0.05, 0.5F,
+                    1.0F, Mth.nextInt(rand, 189, 255) / 255.0F, Mth.nextInt(rand, 64, 255) / 255.0F, rand.nextInt(5),
+                    floaty ? 0.3F + rand.nextFloat() * 0.5F : 0.85F, floaty ? 0.2F : 0.5F, 16);
         }
         level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), ModSounds.DUST.get(), SoundSource.PLAYERS, 0.33F,
                 1.0F + (float) rand.nextGaussian() * 0.05F, false);
         for (BlockPos p : trigger.sparkle(level, player, pos, place)) {
-            for (int i = 0; i < 12; i++) {
-                level.addParticle(new DustParticleOptions(0xFFE080, 0.6F), p.getX() + rand.nextDouble(), p.getY() + rand.nextDouble() * 1.1,
-                        p.getZ() + rand.nextDouble(), 0.0, 0.0, 0.0);
-            }
+            FXDispatcher.INSTANCE.drawBlockSparkles(p, hit);
         }
     }
 
