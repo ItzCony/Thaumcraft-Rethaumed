@@ -47,13 +47,18 @@ public class DustTriggerSimple implements IDustTrigger {
     @Override
     public void execute(ServerLevel level, Player player, BlockPos pos, Placement placement, Direction face) {
         // TODO(events): 1.12 fired the player crafting event for the result here
+        scheduleSwap(level, player, pos, () -> this.result.get().defaultBlockState());
+    }
+
+    /** Turn the block into {@code target} once the sparkles have landed, if nobody has touched it by then. */
+    static void scheduleSwap(ServerLevel level, Player player, BlockPos pos, Supplier<BlockState> target) {
         BlockState source = level.getBlockState(pos);
         ServerTasks.schedule(level, SWAP_DELAY, () -> {
             BlockState now = level.getBlockState(pos);
             if (now != source || now.getDestroySpeed(level, pos) < 0.0F || !level.mayInteract(player, pos)) {
                 return;
             }
-            level.setBlock(pos, this.result.get().defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos, target.get(), Block.UPDATE_ALL);
             // 1.12 PacketFXBlockBamf: a puff of smoke and a poof
             level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
             level.playSound(null, pos, ModSounds.POOF.get(), SoundSource.BLOCKS, 0.4F, 1.0F + (float) level.getRandom().nextGaussian() * 0.05F);

@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "96 / 896 classes"
+      "label": "113 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "29 GameTests passing",
+      "label": "36 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -46,8 +46,8 @@
       "name": "World blocks & materials",
       "short": "World",
       "weight": 5.1,
-      "progress": 0.6,
-      "notes": "59 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura."
+      "progress": 0.63,
+      "notes": "75 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura."
     },
     {
       "id": "aspects",
@@ -55,7 +55,7 @@
       "short": "Aspects",
       "weight": 2.5,
       "progress": 0.8,
-      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (391 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
+      "notes": "All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing."
     },
     {
       "id": "alchemy",
@@ -70,8 +70,8 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.15,
-      "notes": "Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (21 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do."
+      "progress": 0.4,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (29 of 73 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, recipe type with 7 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do."
     },
     {
       "id": "research",
@@ -94,8 +94,8 @@
       "name": "Tools, armor & casting",
       "short": "Gear",
       "weight": 7.8,
-      "progress": 0.0,
-      "notes": "Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci."
+      "progress": 0.01,
+      "notes": "Caster's gauntlet starts the infusion altar and the thaumometer can be crafted; no casting or scanning yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do."
     },
     {
       "id": "golems",
@@ -126,21 +126,21 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.08,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar and alembic renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum). Other block entity renderers, GUIs and particles still to do."
+      "progress": 0.1,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum, infusion). Other block entity renderers, GUIs and particles still to do."
     }
   ],
   "metrics": [
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 81,
+      "done": 101,
       "total": 136
     },
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 25,
+      "done": 27,
       "total": 108
     },
     {

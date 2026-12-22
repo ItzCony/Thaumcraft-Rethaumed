@@ -1,0 +1,17 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "INFUSIONANCIENT",
+  "vis": 150,
+  "pattern": [
+    "SSS",
+    " B ",
+    "SSS"
+  ],
+  "key": {
+    "S": "thaumcraft:slab_ancient",
+    "B": "thaumcraft:stone_ancient"
+  },
+  "result": {
+    "id": "thaumcraft:pedestal_ancient"
+  }
+}

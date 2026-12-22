@@ -1,11 +1,18 @@
 package thaumcraft.init;
 
+import java.util.function.Supplier;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.devices.BlockPedestal;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Part;
 import thaumcraft.common.lib.crafting.DustTriggerSimple;
 
 /**
@@ -19,17 +26,39 @@ public final class ModDustTriggers {
     /** 1.12 target Blocks.CRAFTING_TABLE and the "workbench" ore dictionary entry. */
     public static final TagKey<Block> MAKES_ARCANE_WORKBENCH = tag("salis_mundus/arcane_workbench");
 
-    // TODO(triggers): bookshelf -> Thaumonomicon and the multiblocks
-    //  (infernal furnace, infusion altars, thaumatorium, golem press) once those are ported.
+    // TODO(triggers): bookshelf -> Thaumonomicon and the other multiblocks
+    //  (infernal furnace, thaumatorium, golem press) once those are ported.
 
     private ModDustTriggers() {}
 
     public static void init() {
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("FIRSTSTEPS@1", MAKES_ARCANE_WORKBENCH, ModBlocks.ARCANE_WORKBENCH));
+        infusionAltar("INFUSION", ModBlocks.STONE_ARCANE, ModBlocks.PILLAR_ARCANE, ModBlocks.PEDESTAL_ARCANE);
+        // 1.12 asked for a pedestal with a redstone charge of 2 and 1 here, left over from when the pedestals shared one block
+        infusionAltar("INFUSIONANCIENT", ModBlocks.STONE_ANCIENT, ModBlocks.PILLAR_ANCIENT, ModBlocks.PEDESTAL_ANCIENT);
+        infusionAltar("INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("UNLOCKALCHEMY@1", MAKES_CRUCIBLE, ModBlocks.CRUCIBLE));
     }
 
     private static TagKey<Block> tag(String path) {
         return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, path));
+    }
+
+    /** The runic matrix over a pedestal, with two blocks of stone on each corner that become a pillar. */
+    private static void infusionAltar(String research, Supplier<Block> stone, Supplier<BlockPillar> pillar, Supplier<BlockPedestal> pedestal) {
+        Part matrix = new Part(ModBlocks.INFUSION_MATRIX, null);
+        Part top = new Part(stone, Blocks.AIR::defaultBlockState);
+        Part centre = new Part(pedestal, null);
+        IDustTrigger.registerDustTrigger(new DustTriggerMultiblock(research, new Part[][][] {
+                {{null, null, null}, {null, matrix, null}, {null, null, null}},
+                {{top, null, top}, {null, null, null}, {top, null, top}},
+                {{pillar(stone, pillar, Direction.NORTH), null, pillar(stone, pillar, Direction.WEST)},
+                        {null, centre, null},
+                        {pillar(stone, pillar, Direction.EAST), null, pillar(stone, pillar, Direction.SOUTH)}}
+        }));
+    }
+
+    private static Part pillar(Supplier<Block> stone, Supplier<BlockPillar> pillar, Direction facing) {
+        return new Part(stone, () -> pillar.get().defaultBlockState().setValue(BlockPillar.FACING, facing));
     }
 }

@@ -1,13 +1,18 @@
 package thaumcraft.init;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 
@@ -25,20 +30,46 @@ public final class ModParticles {
     /** Drifting glimmer of the magical plants. */
     public static final Supplier<ParticleType<ColorParticleOption>> WISPY_MOTE = colored("wispy_mote");
 
+    /** Flies to a target, which is given as the way there in place of the speed. */
+    public static final Supplier<ParticleType<ColorParticleOption>> INFUSION_SPARKLE = colored("infusion_sparkle");
+    /** Crumbs of an item, flying the same way. */
+    public static final Supplier<ParticleType<ItemParticleOption>> INFUSION_ITEM = withOptions("infusion_item",
+            ItemParticleOption::codec, ItemParticleOption::streamCodec);
+    public static final Supplier<ParticleType<ColorParticleOption>> BLOCK_RUNES = colored("block_runes");
+    public static final Supplier<ParticleType<ColorParticleOption>> SPARK = colored("spark");
+
+    public static ColorParticleOption colored(Supplier<ParticleType<ColorParticleOption>> type, float r, float g, float b) {
+        return ColorParticleOption.create(type.get(), r, g, b);
+    }
+
+    public static ColorParticleOption sparkle(int rgb) {
+        return ColorParticleOption.create(INFUSION_SPARKLE.get(), ARGB.opaque(rgb));
+    }
+
+    /** The purple of instability. */
+    public static ColorParticleOption spark(RandomSource random) {
+        return colored(SPARK, 0.7F + random.nextFloat() * 0.1F, 0.1F, 0.65F + random.nextFloat() * 0.1F);
+    }
+
     private static Supplier<SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false));
     }
 
     private static Supplier<ParticleType<ColorParticleOption>> colored(String name) {
-        return PARTICLE_TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {
+        return withOptions(name, ColorParticleOption::codec, ColorParticleOption::streamCodec);
+    }
+
+    private static <T extends ParticleOptions> Supplier<ParticleType<T>> withOptions(String name,
+            Function<ParticleType<T>, MapCodec<T>> codec, Function<ParticleType<T>, StreamCodec<? super RegistryFriendlyByteBuf, T>> streamCodec) {
+        return PARTICLE_TYPES.register(name, () -> new ParticleType<T>(false) {
             @Override
-            public MapCodec<ColorParticleOption> codec() {
-                return ColorParticleOption.codec(this);
+            public MapCodec<T> codec() {
+                return codec.apply(this);
             }
 
             @Override
-            public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
-                return ColorParticleOption.streamCodec(this);
+            public StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec() {
+                return streamCodec.apply(this);
             }
         });
     }

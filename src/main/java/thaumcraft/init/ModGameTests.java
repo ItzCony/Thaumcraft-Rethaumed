@@ -7,11 +7,27 @@ import java.util.function.Consumer;
 import com.mojang.authlib.GameProfile;
 
 import java.util.ArrayList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 import net.minecraft.resources.ResourceKey;
@@ -104,6 +120,13 @@ public final class ModGameTests {
         FUNCTIONS.register("trees_need_room_and_soil", () -> ModGameTests::blockedTrees);
         FUNCTIONS.register("silverwood_leaves_refill_vis", () -> ModGameTests::silverwoodLeaves);
         FUNCTIONS.register("plants_soil_and_recipes", () -> ModGameTests::plants);
+        FUNCTIONS.register("infusion_altar_from_dust", () -> ModGameTests::altarFromDust);
+        FUNCTIONS.register("infusion_crafts_crystal", () -> ModGameTests::infusion);
+        FUNCTIONS.register("infusion_surroundings", () -> ModGameTests::altarSurroundings);
+        FUNCTIONS.register("infusion_goes_wrong", () -> ModGameTests::infusionInstability);
+        FUNCTIONS.register("infusion_survives_reload", () -> ModGameTests::infusionReload);
+        FUNCTIONS.register("pedestal_holds_one_item", () -> ModGameTests::pedestal);
+        FUNCTIONS.register("flux_taint_hurts_the_living", () -> ModGameTests::fluxTaint);
     }
 
     private ModGameTests() {}
@@ -790,6 +813,308 @@ public final class ModGameTests {
         }
         assertStack(helper, craft(helper, new ItemStack(ModBlocks.SHIMMERLEAF.get())), ModItems.QUICKSILVER.get(), 1, "shimmerleaf");
         assertStack(helper, craft(helper, new ItemStack(ModBlocks.CINDERPEARL.get())), Items.BLAZE_POWDER, 1, "cinderpearl");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ infusion
+
+    /** A finished altar high above the test, its central pedestal at the returned position. */
+    private static BlockPos altar(GameTestHelper helper, Block pillar) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = helper.absolutePos(TABLE.above(20));
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-9, -6, -9), centre.offset(9, 6, 9))) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-9, -1, -9), centre.offset(9, -1, 9))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (int x = -1; x <= 1; x += 2) {
+            for (int z = -1; z <= 1; z += 2) {
+                level.setBlockAndUpdate(centre.offset(x, 0, z), pillar.defaultBlockState());
+            }
+        }
+        level.setBlockAndUpdate(centre, ModBlocks.PEDESTAL_ARCANE.get().defaultBlockState());
+        level.setBlockAndUpdate(centre.above(2), ModBlocks.INFUSION_MATRIX.get().defaultBlockState());
+        return centre;
+    }
+
+    private static TileInfusionMatrix matrix(GameTestHelper helper, BlockPos centre) {
+        return (TileInfusionMatrix) helper.getLevel().getBlockEntity(centre.above(2));
+    }
+
+    private static TilePedestal pedestalAt(GameTestHelper helper, BlockPos pos, ItemStack item) {
+        helper.getLevel().setBlockAndUpdate(pos, ModBlocks.PEDESTAL_ARCANE.get().defaultBlockState());
+        TilePedestal pedestal = (TilePedestal) helper.getLevel().getBlockEntity(pos);
+        pedestal.setTheItem(item);
+        return pedestal;
+    }
+
+    private static TileJarFillable jarAt(GameTestHelper helper, BlockPos pos, Aspect aspect, int amount) {
+        helper.getLevel().setBlockAndUpdate(pos, ModBlocks.JAR_NORMAL.get().defaultBlockState());
+        TileJarFillable jar = (TileJarFillable) helper.getLevel().getBlockEntity(pos);
+        jar.addToContainer(aspect, amount);
+        return jar;
+    }
+
+    private static void run(GameTestHelper helper, TileInfusionMatrix tile, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            TileInfusionMatrix.tick(helper.getLevel(), tile.getBlockPos(), tile.getBlockState(), tile);
+        }
+    }
+
+    private static void click(GameTestHelper helper, TileInfusionMatrix tile) {
+        ServerPlayer player = player(helper);
+        ItemStack caster = new ItemStack(ModItems.CASTER_BASIC.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, caster);
+        caster.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(tile.getBlockPos()), Direction.UP, tile.getBlockPos(), false)));
+    }
+
+    /** An active altar with everything for a crystal cluster of the aspect. */
+    private static TileInfusionMatrix startCrystal(GameTestHelper helper, BlockPos centre, Aspect aspect) {
+        TileInfusionMatrix tile = matrix(helper, centre);
+        ((TilePedestal) helper.getLevel().getBlockEntity(centre)).setTheItem(ModItems.CRYSTAL_ESSENCE.get().makeStack(aspect));
+        pedestalAt(helper, centre.offset(4, 0, 0), new ItemStack(Items.WHEAT_SEEDS));
+        pedestalAt(helper, centre.offset(-4, 0, 0), new ItemStack(ModItems.SALIS_MUNDUS.get()));
+        click(helper, tile);
+        helper.assertTrue(tile.active && !tile.crafting, "the first click wakes the altar up");
+        click(helper, tile);
+        return tile;
+    }
+
+    private static void altarFromDust(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Block> stones = List.of(ModBlocks.STONE_ARCANE.get(), ModBlocks.STONE_ANCIENT.get(), ModBlocks.STONE_ELDRITCH_TILE.get());
+        List<Block> pedestals = List.of(ModBlocks.PEDESTAL_ARCANE.get(), ModBlocks.PEDESTAL_ANCIENT.get(), ModBlocks.PEDESTAL_ELDRITCH.get());
+        List<Block> pillars = List.of(ModBlocks.PILLAR_ARCANE.get(), ModBlocks.PILLAR_ANCIENT.get(), ModBlocks.PILLAR_ELDRITCH.get());
+        BlockPos base = helper.absolutePos(TABLE.above(20));
+        ServerPlayer player = player(helper);
+        for (int i = 0; i < 3; i++) {
+            BlockPos centre = base.offset(i * 6, 0, 0);
+            level.setBlockAndUpdate(centre, pedestals.get(i).defaultBlockState());
+            level.setBlockAndUpdate(centre.above(2), ModBlocks.INFUSION_MATRIX.get().defaultBlockState());
+            BlockPos corner = centre.offset(1, 1, 1);
+            for (int x = -1; x <= 1; x += 2) {
+                for (int z = -1; z <= 1; z += 2) {
+                    level.setBlockAndUpdate(centre.offset(x, 0, z), stones.get(i).defaultBlockState());
+                    if (x != 1 || z != 1) {
+                        level.setBlockAndUpdate(centre.offset(x, 1, z), stones.get(i).defaultBlockState());
+                    }
+                }
+            }
+            ItemStack dust = new ItemStack(ModItems.SALIS_MUNDUS.get(), 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, dust);
+            UseOnContext context = new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(centre), Direction.UP, centre, false));
+            dust.onItemUseFirst(context);
+            helper.assertValueEqual(dust.getCount(), 2, "dust on an unfinished altar " + i);
+            level.setBlockAndUpdate(corner, stones.get(i).defaultBlockState());
+            dust.onItemUseFirst(context);
+            helper.assertValueEqual(dust.getCount(), 1, "dust on altar " + i);
+        }
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < 3; i++) {
+                BlockPos centre = base.offset(i * 6, 0, 0);
+                for (int x = -1; x <= 1; x += 2) {
+                    for (int z = -1; z <= 1; z += 2) {
+                        helper.assertTrue(level.getBlockState(centre.offset(x, 0, z)).is(pillars.get(i)), "pillar of altar " + i);
+                        helper.assertTrue(level.getBlockState(centre.offset(x, 1, z)).isAir(), "nothing above the pillar of altar " + i);
+                    }
+                }
+                helper.assertTrue(level.getBlockState(centre.offset(-1, 0, -1)).getValue(BlockPillar.FACING) == Direction.NORTH
+                        && level.getBlockState(centre.offset(1, 0, 1)).getValue(BlockPillar.FACING) == Direction.SOUTH, "pillars face outwards");
+                helper.assertTrue(matrix(helper, centre).validLocation(), "altar " + i + " works");
+            }
+        });
+    }
+
+    private static void infusion(GameTestHelper helper) {
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        TileJarFillable far = jarAt(helper, centre.offset(8, 0, 0), Aspect.FIRE, 100);
+        TileJarFillable near = jarAt(helper, centre.offset(5, 0, 5), Aspect.FIRE, 4);
+        TileJarFillable closed = jarAt(helper, centre.offset(2, 0, 3), Aspect.FIRE, 50);
+        closed.blocked = true;
+        TileJarFillable crystal = jarAt(helper, centre.offset(-8, 0, 0), Aspect.CRYSTAL, 10);
+        TileJarFillable trap = jarAt(helper, centre.offset(0, 0, 8), Aspect.TRAP, 6);
+        TileInfusionMatrix tile = startCrystal(helper, centre, Aspect.FIRE);
+        helper.assertTrue(tile.crafting, "crafting started");
+        helper.assertValueEqual(tile.getAspects().visSize(), 25, "essentia of the recipe");
+        // 25 points, 6 cycles for each of the two items and one to finish, 5 ticks each
+        run(helper, tile, 5 * 37);
+        helper.assertTrue(tile.crafting, "not done yet");
+        run(helper, tile, 5);
+        helper.assertFalse(tile.crafting, "done");
+        assertStack(helper, ((TilePedestal) helper.getLevel().getBlockEntity(centre)).getTheItem(), ModBlocks.CRYSTAL_IGNIS.get().asItem(), 1, "result");
+        for (int x = -4; x <= 4; x += 8) {
+            helper.assertTrue(((TilePedestal) helper.getLevel().getBlockEntity(centre.offset(x, 0, 0))).isEmpty(), "component used up");
+        }
+        helper.assertValueEqual(near.amount, 0, "the nearest jar goes first");
+        helper.assertValueEqual(far.amount, 94, "ignis");
+        helper.assertValueEqual(closed.amount, 50, "closed jar");
+        helper.assertValueEqual(crystal.amount, 0, "vitreus");
+        helper.assertValueEqual(trap.amount, 1, "vinculum");
+        helper.assertTrue(tile.active, "the altar stays awake");
+        helper.succeed();
+    }
+
+    private static void assertClose(GameTestHelper helper, float value, double expected, String what) {
+        helper.assertTrue(Math.abs(value - expected) < 1.0E-4, what + ": expected " + expected + ", got " + value);
+    }
+
+    private static TileInfusionMatrix look(GameTestHelper helper, BlockPos centre) {
+        // a fresh block entity looks around in its first tick
+        BlockState matrix = ModBlocks.INFUSION_MATRIX.get().defaultBlockState();
+        helper.getLevel().removeBlock(centre.above(2), false);
+        helper.getLevel().setBlockAndUpdate(centre.above(2), matrix);
+        TileInfusionMatrix tile = matrix(helper, centre);
+        run(helper, tile, 1);
+        return tile;
+    }
+
+    private static void altarSurroundings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        TileInfusionMatrix tile = look(helper, centre);
+        helper.assertTrue(tile.stabilityReplenish == 0.0F && tile.costMult == 1.0F && tile.cycleTime == 10, "plain altar");
+        BlockState candle = ModBlocks.CANDLES.get(DyeColor.RED).get().defaultBlockState();
+        level.setBlockAndUpdate(centre.offset(3, 0, 2), candle);
+        assertClose(helper, look(helper, centre).stabilityReplenish, -0.1, "one candle");
+        level.setBlockAndUpdate(centre.offset(-3, 0, -2), candle);
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.1, "pair of candles");
+        level.setBlockAndUpdate(centre.offset(3, 0, -2), candle);
+        level.setBlockAndUpdate(centre.offset(-3, 0, 2), candle);
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.175, "second pair of the same candles");
+        level.setBlockAndUpdate(centre.offset(-3, 0, 2), ModBlocks.CANDLES.get(DyeColor.BLUE).get().defaultBlockState());
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.0, "candles of two colours");
+        level.removeBlock(centre.offset(-3, 0, 2), false);
+        level.removeBlock(centre.offset(3, 0, -2), false);
+        level.setBlockAndUpdate(centre.offset(5, 0, 0), Blocks.SKELETON_SKULL.defaultBlockState());
+        level.setBlockAndUpdate(centre.offset(-5, 0, 0), Blocks.CREEPER_HEAD.defaultBlockState());
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.2, "candles and two heads");
+        pedestalAt(helper, centre.offset(0, 0, 4), new ItemStack(Items.STICK));
+        TilePedestal opposite = pedestalAt(helper, centre.offset(0, 0, -4), ItemStack.EMPTY);
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.1, "one of two pedestals empty");
+        opposite.setTheItem(new ItemStack(Items.STICK));
+        assertClose(helper, look(helper, centre).stabilityReplenish, 0.2, "both pedestals full");
+
+        centre = altar(helper, ModBlocks.PILLAR_ANCIENT.get());
+        tile = look(helper, centre);
+        assertClose(helper, tile.stabilityReplenish, -0.1, "ancient pillars");
+        assertClose(helper, tile.costMult, 0.9, "cost with ancient pillars");
+        level.setBlockAndUpdate(centre.offset(1, -1, 1), ModBlocks.MATRIX_SPEED.get().defaultBlockState());
+        level.setBlockAndUpdate(centre.offset(-1, -1, 1), ModBlocks.MATRIX_COST.get().defaultBlockState());
+        level.setBlockAndUpdate(centre.offset(-1, -1, -1), ModBlocks.MATRIX_COST.get().defaultBlockState());
+        tile = look(helper, centre);
+        assertClose(helper, tile.costMult, 0.87, "cost with matrix blocks");
+        helper.assertValueEqual(tile.cycleTime, 10, "cycle with matrix blocks");
+        centre = altar(helper, ModBlocks.PILLAR_ELDRITCH.get());
+        tile = look(helper, centre);
+        assertClose(helper, tile.stabilityReplenish, 0.2, "eldritch pillars");
+        helper.assertValueEqual(tile.cycleTime, 7, "cycle with eldritch pillars");
+        helper.succeed();
+    }
+
+    private static void infusionInstability(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        // no essentia at all: 3 x 0.25 stability lost per cycle
+        TileInfusionMatrix tile = startCrystal(helper, centre, Aspect.FIRE);
+        run(helper, tile, 5 * 20);
+        helper.assertTrue(tile.crafting && tile.getAspects().visSize() == 25, "waits for essentia");
+        assertClose(helper, tile.stability, -15.0, "stability without essentia");
+        ((TilePedestal) level.getBlockEntity(centre)).setTheItem(ItemStack.EMPTY);
+        run(helper, tile, 5);
+        helper.assertTrue(!tile.crafting && tile.active, "stops without the central item");
+
+        // every event, with a victim nearby
+        float flux = AuraHelper.getFlux(level, centre.offset(4, 0, 0));
+        for (int roll = 0; roll < 24; roll++) {
+            pedestalAt(helper, centre.offset(4, 0, 0), new ItemStack(Items.STICK));
+            pedestalAt(helper, centre.offset(-4, 0, 0), ItemStack.EMPTY);
+            level.getEntitiesOfClass(Entity.class, new AABB(centre).inflate(12.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+            Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.setPos(Vec3.atBottomCenterOf(centre.offset(0, 0, 6)));
+            level.addFreshEntity(cow);
+            run(helper, look(helper, centre), 1);
+            matrix(helper, centre).instabilityEvent(level, roll);
+            boolean eject = roll < 4 || roll >= 12 && roll < 18 || roll == 20 || roll == 21;
+            helper.assertValueEqual(((TilePedestal) level.getBlockEntity(centre.offset(4, 0, 0))).isEmpty(), eject, "item thrown off by event " + roll);
+            int sticks = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0), e -> e.getItem().is(Items.STICK)).size();
+            helper.assertValueEqual(sticks, eject && roll != 17 ? 1 : 0, "stick on the floor after event " + roll);
+            boolean zap = roll >= 7 && roll < 12;
+            helper.assertTrue(!zap || cow.getHealth() < cow.getMaxHealth(), "zapped by event " + roll);
+            boolean harm = roll == 18 || roll == 19 || roll == 22;
+            helper.assertValueEqual(cow.hasEffect(ModMobEffects.FLUX_TAINT) || cow.hasEffect(ModMobEffects.VIS_EXHAUST), harm, "effect of event " + roll);
+            helper.assertTrue(level.getBlockState(centre.offset(4, 0, 0)).is(ModBlocks.PEDESTAL_ARCANE.get()), "no blocks destroyed by event " + roll);
+        }
+        helper.assertTrue(AuraHelper.getFlux(level, centre.offset(4, 0, 0)) >= flux + 3 * 8 + 3 * 5 - 1, "flux from the events");
+        level.getEntitiesOfClass(Entity.class, new AABB(centre).inflate(12.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    private static void infusionReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = altar(helper, ModBlocks.PILLAR_ARCANE.get());
+        jarAt(helper, centre.offset(8, 0, 0), Aspect.FLUX, 100);
+        jarAt(helper, centre.offset(-8, 0, 0), Aspect.CRYSTAL, 100);
+        jarAt(helper, centre.offset(0, 0, 8), Aspect.TRAP, 100);
+        TileInfusionMatrix tile = startCrystal(helper, centre, Aspect.FLUX);
+        // in the middle of the first item
+        run(helper, tile, 5 * 28);
+        CompoundTag saved = tile.saveWithFullMetadata(level.registryAccess());
+        level.removeBlock(tile.getBlockPos(), false);
+        level.setBlockAndUpdate(tile.getBlockPos(), ModBlocks.INFUSION_MATRIX.get().defaultBlockState());
+        level.setBlockEntity(BlockEntity.loadStatic(tile.getBlockPos(), tile.getBlockState(), saved, level.registryAccess()));
+        TileInfusionMatrix loaded = matrix(helper, centre);
+        helper.assertTrue(loaded != tile && loaded.crafting && loaded.stability == tile.stability, "state after loading");
+        // instability 4 may throw an item off, so only ask for the result when nothing was lost
+        run(helper, loaded, 5 * 16);
+        if (loaded.stability >= 0.0F) {
+            assertStack(helper, ((TilePedestal) level.getBlockEntity(centre)).getTheItem(), ModBlocks.CRYSTAL_VITIUM.get().asItem(), 1, "result after loading");
+        }
+        helper.succeed();
+    }
+
+    private static void pedestal(GameTestHelper helper) {
+        BlockPos absolute = helper.absolutePos(TABLE);
+        helper.setBlock(TABLE, ModBlocks.PEDESTAL_ARCANE.get());
+        TilePedestal tile = helper.getBlockEntity(TABLE, TilePedestal.class);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(absolute.above()));
+        ItemStack sticks = new ItemStack(Items.STICK, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sticks);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        BlockState state = helper.getBlockState(TABLE);
+        state.useItemOn(sticks, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        assertStack(helper, tile.getTheItem(), Items.STICK, 1, "on the pedestal");
+        helper.assertValueEqual(sticks.getCount(), 2, "left in the hand");
+        helper.assertFalse(tile.canPlaceItem(0, sticks), "a second item");
+        // full: the click takes the item back, whatever is in the hand
+        helper.assertTrue(state.useItemOn(sticks, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit) == InteractionResult.TRY_WITH_EMPTY_HAND, "falls through");
+        state.useWithoutItem(helper.getLevel(), player, hit);
+        helper.assertTrue(tile.isEmpty(), "taken back");
+        helper.assertItemEntityCountIs(Items.STICK, TABLE, 3.0, 1);
+        // hoppers and pipes: one item at most
+        var handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, absolute, Direction.UP);
+        try (var transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(handler.insert(ItemResource.of(Items.STICK), 5, transaction), 1, "inserted by a pipe");
+            transaction.commit();
+        }
+        assertStack(helper, tile.getTheItem(), Items.STICK, 1, "from the pipe");
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+        helper.succeed();
+    }
+
+    private static void fluxTaint(GameTestHelper helper) {
+        MobEffect taint = ModMobEffects.FLUX_TAINT.get();
+        helper.assertTrue(taint.shouldApplyEffectTickThisTick(80, 0) && !taint.shouldApplyEffectTickThisTick(60, 0)
+                && taint.shouldApplyEffectTickThisTick(60, 1), "every 40 ticks, 20 at the second level");
+        Cow cow = EntityType.COW.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        Zombie zombie = EntityType.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        taint.applyEffectTick(helper.getLevel(), cow, 0);
+        taint.applyEffectTick(helper.getLevel(), zombie, 0);
+        assertClose(helper, cow.getMaxHealth() - cow.getHealth(), 1.0, "damage to a cow");
+        assertClose(helper, zombie.getMaxHealth() - zombie.getHealth(), 0.0, "damage to a zombie");
         helper.succeed();
     }
 }

@@ -29,12 +29,14 @@ public class FXGeneric extends SingleQuadParticle {
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .build();
-    private static final Layer ADDITIVE = new Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
+    static final Layer ADDITIVE = new Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
 
     private final SpriteSet sprites;
     private final Layer layer;
     /** Run through this many sprites over and over, one per tick; 0 runs through them once per life. */
     private int loopFrames;
+    /** One of the three sparks of 8 frames, -1 for the other particles. */
+    private int sparkRow = -1;
     /** Fade in over the first third of the life and out over the last. */
     private boolean fade;
     private boolean glowing;
@@ -75,7 +77,9 @@ public class FXGeneric extends SingleQuadParticle {
     }
 
     private void updateSprite() {
-        if (this.loopFrames > 0) {
+        if (this.sparkRow >= 0) {
+            this.setSprite(this.sprites.get(this.sparkRow * 8 + Math.min(this.age * 8 / this.lifetime, 7), 23));
+        } else if (this.loopFrames > 0) {
             this.setSprite(this.sprites.get(this.age % this.loopFrames, this.loopFrames - 1));
         } else {
             this.setSpriteFromAge(this.sprites);
@@ -164,6 +168,21 @@ public class FXGeneric extends SingleQuadParticle {
             fx.loopFrames = 16;
             fx.setScale(1.0F, 0.5F);
             fx.setRandomMovementScale(0.0025F, 0.0F, 0.0025F);
+            fx.updateSprite();
+            return fx;
+        };
+    }
+
+    public static ParticleProvider<ColorParticleOption> spark(SpriteSet sprites) {
+        return (option, level, x, y, z, xd, yd, zd, random) -> {
+            FXGeneric fx = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0, sprites, ADDITIVE);
+            fx.setLifetime(5 + random.nextInt(5));
+            fx.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            fx.startAlpha = fx.endAlpha = 0.8F;
+            fx.glowing = true;
+            fx.sparkRow = random.nextInt(3);
+            float size = 2.0F + random.nextFloat() * 3.0F;
+            fx.setScale(size, size);
             fx.updateSprite();
             return fx;
         };

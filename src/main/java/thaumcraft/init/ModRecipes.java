@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
 
 /**
@@ -41,6 +42,12 @@ public final class ModRecipes {
 
     public static final Supplier<RecipeSerializer<RecipeMagicDust>> SALIS_MUNDUS_SERIALIZER = RECIPE_SERIALIZERS.register("salis_mundus",
             () -> new RecipeSerializer<>(MapCodec.unit(RecipeMagicDust.INSTANCE), StreamCodec.unit(RecipeMagicDust.INSTANCE)));
+
+    public static final Supplier<RecipeType<InfusionRecipe>> INFUSION_TYPE = RECIPE_TYPES.register("infusion",
+            () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "infusion")));
+    public static final Supplier<RecipeSerializer<InfusionRecipe>> INFUSION_SERIALIZER = RECIPE_SERIALIZERS.register("infusion",
+            () -> new RecipeSerializer<>(InfusionRecipe.MAP_CODEC, InfusionRecipe.STREAM_CODEC));
+    public static final Supplier<RecipeBookCategory> INFUSION_CATEGORY = RECIPE_BOOK_CATEGORIES.register("infusion", RecipeBookCategory::new);
 
     private ModRecipes() {}
 }

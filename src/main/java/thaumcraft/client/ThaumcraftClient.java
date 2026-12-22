@@ -19,12 +19,16 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.color.AspectItemTint;
+import thaumcraft.client.fx.FXBlockRunes;
+import thaumcraft.client.fx.FXBore;
 import thaumcraft.client.fx.FXGeneric;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.gui.GuiSmelter;
 import thaumcraft.client.renderers.item.JarFillProperty;
 import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
+import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
+import thaumcraft.client.renderers.tile.TilePedestalRenderer;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
@@ -48,6 +52,9 @@ public class ThaumcraftClient {
     @SubscribeEvent
     static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(BlockTintSources.foliage()), ModBlocks.LEAVES_GREATWOOD.get());
+        for (var candle : ModBlocks.CANDLES.values()) {
+            event.register(List.of(BlockTintSources.constant(0xFF000000 | candle.get().dye.getMapColor().col)), candle.get());
+        }
         // 1.12 CrystalModel: tint index 0 = aspect colour
         for (var crystal : List.of(ModBlocks.CRYSTAL_AER, ModBlocks.CRYSTAL_IGNIS, ModBlocks.CRYSTAL_AQUA, ModBlocks.CRYSTAL_TERRA,
                 ModBlocks.CRYSTAL_ORDO, ModBlocks.CRYSTAL_PERDITIO, ModBlocks.CRYSTAL_VITIUM)) {
@@ -60,6 +67,8 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE.get(), TileCrucibleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JAR.get(), TileEssentiaStorageRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALEMBIC.get(), TileEssentiaStorageRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
         event.registerEntityRenderer(ModEntities.ALUMENTUM.get(), NoopRenderer::new);
     }
 
@@ -86,5 +95,9 @@ public class ThaumcraftClient {
         event.registerSpriteSet(ModParticles.ALUMENTUM_TRAIL.get(), FXGeneric::alumentumTrail);
         event.registerSpriteSet(ModParticles.ALUMENTUM_SPARK.get(), FXGeneric::alumentumSpark);
         event.registerSpriteSet(ModParticles.WISPY_MOTE.get(), FXGeneric::wispyMote);
+        event.registerSpriteSet(ModParticles.SPARK.get(), FXGeneric::spark);
+        event.registerSpriteSet(ModParticles.INFUSION_SPARKLE.get(), FXBore::sparkle);
+        event.registerSpecial(ModParticles.INFUSION_ITEM.get(), new FXBore.ItemProvider());
+        event.registerSpriteSet(ModParticles.BLOCK_RUNES.get(), FXBlockRunes::provider);
     }
 }

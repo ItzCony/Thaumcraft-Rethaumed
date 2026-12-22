@@ -22,27 +22,27 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 
 > [!WARNING]
 > Early development. The mod builds and loads, but most of Thaumcraft is not ported yet: no research,
-> no infusion, no casting, no golems. Do not use it in worlds you care about.
+> no casting, no golems. Do not use it in worlds you care about.
 
 ## Progress
 
 <!-- progress:start -->
-**Overall: 14.4 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 17.4 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
 | 🚧 | **Core & registries** | `███░░░░░░░` 28% | Mod entry point, deferred registries, data components, chunk attachments, client sync payload, delayed server tasks, Salis Mundus dust triggers, menus, GameTests. Config, network packets and most events still to do. |
-| 🚧 | **World blocks & materials** | `██████░░░░` 60% | 59 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura. |
-| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (391 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
+| 🚧 | **World blocks & materials** | `██████░░░░` 63% | 75 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura. |
+| 🚧 | **Aspects & aura** | `████████░░` 80% | All 37 aspects, aspect lists as item data, aspect data maps (411 items, 52 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Flux effects and scanning missing. |
 | 🚧 | **Alchemy & essentia** | `█████░░░░░` 50% | Crucible (48 recipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. Tubes and essentia transport, bellows, slurry pump, venting port, centrifuge and brain jar still to do. |
-| 🚧 | **Arcane crafting & infusion** | `██░░░░░░░░` 15% | Arcane workbench and workbench charger done: vis and crystal costs, GUI, arcane recipes (21 of 73 so far, the rest wait for their items). Vanilla-style shaped/shapeless and smelting recipes done. Infusion altar and infusion recipes still to do. |
+| 🚧 | **Arcane crafting & infusion** | `████░░░░░░` 40% | Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (29 of 73 so far, the rest wait for their items). Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, recipe type with 7 of 56 recipes. Infusion enchantments, runic shielding and stabilizers still to do. |
 | ⬜ | **Research & Thaumonomicon** | `░░░░░░░░░░` 0% | Knowledge, theorycrafting, research table, Thaumonomicon book. |
 | 🚧 | **Devices** | `░░░░░░░░░░` 1% | Only the paving stone barrier block entity so far. |
-| ⬜ | **Tools, armor & casting** | `░░░░░░░░░░` 0% | Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci. |
+| 🚧 | **Tools, armor & casting** | `░░░░░░░░░░` 1% | Caster's gauntlet starts the infusion altar and the thaumometer can be crafted; no casting or scanning yet. Thaumium/void/elemental tools, robes and fortress armor, curios, casting gauntlets and foci still to do. |
 | ⬜ | **Golems & seals** | `░░░░░░░░░░` 0% | Golem crafting, AI, seals. |
 | 🚧 | **Entities & mobs** | `░░░░░░░░░░` 1% | Thrown alumentum done. Wisps, pechs, eldritch mobs, cultists, taint creatures and other projectiles still to do. |
 | 🚧 | **Worldgen & structures** | `██░░░░░░░░` 25% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Magical forests, obelisks and eldritch structures still to do. |
-| 🚧 | **Rendering, GUI & FX** | `█░░░░░░░░░` 8% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar and alembic renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum). Other block entity renderers, GUIs and particles still to do. |
+| 🚧 | **Rendering, GUI & FX** | `█░░░░░░░░░` 10% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal and runic matrix renderers, arcane workbench and smeltery GUIs, first particles (nitor, alumentum, infusion). Other block entity renderers, GUIs and particles still to do. |
 <!-- progress:end -->
 
 ### What works right now
@@ -65,10 +65,13 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
 - **Salis Mundus:** crafted from a bowl, flint, redstone and three different vis crystals. It turns a cauldron into a crucible and a crafting table into an arcane workbench.
 - **Crucible:** boils over a heat source, dissolves items into aspects and crafts 48 alchemy recipes. Leftover
   essentia spills into the aura as flux.
-- **Arcane workbench:** crafts vanilla recipes and 21 arcane ones, paid with vis from the chunk aura and with vis
+- **Arcane workbench:** crafts vanilla recipes and 29 arcane ones, paid with vis from the chunk aura and with vis
   crystals. The workbench charger lets it draw from the 3x3 chunks around it.
 - **Essentia:** the three smelteries melt items down, alembics on top collect the essentia by aspect, and phials or
   the jars themselves carry it off. Warded and void jars keep their contents and label when broken. No tubes yet.
+- **Infusion altar:** Salis Mundus on the finished structure raises the pillars, a caster's gauntlet starts it. It
+  draws essentia from open jars within 12 blocks, then takes the pedestal items one by one. Symmetry, candles and
+  skulls keep it stable; below zero things go wrong. Recipes so far: the seven vis crystal clusters.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 
 ## Building

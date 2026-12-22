@@ -34,6 +34,10 @@
     "thaumcraft:crucible",
     "thaumcraft:smelter_basic",
     "thaumcraft:smelter_thaumium",
-    "thaumcraft:smelter_void"
+    "thaumcraft:smelter_void",
+    "thaumcraft:infusion_matrix",
+    "thaumcraft:pedestal_arcane",
+    "thaumcraft:pedestal_ancient",
+    "thaumcraft:pedestal_eldritch"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "thaumcraft:tallowcandles",
+  "ingredients": [
+    "#c:dyes/lime",
+    "#thaumcraft:candles"
+  ],
+  "result": {
+    "id": "thaumcraft:candle_lime"
+  }
+}

@@ -10,6 +10,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
+import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.common.tiles.crafting.TilePedestal;
 import thaumcraft.common.tiles.essentia.TileAlembic;
 import thaumcraft.common.tiles.essentia.TileJarFillable;
 import thaumcraft.common.tiles.essentia.TileSmelter;
@@ -38,6 +40,13 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileAlembic::new, ModBlocks.ALEMBIC.get()));
     public static final Supplier<BlockEntityType<TileJarFillable>> JAR = BLOCK_ENTITY_TYPES.register("jar",
             () -> new BlockEntityType<>(TileJarFillable::new, ModBlocks.JAR_NORMAL.get(), ModBlocks.JAR_VOID.get()));
+
+    public static final Supplier<BlockEntityType<TileInfusionMatrix>> INFUSION_MATRIX = BLOCK_ENTITY_TYPES.register("infusion_matrix",
+            () -> new BlockEntityType<>(TileInfusionMatrix::new, ModBlocks.INFUSION_MATRIX.get()));
+
+    public static final Supplier<BlockEntityType<TilePedestal>> PEDESTAL = BLOCK_ENTITY_TYPES.register("pedestal",
+            () -> new BlockEntityType<>(TilePedestal::new, ModBlocks.PEDESTAL_ARCANE.get(), ModBlocks.PEDESTAL_ANCIENT.get(),
+                    ModBlocks.PEDESTAL_ELDRITCH.get()));
 
     private ModBlockEntities() {}
 }

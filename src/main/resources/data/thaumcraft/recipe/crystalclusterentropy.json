@@ -1,0 +1,29 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "CRYSTALFARMER",
+  "instability": 0,
+  "aspects": {
+    "perditio": 10,
+    "vitreus": 10,
+    "vinculum": 5
+  },
+  "central": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "thaumcraft:crystal_essence",
+    "components": {
+      "thaumcraft:aspects": [
+        {
+          "key": "perditio",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  "components": [
+    "minecraft:wheat_seeds",
+    "thaumcraft:salis_mundus"
+  ],
+  "result": {
+    "id": "thaumcraft:crystal_perditio"
+  }
+}

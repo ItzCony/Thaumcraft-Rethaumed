@@ -21,6 +21,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.basic.BlockCandle;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
@@ -30,6 +31,8 @@ import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.basic.BlockPlanksTC;
 import thaumcraft.common.blocks.basic.BlockSlabTC;
 import thaumcraft.common.blocks.basic.BlockStairsTC;
+import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
+import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockJar;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
@@ -52,9 +55,13 @@ public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Thaumcraft.MODID);
 
     // ---- property presets (1.12 materials) ----
+    private static Properties rock(Properties p) {
+        return p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM);
+    }
+
     /** Material.ROCK, BlockStoneTC: hardness 2, resistance 10 -> (2.0, 6.0); any pickaxe. */
     private static Properties stone(Properties p) {
-        return p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
+        return rock(p).requiresCorrectToolForDrops()
                 .strength(2.0F, 6.0F).sound(SoundType.STONE);
     }
 
@@ -205,9 +212,9 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> METAL_ALCHEMICAL_ADVANCED = BLOCKS.registerSimpleBlock("metal_alchemical_advanced", ModBlocks::metal);
     // ---- paving stones / infusion pillars (BlockPavingStone, BlockPillar: Material.ROCK, hardness 2.5) ----
     public static final DeferredBlock<BlockPavingStone> PAVING_STONE_TRAVEL = BLOCKS.registerBlock("paving_stone_travel",
-            p -> new BlockPavingStone(true, p), p -> stone(p).strength(2.5F));
+            p -> new BlockPavingStone(true, p), p -> rock(p).strength(2.5F).sound(SoundType.STONE));
     public static final DeferredBlock<BlockPavingStoneBarrier> PAVING_STONE_BARRIER = BLOCKS.registerBlock("paving_stone_barrier",
-            BlockPavingStoneBarrier::new, p -> stone(p).strength(2.5F));
+            BlockPavingStoneBarrier::new, p -> rock(p).strength(2.5F).sound(SoundType.STONE));
     public static final DeferredBlock<BlockPillar> PILLAR_ARCANE = BLOCKS.registerBlock("pillar_arcane",
             BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
     public static final DeferredBlock<BlockPillar> PILLAR_ANCIENT = BLOCKS.registerBlock("pillar_ancient",
@@ -233,7 +240,32 @@ public final class ModBlocks {
             BlockArcaneWorkbenchCharger::new, p -> planks(p).strength(1.25F, 6.0F).noOcclusion());
     /** 1.12 BlockCrucible (BlockTCDevice): Material.IRON, hardness 2, resistance 20. Made from a cauldron with Salis Mundus. */
     public static final DeferredBlock<BlockCrucible> CRUCIBLE = BLOCKS.registerBlock("crucible", BlockCrucible::new,
-            p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion());
+            p -> p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL).noOcclusion());
+
+    // ---- infusion ----
+    /** 1.12 BlockTCTile: Material.ROCK, hardness 2, resistance 20, drops without a pickaxe too. */
+    private static Properties device(Properties p) {
+        return rock(p).strength(2.0F, 12.0F).sound(SoundType.STONE).noOcclusion();
+    }
+
+    public static final DeferredBlock<BlockInfusionMatrix> INFUSION_MATRIX = BLOCKS.registerBlock("infusion_matrix",
+            BlockInfusionMatrix::new, ModBlocks::device);
+    public static final DeferredBlock<BlockPedestal> PEDESTAL_ARCANE = BLOCKS.registerBlock("pedestal_arcane",
+            p -> new BlockPedestal(0.0F, p), ModBlocks::device);
+    public static final DeferredBlock<BlockPedestal> PEDESTAL_ANCIENT = BLOCKS.registerBlock("pedestal_ancient",
+            p -> new BlockPedestal(0.0F, p), ModBlocks::device);
+    public static final DeferredBlock<BlockPedestal> PEDESTAL_ELDRITCH = BLOCKS.registerBlock("pedestal_eldritch",
+            p -> new BlockPedestal(0.1F, p), ModBlocks::device);
+    /** 1.12 BlockCandle: Material.CIRCUITS, hardness 0.1, light 0.9375. */
+    public static final Map<DyeColor, DeferredBlock<BlockCandle>> CANDLES = new EnumMap<>(DyeColor.class);
+
+    static {
+        for (DyeColor dye : DyeColor.values()) {
+            CANDLES.put(dye, BLOCKS.registerBlock("candle_" + dye.getName(), p -> new BlockCandle(dye, p),
+                    p -> p.mapColor(dye).strength(0.1F).sound(SoundType.WOOL).lightLevel(s -> 14).noCollision().noOcclusion()
+                            .pushReaction(PushReaction.DESTROY)));
+        }
+    }
 
     // ---- essentia ----
     /** 1.12 BlockNitor: Material.CIRCUITS, hardness 0.1, full light. */
@@ -254,7 +286,7 @@ public final class ModBlocks {
 
     private static DeferredBlock<BlockSmelter> smelter(String name, float efficiency, int speed) {
         return BLOCKS.registerBlock(name, p -> new BlockSmelter(efficiency, speed, p),
-                p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2.0F, 12.0F).sound(SoundType.METAL)
+                p -> p.mapColor(MapColor.METAL).strength(2.0F, 12.0F).sound(SoundType.METAL)
                         .lightLevel(s -> s.getValue(BlockSmelter.ENABLED) ? 13 : 0));
     }
 

@@ -2109,6 +2109,130 @@
         "fabrico": 20,
         "alkimia": 20
       }
+    },
+    "thaumcraft:candle_black": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_blue": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_brown": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_cyan": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_gray": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_green": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_light_blue": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_light_gray": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_lime": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_magenta": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_orange": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_pink": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_purple": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_red": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_white": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:candle_yellow": {
+      "aspects": {
+        "lux": 5
+      },
+      "generate": true
+    },
+    "thaumcraft:pedestal_arcane": {
+      "aspects": {
+        "praecantatio": 3,
+        "aer": 3
+      },
+      "generate": true
+    },
+    "thaumcraft:pedestal_ancient": {
+      "aspects": {
+        "praecantatio": 3,
+        "alienis": 3
+      },
+      "generate": true
+    },
+    "thaumcraft:pedestal_eldritch": {
+      "aspects": {
+        "praecantatio": 3,
+        "alienis": 3
+      },
+      "generate": true
+    },
+    "thaumcraft:thaumometer": {
+      "aspects": {
+        "sensus": 10,
+        "auram": 10
+      },
+      "generate": true
     }
   }
 }

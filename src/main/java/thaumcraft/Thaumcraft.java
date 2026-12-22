@@ -11,6 +11,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import net.minecraft.world.level.block.DispenserBlock;
 
@@ -25,6 +26,7 @@ import thaumcraft.init.ModFeatures;
 import thaumcraft.init.ModGameTests;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMenus;
+import thaumcraft.init.ModMobEffects;
 import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.init.ModSounds;
@@ -47,12 +49,16 @@ public class Thaumcraft {
         ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
+        ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         modEventBus.addListener(FMLCommonSetupEvent.class,
                 event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.ALUMENTUM)));
         modEventBus.addListener(RegisterCapabilitiesEvent.class,
-                event -> event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SMELTER.get(), WorldlyContainerWrapper::new));
+                event -> {
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SMELTER.get(), WorldlyContainerWrapper::new);
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PEDESTAL.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
+                });
         ModDustTriggers.init();
         if (!FMLEnvironment.isProduction()) {
             ModGameTests.register(modEventBus);

@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
+import thaumcraft.common.items.casters.ItemCaster;
 import thaumcraft.common.items.consumables.ItemAlumentum;
 import thaumcraft.common.items.consumables.ItemLabel;
 import thaumcraft.common.items.consumables.ItemPhial;
@@ -83,6 +84,11 @@ public final class ModItems {
     public static final DeferredItem<ItemAlumentum> ALUMENTUM = ITEMS.registerItem("alumentum", ItemAlumentum::new);
     public static final DeferredItem<ItemPhial> PHIAL = ITEMS.registerItem("phial", ItemPhial::new);
     public static final DeferredItem<ItemLabel> LABEL = ITEMS.registerItem("label", ItemLabel::new);
+
+    /** TODO(research): scanning. So far only the main part of the gauntlet. */
+    public static final DeferredItem<Item> THAUMOMETER = ITEMS.registerSimpleItem("thaumometer", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ItemCaster> CASTER_BASIC = ITEMS.registerItem("caster_basic", ItemCaster::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
 
     private ModItems() {}
 }

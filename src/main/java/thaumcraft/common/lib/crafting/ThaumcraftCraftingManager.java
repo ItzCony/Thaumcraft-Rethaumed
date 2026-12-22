@@ -1,5 +1,6 @@
 package thaumcraft.common.lib.crafting;
 
+import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.init.ModRecipes;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
@@ -341,6 +342,8 @@ public final class ThaumcraftCraftingManager {
         private final Map<Item, List<CraftingCandidate>> craftingByOutput = new HashMap<>();
         /** First registered crucible recipe per output item (1.12 ThaumcraftApi.getCrucibleRecipe). */
         private final Map<Item, CrucibleRecipe> crucibleByOutput = new HashMap<>();
+        /** First registered infusion recipe per output item (1.12 ThaumcraftApi.getInfusionRecipe). */
+        private final Map<Item, InfusionRecipe> infusionByOutput = new HashMap<>();
         private final Map<Item, AspectList> cache = new HashMap<>();
 
         Generator(RecipeMap recipes) {
@@ -352,6 +355,9 @@ public final class ThaumcraftCraftingManager {
             }
             for (RecipeHolder<CrucibleRecipe> holder : recipes.byType(ModRecipes.CRUCIBLE_TYPE.get())) {
                 this.crucibleByOutput.putIfAbsent(holder.value().getRecipeOutput().getItem(), holder.value());
+            }
+            for (RecipeHolder<InfusionRecipe> holder : recipes.byType(ModRecipes.INFUSION_TYPE.get())) {
+                this.infusionByOutput.putIfAbsent(holder.value().result().create().getItem(), holder.value());
             }
         }
 
@@ -448,9 +454,30 @@ public final class ThaumcraftCraftingManager {
         }
 
         private @Nullable AspectList generateTagsFromRecipes(Item item, List<Item> history) {
-            // TODO(infusion): infusion recipes come between these two (1.12 order) once ported
             AspectList ret = this.generateTagsFromCrucibleRecipes(item, history);
+            if (ret == null) {
+                ret = this.generateTagsFromInfusionRecipes(item, history);
+            }
             return ret != null ? ret : this.generateTagsFromCraftingRecipes(item, history);
+        }
+
+        private @Nullable AspectList generateTagsFromInfusionRecipes(Item item, List<Item> history) {
+            InfusionRecipe recipe = this.infusionByOutput.get(item);
+            if (recipe == null) {
+                return null;
+            }
+            List<Ingredient> ingredients = new ArrayList<>();
+            ingredients.add(recipe.central());
+            ingredients.addAll(recipe.components());
+            ItemStack output = recipe.result().create();
+            AspectList out = this.getAspectsFromIngredients(ingredients, output, null, history).copy();
+            for (Aspect aspect : recipe.aspects().getAspects()) {
+                int amount = (int) (Math.sqrt(recipe.aspects().getAmount(aspect)) / output.getCount());
+                if (amount > 0) {
+                    out.add(aspect, amount);
+                }
+            }
+            return out;
         }
 
         private @Nullable AspectList generateTagsFromCrucibleRecipes(Item item, List<Item> history) {
