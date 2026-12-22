@@ -2327,6 +2327,35 @@
       "cognitio": 5,
       "tenebrae": 5,
       "lux": 5
+    },
+    "thaumcraft:curio_arcane": {
+      "cognitio": 15,
+      "praecantatio": 15
+    },
+    "thaumcraft:curio_preserved": {
+      "cognitio": 15,
+      "bestia": 15
+    },
+    "thaumcraft:curio_ancient": {
+      "cognitio": 15,
+      "mortuus": 15
+    },
+    "thaumcraft:curio_eldritch": {
+      "cognitio": 15,
+      "alienis": 15
+    },
+    "thaumcraft:curio_knowledge": {
+      "cognitio": 30
+    },
+    "thaumcraft:curio_twisted": {
+      "cognitio": 15,
+      "vitium": 15
+    },
+    "thaumcraft:curio_rites": {
+      "cognitio": 15,
+      "alienis": 5,
+      "spiritus": 5,
+      "praecantatio": 5
     }
   }
 }

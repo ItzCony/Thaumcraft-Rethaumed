@@ -120,6 +120,7 @@ import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
+import thaumcraft.common.items.curios.ItemCurio;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.RecipeMagicDust;
@@ -438,6 +439,10 @@ public final class ModGameTests {
         // arcane: (int) sqrt(1 + 10 / 2) praecantatio for the vis
         var mechanism = AspectHelper.getObjectAspects(new ItemStack(ModItems.MECHANISM_SIMPLE.get()));
         helper.assertValueEqual(mechanism.getAmount(Aspect.MAGIC), 2, "simple mechanism praecantatio");
+        // the curios are listed by hand in the data map
+        for (var item : ModItems.ITEMS.getEntries())
+            if (item.get() instanceof ItemCurio)
+                helper.assertTrue(AspectHelper.getObjectAspects(new ItemStack(item.get())).getAmount(Aspect.MIND) >= 15, item.getId() + " cognitio");
         helper.succeed();
     }
 
