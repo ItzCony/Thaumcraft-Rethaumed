@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "85 / 896 classes"
+      "label": "88 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "19 GameTests passing",
+      "label": "24 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -46,8 +46,8 @@
       "name": "World blocks & materials",
       "short": "World",
       "weight": 5.1,
-      "progress": 0.55,
-      "notes": "56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages."
+      "progress": 0.57,
+      "notes": "56 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals), 22 item types, recipes, loot tables, tags, 9 languages. Vis crystals grow, spread and dissolve with the aura."
     },
     {
       "id": "aspects",
@@ -118,8 +118,8 @@
       "name": "Worldgen & structures",
       "short": "Worldgen",
       "weight": 3.0,
-      "progress": 0.0,
-      "notes": "Ore and tree features, magical forests, obelisks, eldritch structures."
+      "progress": 0.12,
+      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end). Trees, plants, magical forests, obelisks and eldritch structures still to do."
     },
     {
       "id": "client",

@@ -4,6 +4,7 @@ import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,6 +22,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aura.AuraHelper;
 
 /**
  * Port of 1.12.2 BlockCrystal (vis crystal clusters). SIZE = number of spikes - 1, GENERATION = spread generation.
@@ -39,21 +42,16 @@ public class BlockCrystal extends Block {
             Direction.EAST, Block.box(8, 0, 0, 16, 16, 16),
             Direction.WEST, Block.box(0, 0, 0, 8, 16, 16));
 
-    /** Aspect colour (RGB). TODO(aspects): replace with the Aspect once the aspect system is ported. */
-    private final int color;
+    public final Aspect aspect;
 
-    public BlockCrystal(int color, Properties properties) {
+    public BlockCrystal(Aspect aspect, Properties properties) {
         super(properties);
-        this.color = color;
+        this.aspect = aspect;
         BlockState def = stateDefinition.any().setValue(SIZE, 0).setValue(GENERATION, 1);
         for (BooleanProperty p : FACES.values()) {
             def = def.setValue(p, false);
         }
         registerDefaultState(def);
-    }
-
-    public int getColor() {
-        return color;
     }
 
     public int getGrowth(BlockState state) {
@@ -133,6 +131,70 @@ public class BlockCrystal extends Block {
         return only == null ? Shapes.block() : HALF.get(only);
     }
 
-    // TODO(aura): 1.12 updateTick grew/spread crystals and drained/polluted the aura chunk.
-    // TODO(aspects): drops were (SIZE + 1) vis crystals of this aspect (ThaumcraftApiHelper.makeCrystal).
+    // ---------------------------------------------------------------- growth
+
+    private static final int THRESHOLD = 10;
+
+    /** The state for {@code pos} with a cluster on every rock face around it. */
+    public BlockState stateFor(LevelReader level, BlockPos pos, int size, int generation) {
+        return withFaces(defaultBlockState().setValue(SIZE, size).setValue(GENERATION, generation), level, pos);
+    }
+
+    /** 1.12 spreadCrystal / world generation: air or a replaceable block, no liquid, next to rock. */
+    public boolean canGrowInto(LevelReader level, BlockPos pos) {
+        BlockState there = level.getBlockState(pos);
+        return there.canBeReplaced() && there.getFluidState().isEmpty() && canSurvive(defaultBlockState(), level, pos);
+    }
+
+    /** 1.12 updateTick: grows and spreads on a rich aura, feeds itself back into a drained one. */
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        int generation = getGeneration(state);
+        if (random.nextInt(3 + generation) != 0) return;
+        int growth = getGrowth(state);
+        float available = this.aspect == Aspect.FLUX ? AuraHelper.getFlux(level, pos) : AuraHelper.getVis(level, pos);
+        if (available <= THRESHOLD) {
+            if (growth > 0) {
+                level.setBlockAndUpdate(pos, state.setValue(SIZE, growth - 1));
+                giveBack(level, pos);
+            } else if (touchesSameCrystal(level, pos)) {
+                level.removeBlock(pos, false);
+                giveBack(level, pos);
+            }
+        } else if (available > AuraHelper.getAuraBase(level, pos) + THRESHOLD) {
+            if (growth < 3 && growth < 5 - generation + pos.asLong() % 3L) {
+                if (drain(level, pos)) {
+                    level.setBlockAndUpdate(pos, state.setValue(SIZE, growth + 1));
+                }
+            } else if (generation < 4) {
+                BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
+                if (!target.equals(pos) && random.nextInt(16) == 0 && canGrowInto(level, target) && drain(level, pos)) {
+                    int next = random.nextInt(6) == 0 ? generation : generation + 1;
+                    level.setBlockAndUpdate(target, stateFor(level, target, 0, next));
+                }
+            }
+        }
+    }
+
+    /** Vitium lives on flux, the six primal crystals on vis. */
+    private boolean drain(ServerLevel level, BlockPos pos) {
+        return (this.aspect == Aspect.FLUX ? AuraHelper.drainFlux(level, pos, THRESHOLD, false)
+                : AuraHelper.drainVis(level, pos, THRESHOLD, false)) > 0.0F;
+    }
+
+    private void giveBack(ServerLevel level, BlockPos pos) {
+        if (this.aspect == Aspect.FLUX) {
+            AuraHelper.polluteAura(level, pos, THRESHOLD, false);
+        } else {
+            AuraHelper.addVis(level, pos, THRESHOLD);
+        }
+    }
+
+    /** The last spike only dissolves next to another crystal of its kind, so a vein never dies out. */
+    private boolean touchesSameCrystal(LevelReader level, BlockPos pos) {
+        for (Direction d : Direction.values()) {
+            if (level.getBlockState(pos.relative(d)).is(this)) return true;
+        }
+        return false;
+    }
 }

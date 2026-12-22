@@ -18,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.basic.BlockPavingStone;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
@@ -100,18 +101,18 @@ public final class ModBlocks {
             p -> new DropExperienceBlock(ConstantInt.ZERO, p), p -> ore(p, 2.0F));
     public static final DeferredBlock<DropExperienceBlock> ORE_QUARTZ = BLOCKS.registerBlock("ore_quartz",
             p -> new DropExperienceBlock(UniformInt.of(1, 4), p), p -> ore(p, 3.0F));
-    // ---- vis crystals (colours = 1.12 Aspect colours) ----
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_AER = crystal("crystal_aer", 0xFFFF7E);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_IGNIS = crystal("crystal_ignis", 0xFF5A01);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_AQUA = crystal("crystal_aqua", 0x3CD4FC);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_TERRA = crystal("crystal_terra", 0x56C000);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_ORDO = crystal("crystal_ordo", 0xD5D4EC);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_PERDITIO = crystal("crystal_perditio", 0x404040);
-    public static final DeferredBlock<BlockCrystal> CRYSTAL_VITIUM = crystal("crystal_vitium", 0x800080);
+    // ---- vis crystals ----
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_AER = crystal("crystal_aer", Aspect.AIR);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_IGNIS = crystal("crystal_ignis", Aspect.FIRE);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_AQUA = crystal("crystal_aqua", Aspect.WATER);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_TERRA = crystal("crystal_terra", Aspect.EARTH);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_ORDO = crystal("crystal_ordo", Aspect.ORDER);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_PERDITIO = crystal("crystal_perditio", Aspect.ENTROPY);
+    public static final DeferredBlock<BlockCrystal> CRYSTAL_VITIUM = crystal("crystal_vitium", Aspect.FLUX);
 
     /** Material.GLASS, hardness 0.25, light value 1, no collision. TODO(sounds): SoundsTC.CRYSTAL. */
-    private static DeferredBlock<BlockCrystal> crystal(String name, int color) {
-        return BLOCKS.registerBlock(name, p -> new BlockCrystal(color, p), p -> p.mapColor(MapColor.NONE).strength(0.25F)
+    private static DeferredBlock<BlockCrystal> crystal(String name, Aspect aspect) {
+        return BLOCKS.registerBlock(name, p -> new BlockCrystal(aspect, p), p -> p.mapColor(MapColor.NONE).strength(0.25F).randomTicks()
                 .sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollision().lightLevel(state -> 1));
     }
 

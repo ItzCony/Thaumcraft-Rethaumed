@@ -1,7 +1,9 @@
 package thaumcraft.init;
 
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -12,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.common.lib.crafting.RecipeMagicDust;
 
 /**
  * Thaumcraft recipe types. 1.12 kept its own recipe map in ThaumcraftApi; here every Thaumcraft recipe is a
@@ -35,6 +38,9 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<ArcaneRecipe>> ARCANE_SHAPELESS_SERIALIZER = RECIPE_SERIALIZERS.register("arcane_shapeless",
             () -> ArcaneRecipe.serializer(ShapelessRecipe.SERIALIZER));
     public static final Supplier<RecipeBookCategory> ARCANE_CATEGORY = RECIPE_BOOK_CATEGORIES.register("arcane", RecipeBookCategory::new);
+
+    public static final Supplier<RecipeSerializer<RecipeMagicDust>> SALIS_MUNDUS_SERIALIZER = RECIPE_SERIALIZERS.register("salis_mundus",
+            () -> new RecipeSerializer<>(MapCodec.unit(RecipeMagicDust.INSTANCE), StreamCodec.unit(RecipeMagicDust.INSTANCE)));
 
     private ModRecipes() {}
 }

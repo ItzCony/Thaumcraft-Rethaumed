@@ -51,7 +51,7 @@ public class ThaumcraftClient {
         // 1.12 CrystalModel: tint index 0 = aspect colour
         for (var crystal : List.of(ModBlocks.CRYSTAL_AER, ModBlocks.CRYSTAL_IGNIS, ModBlocks.CRYSTAL_AQUA, ModBlocks.CRYSTAL_TERRA,
                 ModBlocks.CRYSTAL_ORDO, ModBlocks.CRYSTAL_PERDITIO, ModBlocks.CRYSTAL_VITIUM)) {
-            event.register(List.of(BlockTintSources.constant(0xFF000000 | crystal.get().getColor())), crystal.get());
+            event.register(List.of(BlockTintSources.constant(0xFF000000 | crystal.get().aspect.getColor())), crystal.get());
         }
     }
 

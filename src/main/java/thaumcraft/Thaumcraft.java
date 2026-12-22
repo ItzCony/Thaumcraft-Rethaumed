@@ -21,6 +21,7 @@ import thaumcraft.init.ModCreativeTabs;
 import thaumcraft.init.ModDataComponents;
 import thaumcraft.init.ModDustTriggers;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModFeatures;
 import thaumcraft.init.ModGameTests;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMenus;
@@ -45,6 +46,7 @@ public class Thaumcraft {
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipes.RECIPE_BOOK_CATEGORIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModFeatures.FEATURES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         modEventBus.addListener(FMLCommonSetupEvent.class,

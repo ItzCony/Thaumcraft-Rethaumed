@@ -6,6 +6,16 @@ import java.util.function.Consumer;
 
 import com.mojang.authlib.GameProfile;
 
+import java.util.ArrayList;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import thaumcraft.common.blocks.world.ore.BlockCrystal;
+import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.DyeColor;
@@ -77,6 +87,11 @@ public final class ModGameTests {
         FUNCTIONS.register("label_recipes", () -> ModGameTests::labelRecipes);
         FUNCTIONS.register("alumentum_explodes", () -> ModGameTests::alumentum);
         FUNCTIONS.register("nitor_heats_crucible", () -> ModGameTests::nitor);
+        FUNCTIONS.register("salis_mundus_recipe", () -> ModGameTests::salisMundusRecipe);
+        FUNCTIONS.register("crystal_drops", () -> ModGameTests::crystalDrops);
+        FUNCTIONS.register("crystal_grows_and_dissolves", () -> ModGameTests::crystalGrowth);
+        FUNCTIONS.register("crystals_generate_on_rock", () -> ModGameTests::crystalFeature);
+        FUNCTIONS.register("biomes_have_ores_and_crystals", () -> ModGameTests::biomeFeatures);
     }
 
     private ModGameTests() {}
@@ -227,6 +242,12 @@ public final class ModGameTests {
     }
 
     private static void charger(GameTestHelper helper) {
+        // other tests may have drained the neighbours, and 1.12 rounds in its favour when a chunk runs dry
+        for (int x = -16; x <= 16; x += 16) {
+            for (int z = -16; z <= 16; z += 16) {
+                AuraHelper.addVis(helper.getLevel(), helper.absolutePos(TABLE).offset(x, 0, z), 100);
+            }
+        }
         TileArcaneWorkbench tile = placeTable(helper, 100);
         helper.setBlock(TABLE.above(), ModBlocks.ARCANE_WORKBENCH_CHARGER.get());
         helper.assertTrue(tile.getAura() > 100, "the charger reaches neighbouring chunks: " + tile.getAura());
@@ -452,5 +473,137 @@ public final class ModGameTests {
         TileCrucible crucible = helper.getBlockEntity(TABLE.above(), TileCrucible.class);
         crucible.fillWater();
         helper.succeedWhen(() -> helper.assertTrue(crucible.heat > 5, "crucible heat " + crucible.heat));
+    }
+
+    // ---------------------------------------------------------------- survival start
+
+    private static void salisMundusRecipe(GameTestHelper helper) {
+        ItemStack bowl = new ItemStack(Items.BOWL);
+        ItemStack flint = new ItemStack(Items.FLINT);
+        ItemStack redstone = new ItemStack(Items.REDSTONE);
+        ItemStack aer = ModItems.CRYSTAL_ESSENCE.get().makeStack(Aspect.AIR);
+        ItemStack ignis = ModItems.CRYSTAL_ESSENCE.get().makeStack(Aspect.FIRE);
+        ItemStack vitium = ModItems.CRYSTAL_ESSENCE.get().makeStack(Aspect.FLUX);
+        assertStack(helper, craft(helper, vitium, bowl, aer, redstone, ignis, flint), ModItems.SALIS_MUNDUS.get(), 1, "salis mundus");
+        helper.assertTrue(craft(helper, aer, bowl, aer, redstone, ignis, flint).isEmpty(), "two crystals of one aspect");
+        helper.assertTrue(craft(helper, aer, bowl, redstone, ignis, flint).isEmpty(), "two crystals only");
+        helper.assertTrue(craft(helper, vitium, bowl, aer, redstone, ignis, new ItemStack(Items.STICK)).isEmpty(), "stick for flint");
+        helper.assertTrue(craft(helper, vitium, bowl, aer, redstone, ignis, flint, new ItemStack(Items.STICK)).isEmpty(), "extra stick");
+
+        CraftingInput input = CraftingInput.of(3, 2, List.of(vitium, bowl, aer, redstone, ignis, flint.copyWithCount(5)));
+        List<ItemStack> left = RecipeMagicDust.INSTANCE.getRemainingItems(input);
+        for (int slot = 0; slot < 6; slot++) {
+            ItemStack expected = slot == 1 ? bowl : slot == 5 ? flint : ItemStack.EMPTY;
+            helper.assertTrue(ItemStack.matches(left.get(slot), expected), "left in slot " + slot + ": " + left.get(slot));
+        }
+        helper.succeed();
+    }
+
+    private static void crystalDrops(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(TABLE);
+        for (var entry : ModBlocks.BLOCKS.getEntries()) {
+            if (!(entry.get() instanceof BlockCrystal crystal)) continue;
+            for (int size = 0; size < 4; size++) {
+                List<ItemStack> drops = Block.getDrops(crystal.defaultBlockState().setValue(BlockCrystal.SIZE, size), helper.getLevel(), pos, null);
+                helper.assertTrue(drops.size() == 1 && ItemStack.matches(drops.getFirst(),
+                        ModItems.CRYSTAL_ESSENCE.get().makeStack(crystal.aspect).copyWithCount(size + 1)), entry.getId() + " size " + size + ": " + drops);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void randomTicks(GameTestHelper helper, BlockPos relative, int count) {
+        BlockPos pos = helper.absolutePos(relative);
+        for (int i = 0; i < count; i++) {
+            helper.getLevel().getBlockState(pos).randomTick(helper.getLevel(), pos, helper.getLevel().getRandom());
+        }
+    }
+
+    private static void crystalGrowth(GameTestHelper helper) {
+        // above the barrier cage of the test, which would leave no room to spread
+        BlockPos crystal = TABLE.above(5);
+        BlockPos pos = helper.absolutePos(crystal);
+        BlockCrystal ignis = ModBlocks.CRYSTAL_IGNIS.get();
+        helper.setBlock(crystal.below(), Blocks.STONE);
+        // no vis: every lost spike feeds 10 vis back, until the aura is above 10
+        setVis(helper, 0);
+        helper.setBlock(crystal, ignis.stateFor(helper.getLevel(), pos, 3, 1));
+        randomTicks(helper, crystal, 200);
+        helper.assertBlockProperty(crystal, BlockCrystal.SIZE, 1);
+        helper.assertValueEqual(AuraHelper.getVis(helper.getLevel(), pos), 20.0F, "vis fed back");
+        // the last spike stays when it is alone
+        setVis(helper, 0);
+        helper.setBlock(crystal, ignis.stateFor(helper.getLevel(), pos, 0, 1));
+        randomTicks(helper, crystal, 200);
+        helper.assertBlockPresent(ignis, crystal);
+        // rich aura: grows and spreads down to 10 above the base, 10 vis per spike
+        float rich = AuraHelper.getAuraBase(helper.getLevel(), pos) + 55.0F;
+        setVis(helper, rich);
+        randomTicks(helper, crystal, 20_000);
+        int spikes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            BlockState state = helper.getLevel().getBlockState(p);
+            if (state.is(ignis)) {
+                spikes += state.getValue(BlockCrystal.SIZE) + 1;
+                helper.assertTrue(state.canSurvive(helper.getLevel(), p), "crystal without rock at " + p);
+                helper.getLevel().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+            }
+        }
+        helper.assertValueEqual(spikes, 6, "spikes after 5 growths");
+        helper.assertValueEqual(AuraHelper.getVis(helper.getLevel(), pos), rich - 50.0F, "vis paid");
+        helper.setBlock(crystal.below(), Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** Fills the chunk above the test with stone pillars, runs the feature there and clears it again. */
+    private static void crystalFeature(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = ChunkPos.containing(helper.absolutePos(TABLE)).getWorldPosition().atY(level.getMinY());
+        List<BlockPos> pillars = new ArrayList<>();
+        int top = helper.absolutePos(TABLE).getY() + 40;
+        for (int x = 0; x < 16; x += 2) {
+            for (int z = 0; z < 16; z += 2) {
+                for (int y = helper.absolutePos(TABLE).getY() + 4; y < top; y++) {
+                    pillars.add(new BlockPos(corner.getX() + x, y, corner.getZ() + z));
+                }
+            }
+        }
+        pillars.forEach(p -> level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+        ConfiguredFeature<?, ?> feature = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
+                .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "crystals"))).value();
+        int most = 0;
+        String error = null;
+        for (int run = 0; run < 10; run++) {
+            feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), corner);
+            int spikes = 0;
+            for (BlockPos p : BlockPos.betweenClosed(corner, new BlockPos(corner.getX() + 15, top, corner.getZ() + 15))) {
+                BlockState state = level.getBlockState(p);
+                if (!(state.getBlock() instanceof BlockCrystal)) continue;
+                spikes += state.getValue(BlockCrystal.SIZE);
+                if (!state.canSurvive(level, p) || state != Block.updateFromNeighbourShapes(state, level, p)) error = state + " at " + p;
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            most = Math.max(most, spikes);
+        }
+        pillars.forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        helper.assertTrue(error == null, "badly attached crystal " + error);
+        // the chunk limit is checked after a cluster of up to 27 * 3
+        helper.assertTrue(most > 0 && most <= 64 + 81, "spikes in a chunk: " + most);
+        helper.succeed();
+    }
+
+    private static void biomeFeatures(GameTestHelper helper) {
+        assertFeatures(helper, Biomes.PLAINS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz");
+        assertFeatures(helper, Biomes.END_HIGHLANDS, "crystals", "ore_amber", "ore_cinnabar", "ore_quartz");
+        assertFeatures(helper, Biomes.NETHER_WASTES, "crystals_nether");
+        helper.succeed();
+    }
+
+    private static void assertFeatures(GameTestHelper helper, ResourceKey<Biome> biome, String... expected) {
+        List<String> found = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biome).value()
+                .getGenerationSettings().features().stream().flatMap(step -> step.stream())
+                .map(feature -> feature.unwrapKey().orElseThrow().identifier())
+                .filter(id -> id.getNamespace().equals(Thaumcraft.MODID)).map(Identifier::getPath).sorted().toList();
+        helper.assertValueEqual(found, List.of(expected), "features of " + biome.identifier());
     }
 }
