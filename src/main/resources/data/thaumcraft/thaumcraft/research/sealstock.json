@@ -1,0 +1,29 @@
+{
+  "key": "SEALSTOCK",
+  "name": "research.SEALSTOCK.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -6,
+    8
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_stock.png"
+  ],
+  "parents": [
+    "SEALPROVIDE"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALSTOCK.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ]
+    },
+    {
+      "text": "research.SEALSTOCK.stage.2",
+      "recipes": [
+        "thaumcraft:sealstock"
+      ]
+    }
+  ]
+}

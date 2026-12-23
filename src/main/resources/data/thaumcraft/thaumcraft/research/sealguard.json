@@ -10,7 +10,7 @@
     "thaumcraft:textures/item/seals/seal_guard.png"
   ],
   "parents": [
-    "MINDCLOCKWORK"
+    "CONTROLSEALS"
   ],
   "stages": [
     {
@@ -25,9 +25,21 @@
     {
       "text": "research.SEALGUARD.stage.2",
       "recipes": [
+        "thaumcraft:sealguard",
         "thaumcraft:modaggression"
       ],
       "warp": 1
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.SEALGUARD.stage.ADV",
+      "recipes": [
+        "thaumcraft:sealguardadv"
+      ],
+      "required_research": [
+        "MINDBIOTHAUMIC"
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -48,6 +49,11 @@ public final class CropUtils {
 
     public static boolean doesLampGrow(ServerLevel level, BlockPos pos) {
         return !level.getBlockState(pos).is(LAMP_BLACKLIST);
+    }
+
+    /** 1.12 ThaumcraftApi.getSeed: what grows into it. Empty when there is nothing to plant. */
+    public static ItemStack getSeed(Block block) {
+        return block instanceof CropBlock || block == Blocks.NETHER_WART ? new ItemStack(block) : ItemStack.EMPTY;
     }
 
     private CropUtils() {}

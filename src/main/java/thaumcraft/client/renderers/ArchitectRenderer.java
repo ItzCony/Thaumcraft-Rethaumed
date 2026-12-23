@@ -146,8 +146,8 @@ public final class ArchitectRenderer {
             case Y -> turn.mul(Axis.XP.rotationDegrees(90.0F));
             case Z -> {}
         }
-        quad(pose, buffer, new Vector3f(), turn, 0.0F, color);
-        quad(pose, buffer, new Vector3f(), turn.mul(Axis.YP.rotationDegrees(90.0F)), 0.0F, color);
+        quad(pose, buffer, new Vector3f(), turn, 0.0F, 1.0F, color);
+        quad(pose, buffer, new Vector3f(), turn.mul(Axis.YP.rotationDegrees(90.0F)), 0.0F, 1.0F, color);
     }
 
     /** Whether none of the three neighbours at a corner of the cube is outlined as well. */
@@ -159,8 +159,17 @@ public final class ArchitectRenderer {
 
     /** @param angle turns the picture on that side of the cube */
     private static void face(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, Direction side, int angle, float alpha) {
+        face(pose, buffer, at, side, 0.5F, angle, 1.0F, ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
+    }
+
+    /**
+     * A picture before the side of a block.
+     *
+     * @param at  the middle of the block
+     * @param out how far from there
+     */
+    static void face(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, Direction side, float out, float angle, float size, int color) {
         Quaternionf turn = new Quaternionf();
-        float out = 0.5F;
         if (side.getAxis() == Direction.Axis.Z) {
             turn.rotateAxis(Mth.HALF_PI, 0.0F, 0.0F, -side.getStepZ());
             out *= side.getStepZ();
@@ -168,12 +177,12 @@ public final class ArchitectRenderer {
             turn.rotateAxis(Mth.HALF_PI, -side.getStepY(), side.getStepX(), 0.0F);
         }
         turn.mul(Axis.ZP.rotationDegrees(angle - 90.0F));
-        quad(pose, buffer, at, turn, out, ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
+        quad(pose, buffer, at, turn, out, size, color);
     }
 
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, Quaternionf turn, float z, int color) {
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, Quaternionf turn, float z, float size, int color) {
         for (float[] corner : new float[][] {{-0.5F, 0.5F, 1.0F, 1.0F}, {0.5F, 0.5F, 1.0F, 0.0F}, {0.5F, -0.5F, 0.0F, 0.0F}, {-0.5F, -0.5F, 0.0F, 1.0F}}) {
-            Vector3f vertex = turn.transform(new Vector3f(corner[0], corner[1], z)).add(at);
+            Vector3f vertex = turn.transform(new Vector3f(corner[0] * size, corner[1] * size, z)).add(at);
             buffer.addVertex(pose, vertex.x, vertex.y, vertex.z).setUv(corner[2], corner[3]).setColor(color).setLight(LightCoordsUtil.FULL_BRIGHT);
         }
     }

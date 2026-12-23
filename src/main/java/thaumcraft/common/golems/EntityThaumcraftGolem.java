@@ -1,7 +1,9 @@
 package thaumcraft.common.golems;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -56,9 +58,13 @@ import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.IGolemAPI;
 import thaumcraft.api.golems.IGolemProperties;
 import thaumcraft.api.golems.parts.GolemPart;
+import thaumcraft.api.golems.seals.ISealEntity;
+import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.golems.ai.AIFollowOwner;
+import thaumcraft.common.golems.ai.AIGotoBlock;
+import thaumcraft.common.golems.ai.AIGotoEntity;
 import thaumcraft.common.golems.ai.AIGotoHome;
 import thaumcraft.common.golems.ai.AIOwnerHurtByTarget;
 import thaumcraft.common.golems.ai.AIOwnerHurtTarget;
@@ -69,7 +75,7 @@ import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 import thaumcraft.mixin.LivingEntityAccessor;
 
-/** Port of 1.12.2 EntityThaumcraftGolem. TODO(seals): their tasks. */
+/** Port of 1.12.2 EntityThaumcraftGolem. */
 public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGolemAPI, RangedAttackMob {
     private static final EntityDataAccessor<Long> PROPS = SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Byte> COLOR = SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.BYTE);
@@ -79,7 +85,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     private static final int COMBAT = 3;
     static final int MAX_RANK = 10;
     private static final byte EMOTE_FOLLOW = 5;
-    private static final byte EMOTE_CONFUSED = 6;
+    /** Its way was too long or barred. */
+    public static final byte EMOTE_CONFUSED = 6;
     private static final byte EMOTE_HAPPY = 7;
     private static final byte EMOTE_STAY = 8;
     private static final byte EMOTE_RANK = 9;
@@ -94,6 +101,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     public float grinderTurn;
     private boolean firstRun = true;
     private @Nullable GolemProperties properties;
+    /** What it is at, not saved. */
+    private @Nullable Task task;
 
     public EntityThaumcraftGolem(EntityType<? extends EntityThaumcraftGolem> type, Level level) {
         super(type, level);
@@ -180,7 +189,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         if (this.isFollowingOwner()) {
             this.goalSelector.addGoal(4, new AIFollowOwner(this, 1.0, 10.0F, 2.0F));
         } else {
-            // TODO(seals): 3 AIGotoEntity, 4 AIGotoBlock
+            this.goalSelector.addGoal(3, new AIGotoEntity(this));
+            this.goalSelector.addGoal(4, new AIGotoBlock(this));
             this.goalSelector.addGoal(5, new AIGotoHome(this));
         }
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -248,6 +258,9 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             this.setNoGravity(true);
         }
         if (this.level() instanceof ServerLevel level) {
+            if (this.task != null && this.task.isSuspended()) {
+                this.task = null;
+            }
             if (this.firstRun) {
                 this.firstRun = false;
                 if (this.hasHome() && !this.blockPosition().equals(this.getHomePosition())) {
@@ -326,6 +339,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
     @Override
     public void die(DamageSource source) {
+        this.leaveTask();
         List<ItemStack> carried = this.getCarrying().stream().map(ItemStack::copy).toList(); // sic: also what a player knocked out of its hands
         super.die(source);
         this.dropAll(carried);
@@ -390,6 +404,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         DyeColor dye = held.get(DataComponents.DYE);
         if (player.isShiftKeyDown()) {
             this.playSound(ModSounds.ZAP.get(), 1.0F, 1.0F);
+            this.leaveTask();
             this.dropAll(this.getCarrying());
             ItemStack placer = new ItemStack(ModItems.GOLEM.get());
             placer.set(ModDataComponents.GOLEM_PROPS.get(), this.getProperties().toLong());
@@ -397,6 +412,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             this.spawnAtLocation(level, placer, 0.5F);
             this.discard();
         } else if (held.getItem() instanceof ItemGolemBell && ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("GOLEMDIRECT")) {
+            this.leaveTask();
             this.playSound(ModSounds.SCAN.get(), 1.0F, 1.0F);
             this.setFollowingOwner(!this.isFollowingOwner());
             if (this.isFollowingOwner()) {
@@ -416,7 +432,39 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         }
     }
 
-    private void emote(byte emote) {
+    // ------------------------------------------------------------ tasks
+
+    public @Nullable Task getTask() {
+        return this.task;
+    }
+
+    /** From now on it is its own. */
+    public void takeTask(Task task) {
+        this.task = task;
+        task.setReserved(true);
+        this.emote(EMOTE_FOLLOW);
+    }
+
+    /** For another golem to take. */
+    private void leaveTask() {
+        if (this.task != null) {
+            this.task.setReserved(false);
+        }
+    }
+
+    /** Whether it has what the seal asks for, and is of the owner of a locked one. */
+    public boolean isValidFor(@Nullable ISealEntity seal) {
+        if (seal == null) {
+            return true;
+        }
+        if (seal.isLocked() && !(this.getOwnerReference() != null && this.getOwnerReference().getUUID().toString().equals(seal.getOwner()))) {
+            return false;
+        }
+        Set<EnumGolemTrait> traits = this.getProperties().getTraits();
+        return traits.containsAll(seal.getSeal().getRequiredTags()) && Collections.disjoint(traits, seal.getSeal().getForbiddenTags());
+    }
+
+    public void emote(byte emote) {
         if (ModConfig.SHOW_GOLEM_EMOTES.get()) {
             this.level().broadcastEntityEvent(this, emote);
         }

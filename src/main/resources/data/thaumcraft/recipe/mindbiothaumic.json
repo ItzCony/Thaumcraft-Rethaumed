@@ -1,0 +1,17 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "MINDBIOTHAUMIC",
+  "instability": 4,
+  "aspects": {
+    "cognitio": 50,
+    "machina": 25
+  },
+  "central": "thaumcraft:mind_clockwork",
+  "components": [
+    "thaumcraft:brain",
+    "thaumcraft:mechanism_complex"
+  ],
+  "result": {
+    "id": "thaumcraft:mind_biothaumic"
+  }
+}

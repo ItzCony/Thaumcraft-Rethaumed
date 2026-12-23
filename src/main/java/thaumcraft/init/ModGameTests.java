@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.stream.IntStream;
@@ -40,6 +41,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -113,8 +115,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -163,12 +167,17 @@ import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.api.golems.EnumGolemTrait;
+import thaumcraft.api.golems.GolemHelper;
 import thaumcraft.api.golems.parts.GolemAddon;
 import thaumcraft.api.golems.parts.GolemArm;
 import thaumcraft.api.golems.parts.GolemHead;
 import thaumcraft.api.golems.parts.GolemLeg;
 import thaumcraft.api.golems.parts.GolemMaterial;
 import thaumcraft.api.golems.parts.GolemPart;
+import thaumcraft.api.golems.seals.ISealConfigFilter;
+import thaumcraft.api.golems.seals.ISealConfigToggles;
+import thaumcraft.api.golems.seals.ISealGui;
+import thaumcraft.api.golems.seals.SealPos;
 import thaumcraft.api.items.IArchitect;
 import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.api.research.ItemRef;
@@ -204,6 +213,7 @@ import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerVoidSiphon;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
+import thaumcraft.common.container.SealBaseContainer;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
@@ -247,6 +257,9 @@ import thaumcraft.common.entities.projectile.EntityGrapple;
 import thaumcraft.common.golems.EntityThaumcraftGolem;
 import thaumcraft.common.golems.GolemProperties;
 import thaumcraft.common.golems.ItemGolemPlacer;
+import thaumcraft.common.golems.seals.ItemSealPlacer;
+import thaumcraft.common.golems.seals.SealEntity;
+import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -297,6 +310,7 @@ import thaumcraft.common.lib.research.theorycraft.CardSculpting;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.lib.utils.InventoryUtils;
+import thaumcraft.common.lib.utils.InventoryUtils.InvFilter;
 import thaumcraft.common.lib.utils.LootBags;
 import thaumcraft.common.tiles.crafting.FocusTree;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
@@ -499,6 +513,10 @@ public final class ModGameTests {
         test("golem_orders", ModGameTests::golemOrders);
         test("golem_fights", ModGameTests::golemFights);
         test("golem_walks", ModGameTests::golemWalks);
+        test("seals_move_items", ModGameTests::sealsMoveItems);
+        test("seals_break_and_harvest", ModGameTests::sealsBreakAndHarvest);
+        test("seals_fight", ModGameTests::sealsFight);
+        test("seal_settings", ModGameTests::sealSettings);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -5800,6 +5818,268 @@ public final class ModGameTests {
         helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(5.0)).stream()
                 .anyMatch(item -> item.getItem().is(Items.STICK) && item.getItem().getCount() == 5), "it drops what it carried");
         climber.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    /** Puts a seal there and lets nobody's settings stay on it. */
+    private static SealEntity seal(GameTestHelper helper, BlockPos pos, Direction side, String kind, ServerPlayer owner) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(SealHandler.addSealEntity(level, pos, side, SealHandler.createSeal("thaumcraft:" + kind), owner), kind + " is placed");
+        return SealHandler.getSealEntity(level, new SealPos(pos, side));
+    }
+
+    /** Lets the golem work until something is done. */
+    private static void work(GameTestHelper helper, EntityThaumcraftGolem golem, String what, BooleanSupplier done, SealEntity... seals) {
+        for (int i = 0; i < 1500 && !done.getAsBoolean(); i++) {
+            for (SealEntity seal : seals) {
+                seal.tickSealEntity(helper.getLevel());
+            }
+            run(golem, 1);
+        }
+        helper.assertTrue(done.getAsBoolean(), what + ", but it is at " + golem.position() + " with " + golem.getCarrying() + " and " + golem.getTask());
+    }
+
+    private static void removeSeals(GameTestHelper helper, SealEntity... seals) {
+        for (SealEntity seal : seals) {
+            SealHandler.removeSealEntity(helper.getLevel(), seal.getSealPos(), true);
+        }
+    }
+
+    private static Container chest(GameTestHelper helper, BlockPos pos, ItemStack... stacks) {
+        helper.getLevel().setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+        Container chest = (Container) helper.getLevel().getBlockEntity(pos);
+        for (int i = 0; i < stacks.length; i++) {
+            chest.setItem(i, stacks[i]);
+        }
+        return chest;
+    }
+
+    private static void sealsMoveItems(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        ServerPlayer owner = player(helper);
+        Container store = chest(helper, centre.west(4));
+        SealEntity collect = seal(helper, centre.east(3).below(), Direction.UP, "pickup", owner);
+        SealEntity fill = seal(helper, centre.west(4), Direction.UP, "fill", owner);
+        EntityThaumcraftGolem golem = golem(helper, owner, centre, golemOf(0, 0, 0, 0, 0));
+        ItemEntity item = new ItemEntity(level, centre.getX() + 4.5, centre.getY(), centre.getZ() + 0.5, new ItemStack(Items.STICK, 10));
+        item.setOnGround(true);
+        level.addFreshEntity(item);
+        work(helper, golem, "it picks up", () -> item.isRemoved() && golem.isCarrying(new ItemStack(Items.STICK)), collect);
+        work(helper, golem, "it stores", () -> store.countItem(Items.STICK) == 10 && golem.getCarrying().getFirst().isEmpty(), fill);
+        removeSeals(helper, collect, fill);
+
+        SealEntity empty = seal(helper, centre.west(4), Direction.EAST, "empty", owner);
+        ISealConfigFilter filter = (ISealConfigFilter) empty.getSeal();
+        filter.setBlacklist(false);
+        filter.setFilterSlot(0, new ItemStack(Items.APPLE));
+        store.setItem(5, new ItemStack(Items.APPLE, 3));
+        Container other = chest(helper, centre.east(4));
+        SealEntity otherFill = seal(helper, centre.east(4), Direction.WEST, "fill", owner);
+        otherFill.setColor((byte) (DyeColor.RED.getId() + 1));
+        golem.setGolemColor((byte) (DyeColor.BLUE.getId() + 1));
+        work(helper, golem, "it takes only the apples", () -> golem.isCarrying(new ItemStack(Items.APPLE)), empty);
+        helper.assertTrue(store.countItem(Items.APPLE) == 0 && store.countItem(Items.STICK) == 10, "the filter holds");
+        for (int i = 0; i < 100; i++) {
+            otherFill.tickSealEntity(level);
+            run(golem, 1);
+        }
+        helper.assertTrue(other.isEmpty(), "a red seal is not for a blue golem");
+        otherFill.setColor((byte) 0);
+        work(helper, golem, "one without a colour is", () -> other.countItem(Items.APPLE) == 3, otherFill);
+        removeSeals(helper, empty, otherFill);
+
+        // the stock asks and the provider gives
+        SealEntity provider = seal(helper, centre.west(4), Direction.EAST, "provider", owner);
+        SealEntity stock = seal(helper, centre.east(4), Direction.WEST, "stock", owner);
+        ((ISealConfigFilter) stock.getSeal()).setFilterSlot(0, new ItemStack(Items.STICK));
+        ((ISealConfigFilter) stock.getSeal()).setFilterSlotSize(0, 6);
+        work(helper, golem, "it brings what is asked for", () -> other.countItem(Items.STICK) >= 6, provider, stock);
+        for (int i = 0; i < 100; i++) {
+            provider.tickSealEntity(level);
+            stock.tickSealEntity(level);
+            run(golem, 1);
+        }
+        helper.assertTrue(other.countItem(Items.STICK) == 6 && store.countItem(Items.STICK) == 4, "and no more than that");
+        removeSeals(helper, provider, stock);
+        golem.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void sealsBreakAndHarvest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        ServerPlayer owner = player(helper);
+        AABB around = new AABB(centre).inflate(8.0);
+        SealEntity breaker = seal(helper, centre.east(3).below(), Direction.UP, "breaker", owner);
+        ((ISealConfigFilter) breaker.getSeal()).setBlacklist(false);
+        ((ISealConfigFilter) breaker.getSeal()).setFilterSlot(0, new ItemStack(Blocks.IRON_ORE));
+        BlockPos ore = centre.offset(4, 0, 1);
+        BlockPos dirt = centre.offset(4, 0, -1);
+        level.setBlock(ore, Blocks.IRON_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(dirt, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        EntityThaumcraftGolem miner = golem(helper, owner, centre, golemOf(0, 1, 3, 0, 0));
+        work(helper, miner, "it breaks the ore", () -> level.isEmptyBlock(ore), breaker);
+        helper.assertTrue(level.getBlockState(dirt).is(Blocks.DIRT), "and nothing else");
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, around).stream().anyMatch(item -> item.getItem().is(Items.RAW_IRON)), "the ore drops something");
+        level.removeBlock(dirt, false);
+        removeSeals(helper, breaker);
+
+        SealEntity lumber = seal(helper, centre.east(3).below(), Direction.UP, "lumber", owner);
+        List<BlockPos> trunk = List.of(ore, ore.above(), ore.above(2));
+        trunk.forEach(pos -> level.setBlock(pos, Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_CLIENTS));
+        work(helper, miner, "it fells the tree", () -> trunk.stream().allMatch(level::isEmptyBlock), lumber);
+        removeSeals(helper, lumber);
+        miner.discard();
+        clearItems(helper);
+
+        SealEntity harvest = seal(helper, centre.east(3).below(), Direction.UP, "harvest", owner);
+        // not wheat: the light does not get here within the one tick of the test
+        level.setBlock(ore.below(), Blocks.SOUL_SAND.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(ore, Blocks.NETHER_WART.defaultBlockState().setValue(BlockStateProperties.AGE_3, 3), Block.UPDATE_CLIENTS);
+        EntityThaumcraftGolem farmer = golem(helper, owner, centre, golemOf(0, 1, 1, 0, 0));
+        work(helper, farmer, "it harvests", () -> level.isEmptyBlock(ore), harvest);
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, around).stream().anyMatch(item -> item.getItem().is(Items.NETHER_WART)), "what has grown");
+        farmer.holdItem(new ItemStack(Items.NETHER_WART, 2));
+        work(helper, farmer, "it plants again", () -> level.getBlockState(ore).is(Blocks.NETHER_WART), harvest);
+        helper.assertTrue(farmer.getCarrying().getFirst().getCount() == 1, "with a seed of its own");
+        removeSeals(helper, harvest);
+
+        BlockPos lever = centre.west(3);
+        level.setBlock(lever, Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR), Block.UPDATE_CLIENTS);
+        SealEntity use = seal(helper, lever, Direction.UP, "use", owner);
+        ((ISealConfigToggles) use.getSeal()).setToggle(6, true);
+        work(helper, farmer, "it pulls the lever", () -> level.getBlockState(lever).getValue(BlockStateProperties.POWERED), use);
+        removeSeals(helper, use);
+        farmer.discard();
+        level.removeBlock(lever, false);
+        level.removeBlock(ore, false);
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void sealsFight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer owner = player(helper);
+        SealEntity guard = seal(helper, centre.east(3).below(), Direction.UP, "guard", owner);
+        EntityThaumcraftGolem fighter = golem(helper, owner, centre, golemOf(4, 1, 2, 0, 0));
+        Husk husk = spawn(level, EntityType.HUSK, centre.east(4));
+        husk.setNoAi(true);
+        Cow cow = spawn(level, EntityType.COW, centre.offset(3, 0, 2));
+        cow.setNoAi(true);
+        // the blows are for golem_fights: while the world stands still it looks for a way to its target only once
+        work(helper, fighter, "it guards", () -> fighter.getTarget() == husk, guard);
+        husk.discard();
+        fighter.setTarget(null);
+        for (int i = 0; i < 100; i++) {
+            guard.tickSealEntity(level);
+            run(fighter, 1);
+        }
+        helper.assertTrue(fighter.getTarget() == null, "animals are left alone");
+        removeSeals(helper, guard);
+
+        SealEntity butcher = seal(helper, centre.east(3).below(), Direction.UP, "butcher", owner);
+        List<Cow> herd = Stream.of(cow, spawn(level, EntityType.COW, centre.offset(4, 0, 0)), spawn(level, EntityType.COW, centre.offset(4, 0, -1))).toList();
+        herd.forEach(animal -> animal.setNoAi(true));
+        work(helper, fighter, "it goes for one of three", () -> herd.contains(fighter.getTarget()), butcher);
+        fighter.getTarget().discard();
+        fighter.setTarget(null);
+        for (int i = 0; i < 450; i++) {
+            butcher.tickSealEntity(level);
+            run(fighter, 1);
+        }
+        helper.assertTrue(fighter.getTarget() == null, "and leaves two");
+        removeSeals(helper, butcher);
+        herd.forEach(Entity::discard);
+        fighter.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void sealSettings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        BlockPos floor = centre.below();
+        ItemStack placer = ItemSealPlacer.getSealStack("thaumcraft:pickup_advanced").copyWithCount(2);
+        ServerPlayer owner = digger(helper, centre.west(2), placer);
+        UseOnContext onFloor = new UseOnContext(owner, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false));
+        placer.onItemUseFirst(onFloor);
+        placer.onItemUseFirst(onFloor);
+        SealEntity seal = SealHandler.getSealEntity(level, new SealPos(floor, Direction.UP));
+        helper.assertTrue(seal != null && placer.getCount() == 1, "one seal for one side");
+        helper.assertTrue(seal.getArea().equals(new BlockPos(3, 1, 3)) && GolemHelper.getBoundsForArea(seal).equals(new AABB(centre).inflate(2.0, 0.0, 2.0)), "its area");
+
+        SealBaseContainer menu = new SealBaseContainer(1, owner.getInventory(), seal);
+        ISealConfigFilter filter = (ISealConfigFilter) seal.getSeal();
+        helper.assertTrue(menu.slots.size() == 9 + 36 && menu.category == ISealGui.CAT_AREA && !menu.slots.getFirst().isActive(), "it opens with the area");
+        menu.setCarried(new ItemStack(Items.STICK, 5));
+        menu.clicked(0, 0, ContainerInput.PICKUP, owner);
+        helper.assertTrue(filter.getFilterSlot(0).isEmpty(), "slots of another category do nothing");
+        for (int button : new int[] {SealBaseContainer.AREA_X + 1, SealBaseContainer.AREA_Y, SealBaseContainer.AREA_Y + 1, SealBaseContainer.AREA_Z}) {
+            menu.clickMenuButton(owner, button);
+        }
+        helper.assertValueEqual(seal.getArea(), new BlockPos(4, 2, 2), "area");
+        menu.clickMenuButton(owner, 1);
+        menu.clicked(0, 0, ContainerInput.PICKUP, owner);
+        helper.assertTrue(filter.getFilterSlot(0).is(Items.STICK) && filter.getFilterSlot(0).getCount() == 1 && menu.getCarried().getCount() == 5, "a picture of the item");
+        menu.clickMenuButton(owner, SealBaseContainer.WHITELIST);
+        menu.clickMenuButton(owner, 2);
+        menu.clickMenuButton(owner, SealBaseContainer.TOGGLE_ON + 2);
+        menu.clickMenuButton(owner, 3);
+        for (int i = 0; i < 9; i++) {
+            menu.clickMenuButton(owner, SealBaseContainer.PRIORITY + 1);
+        }
+        menu.clickMenuButton(owner, SealBaseContainer.COLOR + 1);
+        menu.clickMenuButton(owner, SealBaseContainer.LOCK);
+        ServerPlayer stranger = player(helper);
+        menu.clickMenuButton(stranger, SealBaseContainer.UNLOCK);
+        helper.assertTrue(seal.isLocked() && seal.getPriority() == 5 && seal.getColor() == 1, "priority, colour and lock");
+
+        // saved and sent the same way
+        SealEntity loaded = SealEntity.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), seal.payload(level.registryAccess()).data().get()));
+        ISealConfigFilter loadedFilter = (ISealConfigFilter) loaded.getSeal();
+        helper.assertTrue(loaded.getSealPos().equals(seal.getSealPos()) && loaded.getArea().equals(seal.getArea()) && loaded.isLocked() && loaded.getPriority() == 5
+                && loaded.getColor() == 1 && loaded.getOwner().equals(owner.getStringUUID()) && !loadedFilter.isBlacklist()
+                && loadedFilter.getFilterSlot(0).is(Items.STICK) && ((ISealConfigToggles) loaded.getSeal()).getToggles()[2].value, "it is saved");
+        helper.assertTrue(level.getChunkAt(floor).getData(ModAttachments.SEALS).contains(seal), "with its chunk");
+        LevelChunk copy = new LevelChunk(level, ChunkPos.containing(floor));
+        copy.readAttachmentsFromNBT(level.registryAccess(), level.getChunkAt(floor).writeAttachmentsToNBT(level.registryAccess()));
+        helper.assertTrue(copy.getData(ModAttachments.SEALS).stream().anyMatch(saved -> saved.getSealPos().equals(seal.getSealPos()) && saved.isLocked()), "and comes back with it");
+        for (EnumGolemTrait trait : EnumGolemTrait.values()) {
+            helper.assertTrue(ModGameTests.class.getResource("/assets/thaumcraft/" + trait.icon.getPath()) != null, "no picture of " + trait);
+        }
+
+        EntityThaumcraftGolem foreign = golem(helper, stranger, centre, golemOf(0, 1, 0, 0, 0));
+        EntityThaumcraftGolem own = golem(helper, owner, centre, golemOf(0, 1, 0, 0, 0));
+        EntityThaumcraftGolem simple = golem(helper, owner, centre, golemOf(0, 0, 0, 0, 0));
+        helper.assertTrue(own.isValidFor(seal) && !foreign.isValidFor(seal) && !simple.isValidFor(seal), "only for the smart ones of its owner");
+        Stream.of(foreign, own, simple).forEach(Entity::discard);
+
+        // the redstone, and the bell
+        menu.clickMenuButton(owner, SealBaseContainer.REDSTONE_ON);
+        level.setBlock(floor.below(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        helper.assertTrue(seal.isStoppedByRedstone(level), "redstone stops it");
+        level.setBlock(floor.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        helper.assertFalse(seal.isStoppedByRedstone(level), "for as long as it is there");
+        ItemStack bell = new ItemStack(ModItems.GOLEM_BELL.get());
+        owner.setItemInHand(InteractionHand.MAIN_HAND, bell);
+        owner.setShiftKeyDown(true);
+        bell.onItemUseFirst(onFloor);
+        helper.assertTrue(SealHandler.getSealEntity(level, seal.getSealPos()) == null && !menu.stillValid(owner)
+                && !level.getChunkAt(floor).getData(ModAttachments.SEALS).contains(seal), "the bell takes it off");
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(3.0)).stream()
+                .anyMatch(item -> ItemStack.isSameItem(item.getItem(), placer)), "and gives it back");
+
+        List<ItemStack> wool = List.of(new ItemStack(Items.RED_WOOL), new ItemStack(Items.BLUE_WOOL), new ItemStack(Items.STONE));
+        helper.assertTrue(InventoryUtils.areItemStacksEqual(wool.get(0), wool.get(1), new InvFilter(true, false, false, false))
+                && !InventoryUtils.areItemStacksEqual(wool.get(0), wool.get(1), InvFilter.STRICT)
+                && !InventoryUtils.areItemStacksEqual(wool.get(0), wool.get(2), new InvFilter(true, true, false, false)), "wool was one item in 1.12");
         clearItems(helper);
         helper.succeed();
     }

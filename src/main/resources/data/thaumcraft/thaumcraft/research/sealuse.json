@@ -1,0 +1,34 @@
+{
+  "key": "SEALUSE",
+  "name": "research.SEALUSE.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -3,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_use.png"
+  ],
+  "parents": [
+    "CONTROLSEALS",
+    "INFUSION",
+    "MINDBIOTHAUMIC"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALUSE.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!instrumentum"
+      ]
+    },
+    {
+      "text": "research.SEALUSE.stage.2",
+      "recipes": [
+        "thaumcraft:sealuse"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "key": "SEALHARVEST",
+  "name": "research.SEALHARVEST.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -5,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_harvest.png"
+  ],
+  "parents": [
+    "SEALUSE"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALHARVEST.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!herba"
+      ]
+    },
+    {
+      "text": "research.SEALHARVEST.stage.2",
+      "recipes": [
+        "thaumcraft:sealharvest"
+      ]
+    }
+  ]
+}

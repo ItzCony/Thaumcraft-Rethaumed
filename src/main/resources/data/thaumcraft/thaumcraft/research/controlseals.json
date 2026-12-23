@@ -1,0 +1,31 @@
+{
+  "key": "CONTROLSEALS",
+  "name": "research.CONTROLSEALS.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -2,
+    5
+  ],
+  "icons": [
+    "thaumcraft:seal_blank"
+  ],
+  "parents": [
+    "MINDCLOCKWORK"
+  ],
+  "siblings": [
+    "SEALCOLLECT"
+  ],
+  "meta": [
+    "ROUND",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.CONTROLSEALS.stage.1",
+      "recipes": [
+        "thaumcraft:golembell",
+        "thaumcraft:sealblank"
+      ]
+    }
+  ]
+}

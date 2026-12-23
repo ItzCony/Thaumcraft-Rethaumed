@@ -52,6 +52,16 @@ public final class ParticleEngine {
         return RenderType.create(name, RenderSetup.builder(PIPELINES[2])
                 .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Thaumcraft.MODID, texture)).createRenderSetup());
     }
+    /** For a picture that 1.12 drew into the world with nothing but its colour, not even light. */
+    public static RenderType plain(String name, Identifier texture, boolean depth) {
+        return RenderType.create(name, RenderSetup.builder(PIPELINES[depth ? 1 : 3]).withTexture("Sampler0", texture).createRenderSetup());
+    }
+
+    /** The same for something solid. */
+    public static RenderType plainSolid(String name, Identifier texture) {
+        return RenderType.create(name, RenderSetup.builder(PLAIN_SOLID).withTexture("Sampler0", texture).createRenderSetup());
+    }
+
     /** For what 1.12 gave to the vanilla engine: with light and fog, but without its limit of opacity. */
     public static final RenderPipeline LIT_ADDITIVE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/particle_lit_additive"))
@@ -71,6 +81,11 @@ public final class ParticleEngine {
         return RenderType.create(name, RenderSetup.builder(LIT_TRANSLUCENT)
                 .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Thaumcraft.MODID, texture)).useLightmap().createRenderSetup());
     }
+
+    private static final RenderPipeline PLAIN_SOLID = PIPELINES[1].toBuilder()
+            .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/plain_solid"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
+            .build();
 
     public static final RenderPipeline GUI_ADDITIVE = RenderPipelines.GUI_TEXTURED.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "pipeline/gui_additive"))
@@ -195,6 +210,7 @@ public final class ParticleEngine {
         event.registerPipeline(LIT_ADDITIVE);
         event.registerPipeline(LIT_TRANSLUCENT);
         event.registerPipeline(GUI_ADDITIVE);
+        event.registerPipeline(PLAIN_SOLID);
     }
 
     private static final class Group extends ParticleGroup<FXParticle> {

@@ -1,0 +1,45 @@
+{
+  "key": "SEALBREAK",
+  "name": "research.SEALBREAK.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -10,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_breaker.png"
+  ],
+  "parents": [
+    "CONTROLSEALS",
+    "INFUSION",
+    "GOLEMBREAKER"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALBREAK.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!perditio"
+      ]
+    },
+    {
+      "text": "research.SEALBREAK.stage.2",
+      "recipes": [
+        "thaumcraft:sealbreak"
+      ]
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.SEALBREAK.stage.ADV",
+      "recipes": [
+        "thaumcraft:sealbreakadv"
+      ],
+      "required_research": [
+        "MINDBIOTHAUMIC"
+      ]
+    }
+  ]
+}

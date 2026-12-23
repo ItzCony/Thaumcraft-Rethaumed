@@ -2,7 +2,7 @@
   "required": true,
   "package": "thaumcraft.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AbstractFurnaceAccessor", "EnderManAccessor", "EntityAccessor", "EntityFluidInteractionMixin", "ExperienceOrbAccessor", "LivingEntityAccessor", "PlayerMixin", "PotionBrewingAccessor", "PotionMixAccessor"],
+  "mixins": ["AbstractFurnaceAccessor", "EnderManAccessor", "EntityAccessor", "EntityFluidInteractionMixin", "ExperienceOrbAccessor", "ItemStackTheFlatteningFixAccessor", "LivingEntityAccessor", "PlayerMixin", "PotionBrewingAccessor", "PotionMixAccessor"],
   "client": ["GameRendererMixin", "LivingEntityRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

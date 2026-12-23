@@ -1,0 +1,38 @@
+{
+  "key": "MINDBIOTHAUMIC",
+  "name": "research.MINDBIOTHAUMIC.title",
+  "category": "GOLEMANCY",
+  "location": [
+    0,
+    7
+  ],
+  "icons": [
+    "thaumcraft:mind_biothaumic"
+  ],
+  "parents": [
+    "MINDCLOCKWORK",
+    "INFUSION"
+  ],
+  "meta": [
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.MINDBIOTHAUMIC.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "f_BRAIN"
+      ]
+    },
+    {
+      "text": "research.MINDBIOTHAUMIC.stage.2",
+      "recipes": [
+        "thaumcraft:mindbiothaumic"
+      ],
+      "warp": 3
+    }
+  ]
+}

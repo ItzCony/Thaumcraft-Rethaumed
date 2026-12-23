@@ -1,6 +1,7 @@
 package thaumcraft.init;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,8 @@ import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
 import thaumcraft.common.golems.ItemGolemBell;
 import thaumcraft.common.golems.ItemGolemPlacer;
+import thaumcraft.common.golems.seals.ItemSealPlacer;
+import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -155,6 +158,10 @@ public final class ModItems {
     public static final DeferredItem<Item> MODULE_AGGRESSION = ITEMS.registerSimpleItem("module_aggression");
     public static final DeferredItem<ItemCrystalEssence> CRYSTAL_ESSENCE = ITEMS.registerItem("crystal_essence", ItemCrystalEssence::new);
     public static final DeferredItem<Item> JAR_BRACE = ITEMS.registerSimpleItem("jar_brace");
+    public static final DeferredItem<ItemSealPlacer> SEAL_BLANK = ITEMS.registerItem("seal_blank", p -> new ItemSealPlacer(null, p));
+    /** By the order of 1.12, in which they came after the blank one. */
+    public static final List<DeferredItem<ItemSealPlacer>> SEALS = SealHandler.getRegisteredSeals().stream()
+            .map(key -> ITEMS.registerItem("seal_" + key.substring(key.indexOf(':') + 1), p -> new ItemSealPlacer(key, p))).toList();
     public static final DeferredItem<ItemGolemPlacer> GOLEM = ITEMS.registerItem("golem", ItemGolemPlacer::new);
     public static final DeferredItem<ItemGolemBell> GOLEM_BELL = ITEMS.registerItem("golem_bell", ItemGolemBell::new, p -> p.stacksTo(1));
     public static final DeferredItem<ItemGrappleGun> GRAPPLE_GUN = ITEMS.registerItem("grapple_gun", ItemGrappleGun::new,

@@ -1,0 +1,40 @@
+{
+  "key": "SEALCOLLECT",
+  "name": "research.SEALCOLLECT.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -4,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_pickup.png"
+  ],
+  "parents": [
+    "CONTROLSEALS"
+  ],
+  "siblings": [
+    "SEALSTORE"
+  ],
+  "meta": [
+    "ROUND"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALCOLLECT.stage.1",
+      "recipes": [
+        "thaumcraft:sealcollect"
+      ]
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.SEALCOLLECT.stage.ADV",
+      "recipes": [
+        "thaumcraft:sealcollectadv"
+      ],
+      "required_research": [
+        "MINDBIOTHAUMIC"
+      ]
+    }
+  ]
+}

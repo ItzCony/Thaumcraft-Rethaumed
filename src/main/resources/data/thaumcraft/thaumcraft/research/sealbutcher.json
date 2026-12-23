@@ -1,0 +1,35 @@
+{
+  "key": "SEALBUTCHER",
+  "name": "research.SEALBUTCHER.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -11,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_butcher.png"
+  ],
+  "parents": [
+    "SEALGUARD",
+    "INFUSION",
+    "MINDBIOTHAUMIC"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALBUTCHER.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!bestia"
+      ]
+    },
+    {
+      "text": "research.SEALBUTCHER.stage.2",
+      "recipes": [
+        "thaumcraft:sealbutcher"
+      ],
+      "warp": 1
+    }
+  ]
+}

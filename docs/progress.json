@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "521 / 896 classes"
+      "label": "566 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "167 GameTests passing",
+      "label": "171 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -63,23 +63,23 @@
       "short": "Alchemy",
       "weight": 3.9,
       "progress": 0.99,
-      "notes": "Crucible (61 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors."
+      "notes": "Crucible (74 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors."
     },
     {
       "id": "infusion",
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.77,
-      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (69 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 51 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last."
+      "progress": 0.79,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (70 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 55 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last."
     },
     {
       "id": "research",
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.96,
-      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 132 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 12 of its 14 aids (the rest wait for their blocks and creatures). The spiders, the portals of the cult and the guardians in the mist come with the warp."
+      "progress": 0.98,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 144 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 12 of its 14 aids (the rest wait for their blocks and creatures). The spiders, the portals of the cult and the guardians in the mist come with the warp."
     },
     {
       "id": "devices",
@@ -102,8 +102,8 @@
       "name": "Golems & seals",
       "short": "Golems",
       "weight": 8.0,
-      "progress": 0.4,
-      "notes": "Golems of six materials with all of their heads, arms, legs and addons: they walk, roll, climb or fly, follow their owner or stay at home, fight with claws and darts, carry things and gain ranks. The golem press, the seals with their tasks and the logistics still to do."
+      "progress": 0.82,
+      "notes": "Golems of six materials with all of their heads, arms, legs and addons: they walk, roll, climb or fly, follow their owner or stay at home, fight with claws and darts, carry things and gain ranks. All 17 seals with their tasks: collect, store, empty, provide, stock, harvest, butcher, guard, lumberjack, break and use, the advanced ones among them, with areas, filters, priorities, colours, locks and redstone in their window. The golem press and the logistics still to do."
     },
     {
       "id": "entities",
@@ -126,7 +126,7 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.73,
+      "progress": 0.75,
       "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do."
     }
   ],

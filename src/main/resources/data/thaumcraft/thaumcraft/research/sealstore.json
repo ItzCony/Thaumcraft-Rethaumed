@@ -1,0 +1,34 @@
+{
+  "key": "SEALSTORE",
+  "name": "research.SEALSTORE.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -6,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_fill.png"
+  ],
+  "parents": [
+    "SEALCOLLECT"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALSTORE.stage.1",
+      "recipes": [
+        "thaumcraft:sealstore"
+      ]
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.SEALSTORE.stage.ADV",
+      "recipes": [
+        "thaumcraft:sealstoreadv"
+      ],
+      "required_research": [
+        "MINDBIOTHAUMIC"
+      ]
+    }
+  ]
+}

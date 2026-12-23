@@ -1,13 +1,18 @@
 package thaumcraft.init;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumcraft.Thaumcraft;
@@ -15,6 +20,7 @@ import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.entities.monster.mods.ChampionModifier;
+import thaumcraft.common.golems.seals.SealEntity;
 import thaumcraft.common.world.aura.AuraChunk;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
@@ -56,6 +62,29 @@ public final class ModAttachments {
     /** 1.12 attribute tc.mobmod: the number of a {@link thaumcraft.common.entities.monster.mods.ChampionModifier}, or whether it is none. */
     public static final Supplier<AttachmentType<Integer>> CHAMPION = ATTACHMENT_TYPES.register("champion", () ->
             AttachmentType.builder(() -> ChampionModifier.UNDECIDED).serialize(Codec.INT.fieldOf("modifier")).sync(ByteBufCodecs.VAR_INT).build());
+
+    /** The golem seals on the blocks of a chunk, a list to be changed in place. */
+    public static final Supplier<AttachmentType<List<SealEntity>>> SEALS = ATTACHMENT_TYPES.register("seals", () ->
+            AttachmentType.<List<SealEntity>>builder(() -> new ArrayList<>()).serialize(new IAttachmentSerializer<List<SealEntity>>() {
+                @Override
+                public List<SealEntity> read(IAttachmentHolder holder, ValueInput input) {
+                    List<SealEntity> seals = new ArrayList<>();
+                    for (ValueInput child : input.childrenListOrEmpty("seals")) {
+                        SealEntity seal = SealEntity.create(child);
+                        if (seal != null) {
+                            seals.add(seal);
+                        }
+                    }
+                    return seals;
+                }
+
+                @Override
+                public boolean write(List<SealEntity> seals, ValueOutput output) {
+                    ValueOutput.ValueOutputList list = output.childrenList("seals");
+                    seals.forEach(seal -> seal.write(list.addChild()));
+                    return !seals.isEmpty();
+                }
+            }).build());
 
     private ModAttachments() {}
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.common.golems.EntityThaumcraftGolem;
 
-/** Port of 1.12.2 AIGotoHome: back to where it was placed. TODO(seals): not while it has a task. */
+/** Port of 1.12.2 AIGotoHome: back to where it was placed. */
 public class AIGotoHome extends Goal {
     /** 1.12 counted to 50 and asked every third tick, now it is every other. */
     private static final int IDLE = 75;
@@ -53,7 +53,7 @@ public class AIGotoHome extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return !this.golem.getNavigation().isDone() && this.distanceToHome() > 3.0;
+        return this.golem.getTask() == null && !this.golem.getNavigation().isDone() && this.distanceToHome() > 3.0;
     }
 
     @Override

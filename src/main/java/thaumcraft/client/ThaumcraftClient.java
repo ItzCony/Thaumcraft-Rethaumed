@@ -67,6 +67,7 @@ import thaumcraft.client.gui.GuiThaumatorium;
 import thaumcraft.client.gui.GuiVoidSiphon;
 import thaumcraft.client.gui.HudHandler;
 import thaumcraft.client.gui.ResearchToast;
+import thaumcraft.client.gui.SealBaseGUI;
 import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.lib.EnderShader;
 import thaumcraft.client.renderers.entity.BaublesRenderLayer;
@@ -121,10 +122,12 @@ import thaumcraft.client.renderers.tile.TileThaumatoriumRenderer;
 import thaumcraft.client.renderers.tile.TileTubeRenderer;
 import thaumcraft.client.renderers.tile.TileVoidSiphonRenderer;
 import thaumcraft.common.blocks.devices.BlockInlay;
+import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
+import thaumcraft.common.lib.network.SealPayload;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
 import thaumcraft.init.ModBlockEntities;
@@ -151,6 +154,7 @@ public class ThaumcraftClient {
             }
         });
         event.register(KnowledgeGainPayload.TYPE, (payload, context) -> HudHandler.onGain(payload));
+        event.register(SealPayload.TYPE, (payload, context) -> SealHandler.receive(context.player().level(), payload));
         event.register(AuraPayload.TYPE, (payload, context) -> HudHandler.aura = payload);
     }
 
@@ -384,6 +388,7 @@ public class ThaumcraftClient {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.BAUBLES.get(), GuiPlayerExpanded::new);
         event.register(ModMenus.FOCUS_POUCH.get(), GuiFocusPouch::new);
+        event.register(ModMenus.SEAL.get(), SealBaseGUI::new);
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);

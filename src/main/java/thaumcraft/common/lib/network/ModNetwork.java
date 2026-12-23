@@ -56,6 +56,7 @@ public final class ModNetwork {
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)
                 .playToClient(AuraPayload.TYPE, AuraPayload.STREAM_CODEC)
+                .playToClient(SealPayload.TYPE, SealPayload.STREAM_CODEC)
                 .playToClient(MiscEventPayload.TYPE, MiscEventPayload.STREAM_CODEC)
                 .playToServer(ResearchProgressPayload.TYPE, ResearchProgressPayload.STREAM_CODEC,
                         (payload, context) -> ResearchManager.advanceFromBook((ServerPlayer) context.player(), payload.key()))

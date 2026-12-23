@@ -1,0 +1,33 @@
+{
+  "key": "SEALPROVIDE",
+  "name": "research.SEALPROVIDE.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -7,
+    6
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_provider.png"
+  ],
+  "parents": [
+    "SEALEMPTY",
+    "MINDBIOTHAUMIC"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALPROVIDE.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!desiderium"
+      ]
+    },
+    {
+      "text": "research.SEALPROVIDE.stage.2",
+      "recipes": [
+        "thaumcraft:sealprovide"
+      ]
+    }
+  ]
+}

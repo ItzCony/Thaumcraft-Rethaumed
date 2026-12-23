@@ -19,6 +19,7 @@ import thaumcraft.common.container.ContainerSmelter;
 import thaumcraft.common.container.ContainerSpa;
 import thaumcraft.common.container.ContainerThaumatorium;
 import thaumcraft.common.container.ContainerVoidSiphon;
+import thaumcraft.common.container.SealBaseContainer;
 
 /** Port of the 1.12.2 GUI ids (ProxyGUI). */
 public final class ModMenus {
@@ -48,6 +49,7 @@ public final class ModMenus {
     public static final Supplier<MenuType<ContainerPotionSprayer>> POTION_SPRAYER = MENUS.register("potion_sprayer",
             () -> IMenuTypeExtension.create(ContainerPotionSprayer::new));
 
+    public static final Supplier<MenuType<SealBaseContainer>> SEAL = MENUS.register("seal", () -> IMenuTypeExtension.create(SealBaseContainer::new));
     public static final Supplier<MenuType<ContainerPech>> PECH = MENUS.register("pech", () -> IMenuTypeExtension.create(ContainerPech::new));
 
     public static final Supplier<MenuType<ContainerPlayerExpanded>> BAUBLES = MENUS.register("baubles",

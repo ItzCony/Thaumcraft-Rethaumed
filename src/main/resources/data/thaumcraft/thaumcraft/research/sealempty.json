@@ -1,0 +1,43 @@
+{
+  "key": "SEALEMPTY",
+  "name": "research.SEALEMPTY.title",
+  "category": "GOLEMANCY",
+  "location": [
+    -8,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/item/seals/seal_empty.png"
+  ],
+  "parents": [
+    "SEALSTORE"
+  ],
+  "stages": [
+    {
+      "text": "research.SEALEMPTY.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1"
+      ],
+      "required_research": [
+        "!vacuos"
+      ]
+    },
+    {
+      "text": "research.SEALEMPTY.stage.2",
+      "recipes": [
+        "thaumcraft:sealempty"
+      ]
+    }
+  ],
+  "addenda": [
+    {
+      "text": "research.SEALEMPTY.stage.ADV",
+      "recipes": [
+        "thaumcraft:sealemptyadv"
+      ],
+      "required_research": [
+        "MINDBIOTHAUMIC"
+      ]
+    }
+  ]
+}
