@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,17 +34,21 @@ public class DustTriggerMultiblock implements IDustTrigger {
     /**
      * A block of the structure and what it becomes; null when it stays.
      *
-     * @param facePlayer turn the result to the side that was clicked, or to the player
-     * @param opposite turn the result against the direction the structure was found in
+     * @param shown      how the Thaumonomicon draws it
      */
-    public record Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer, boolean opposite) {
-        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target) {
-            this(source, target, false, false);
+    public record Part(Predicate<BlockState> source, Supplier<BlockState> shown, @Nullable Supplier<BlockState> target, Facing facing) {
+        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, Facing facing) {
+            this(state -> state.is(source.get()), () -> source.get().defaultBlockState(), target, facing);
         }
 
-        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target, boolean facePlayer) {
-            this(source, target, facePlayer, false);
+        public Part(Supplier<? extends Block> source, @Nullable Supplier<BlockState> target) {
+            this(source, target, Facing.KEPT);
         }
+    }
+
+    /** Where the result looks: as it is given, along or against the direction the structure was found in, or to the clicked side or the player. */
+    public enum Facing {
+        KEPT, ALONG, AGAINST, PLAYER
     }
 
     private final String research;
@@ -111,7 +116,7 @@ public class DustTriggerMultiblock implements IDustTrigger {
             for (int x = -this.blueprint[0].length; x <= 0; x++) {
                 for (int z = -this.blueprint[0][0].length; z <= 0; z++) {
                     for (Direction side : SIDES) {
-                        if (this.forEachPart(pos.offset(x, y, z), side, (p, part) -> level.getBlockState(p).is(part.source().get()))) {
+                        if (this.forEachPart(pos.offset(x, y, z), side, (p, part) -> part.source().test(level.getBlockState(p)))) {
                             return new Placement(x, y, z, side);
                         }
                     }
@@ -127,10 +132,14 @@ public class DustTriggerMultiblock implements IDustTrigger {
             if (part.target() != null) {
                 GlobalPos at = GlobalPos.of(level.dimension(), p);
                 BLOCKED.add(at);
-                Direction front = face.getAxis().isHorizontal() ? face : player.getDirection().getOpposite();
-                Supplier<BlockState> target = !part.facePlayer() && !part.opposite() ? part.target()
-                        : () -> part.target().get().setValue(BlockStateProperties.HORIZONTAL_FACING,
-                                part.opposite() ? placement.facing().getOpposite() : front);
+                Direction facing = switch (part.facing()) {
+                    case KEPT -> null;
+                    case ALONG -> placement.facing();
+                    case AGAINST -> placement.facing().getOpposite();
+                    case PLAYER -> face.getAxis().isHorizontal() ? face : player.getDirection().getOpposite();
+                };
+                Supplier<BlockState> target = facing == null ? part.target()
+                        : () -> part.target().get().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
                 DustTriggerSimple.scheduleSwap(level, player, p, target, false, () -> {}, () -> BLOCKED.remove(at));
             }
             return true;

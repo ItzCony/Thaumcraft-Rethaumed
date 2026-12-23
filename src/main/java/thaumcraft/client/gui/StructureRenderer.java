@@ -82,7 +82,7 @@ public final class StructureRenderer extends PictureInPictureRenderer<StructureR
     }
 
     private static Model model(Minecraft mc, DustTriggerMultiblock.Part[][] layer, int x, int z) {
-        BlockState state = layer[x][z].source().get().defaultBlockState();
+        BlockState state = layer[x][z].shown().get();
         if (!state.getFluidState().isEmpty()) {
             TextureAtlasSprite sprite = mc.getModelManager().getFluidStateModelSet().get(state.getFluidState()).stillMaterial().sprite();
             float height = state.getFluidState().getOwnHeight();
@@ -107,7 +107,7 @@ public final class StructureRenderer extends PictureInPictureRenderer<StructureR
 
     private static boolean isSolid(DustTriggerMultiblock.Part[][] layer, int x, int z) {
         return x >= 0 && x < layer.length && z >= 0 && z < layer[x].length && layer[x][z] != null
-                && layer[x][z].source().get().defaultBlockState().isSolidRender();
+                && layer[x][z].shown().get().isSolidRender();
     }
 
     /** The top and the sides. */

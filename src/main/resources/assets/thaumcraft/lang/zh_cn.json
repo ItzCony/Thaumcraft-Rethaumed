@@ -1357,5 +1357,10 @@
   "research.SEALUSE.stage.2": "这个印记能使傀儡模仿玩家左右击方块的操作。 <BR>也可以让傀儡手持特定的物品进行点击。 <BR>当你移除了该印记所依附的方块时，它仍能正常工作。这使得傀儡可以如你所想的那样对着空气方块进行右击。 <BR>你可以启用白名单来让傀儡使用被§5供给§0的指定物品。",
   "research.SEALSTOCK.title": "操控印记：仓储",
   "research.SEALSTOCK.stage.1": "我需要一个印记可以让容器内一直保持最小数量的物品。",
-  "research.SEALSTOCK.stage.2": "这种印记跟填充印记很像，除了它会一直保持一定数量的物品存放在它所标记的容器内。这个印记只能保证容器中会保留最小数量的物品——它并不能防止其它情况引起的物品数量堆叠。 <BR>这个印记需要通过供给印记来标记从哪里获得物品。"
+  "research.SEALSTOCK.stage.2": "这种印记跟填充印记很像，除了它会一直保持一定数量的物品存放在它所标记的容器内。这个印记只能保证容器中会保留最小数量的物品——它并不能防止其它情况引起的物品数量堆叠。 <BR>这个印记需要通过供给印记来标记从哪里获得物品。",
+  "block.thaumcraft.golem_builder": "傀儡工坊",
+  "block.thaumcraft.placeholder_bars": "傀儡工坊",
+  "block.thaumcraft.placeholder_anvil": "傀儡工坊",
+  "block.thaumcraft.placeholder_cauldron": "傀儡工坊",
+  "block.thaumcraft.placeholder_table": "傀儡工坊"
 }

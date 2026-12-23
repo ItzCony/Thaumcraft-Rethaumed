@@ -47,6 +47,7 @@ public final class InventoryUtils {
      */
     public record InvFilter(boolean igDmg, boolean igNBT, boolean useOre, boolean useMod) {
         public static final InvFilter STRICT = new InvFilter(false, false, false, false);
+        public static final InvFilter BASE_ORE = new InvFilter(false, false, true, false);
     }
 
     /** @param size what the filter says how many of it, 0 for any number */
@@ -195,6 +196,43 @@ public final class InventoryUtils {
         BlockPos out = level.getBlockState(target).isCollisionShapeFullBlock(level, target) ? pos : target;
         level.addFreshEntity(new ItemEntity(level, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, left,
                 0.3 * side.getStepX(), 0.3 * side.getStepY(), 0.3 * side.getStepZ()));
+    }
+
+    /** Takes the stacks from the blocks on all sides but the upper one, or else from the player; all of them or nothing. */
+    public static boolean consumeItemsFromAdjacentInventoryOrPlayer(Level level, BlockPos pos, Player player, List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            if (!checkAdjacentChests(level, pos, stack) && !isPlayerCarryingAmount(player, stack, true)) {
+                return false;
+            }
+        }
+        for (ItemStack stack : stacks) {
+            // sic: when the chests have only a part of it, that is gone as well
+            if (!consumeFromAdjacentChests(level, pos, stack.copy())) {
+                consumePlayerItem(player, stack, true);
+            }
+        }
+        return true;
+    }
+
+    public static boolean checkAdjacentChests(Level level, BlockPos pos, ItemStack stack) {
+        int missing = stack.getCount();
+        for (Direction side : Direction.values()) {
+            if (side != Direction.UP) {
+                missing -= countTotalItemsIn(getItemHandlerAt(level, pos.relative(side), side.getOpposite()), stack, InvFilter.BASE_ORE);
+            }
+        }
+        return missing <= 0;
+    }
+
+    /** @param stack shrinks by what was found */
+    private static boolean consumeFromAdjacentChests(Level level, BlockPos pos, ItemStack stack) {
+        for (Direction side : Direction.values()) {
+            ResourceHandler<ItemResource> inventory = side == Direction.UP ? null : getItemHandlerAt(level, pos.relative(side), side.getOpposite());
+            if (inventory != null && !stack.isEmpty()) {
+                stack.shrink(removeStackFrom(inventory, stack, InvFilter.BASE_ORE).getCount());
+            }
+        }
+        return stack.isEmpty();
     }
 
     /** Whether the main inventory holds as many of the item as {@code stack} does. */

@@ -90,6 +90,7 @@ public class Thaumcraft {
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SPA.get(), WorldlyContainerWrapper::new);
                     event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.SPA.get(), (tile, side) -> tile.tank);
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.POTION_SPRAYER.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
+                    event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.GOLEM_BUILDER.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.WAND_WORKBENCH.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                     event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.RESEARCH_TABLE.get(), (tile, side) -> VanillaContainerWrapper.of(tile));
                 });

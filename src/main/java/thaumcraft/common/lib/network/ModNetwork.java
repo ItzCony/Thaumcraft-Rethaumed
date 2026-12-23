@@ -50,6 +50,7 @@ public final class ModNetwork {
                 .playToClient(ZapPayload.TYPE, ZapPayload.STREAM_CODEC)
                 .playToServer(FocusNodesPayload.TYPE, FocusNodesPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(FocusNamePayload.TYPE, FocusNamePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+                .playToServer(GolemPressPayload.TYPE, GolemPressPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(FocusChangePayload.TYPE, FocusChangePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(ItemKeyPayload.TYPE, ItemKeyPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)

@@ -748,7 +748,7 @@ public class GuiResearchPage extends Screen {
             for (DustTriggerMultiblock.Part[] row : layer) {
                 for (DustTriggerMultiblock.Part part : row) {
                     if (part != null) {
-                        count.merge(part.source().get(), 1, Integer::sum);
+                        count.merge(part.shown().get().getBlock(), 1, Integer::sum);
                     }
                 }
             }

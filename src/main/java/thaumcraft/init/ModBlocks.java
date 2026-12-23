@@ -37,6 +37,7 @@ import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.crafting.BlockFocalManipulator;
+import thaumcraft.common.blocks.crafting.BlockGolemBuilder;
 import thaumcraft.common.blocks.crafting.BlockInfusionMatrix;
 import thaumcraft.common.blocks.crafting.BlockPatternCrafter;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
@@ -481,6 +482,17 @@ public final class ModBlocks {
             p -> stoneDevice(p).lightLevel(s -> 13).noLootTable());
     public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_BRICK = BLOCKS.registerBlock("placeholder_brick", BlockPlaceholder::new, ModBlocks::placeholder);
     public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_OBSIDIAN = BLOCKS.registerBlock("placeholder_obsidian", BlockPlaceholder::new,
+            ModBlocks::placeholder);
+    /** 1.12 BlockGolemBuilder: a piston again when it is broken; around it are the parts of the golem press. */
+    public static final DeferredBlock<BlockGolemBuilder> GOLEM_BUILDER = BLOCKS.registerBlock("golem_builder", BlockGolemBuilder::new,
+            ModBlocks::stoneDevice);
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_BARS = BLOCKS.registerBlock("placeholder_bars", BlockPlaceholder::new,
+            ModBlocks::placeholder);
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_ANVIL = BLOCKS.registerBlock("placeholder_anvil", BlockPlaceholder::new,
+            ModBlocks::placeholder);
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_CAULDRON = BLOCKS.registerBlock("placeholder_cauldron", BlockPlaceholder::new,
+            p -> placeholder(p).lightLevel(s -> 13));
+    public static final DeferredBlock<BlockPlaceholder> PLACEHOLDER_TABLE = BLOCKS.registerBlock("placeholder_table", BlockPlaceholder::new,
             ModBlocks::placeholder);
     /** 1.12 BlockRedstoneRelay: Material.CIRCUITS, breaks at once. */
     public static final DeferredBlock<BlockRedstoneRelay> REDSTONE_RELAY = BLOCKS.registerBlock("redstone_relay", BlockRedstoneRelay::new,

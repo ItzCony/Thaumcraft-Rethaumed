@@ -55,6 +55,7 @@ import thaumcraft.client.gui.FocusRadial;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.client.gui.GuiFocalManipulator;
 import thaumcraft.client.gui.GuiFocusPouch;
+import thaumcraft.client.gui.GuiGolemBuilder;
 import thaumcraft.client.gui.GuiHandMirror;
 import thaumcraft.client.gui.GuiPech;
 import thaumcraft.client.gui.GuiPlayerExpanded;
@@ -110,6 +111,7 @@ import thaumcraft.client.renderers.tile.TileCrucibleRenderer;
 import thaumcraft.client.renderers.tile.TileDioptraRenderer;
 import thaumcraft.client.renderers.tile.TileEssentiaStorageRenderer;
 import thaumcraft.client.renderers.tile.TileFocalManipulatorRenderer;
+import thaumcraft.client.renderers.tile.TileGolemBuilderRenderer;
 import thaumcraft.client.renderers.tile.TileHoleRenderer;
 import thaumcraft.client.renderers.tile.TileHungryChestRenderer;
 import thaumcraft.client.renderers.tile.TileInfusionMatrixRenderer;
@@ -257,6 +259,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.THAUMATORIUM.get(), TileThaumatoriumRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MIRROR.get(), TileMirrorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MIRROR_ESSENTIA.get(), TileMirrorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GOLEM_BUILDER.get(), TileGolemBuilderRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JAR_BRAIN.get(), TileJarBrainRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BELLOWS.get(), TileBellowsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CENTRIFUGE.get(), TileCentrifugeRenderer::new);
@@ -388,6 +391,7 @@ public class ThaumcraftClient {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.BAUBLES.get(), GuiPlayerExpanded::new);
         event.register(ModMenus.FOCUS_POUCH.get(), GuiFocusPouch::new);
+        event.register(ModMenus.GOLEM_BUILDER.get(), GuiGolemBuilder::new);
         event.register(ModMenus.SEAL.get(), SealBaseGUI::new);
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);

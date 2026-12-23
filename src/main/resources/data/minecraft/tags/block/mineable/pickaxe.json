@@ -77,6 +77,11 @@
     "thaumcraft:placeholder_obsidian",
     "thaumcraft:spa",
     "thaumcraft:potion_sprayer",
-    "thaumcraft:wand_workbench"
+    "thaumcraft:wand_workbench",
+    "thaumcraft:golem_builder",
+    "thaumcraft:placeholder_bars",
+    "thaumcraft:placeholder_anvil",
+    "thaumcraft:placeholder_cauldron",
+    "thaumcraft:placeholder_table"
   ]
 }

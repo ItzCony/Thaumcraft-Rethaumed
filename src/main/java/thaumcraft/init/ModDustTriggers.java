@@ -4,14 +4,18 @@ import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockPedestal;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Facing;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Part;
 import thaumcraft.common.lib.crafting.DustTriggerSimple;
 import java.util.HashMap;
@@ -31,7 +35,6 @@ public final class ModDustTriggers {
     /** 1.12 target Blocks.BOOKSHELF. */
     public static final TagKey<Block> MAKES_THAUMONOMICON = tag("salis_mundus/thaumonomicon");
 
-    // TODO(golems): the golem press, once it is ported.
 
     /** The structures the Thaumonomicon shows, by the id its pages use. */
     public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new HashMap<>();
@@ -47,9 +50,10 @@ public final class ModDustTriggers {
         infusionAltar("infusionaltareldritch", "INFUSIONELDRITCH", ModBlocks.STONE_ELDRITCH_TILE, ModBlocks.PILLAR_ELDRITCH, ModBlocks.PEDESTAL_ELDRITCH);
         IDustTrigger.registerDustTrigger(new DustTriggerSimple("UNLOCKALCHEMY@1", MAKES_CRUCIBLE, ModBlocks.CRUCIBLE));
         infernalFurnace();
+        golemPress();
         structure("thaumatorium", new DustTriggerMultiblock("THAUMATORIUM", new Part[][][] {
-                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM_TOP.get().defaultBlockState(), true)}},
-                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM.get().defaultBlockState(), true)}},
+                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM_TOP.get().defaultBlockState(), Facing.PLAYER)}},
+                {{new Part(ModBlocks.METAL_ALCHEMICAL, () -> ModBlocks.THAUMATORIUM.get().defaultBlockState(), Facing.PLAYER)}},
                 {{new Part(ModBlocks.CRUCIBLE, null)}}}));
     }
 
@@ -77,11 +81,27 @@ public final class ModDustTriggers {
         Part brick = new Part(() -> Blocks.NETHER_BRICKS, () -> ModBlocks.PLACEHOLDER_BRICK.get().defaultBlockState());
         Part obsidian = new Part(() -> Blocks.OBSIDIAN, () -> ModBlocks.PLACEHOLDER_OBSIDIAN.get().defaultBlockState());
         Part bars = new Part(() -> Blocks.IRON_BARS, Blocks.AIR::defaultBlockState);
-        Part lava = new Part(() -> Blocks.LAVA, () -> ModBlocks.INFERNAL_FURNACE.get().defaultBlockState(), false, true);
+        Part lava = new Part(() -> Blocks.LAVA, () -> ModBlocks.INFERNAL_FURNACE.get().defaultBlockState(), Facing.AGAINST);
         structure("infernalfurnace", new DustTriggerMultiblock("INFERNALFURNACE", new Part[][][] {
                 {{brick, obsidian, brick}, {obsidian, null, obsidian}, {brick, obsidian, brick}},
                 {{brick, obsidian, brick}, {obsidian, lava, obsidian}, {brick, bars, brick}},
                 {{brick, obsidian, brick}, {obsidian, obsidian, obsidian}, {brick, obsidian, brick}}}));
+    }
+
+    /** A piston that looks up under iron bars, and around it a cauldron, an anvil and a stone table. */
+    private static void golemPress() {
+        Part bars = new Part(() -> Blocks.IRON_BARS, () -> ModBlocks.PLACEHOLDER_BARS.get().defaultBlockState());
+        // the filled and the damaged ones were states of the same block in 1.12
+        Part cauldron = new Part(state -> state.is(MAKES_CRUCIBLE), Blocks.CAULDRON::defaultBlockState,
+                () -> ModBlocks.PLACEHOLDER_CAULDRON.get().defaultBlockState(), Facing.KEPT);
+        Part anvil = new Part(state -> state.is(BlockTags.ANVIL), Blocks.ANVIL::defaultBlockState,
+                () -> ModBlocks.PLACEHOLDER_ANVIL.get().defaultBlockState(), Facing.KEPT);
+        BlockState up = Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.UP);
+        Part piston = new Part(state -> state == up, () -> up, () -> ModBlocks.GOLEM_BUILDER.get().defaultBlockState(), Facing.ALONG);
+        Part table = new Part(ModBlocks.TABLE_STONE, () -> ModBlocks.PLACEHOLDER_TABLE.get().defaultBlockState());
+        structure("golempress", new DustTriggerMultiblock("MINDCLOCKWORK", new Part[][][] {
+                {{null, null}, {bars, null}},
+                {{cauldron, anvil}, {piston, table}}}));
     }
 
     private static void structure(String id, DustTriggerMultiblock trigger) {

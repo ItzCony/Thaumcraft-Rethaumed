@@ -45,7 +45,8 @@
     {
       "text": "research.MINDCLOCKWORK.stage.3",
       "recipes": [
-        "thaumcraft:mindclockwork"
+        "thaumcraft:mindclockwork",
+        "thaumcraft:golempress"
       ]
     }
   ]

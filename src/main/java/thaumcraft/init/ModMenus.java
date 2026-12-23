@@ -10,6 +10,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
+import thaumcraft.common.container.ContainerGolemBuilder;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
@@ -49,6 +50,8 @@ public final class ModMenus {
     public static final Supplier<MenuType<ContainerPotionSprayer>> POTION_SPRAYER = MENUS.register("potion_sprayer",
             () -> IMenuTypeExtension.create(ContainerPotionSprayer::new));
 
+    public static final Supplier<MenuType<ContainerGolemBuilder>> GOLEM_BUILDER = MENUS.register("golem_builder",
+            () -> IMenuTypeExtension.create(ContainerGolemBuilder::new));
     public static final Supplier<MenuType<SealBaseContainer>> SEAL = MENUS.register("seal", () -> IMenuTypeExtension.create(SealBaseContainer::new));
     public static final Supplier<MenuType<ContainerPech>> PECH = MENUS.register("pech", () -> IMenuTypeExtension.create(ContainerPech::new));
 

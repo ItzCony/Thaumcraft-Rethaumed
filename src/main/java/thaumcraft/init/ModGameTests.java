@@ -190,6 +190,7 @@ import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.blocks.basic.BlockBannerTC;
 import thaumcraft.common.blocks.basic.BlockPillar;
+import thaumcraft.common.blocks.crafting.BlockGolemBuilder;
 import thaumcraft.common.blocks.devices.BlockArcaneEar;
 import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
 import thaumcraft.common.blocks.devices.BlockInlay;
@@ -206,6 +207,7 @@ import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
+import thaumcraft.common.container.ContainerGolemBuilder;
 import thaumcraft.common.container.ContainerHandMirror;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
@@ -316,6 +318,7 @@ import thaumcraft.common.tiles.crafting.FocusTree;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileFocalManipulator;
+import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
@@ -517,6 +520,8 @@ public final class ModGameTests {
         test("seals_break_and_harvest", ModGameTests::sealsBreakAndHarvest);
         test("seals_fight", ModGameTests::sealsFight);
         test("seal_settings", ModGameTests::sealSettings);
+        test("golem_press_build", ModGameTests::golemPressBuild);
+        test("golem_press_work", ModGameTests::golemPressWork);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6081,6 +6086,125 @@ public final class ModGameTests {
                 && !InventoryUtils.areItemStacksEqual(wool.get(0), wool.get(1), InvFilter.STRICT)
                 && !InventoryUtils.areItemStacksEqual(wool.get(0), wool.get(2), new InvFilter(true, true, false, false)), "wool was one item in 1.12");
         clearItems(helper);
+        helper.succeed();
+    }
+
+    /** A golem press in each direction, out of a full cauldron and a worn anvil. */
+    private static void golemPressBuild(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper);
+        DustTriggerMultiblock trigger = ModDustTriggers.BLUEPRINTS.get(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "golempress"));
+        BlockPos base = helper.absolutePos(TABLE.above(4));
+        BlockState piston = Blocks.PISTON.defaultBlockState();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            BlockPos at = base.relative(facing, 4);
+            level.setBlockAndUpdate(at.relative(facing.getOpposite()), Blocks.WATER_CAULDRON.defaultBlockState());
+            level.setBlockAndUpdate(at.relative(facing.getClockWise()), ModBlocks.TABLE_STONE.get().defaultBlockState());
+            BlockPos corner = at.relative(facing.getOpposite()).relative(facing.getClockWise());
+            level.setBlockAndUpdate(corner.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(corner, Blocks.CHIPPED_ANVIL.defaultBlockState());
+            level.setBlockAndUpdate(at.above(), Blocks.IRON_BARS.defaultBlockState());
+            level.setBlockAndUpdate(at, piston);
+            helper.assertTrue(trigger.getValidFace(level, player, at, Direction.UP) == null, "the piston has to look up");
+            level.setBlockAndUpdate(at, piston.setValue(BlockStateProperties.FACING, Direction.UP));
+            IDustTrigger.Placement placement = trigger.getValidFace(level, player, at, Direction.UP);
+            helper.assertTrue(placement != null, "found facing " + facing);
+            helper.assertTrue(trigger.getValidFace(level, novice(helper), at, Direction.UP) == null, "only with research");
+            trigger.execute(level, player, at, placement, Direction.UP);
+        }
+        helper.startSequence().thenWaitUntil(() -> {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockPos at = base.relative(facing, 4);
+                BlockState press = level.getBlockState(at);
+                helper.assertTrue(press.is(ModBlocks.GOLEM_BUILDER.get()), "a press at " + facing);
+                helper.assertValueEqual(press.getValue(BlockGolemBuilder.FACING), facing, "facing");
+                helper.assertTrue(level.getBlockState(at.above()).is(ModBlocks.PLACEHOLDER_BARS.get()), "bars");
+                helper.assertTrue(level.getBlockState(at.relative(facing.getOpposite())).is(ModBlocks.PLACEHOLDER_CAULDRON.get()), "cauldron");
+                helper.assertTrue(level.getBlockState(at.relative(facing.getClockWise())).is(ModBlocks.PLACEHOLDER_TABLE.get()), "table");
+                helper.assertTrue(level.getBlockState(at.relative(facing.getOpposite()).relative(facing.getClockWise()))
+                        .is(ModBlocks.PLACEHOLDER_ANVIL.get()), "anvil");
+            }
+        }).thenExecute(() -> {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockPos at = base.relative(facing, 4);
+                BlockPos corner = at.relative(facing.getOpposite()).relative(facing.getClockWise());
+                boolean itself = facing == Direction.NORTH;
+                level.removeBlock(itself ? at : at.above(), false);
+                BlockState middle = level.getBlockState(at);
+                helper.assertTrue(itself ? middle.isAir() : middle == piston.setValue(BlockStateProperties.FACING, Direction.UP), "a piston");
+                helper.assertTrue(level.getBlockState(at.above()).is(itself ? Blocks.IRON_BARS : Blocks.AIR), "bars again");
+                helper.assertTrue(level.getBlockState(corner).is(Blocks.ANVIL), "a new anvil");
+                helper.assertTrue(level.getBlockState(at.relative(facing.getOpposite())).is(Blocks.CAULDRON), "an empty cauldron");
+                helper.assertTrue(level.getBlockState(at.relative(facing.getClockWise())).is(ModBlocks.TABLE_STONE.get()), "a table");
+                for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }).thenSucceed();
+    }
+
+    /** From an order in the window to the finished golem, with components of a chest and of the player. */
+    private static void golemPressWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TileJarFillable jar = placeJar(helper, ModBlocks.JAR_NORMAL.get(), Aspect.MECHANISM, 100);
+        BlockPos pos = helper.absolutePos(TABLE.above());
+        TileGolemBuilder press = device(helper, TABLE.above(), ModBlocks.GOLEM_BUILDER.get(), Direction.UP, TileGolemBuilder.class);
+        ServerPlayer player = player(helper);
+        GolemProperties golem = golemOf(1, 0, 1, 0, 0);
+        List<ItemStack> parts = golem.generateComponents();
+        int cost = golem.getTraits().size() * 2 + parts.stream().mapToInt(ItemStack::getCount).sum();
+        Runnable stock = () -> {
+            Container chest = chest(helper, pos.west(), parts.getFirst().copy());
+            helper.assertTrue(chest.countItem(parts.getFirst().getItem()) > 0, "stocked");
+            player.getInventory().clearContent();
+            parts.stream().skip(1).forEach(part -> player.getInventory().add(part.copy()));
+        };
+        Consumer<Integer> work = ticks -> {
+            for (int i = 0; i < ticks; i++) {
+                TileGolemBuilder.serverTick(level, pos, press.getBlockState(), press);
+            }
+        };
+        stock.run();
+        ContainerGolemBuilder menu = new ContainerGolemBuilder(1, player.getInventory(), press);
+        menu.order(player, golem.toLong(), false);
+        helper.assertTrue(menu.isFound(0) && !menu.isFound(1), "the chest has the first one");
+        ServerPlayer novice = novice(helper);
+        parts.forEach(part -> novice.getInventory().add(part.copy()));
+        menu.order(novice, golem.toLong(), true);
+        helper.assertValueEqual(press.cost, 0, "unknown parts");
+
+        golem.setRank(5);
+        menu.order(player, golem.toLong(), true);
+        golem.setRank(0);
+        helper.assertValueEqual(press.cost, cost, "cost");
+        helper.assertTrue(player.getInventory().isEmpty() && ((Container) level.getBlockEntity(pos.west())).isEmpty(), "the parts are used up");
+        helper.assertValueEqual(press.addEssentia(Aspect.FIRE, 1, Direction.NORTH), 0, "no fire");
+        helper.assertTrue(press.addEssentia(Aspect.MECHANISM, 2, Direction.NORTH) == 1 && press.addEssentia(Aspect.MECHANISM, 1, Direction.NORTH) == 0,
+                "one at a time");
+        work.accept(5 * (cost - 1));
+        helper.assertTrue(press.cost == 1 && press.isEmpty(), "still at work");
+        TileGolemBuilder saved = new TileGolemBuilder(pos, press.getBlockState());
+        saved.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), press.saveCustomOnly(level.registryAccess())));
+        helper.assertTrue(saved.getSuctionAmount(Direction.DOWN) == 128 && saved.cost == 1 && saved.maxCost == cost, "saved");
+        work.accept(5);
+        helper.assertTrue(ItemStack.matches(press.getItem(0), ItemGolemPlacer.make(golem)), "a golem without a rank");
+        helper.assertValueEqual(jar.getAspects().getAmount(Aspect.MECHANISM), 100 - (cost - 1), "machina from the jar");
+        helper.assertTrue(press.getSuctionAmount(Direction.DOWN) == 0 && press.addEssentia(Aspect.MECHANISM, 1, Direction.NORTH) == 0, "done");
+
+        menu.order(player, golem.toLong(), true);
+        helper.assertValueEqual(press.cost, 0, "nothing to make it of");
+        stock.run();
+        menu.order(player, golem.toLong(), true);
+        work.accept(5 * cost);
+        helper.assertValueEqual(press.getItem(0).getCount(), 2, "on the same pile");
+        stock.run();
+        menu.order(player, golemOf(0, 0, 0, 0, 0).toLong(), true);
+        helper.assertValueEqual(press.cost, 0, "no room for another kind");
+        helper.assertFalse(menu.getSlot(0).mayPlace(ItemGolemPlacer.make(golem)), "only taken by hand");
+        Stream.of(GolemHead.getHeads(), GolemArm.getArms(), GolemLeg.getLegs(), GolemAddon.getAddons()).flatMap(List::stream)
+                .filter(part -> !part.key.equals("NONE")).forEach(part -> helper.assertTrue(
+                        ModGameTests.class.getResource("/assets/thaumcraft/" + part.icon.getPath()) != null, "no picture of " + part.icon));
+        helper.assertTrue(TheorycraftManager.aids.values().stream().anyMatch(aid -> aid.getAidObject() == ModBlocks.GOLEM_BUILDER.get()), "aid");
         helper.succeed();
     }
 

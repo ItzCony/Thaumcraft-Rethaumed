@@ -18,10 +18,15 @@ public abstract class ContainerSingleSlot<T extends Container> extends AbstractC
         this.addSlot(new Slot(tile, 0, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return tile.canPlaceItem(0, stack);
+                return ContainerSingleSlot.this.mayPlace(stack);
             }
         });
         this.addStandardInventorySlots(inventory, inventoryX, inventoryY);
+    }
+
+    /** Whether a player can put it there by hand. */
+    protected boolean mayPlace(ItemStack stack) {
+        return this.tile.canPlaceItem(0, stack);
     }
 
     @Override

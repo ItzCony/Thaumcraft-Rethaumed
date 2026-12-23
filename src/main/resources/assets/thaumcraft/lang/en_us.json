@@ -1365,5 +1365,10 @@
   "research.SEALUSE.stage.2": "This seal allows a golem to act like a player and left- or right-click on a marked block.<BR>The golem can also click with any items it happens to be holding, or specific filtered items.<BR>The seal will remain even if the block it was placed on is removed, allowing the seal to target empty air if desired.<BR>If a whitelist item is specified, the golem can also request to be §5Provisioned§0.",
   "research.SEALSTOCK.title": "Control Seal: Stock",
   "research.SEALSTOCK.stage.1": "I need a seal that will allow me to keep a minimum number of items stocked in a container at all times.",
-  "research.SEALSTOCK.stage.2": "This seal is similar to the store seal, except it keeps a certain number of items stocked inside its container at all times. The seal only insures that a minimum number of items are kept in stock - it will not prevent overstocking should it occur by other means.<BR>This seal requires provider seals to know where to get the items."
+  "research.SEALSTOCK.stage.2": "This seal is similar to the store seal, except it keeps a certain number of items stocked inside its container at all times. The seal only insures that a minimum number of items are kept in stock - it will not prevent overstocking should it occur by other means.<BR>This seal requires provider seals to know where to get the items.",
+  "block.thaumcraft.golem_builder": "Golem Press",
+  "block.thaumcraft.placeholder_bars": "Golem Press",
+  "block.thaumcraft.placeholder_anvil": "Golem Press",
+  "block.thaumcraft.placeholder_cauldron": "Golem Press",
+  "block.thaumcraft.placeholder_table": "Golem Press"
 }

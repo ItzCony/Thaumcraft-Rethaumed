@@ -55,15 +55,18 @@ public final class ObjModel {
     }
 
     private static Face face(String[] words, List<Vector3f> points, List<float[]> uvs) {
-        Vector3f[] corners = new Vector3f[3];
-        float[][] at = new float[3][];
-        for (int i = 0; i < 3; i++) {
+        Vector3f[] corners = new Vector3f[words.length - 1]; // three or four
+        float[][] at = new float[corners.length][];
+        for (int i = 0; i < corners.length; i++) {
             String[] corner = words[i + 1].split("/");
             corners[i] = points.get(Integer.parseInt(corner[0]) - 1);
             at[i] = uvs.get(Integer.parseInt(corner[1]) - 1).clone();
         }
         for (int axis = 0; axis < 2; axis++) {
-            float middle = (at[0][axis] + at[1][axis] + at[2][axis]) / 3.0F;
+            float middle = 0.0F;
+            for (float[] uv : at) {
+                middle += uv[axis] / at.length;
+            }
             for (float[] uv : at) {
                 uv[axis] += uv[axis] > middle ? -INSET : INSET;
             }
@@ -78,8 +81,8 @@ public final class ObjModel {
 
     public void render(String part, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
         for (Face face : this.parts.getOrDefault(part, List.of())) {
-            for (int i = 0; i < 4; i++) { // a quad with two corners in one place
-                int corner = Math.min(i, 2);
+            for (int i = 0; i < 4; i++) { // a triangle is a quad with two corners in one place
+                int corner = Math.min(i, face.corners.length - 1);
                 buffer.addVertex(pose, face.corners[corner]).setColor(color).setUv(face.uvs[corner][0], face.uvs[corner][1]).setOverlay(overlay)
                         .setLight(light).setNormal(pose, face.normal.x, face.normal.y, face.normal.z);
             }

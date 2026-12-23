@@ -11,6 +11,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.common.tiles.crafting.TileFocalManipulator;
+import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 import thaumcraft.common.tiles.crafting.TilePedestal;
@@ -162,6 +163,8 @@ public final class ModBlockEntities {
             () -> new BlockEntityType<>(TileWaterJug::new, ModBlocks.EVERFULL_URN.get()));
     public static final Supplier<BlockEntityType<TileSpa>> SPA = BLOCK_ENTITY_TYPES.register("spa",
             () -> new BlockEntityType<>(TileSpa::new, ModBlocks.SPA.get()));
+    public static final Supplier<BlockEntityType<TileGolemBuilder>> GOLEM_BUILDER = BLOCK_ENTITY_TYPES.register("golem_builder",
+            () -> new BlockEntityType<>(TileGolemBuilder::new, ModBlocks.GOLEM_BUILDER.get()));
     public static final Supplier<BlockEntityType<TilePotionSprayer>> POTION_SPRAYER = BLOCK_ENTITY_TYPES.register("potion_sprayer",
             () -> new BlockEntityType<>(TilePotionSprayer::new, ModBlocks.POTION_SPRAYER.get()));
 
