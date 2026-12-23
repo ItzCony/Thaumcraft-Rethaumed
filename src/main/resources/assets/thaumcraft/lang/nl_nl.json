@@ -1344,5 +1344,16 @@
   "block.thaumcraft.empty": "Lege Ruimte",
   "thaumcraft.configuration.graphics": "Graphics Settings",
   "thaumcraft.configuration.misc": "Miscellaneous Settings",
-  "thaumcraft.configuration.world": "World Settings"
+  "thaumcraft.configuration.world": "World Settings",
+  "item.thaumcraft.thaumonomicon": "Thaumonomicon",
+  "item.thaumcraft.thaumonomicon_cheat": "Valsspeler's Thaumonomicon",
+  "item.thaumcraft.enchanted_placeholder.text": "Moet ten minste deze betoveringen hebben:",
+  "block.thaumcraft.effect_shock": "Statisch Veld",
+  "block.thaumcraft.effect_sap": "Sappend Veld",
+  "block.thaumcraft.barrier": "Afwerende Aura",
+  "enchantment.special.sapgreat": "Grotere Sapping",
+  "entity.thaumcraft.focus_projectile": "Focus Projectiel",
+  "entity.thaumcraft.golem_orb": "Energie Bol",
+  "entity.thaumcraft.following_item": "Volgend Voorwerp",
+  "entity.thaumcraft.special_item": "Magisch Voorwerp"
 }

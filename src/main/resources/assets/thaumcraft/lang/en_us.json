@@ -1445,5 +1445,17 @@
   "thaumcraft.configuration.allowSpawnPech": "allowSpawnPech",
   "thaumcraft.configuration.allowSpawnElder": "allowSpawnElder",
   "thaumcraft.configuration.allowChampionMobs": "allowChampionMobs",
-  "thaumcraft.configuration.title": "Thaumcraft"
+  "thaumcraft.configuration.title": "Thaumcraft",
+  "item.thaumcraft.thaumonomicon": "Thaumonomicon",
+  "item.thaumcraft.thaumonomicon_cheat": "Cheater's Thaumonomicon",
+  "item.thaumcraft.enchanted_placeholder.text": "Must have at least these enchantments:",
+  "block.thaumcraft.effect_shock": "Static Field",
+  "block.thaumcraft.effect_sap": "Sapping Field",
+  "block.thaumcraft.barrier": "Warding Aura",
+  "enchantment.special.sapgreat": "Greater Sapping",
+  "entity.thaumcraft.focus_projectile": "Focus Projectile",
+  "entity.thaumcraft.golem_orb": "Energy Orb",
+  "entity.thaumcraft.following_item": "Following Item",
+  "entity.thaumcraft.special_item": "Magic Item",
+  "entity.thaumcraft.grapple": "Grapple"
 }

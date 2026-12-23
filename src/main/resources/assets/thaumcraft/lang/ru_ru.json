@@ -1387,5 +1387,16 @@
   "block.thaumcraft.empty": "Пустое пространство",
   "thaumcraft.configuration.graphics": "Настройки графики",
   "thaumcraft.configuration.misc": "Прочие настройки",
-  "thaumcraft.configuration.world": "Настройки мира"
+  "thaumcraft.configuration.world": "Настройки мира",
+  "item.thaumcraft.thaumonomicon": "Таумономикон",
+  "item.thaumcraft.thaumonomicon_cheat": "Творческий таумономикон",
+  "item.thaumcraft.enchanted_placeholder.text": "Должен иметь хотя бы одно с зачарований ниже:",
+  "block.thaumcraft.effect_shock": "Статическое поле",
+  "block.thaumcraft.effect_sap": "Истощающее поле",
+  "block.thaumcraft.barrier": "Охраняющая аура",
+  "enchantment.special.sapgreat": "Сильное истощение",
+  "entity.thaumcraft.focus_projectile": "Снаряд линзы",
+  "entity.thaumcraft.golem_orb": "Энергетическая сфера",
+  "entity.thaumcraft.following_item": "Следующий предмет",
+  "entity.thaumcraft.special_item": "Магический предмет"
 }

@@ -1390,5 +1390,16 @@
   "block.thaumcraft.empty": "空間",
   "thaumcraft.configuration.graphics": "圖形設定",
   "thaumcraft.configuration.misc": "雜項設定",
-  "thaumcraft.configuration.world": "世界設定"
+  "thaumcraft.configuration.world": "世界設定",
+  "item.thaumcraft.thaumonomicon": "秘術寶典",
+  "item.thaumcraft.thaumonomicon_cheat": "封弊者秘術寶典",
+  "item.thaumcraft.enchanted_placeholder.text": "必須擁有以下附魔：",
+  "block.thaumcraft.effect_shock": "靜電力場",
+  "block.thaumcraft.effect_sap": "弱化力場",
+  "block.thaumcraft.barrier": "守護靈氣",
+  "enchantment.special.sapgreat": "重度虛弱",
+  "entity.thaumcraft.focus_projectile": "核心投彈",
+  "entity.thaumcraft.golem_orb": "能量珠",
+  "entity.thaumcraft.following_item": "跟隨物品",
+  "entity.thaumcraft.special_item": "魔力物品"
 }

@@ -1373,5 +1373,16 @@
   "block.thaumcraft.empty": "何もない空間",
   "thaumcraft.configuration.graphics": "描画設定",
   "thaumcraft.configuration.misc": "その他の設定",
-  "thaumcraft.configuration.world": "ワールド設定"
+  "thaumcraft.configuration.world": "ワールド設定",
+  "item.thaumcraft.thaumonomicon": "ソーモノミコン",
+  "item.thaumcraft.thaumonomicon_cheat": "ソーモノミコン(チートシート)",
+  "item.thaumcraft.enchanted_placeholder.text": "以下のエンチャントが必要：",
+  "block.thaumcraft.effect_shock": "電磁場",
+  "block.thaumcraft.effect_sap": "衰耗場",
+  "block.thaumcraft.barrier": "保護のオーラ",
+  "enchantment.special.sapgreat": "強い衰耗",
+  "entity.thaumcraft.focus_projectile": "呪文弾",
+  "entity.thaumcraft.golem_orb": "エネルギー弾",
+  "entity.thaumcraft.following_item": "以下のアイテム",
+  "entity.thaumcraft.special_item": "魔法のアイテム"
 }

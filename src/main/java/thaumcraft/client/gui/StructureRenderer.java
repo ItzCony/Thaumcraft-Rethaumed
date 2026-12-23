@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jspecify.annotations.Nullable;
@@ -91,9 +92,11 @@ public final class StructureRenderer extends PictureInPictureRenderer<StructureR
             return (pose, collector) -> collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS),
                     (last, buffer) -> fluid(last, buffer, sprite, height));
         }
-        if (state.getBlock() instanceof CrossCollisionBlock) { // its item is flat
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), isSolid(layer, x + side.getStepX(), z + side.getStepZ()));
+        if (state.getRenderShape() == RenderShape.MODEL) { // the items of bars and cauldrons are flat
+            if (state.getBlock() instanceof CrossCollisionBlock) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), isSolid(layer, x + side.getStepX(), z + side.getStepZ()));
+                }
             }
             BlockModelRenderState model = new BlockModelRenderState();
             mc.getBlockModelResolver().update(model, state, BLOCK_CONTEXT);

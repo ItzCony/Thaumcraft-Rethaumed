@@ -1392,5 +1392,16 @@
   "block.thaumcraft.empty": "间隙",
   "thaumcraft.configuration.graphics": "图形设置",
   "thaumcraft.configuration.misc": "杂项设置",
-  "thaumcraft.configuration.world": "世界设置"
+  "thaumcraft.configuration.world": "世界设置",
+  "item.thaumcraft.thaumonomicon": "魔导手册",
+  "item.thaumcraft.thaumonomicon_cheat": "作弊者魔导手册",
+  "item.thaumcraft.enchanted_placeholder.text": "必须至少拥有以下附魔：",
+  "block.thaumcraft.effect_shock": "静电力场",
+  "block.thaumcraft.effect_sap": "弱化力场",
+  "block.thaumcraft.barrier": "守护之光",
+  "enchantment.special.sapgreat": "高级削弱",
+  "entity.thaumcraft.focus_projectile": "核心投掷物",
+  "entity.thaumcraft.golem_orb": "能量球",
+  "entity.thaumcraft.following_item": "跟随物品",
+  "entity.thaumcraft.special_item": "魔力物品"
 }

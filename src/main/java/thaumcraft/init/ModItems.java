@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
@@ -277,7 +280,10 @@ public final class ModItems {
     public static final DeferredItem<ItemElementalHoe> ELEMENTAL_HOE = ITEMS.registerItem("elemental_hoe", ItemElementalHoe::new, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<ItemPrimalCrusher> PRIMAL_CRUSHER = ITEMS.registerItem("primal_crusher", ItemPrimalCrusher::new);
     /** Only seen in the Thaumonomicon, where any item with that enchantment will do. */
-    public static final DeferredItem<Item> ENCHANTED_PLACEHOLDER = ITEMS.registerSimpleItem("enchanted_placeholder");
+    public static final DeferredItem<Item> ENCHANTED_PLACEHOLDER = ITEMS.registerSimpleItem("enchanted_placeholder",
+            p -> p.stacksTo(1).rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+                    .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.thaumcraft.enchanted_placeholder.text")
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_AQUA)))));
 
     /** 1.12 getSubItems: in the creative tab, and made on the altar, tools have these; not when they come from a command. */
     static ItemStack infused(ItemStack stack) {

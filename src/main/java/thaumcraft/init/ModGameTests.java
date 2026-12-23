@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
@@ -175,6 +176,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -585,6 +587,7 @@ public final class ModGameTests {
         test("research_event_stops", ModGameTests::researchEventStops);
         test("label_keeps_phial", ModGameTests::labelKeepsPhial);
         test("blueprint_parts", ModGameTests::blueprintParts);
+        test("names_are_translated", ModGameTests::namesAreTranslated);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6885,6 +6888,68 @@ public final class ModGameTests {
 
     private static String path(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+    }
+
+    /** Nothing in the game may show the key of a text in place of the text. */
+    private static void namesAreTranslated(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        Set<String> missing = new TreeSet<>();
+        BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(ModGameTests::isOurs).forEach(stack ->
+                stack.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), player, TooltipFlag.NORMAL).forEach(line -> untranslated(line, missing)));
+        BuiltInRegistries.BLOCK.stream().filter(block -> isOurs(BuiltInRegistries.BLOCK.getKey(block))).forEach(block -> untranslated(block.getName(), missing));
+        BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> isOurs(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
+                .forEach(type -> untranslated(type.getDescription(), missing));
+        BuiltInRegistries.MOB_EFFECT.stream().filter(effect -> isOurs(BuiltInRegistries.MOB_EFFECT.getKey(effect)))
+                .forEach(effect -> untranslated(effect.getDisplayName(), missing));
+        NeoForgeRegistries.FLUID_TYPES.stream().filter(type -> isOurs(NeoForgeRegistries.FLUID_TYPES.getKey(type)))
+                .forEach(type -> untranslated(type.getDescription(), missing));
+        Aspect.aspects.values().forEach(aspect -> untranslated(aspect.getLocalizedDescription(), missing));
+        ResearchCategories.getResearch(player).forEach(entry -> untranslated(entry.getLocalizedName(), missing));
+        ResearchCategories.CATEGORIES.keySet().forEach(category -> untranslated(Component.translatable("tc.research_category." + category), missing));
+        for (EnumGolemTrait trait : EnumGolemTrait.values()) {
+            untranslated(trait.getLocalizedName(), missing);
+            untranslated(trait.getLocalizedDescription(), missing);
+        }
+        GolemMaterial.getMaterials().forEach(material -> {
+            untranslated(material.getLocalizedName(), missing);
+            untranslated(material.getLocalizedDescription(), missing);
+        });
+        Stream.of(GolemHead.getHeads(), GolemArm.getArms(), GolemLeg.getLegs(), GolemAddon.getAddons()).<GolemPart>flatMap(List::stream)
+                .filter(part -> !part.key.equalsIgnoreCase("none")).forEach(part -> { // it has no icon to point at
+            untranslated(part.getLocalizedName(), missing);
+            untranslated(part.getLocalizedDescription(), missing);
+        });
+        for (String key : FocusEngine.getElements()) {
+            if (FocusEngine.getElement(key) instanceof FocusNode node && !(node instanceof FocusMediumRoot)) {
+                untranslated(Component.translatable(node.getUnlocalizedName()), missing);
+                untranslated(Component.translatable(node.getUnlocalizedText()), missing);
+                node.getSettingList().forEach(setting -> untranslated(node.getSetting(setting).getLocalizedName(), missing));
+            }
+        }
+        helper.assertValueEqual(missing, Set.of(), "keys without a text");
+        helper.succeed();
+    }
+
+    private static boolean isOurs(ItemStack stack) {
+        return isOurs(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    }
+
+    private static boolean isOurs(Identifier id) {
+        return id.getNamespace().equals(Thaumcraft.MODID);
+    }
+
+    private static void untranslated(Component text, Set<String> missing) {
+        if (text.getContents() instanceof TranslatableContents contents) {
+            if (!Language.getInstance().has(contents.getKey())) {
+                missing.add(contents.getKey());
+            }
+            for (Object argument : contents.getArgs()) {
+                if (argument instanceof Component inner) {
+                    untranslated(inner, missing);
+                }
+            }
+        }
+        text.getSiblings().forEach(sibling -> untranslated(sibling, missing));
     }
 
     private static void gearNumbers(GameTestHelper helper) {

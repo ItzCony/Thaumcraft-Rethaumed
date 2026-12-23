@@ -1383,5 +1383,16 @@
   "block.thaumcraft.empty": "빈 공간",
   "thaumcraft.configuration.graphics": "그래픽 설정",
   "thaumcraft.configuration.misc": "기타 설정",
-  "thaumcraft.configuration.world": "월드 설정"
+  "thaumcraft.configuration.world": "월드 설정",
+  "item.thaumcraft.thaumonomicon": "사우모노미콘",
+  "item.thaumcraft.thaumonomicon_cheat": "사우모노미콘(크리에이티브)",
+  "item.thaumcraft.enchanted_placeholder.text": "최소 다음 마법부여 필요:",
+  "block.thaumcraft.effect_shock": "정전기장",
+  "block.thaumcraft.effect_sap": "흡수의 장",
+  "block.thaumcraft.barrier": "보호의 오라",
+  "enchantment.special.sapgreat": "고급 흡수",
+  "entity.thaumcraft.focus_projectile": "포커스 발사체",
+  "entity.thaumcraft.golem_orb": "에너지 볼트",
+  "entity.thaumcraft.following_item": "다음 아이템",
+  "entity.thaumcraft.special_item": "마법 아이템"
 }

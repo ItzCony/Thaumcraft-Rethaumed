@@ -1392,5 +1392,16 @@
   "block.thaumcraft.empty": "Espace vide",
   "thaumcraft.configuration.graphics": "Paramètres graphiques",
   "thaumcraft.configuration.misc": "Paramètres divers",
-  "thaumcraft.configuration.world": "Paramètres du monde"
+  "thaumcraft.configuration.world": "Paramètres du monde",
+  "item.thaumcraft.thaumonomicon": "Thaumonomicon",
+  "item.thaumcraft.thaumonomicon_cheat": "Thaumonomicon du tricheur",
+  "item.thaumcraft.enchanted_placeholder.text": "Doit avoir au moins ces enchantements:",
+  "block.thaumcraft.effect_shock": "Champ statique",
+  "block.thaumcraft.effect_sap": "Champ drainant",
+  "block.thaumcraft.barrier": "Aura de défense",
+  "enchantment.special.sapgreat": "Drainage supérieur",
+  "entity.thaumcraft.focus_projectile": "Projectile de focus",
+  "entity.thaumcraft.golem_orb": "Orbe d'énergie",
+  "entity.thaumcraft.following_item": "Objet suiveur",
+  "entity.thaumcraft.special_item": "Objet magique"
 }
