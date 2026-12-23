@@ -1148,5 +1148,13 @@
   "tc.boss.enrage": "被你強力的攻擊激怒了。",
   "research.CrimsonRites.title": "緋紅教儀",
   "research.CrimsonRites.stage.1": "我應該找出一本邪教徒們稱為緋紅教儀的書，並加以研讀。",
-  "research.CrimsonRites.stage.2": "書上大多是些扭曲、難以理解的潦草手稿，但我從可理解的部分中對緋色崇拜的目的有了一些奇怪的推測。 <BR>雖然他們的起源籠罩著神秘的面紗，但是他們的目標似乎是完成一個稱為「Apertis Oculis」——開眼 的儀式。 雖然其作用尚未明瞭，但我能肯定這一定有什麼好處。 <BR>有趣的是，我認為秘術或許能提供他們長久以來遺失的部分。顯然只有瘋子才會試圖踏入這項研究..."
+  "research.CrimsonRites.stage.2": "書上大多是些扭曲、難以理解的潦草手稿，但我從可理解的部分中對緋色崇拜的目的有了一些奇怪的推測。 <BR>雖然他們的起源籠罩著神秘的面紗，但是他們的目標似乎是完成一個稱為「Apertis Oculis」——開眼 的儀式。 雖然其作用尚未明瞭，但我能肯定這一定有什麼好處。 <BR>有趣的是，我認為秘術或許能提供他們長久以來遺失的部分。顯然只有瘋子才會試圖踏入這項研究...",
+  "entity.thaumcraft.eldritch_warden": "異象守護者",
+  "entity.thaumcraft.eldritch_golem": "異象構裝體",
+  "entity.thaumcraft.taintacle_giant": "巨型腐蝕觸手怪",
+  "entity.thaumcraft.eldritch_guardian": "異象守衛",
+  "entity.thaumcraft.eldritch_crab": "異象魔蟹",
+  "entity.thaumcraft.inhabited_zombie": "蹣跚屍軀",
+  "entity.thaumcraft.eldritch_orb": "異象珠",
+  "tc.break.fly": "有一股力量奪去了你的飛行能力。"
 }

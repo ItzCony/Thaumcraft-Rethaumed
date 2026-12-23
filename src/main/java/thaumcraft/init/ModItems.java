@@ -406,6 +406,12 @@ public final class ModItems {
         spawnEgg("cultist_leader", ModEntities.CULTIST_LEADER);
         spawnEgg("cultist_knight", ModEntities.CULTIST_KNIGHT);
         spawnEgg("cultist_cleric", ModEntities.CULTIST_CLERIC);
+        spawnEgg("eldritch_warden", ModEntities.ELDRITCH_WARDEN);
+        spawnEgg("eldritch_golem", ModEntities.ELDRITCH_GOLEM);
+        spawnEgg("taintacle_giant", ModEntities.TAINTACLE_GIANT);
+        spawnEgg("eldritch_guardian", ModEntities.ELDRITCH_GUARDIAN);
+        spawnEgg("eldritch_crab", ModEntities.ELDRITCH_CRAB);
+        spawnEgg("inhabited_zombie", ModEntities.INHABITED_ZOMBIE);
     }
 
     private static void spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type) {

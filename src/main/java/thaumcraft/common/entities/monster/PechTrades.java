@@ -22,7 +22,6 @@ import thaumcraft.init.ModItems;
 
 /**
  * Port of the trades of the pechs from 1.12.2 ConfigEntities.
- * TODO(eldritch): the stalker has the eldritch eye for 4.
  */
 public final class PechTrades {
     /** @param value from 1 to 5 */
@@ -55,6 +54,7 @@ public final class PechTrades {
                 add(trades, 2, book(registries, Enchantments.POWER));
                 add(trades, 3, Items.EXPERIENCE_BOTTLE, Items.EXPERIENCE_BOTTLE, Items.GOLDEN_APPLE);
                 add(trades, 4, Items.ENCHANTED_GOLDEN_APPLE);
+                trades.add(new Trade(4, ItemStack.EMPTY)); // sic: the eldritch eye, which 1.12 never registered
                 add(trades, 5, ModItems.RING_APPRENTICE);
                 add(trades, 5, book(registries, Enchantments.FLAME));
                 add(trades, 5, book(registries, Enchantments.INFINITY));

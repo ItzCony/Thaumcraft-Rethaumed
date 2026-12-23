@@ -21,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import thaumcraft.common.entities.ai.combat.AICultistHurtByTarget;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.init.ModItems;
 
 /** Port of 1.12.2 EntityCultistKnight. */
@@ -44,7 +45,7 @@ public class EntityCultistKnight extends EntityCultist {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new AICultistHurtByTarget(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        // TODO(eldritch): 3, eldritch guardians
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EntityEldritchGuardian.class, true));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
 

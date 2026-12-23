@@ -40,6 +40,7 @@ import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -56,7 +57,6 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 WarpEvents, InternalMethodHandler.addWarpToPlayer and the warp parts of PlayerEvents.
- * TODO(eldritch): the guardians in the mist; nothing happens in their place.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WarpEvents {
@@ -119,7 +119,7 @@ public final class WarpEvents {
         counter = (int) (counter - Math.max(5.0, Math.sqrt(counter) * 2.0 - gear * 2));
         player.setData(ModAttachments.WARP, stored.withCounter(counter));
 
-        PacketDistributor.sendToPlayer(player, new MiscEventPayload(false));
+        PacketDistributor.sendToPlayer(player, new MiscEventPayload(MiscEventPayload.HEARTBEAT));
         int eff = rand.nextInt(warp) + gear;
         if (ItemFortressArmor.wearsMask(player, ItemFortressArmor.GRINNING_DEVIL)) {
             eff -= 2 + rand.nextInt(4);
@@ -190,7 +190,7 @@ public final class WarpEvents {
         } else if (eff <= 28) {
             message(player, 12);
         } else if (eff <= 32) {
-            spawnMist(player);
+            spawnMist(player, 1);
         } else if (eff <= 36) {
             player.addEffect(new MobEffectInstance(ModMobEffects.BLURRED_VISION, Math.min(32000, 10 * warp), 0, true, true));
         } else if (eff <= 40) {
@@ -213,7 +213,7 @@ public final class WarpEvents {
         } else if (eff <= 64) {
             message(player, 13);
         } else if (eff <= 68) {
-            spawnMist(player);
+            spawnMist(player, warp / 30);
         } else if (eff <= 72) {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(32000, 5 * warp), 0, true, true));
         } else if (eff == 76) {
@@ -228,7 +228,7 @@ public final class WarpEvents {
             }
             suddenlySpiders(player, warp, true);
         } else {
-            spawnMist(player);
+            spawnMist(player, warp / 15);
         }
     }
 
@@ -241,8 +241,15 @@ public final class WarpEvents {
         player.sendOverlayMessage(Component.literal("§5§o").append(Component.translatable("warp.text." + text)));
     }
 
-    private static void spawnMist(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new MiscEventPayload(true));
+    private static void spawnMist(ServerPlayer player, int guardians) {
+        PacketDistributor.sendToPlayer(player, new MiscEventPayload(MiscEventPayload.LONG_MIST));
+        for (int i = Math.min(8, guardians); i > 0; i--) {
+            EntityEldritchGuardian guardian = new EntityEldritchGuardian(ModEntities.ELDRITCH_GUARDIAN.get(), player.level());
+            if (placeAround(player, guardian)) {
+                guardian.setTarget(player);
+                player.level().addFreshEntity(guardian);
+            }
+        }
         message(player, 6);
     }
 

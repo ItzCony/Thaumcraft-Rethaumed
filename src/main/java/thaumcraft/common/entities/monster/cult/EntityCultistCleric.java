@@ -40,6 +40,7 @@ import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.common.entities.ai.combat.AIAltarFocus;
 import thaumcraft.common.entities.ai.combat.AICultistHurtByTarget;
 import thaumcraft.common.entities.ai.combat.AILongRangeAttack;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
@@ -70,7 +71,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new AICultistHurtByTarget(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        // TODO(eldritch): 3, eldritch guardians
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EntityEldritchGuardian.class, true));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
 

@@ -64,6 +64,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FLY = register("fly");
     public static final Supplier<SoundEvent> MONOLITH = register("monolith");
     public static final Supplier<SoundEvent> EGATTACK = register("egattack");
+    public static final Supplier<SoundEvent> EGIDLE = register("egidle");
+    public static final Supplier<SoundEvent> EGDEATH = register("egdeath");
+    public static final Supplier<SoundEvent> EGSCREECH = register("egscreech");
+    public static final Supplier<SoundEvent> CRABCLAW = register("crabclaw");
+    public static final Supplier<SoundEvent> CRABDEATH = register("crabdeath");
+    public static final Supplier<SoundEvent> CRABTALK = register("crabtalk");
     public static final Supplier<SoundEvent> CHANT = register("chant");
     public static final Supplier<SoundEvent> SHOCK = register("shock");
 

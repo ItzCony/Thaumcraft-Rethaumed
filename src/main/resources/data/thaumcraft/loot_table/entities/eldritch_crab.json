@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ender_pearl"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.33333334,
+          "enchanted_chance": {
+            "type": "minecraft:fraction",
+            "numerator": {
+              "type": "minecraft:linear",
+              "base": 4.0,
+              "per_level_above_first": 3.0
+            },
+            "denominator": {
+              "type": "minecraft:linear",
+              "base": 6.0,
+              "per_level_above_first": 3.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "thaumcraft:entities/eldritch_crab"
+}

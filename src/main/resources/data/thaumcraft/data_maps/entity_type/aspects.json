@@ -320,6 +320,36 @@
       "alienis": 40,
       "aversio": 40,
       "humanus": 40
+    },
+    "thaumcraft:eldritch_warden": {
+      "alienis": 40,
+      "mortuus": 40,
+      "exanimis": 40
+    },
+    "thaumcraft:eldritch_golem": {
+      "alienis": 40,
+      "potentia": 40,
+      "machina": 40
+    },
+    "thaumcraft:taintacle_giant": {
+      "alienis": 40,
+      "bestia": 40,
+      "vitium": 40
+    },
+    "thaumcraft:eldritch_guardian": {
+      "alienis": 20,
+      "mortuus": 20,
+      "exanimis": 20
+    },
+    "thaumcraft:eldritch_crab": {
+      "alienis": 10,
+      "bestia": 10,
+      "vinculum": 10
+    },
+    "thaumcraft:inhabited_zombie": {
+      "alienis": 10,
+      "exanimis": 10,
+      "humanus": 5
     }
   }
 }

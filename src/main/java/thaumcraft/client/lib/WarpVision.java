@@ -34,7 +34,6 @@ import thaumcraft.init.ModSounds;
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 public final class WarpVision {
     private static final Identifier VIGNETTE = id("textures/misc/vignette.png");
-    private static final int MIST_DURATION = 2400;
     private static final float MIST_DENSITY = 0.1F;
     /**
      * As the start of the fog: makes it exponential, with a density of 2 / end. Read by our copy of the vanilla
@@ -64,8 +63,8 @@ public final class WarpVision {
     @SubscribeEvent
     static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(MiscEventPayload.TYPE, (payload, context) -> {
-            if (payload.mist()) {
-                mist = MIST_DURATION;
+            if (payload.mist() > 0) {
+                mist = Math.max(mist, payload.mist());
             } else if (!ModConfig.NO_STRESS.get()) {
                 context.player().level().playLocalSound(context.player().getX(), context.player().getY(), context.player().getZ(),
                         ModSounds.HEARTBEAT.get(), SoundSource.AMBIENT, 1.0F, 1.0F, false);

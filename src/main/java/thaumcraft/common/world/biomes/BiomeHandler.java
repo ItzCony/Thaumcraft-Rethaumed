@@ -8,13 +8,17 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.init.ModConfig;
 
 /**
  * Port of 1.12.2 BiomeHandler. Forge BiomeDictionary types are replaced by the matching
@@ -98,6 +102,14 @@ public final class BiomeHandler {
      */
     public static boolean isBlacklisted(LevelReader level, BlockPos pos) {
         return level.getBiome(pos).is(BLACKLIST) || isDimension(level, DIMENSION_BLACKLIST) || hasNoOres(level, pos);
+    }
+
+    public static boolean isOuterLands(LevelAccessor level) {
+        return level instanceof ServerLevelAccessor server ? isOuter(server.getLevel()) : level instanceof Level client && isOuter(client);
+    }
+
+    private static boolean isOuter(Level level) {
+        return level.dimension().identifier().toString().equals(ModConfig.OUTER_DIM.get());
     }
 
     /** Any level of the 1.12 blacklist of dimensions. */

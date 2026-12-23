@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -37,7 +39,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
-import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.init.ModItems;
 
@@ -45,7 +46,9 @@ import thaumcraft.init.ModItems;
 public abstract class EntityThaumcraftBoss extends Monster {
     private static final EntityDataAccessor<Integer> AGGRO = SynchedEntityData.defineId(EntityThaumcraftBoss.class, EntityDataSerializers.INT);
     /** The most that a single hit does. */
-    private static final float MAX_DAMAGE = 35.0F;
+    static final float MAX_DAMAGE = 35.0F;
+    /** For how long such a hit makes it furious. */
+    static final int ANGER = 200;
     private final ServerBossEvent bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), this.getDisplayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     /** Damage done to it, by entity id. */
@@ -106,9 +109,8 @@ public abstract class EntityThaumcraftBoss extends Monster {
             this.setAnger(this.getAnger() - 1);
         }
         if (this.level().isClientSide()) {
-            if (this.random.nextInt(15) == 0 && this.getAnger() > 0) {
-                this.level().addParticle(ParticleTypes.ANGRY_VILLAGER, this.getRandomX(0.5), this.getY() + this.getBbHeight() + this.random.nextFloat() * 0.5,
-                        this.getRandomZ(0.5), this.random.nextGaussian() * 0.02, this.random.nextGaussian() * 0.02, this.random.nextGaussian() * 0.02);
+            if (this.getAnger() > 0) {
+                showAnger(this);
             }
         } else {
             if (this.tickCount % 30 == 0) {
@@ -179,19 +181,28 @@ public abstract class EntityThaumcraftBoss extends Monster {
         if (source.getEntity() instanceof LivingEntity attacker) {
             this.aggro.merge(attacker.getId(), (int) damage, Integer::sum);
         }
-        if (damage > MAX_DAMAGE) {
-            if (this.getAnger() == 0) {
-                this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, (int) (damage / 15.0F)));
-                this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, (int) (damage / 10.0F)));
-                this.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, (int) (damage / 40.0F)));
-                this.setAnger(200);
-                if (source.getEntity() instanceof Player player) {
-                    player.sendOverlayMessage(Component.empty().append(this.getName()).append(" ").append(Component.translatable("tc.boss.enrage")));
-                }
-            }
-            damage = MAX_DAMAGE;
+        if (damage > MAX_DAMAGE && this.getAnger() == 0) {
+            enrage(this, source, damage);
+            this.setAnger(ANGER);
         }
-        return super.hurtServer(level, source, damage);
+        return super.hurtServer(level, source, Math.min(damage, MAX_DAMAGE));
+    }
+
+    static void enrage(Mob boss, DamageSource source, float damage) {
+        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, (int) (damage / 15.0F)));
+        boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, (int) (damage / 10.0F)));
+        boss.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, (int) (damage / 40.0F)));
+        if (source.getEntity() instanceof Player player) {
+            player.sendOverlayMessage(Component.empty().append(boss.getName()).append(" ").append(Component.translatable("tc.boss.enrage")));
+        }
+    }
+
+    static void showAnger(Mob boss) {
+        RandomSource random = boss.getRandom();
+        if (random.nextInt(15) == 0) {
+            boss.level().addParticle(ParticleTypes.ANGRY_VILLAGER, boss.getRandomX(0.5), boss.getY() + boss.getBbHeight() + random.nextFloat() * 0.5,
+                    boss.getRandomZ(0.5), random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
+        }
     }
 
     @Override
@@ -215,11 +226,6 @@ public abstract class EntityThaumcraftBoss extends Monster {
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
         this.bossEvent.removePlayer(player);
-    }
-
-    @Override
-    protected boolean considersEntityAsAlly(Entity other) {
-        return other instanceof IEldritchMob;
     }
 
     @Override

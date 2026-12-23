@@ -1149,5 +1149,13 @@
   "tc.boss.enrage": "est enragée par vos puissant coups.",
   "research.CrimsonRites.title": "The crimson rites",
   "research.CrimsonRites.stage.1": "I should find the book the cultists call the crimson rites and study it.",
-  "research.CrimsonRites.stage.2": "Much of this book is written in a spidery and unintelligible script, but what i can understand offers me some strange insights into the goals of the crimson cult.<br>their origins are shrouded in mystery, but it seems their goal is the perfection of a ritual they refer to as \"apertis oculis\" - opening the eye. what it does is unclear, but i doubt it is anything good.<br>interestingly enough, i think thaumaturgy might offer the missing pieces they have so long sought. obviously only a madman would pursue this line of study..."
+  "research.CrimsonRites.stage.2": "Much of this book is written in a spidery and unintelligible script, but what i can understand offers me some strange insights into the goals of the crimson cult.<br>their origins are shrouded in mystery, but it seems their goal is the perfection of a ritual they refer to as \"apertis oculis\" - opening the eye. what it does is unclear, but i doubt it is anything good.<br>interestingly enough, i think thaumaturgy might offer the missing pieces they have so long sought. obviously only a madman would pursue this line of study...",
+  "entity.thaumcraft.eldritch_warden": "Chef Eldritch",
+  "entity.thaumcraft.eldritch_golem": "Construction Eldritch",
+  "entity.thaumcraft.taintacle_giant": "Tentacule corrompue géante",
+  "entity.thaumcraft.eldritch_guardian": "Gardien Eldritch",
+  "entity.thaumcraft.eldritch_crab": "Crabe Eldritch",
+  "entity.thaumcraft.inhabited_zombie": "Enveloppe rampante",
+  "entity.thaumcraft.eldritch_orb": "Orbe Eldritch",
+  "tc.break.fly": "Quelque chose perturbe votre capacité à voler."
 }

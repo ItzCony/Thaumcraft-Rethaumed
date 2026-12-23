@@ -59,6 +59,8 @@ public final class ModConfig {
             "This value is only a base and will be modified by flux levels.").defineInRange("taintSpreadArea", 32, 8, 256);
     public static final ConfigValue<String> OVERWORLD_DIM = BUILDER.comment("The dimension considered to be your 'overworld'.",
             "Certain TC structures will only spawn in this dim.").define("overworldDim", "minecraft:overworld");
+    public static final ConfigValue<String> OUTER_DIM = BUILDER.comment("The dimension of the outer lands. As in 1.12.2 the mod does not make one.")
+            .define("outerDim", "thaumcraft:outer_lands");
     public static final BooleanValue GENERATE_AURA = BUILDER.define("generateAura", true);
     public static final BooleanValue GENERATE_STRUCTURE = BUILDER.define("generateStructure", true);
     public static final BooleanValue GENERATE_CINNABAR = BUILDER.define("generateCinnabar", true);

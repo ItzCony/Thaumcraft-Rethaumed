@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -34,6 +35,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.util.random.Weighted;
@@ -193,8 +195,11 @@ import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
+import thaumcraft.common.entities.monster.EntityEldritchCrab;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
+import thaumcraft.common.entities.monster.EntityInhabitedZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntitySpellBat;
@@ -202,6 +207,9 @@ import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.boss.EntityCultistLeader;
 import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
+import thaumcraft.common.entities.monster.boss.EntityEldritchGolem;
+import thaumcraft.common.entities.monster.boss.EntityEldritchWarden;
+import thaumcraft.common.entities.monster.boss.EntityTaintacleGiant;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
@@ -214,6 +222,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityEldritchOrb;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
@@ -315,6 +324,7 @@ import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSurface;
 import thaumcraft.init.ModAttachments;
+import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModDataComponents;
 
 /** Server-side checks run by {@code ./gradlew runGameTestServer}. Registered in the dev environment only. */
@@ -449,6 +459,14 @@ public final class ModGameTests {
         test("cultists_drop_rites", ModGameTests::crimsonRites);
         test("warp_opens_portal", ModGameTests::warpPortal);
         test("banner_painted", ModGameTests::banner);
+        test("eldritch_guardian_throws", ModGameTests::guardian);
+        test("outer_lands_shield", ModGameTests::outerLands);
+        test("eldritch_crab_on_heads", ModGameTests::crab);
+        test("husk_leaves_crab", ModGameTests::husk);
+        test("eldritch_golem_loses_head", ModGameTests::eldritchGolem);
+        test("eldritch_warden_frenzy", ModGameTests::warden);
+        test("giant_taintacle", ModGameTests::giantTaintacle);
+        test("mist_brings_guardians", ModGameTests::mistGuardians);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -3422,7 +3440,7 @@ public final class ModGameTests {
                         "aspects of " + type);
             }
         }
-        helper.assertValueEqual(eggs, 18, "eggs");
+        helper.assertValueEqual(eggs, 24, "eggs");
         clearTaint(helper);
         helper.succeed();
     }
@@ -3528,6 +3546,7 @@ public final class ModGameTests {
                 .filter(s -> s.is(ModItems.BRAIN)).mapToInt(ItemStack::getCount).sum();
         helper.assertTrue(brains > 25 && brains < 75, "a brain in every other zombie, of 100: " + brains);
         EntityGiantBrainyZombie giant = spawn(level, ModEntities.GIANT_BRAINY_ZOMBIE.get(), centre);
+        giant.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)); // the sun would make it angry again
         helper.assertValueEqual(giant.getArmorValue(), 3, "armor");
         assertClose(helper, giant.getMaxHealth(), 60.0, "health");
         for (int i = 0; i < 15; i++) {
@@ -4947,6 +4966,251 @@ public final class ModGameTests {
         helper.assertTrue(banner.aspect == null, "wiped");
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(pos.south(), Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    private static void guardian(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityEldritchGuardian guardian = cultist(helper, ModEntities.ELDRITCH_GUARDIAN.get(), centre);
+        guardian.hurtServer(level, level.damageSources().magic(), 10.0F);
+        assertClose(helper, guardian.getHealth(), 45.0, "magic does half");
+        EntityEldritchCrab crab = cultist(helper, ModEntities.ELDRITCH_CRAB.get(), centre.east(3));
+        helper.assertTrue(!guardian.canAttack(crab) && crab.canAttack(guardian), "a guardian spares its kind");
+        helper.assertFalse(guardian.checkSpawnRules(level, EntitySpawnReason.NATURAL) && new EntityEldritchGuardian(ModEntities.ELDRITCH_GUARDIAN.get(), level)
+                .checkSpawnRules(level, EntitySpawnReason.NATURAL), "one for a place");
+        crab.discard();
+        EntityCultistKnight knight = cultist(helper, ModEntities.CULTIST_KNIGHT.get(), centre.east(3));
+        helper.assertTrue(guardian.canAttack(knight) && knight.canAttack(guardian), "no friends of the cult");
+        knight.discard();
+
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre.south(4)));
+        for (int i = 0; i < 100; i++) {
+            guardian.performRangedAttack(player, 1.0F);
+        }
+        int thrown = level.getEntitiesOfClass(EntityEldritchOrb.class, new AABB(centre).inflate(8.0)).size();
+        helper.assertTrue(thrown > 60 && thrown < 99, "orbs: " + thrown);
+        helper.assertTrue(ThaumcraftCapabilities.getWarp(player).temporary() >= 100 - thrown, "the rest were screams");
+        level.getEntitiesOfClass(EntityEldritchOrb.class, new AABB(centre).inflate(8.0)).forEach(Entity::discard);
+
+        Cow cow = spawn(level, EntityType.COW, centre.south(4));
+        Cow near = spawn(level, EntityType.COW, centre.south(4).east());
+        Mob zombie = spawn(level, ModEntities.BRAINY_ZOMBIE.get(), centre.south(4).west());
+        cow.setNoAi(true);
+        EntityEldritchOrb orb = new EntityEldritchOrb(level, guardian, true, 0.0);
+        orb.shoot(cow.getX() - orb.getX(), cow.getY(0.5) - orb.getY(), cow.getZ() - orb.getZ(), 1.1F, 0.0F);
+        level.addFreshEntity(orb);
+        run(orb, 10);
+        helper.assertTrue(orb.isRemoved(), "it burst");
+        for (Cow hit : List.of(cow, near)) {
+            assertClose(helper, hit.getMaxHealth() - hit.getHealth(), 7.0 * 0.666, "all around");
+            helper.assertTrue(hit.hasEffect(MobEffects.WEAKNESS), "weak");
+        }
+        helper.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "not the undead");
+        helper.succeed();
+    }
+
+    private static void outerLands(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        assertClose(helper, cultist(helper, ModEntities.ELDRITCH_GUARDIAN.get(), centre).getAbsorptionAmount(), 0.0, "no shield here");
+        ModConfig.OUTER_DIM.set(level.dimension().identifier().toString());
+        try {
+            EntityEldritchGuardian guardian = cultist(helper, ModEntities.ELDRITCH_GUARDIAN.get(), centre);
+            assertClose(helper, guardian.getAbsorptionAmount(), 25.0, "half its health as a shield");
+            guardian.setAbsorptionAmount(3.0F);
+            run(guardian, 50);
+            assertClose(helper, guardian.getAbsorptionAmount(), 5.0, "it grows back");
+            ServerPlayer player = player(helper);
+            player.setPos(Vec3.atBottomCenterOf(centre.above(2)));
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(centre.below()));
+            FocusPackage rift = new FocusPackage(player);
+            FocusEffectRift effect = new FocusEffectRift();
+            effect.initialize();
+            effect.setPackage(rift);
+            rift.world = level;
+            helper.assertFalse(effect.execute(new BlockHitResult(Vec3.atCenterOf(centre.below()), Direction.UP, centre.below(), false), null, 1.0F, 0), "no holes there");
+        } finally {
+            ModConfig.OUTER_DIM.set("thaumcraft:outer_lands");
+        }
+        helper.succeed();
+    }
+
+    private static void crab(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre));
+        player.setInvulnerable(false); // a FakePlayer is, and mobs ignore whoever is
+        EntityEldritchCrab crab = spawn(level, ModEntities.ELDRITCH_CRAB.get(), centre.above(3));
+        crab.setHelm(true);
+        helper.assertValueEqual(crab.getArmorValue(), 5, "armor of the helm");
+        crab.setTarget(player);
+        crab.setPos(player.getX(), player.getY() + 1.4, player.getZ());
+        run(crab, 1);
+        helper.assertFalse(crab.isPassenger(), "not with a helm");
+        crab.setHealth(11.0F);
+        crab.hurtServer(level, level.damageSources().generic(), 5.0F);
+        helper.assertTrue(!crab.hasHelm() && crab.getArmorValue() == 0, "it breaks at half health");
+        crab.setPos(player.getX(), player.getY() + 1.4, player.getZ());
+        crab.setOnGround(false);
+        run(crab, 1);
+        helper.assertTrue(crab.getVehicle() == player || !player.isVehicle(), "on the head");
+        for (int i = 0; i < 50 && !crab.isPassenger(); i++) { // one in five lets go at once
+            crab.setPos(player.getX(), player.getY() + 1.4, player.getZ());
+            run(crab, 1);
+        }
+        helper.assertTrue(player.getFirstPassenger() == crab, "a player is no obstacle");
+        player.positionRider(crab);
+        assertClose(helper, crab.getY() - player.getY(), 1.8 * 0.75 + 0.5, "height on the head");
+        for (int i = 0; i < 2000 && crab.isPassenger(); i++) {
+            run(crab, 1);
+        }
+        helper.assertTrue(!crab.isPassenger() && !player.isVehicle(), "it lets go");
+        crab.discard();
+
+        EntityEldritchCrab rider = spawn(level, ModEntities.ELDRITCH_CRAB.get(), centre.above(3));
+        Cow cow = spawn(level, EntityType.COW, centre.east(4));
+        rider.setTarget(cow);
+        for (int i = 0; i < 50 && !rider.isPassenger(); i++) {
+            rider.setPos(cow.getX(), cow.getY() + 1.2, cow.getZ());
+            run(rider, 1);
+        }
+        helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "it bites who it sits on");
+        helper.succeed();
+    }
+
+    private static void husk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        for (int i = 0; i < 20; i++) {
+            EntityInhabitedZombie husk = cultist(helper, ModEntities.INHABITED_ZOMBIE.get(), centre);
+            helper.assertTrue(husk.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CRIMSON_PLATE_HELM), "a knight once");
+            husk.hurtServer(level, level.damageSources().playerAttack(helper.makeMockPlayer(GameType.SURVIVAL)), 1000.0F);
+            run(husk, 1);
+            helper.assertTrue(husk.isRemoved(), "no body");
+        }
+        List<EntityEldritchCrab> crabs = level.getEntitiesOfClass(EntityEldritchCrab.class, new AABB(centre).inflate(4.0));
+        helper.assertTrue(crabs.size() == 20 && crabs.stream().allMatch(EntityEldritchCrab::hasHelm), "the crabs are left: " + crabs.size());
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(4.0)).isEmpty(), "and nothing else");
+        helper.assertFalse(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(centre).inflate(4.0)).isEmpty(), "but experience");
+        for (EntityType<?> type : List.of(ModEntities.BRAINY_ZOMBIE.get(), ModEntities.GIANT_BRAINY_ZOMBIE.get(), ModEntities.INHABITED_ZOMBIE.get(), ModEntities.ELDRITCH_GUARDIAN.get())) {
+            helper.assertTrue(type.builtInRegistryHolder().is(EntityTypeTags.UNDEAD), "undead: " + type);
+        }
+        level.getEntitiesOfClass(ExperienceOrb.class, new AABB(centre).inflate(4.0)).forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    private static void eldritchGolem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityEldritchGolem golem = cultist(helper, ModEntities.ELDRITCH_GOLEM.get(), centre);
+        run(golem, 101);
+        level.setBlockAndUpdate(centre.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(golem.blockPosition(), Blocks.SHORT_GRASS.defaultBlockState());
+        run(golem, 1);
+        helper.assertTrue(level.isEmptyBlock(golem.blockPosition()), "it tramples what is soft");
+        Cow cow = spawn(level, EntityType.COW, centre.south(5));
+        cow.setNoAi(true);
+        golem.hurtServer(level, level.damageSources().mobAttack(cow), 1000.0F);
+        helper.assertTrue(golem.isHeadless() && golem.isAlive(), "it only loses its head");
+        assertClose(helper, golem.getEyeHeight(), 3.33, "eyes without a head");
+        helper.assertFalse(level.isEmptyBlock(centre.below()), "the blast breaks nothing");
+        helper.assertFalse(golem.hurtServer(level, level.damageSources().mobAttack(cow), 1000.0F), "then nothing hurts it for a while");
+        golem.performRangedAttack(cow, 1.0F);
+        helper.assertTrue(level.getEntitiesOfClass(EntityGolemOrb.class, new AABB(centre).inflate(8.0)).isEmpty(), "not charged");
+        golem.setNoAi(true);
+        run(golem, 150);
+        for (int i = 0; i < 20; i++) {
+            golem.performRangedAttack(cow, 1.0F);
+        }
+        int orbs = level.getEntitiesOfClass(EntityGolemOrb.class, new AABB(centre).inflate(8.0)).size();
+        helper.assertTrue(orbs >= 8 && orbs <= 10, "one charge is good for some orbs: " + orbs);
+        golem.setHealth(20.0F);
+        golem.invulnerableTime = 0;
+        golem.hurtServer(level, level.damageSources().mobAttack(cow), 1000.0F);
+        helper.assertTrue(golem.isDeadOrDying(), "the second time it dies");
+        helper.succeed();
+    }
+
+    private static void warden(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        EntityEldritchWarden warden = cultist(helper, ModEntities.ELDRITCH_WARDEN.get(), centre);
+        Cow cow = spawn(level, EntityType.COW, centre.south(6));
+        cow.setNoAi(true);
+        assertClose(helper, warden.getAbsorptionAmount(), 264.0, "shield");
+        helper.assertFalse(warden.hurtServer(level, level.damageSources().mobAttack(cow), 10.0F), "it is still coming out");
+        warden.setNoAi(true);
+        run(warden, 150);
+        helper.assertTrue(level.getBlockState(centre).is(ModBlocks.EFFECT_SAP), "it leaves sap");
+        warden.setPos(Vec3.atBottomCenterOf(centre.east(5)));
+        warden.setAbsorptionAmount(5.0F);
+        helper.assertTrue(warden.hurtServer(level, level.damageSources().mobAttack(cow), 30.0F), "now it can be hurt");
+        warden.aiStep();
+        helper.assertValueEqual(warden.blockPosition(), centre, "back home");
+        helper.assertFalse(warden.hurtServer(level, level.damageSources().mobAttack(cow), 30.0F), "nothing hurts it there");
+        run(warden, 150);
+        long sap = BlockPos.betweenClosedStream(centre.offset(-7, 0, -7), centre.offset(7, 0, 7)).filter(pos -> level.getBlockState(pos).is(ModBlocks.EFFECT_SAP)).count();
+        helper.assertTrue(sap > 40, "sap all around: " + sap);
+        warden.setAbsorptionAmount(0.0F);
+        warden.invulnerableTime = 0;
+        helper.assertTrue(warden.hurtServer(level, level.damageSources().mobAttack(cow), 30.0F), "it is over");
+        run(warden, 1);
+        warden.invulnerableTime = 0;
+        helper.assertTrue(warden.hurtServer(level, level.damageSources().mobAttack(cow), 30.0F), "and does not happen again");
+        helper.assertFalse(warden.canAttack(cultist(helper, ModEntities.ELDRITCH_GUARDIAN.get(), centre.north(5))), "its guards are safe");
+        helper.succeed();
+    }
+
+    private static void giantTaintacle(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        List<EntityTaintacleGiant> giants = List.of(spawn(level, ModEntities.TAINTACLE_GIANT.get(), centre), spawn(level, ModEntities.TAINTACLE_GIANT.get(), centre.east(4)));
+        for (EntityTaintacleGiant giant : giants) {
+            giant.hurtServer(level, level.damageSources().playerAttack(player), 100.0F);
+            assertClose(helper, giant.getHealth(), 140.0, "no more than 35 at once");
+            helper.assertTrue(giant.getAnger() == 200 && giant.hasEffect(MobEffects.STRENGTH), "but furious");
+            giant.setHealth(1.0F);
+            giant.invulnerableTime = 0;
+            giant.hurtServer(level, level.damageSources().playerAttack(player), 100.0F);
+            helper.assertTrue(giant.isDeadOrDying(), "dead");
+            boolean last = giant == giants.getLast();
+            if (!last) {
+                giant.discard();
+            }
+            helper.assertTrue(last != level.getEntitiesOfClass(EntitySpecialItem.class, new AABB(centre).inflate(12.0), item -> item.getItem().is(ModItems.PRIMORDIAL_PEARL)).isEmpty(),
+                    "the last one has the pearl");
+        }
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void mistGuardians(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -1, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(centre));
+        player.setInvulnerable(false); // a FakePlayer is, and mobs ignore whoever is
+        int found = 0;
+        for (int i = 0; i < 20; i++) {
+            WarpEvents.event(player, 100, 60);
+            List<EntityEldritchGuardian> guardians = level.getEntitiesOfClass(EntityEldritchGuardian.class, new AABB(centre).inflate(30.0));
+            helper.assertTrue(guardians.size() <= 4 && guardians.stream().allMatch(guardian -> guardian.getTarget() == player), "four at most, all after the player");
+            found += guardians.size();
+            guardians.forEach(Entity::discard);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -1, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        helper.assertTrue(found > 0, "guardians in the mist");
         helper.succeed();
     }
 

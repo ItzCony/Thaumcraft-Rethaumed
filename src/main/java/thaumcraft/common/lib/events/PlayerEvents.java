@@ -51,6 +51,7 @@ import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModDataComponents;
@@ -83,6 +84,11 @@ public final class PlayerEvents {
         }
         if (!player.level().isClientSide()) {
             tickRunicShield(player, System.currentTimeMillis());
+            if (player.tickCount % 20 == 0 && player.getAbilities().flying && !player.isSpectator() && !player.isCreative() && BiomeHandler.isOuterLands(player.level())) {
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+                player.sendOverlayMessage(Component.translatable("tc.break.fly").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            }
             if (baubles.pollChanged(player)) {
                 player.syncData(ModAttachments.BAUBLES);
             }

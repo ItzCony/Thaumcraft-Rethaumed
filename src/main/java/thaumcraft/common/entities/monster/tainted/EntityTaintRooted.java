@@ -77,7 +77,7 @@ public abstract class EntityTaintRooted extends Monster implements ITaintedMob {
     /** @param range squared */
     protected void spawnTentacles(ServerLevel level, double range) {
         LivingEntity target = this.getTarget();
-        // TODO(eldritch): in the outer lands also without taint, and it leaves fibres there
+        // TODO(worldgen): in the eldritch biome also without taint, and it leaves fibres there
         if (target != null && this.distanceToSqr(target) < range && this.getSensing().hasLineOfSight(target) && this.isOnTaint(target.blockPosition())) {
             EntityTaintacleSmall small = new EntityTaintacleSmall(ModEntities.TAINTACLE_TINY.get(), level);
             small.snapTo(target.getX() + this.random.nextFloat() - this.random.nextFloat(), target.getY(),

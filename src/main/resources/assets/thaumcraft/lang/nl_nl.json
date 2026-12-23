@@ -1101,5 +1101,13 @@
   "tc.boss.crimson": "Een robijnen portaal opent in de buurt, wat de aankomst van de Karmozijnen Kerk aankondigt. Je moet het portaal zo snel mogelijk zien te sluiten!",
   "tc.boss.enrage": "is enraged by your powerful blows.",
   "research.CrimsonRites.title": "The Crimson Rites",
-  "research.CrimsonRites.stage.1": "Much of this book is written in a spidery and unintelligible script, but what I can understand offers me some strange insights into the goals of the Crimson Cult.<BR>Their origins are shrouded in mystery, but it seems their goal is the perfection of a ritual they refer to as \"Apertis Oculis\" - Opening the Eye. What it does is unclear, but I doubt it is anything good.<BR>Interestingly enough, I think thaumaturgy might offer the missing pieces they have so long sought. Obviously only a madman would pursue this line of study..."
+  "research.CrimsonRites.stage.1": "Much of this book is written in a spidery and unintelligible script, but what I can understand offers me some strange insights into the goals of the Crimson Cult.<BR>Their origins are shrouded in mystery, but it seems their goal is the perfection of a ritual they refer to as \"Apertis Oculis\" - Opening the Eye. What it does is unclear, but I doubt it is anything good.<BR>Interestingly enough, I think thaumaturgy might offer the missing pieces they have so long sought. Obviously only a madman would pursue this line of study...",
+  "entity.thaumcraft.eldritch_warden": "Eldritch Bewaarder",
+  "entity.thaumcraft.eldritch_golem": "Eldritch Constructie",
+  "entity.thaumcraft.taintacle_giant": "Gigantische Smettakel",
+  "entity.thaumcraft.eldritch_guardian": "Eldritch Bewaker",
+  "entity.thaumcraft.eldritch_crab": "Eldritch Krab",
+  "entity.thaumcraft.inhabited_zombie": "Schuifelende Dode",
+  "entity.thaumcraft.eldritch_orb": "Eldritch Bol",
+  "tc.break.fly": "Something disrupts your ability to fly."
 }

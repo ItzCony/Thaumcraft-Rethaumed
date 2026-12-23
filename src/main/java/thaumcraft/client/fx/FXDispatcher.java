@@ -615,7 +615,11 @@ public class FXDispatcher {
     }
 
     public void drawVentParticles(double x, double y, double z, double x2, double y2, double z2, int color) {
-        FXVent fb = new FXVent(this.level(), x, y, z, x2, y2, z2, color, 1.0F);
+        this.drawVentParticles(x, y, z, x2, y2, z2, color, 1.0F);
+    }
+
+    public void drawVentParticles(double x, double y, double z, double x2, double y2, double z2, int color, float scale) {
+        FXVent fb = new FXVent(this.level(), x, y, z, x2, y2, z2, color, scale);
         fb.setAlpha(0.4F);
         ParticleEngine.addEffect(fb);
     }
@@ -878,6 +882,12 @@ public class FXDispatcher {
 
     public void drawSlash(double x, double y, double z, double x2, double y2, double z2, int dur) {
         ParticleEngine.addEffect(new FXPlane(this.level(), x, y, z, x2, y2, z2, dur));
+    }
+
+    public void wispFXEG(double x, double y, double z, Entity target) {
+        for (int i = 0; i < 2; i++) {
+            ParticleEngine.addEffect(new FXWispEG(this.level(), x, y, z, target));
+        }
     }
 
     public void smokeSpiral(double x, double y, double z, float rad, int start, int miny, int color) {

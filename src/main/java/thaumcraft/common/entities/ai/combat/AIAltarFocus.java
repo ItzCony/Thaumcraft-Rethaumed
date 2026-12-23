@@ -24,10 +24,10 @@ public class AIAltarFocus extends Goal {
         return true;
     }
 
-    /** TODO(eldritch): it also ends when there is no eldritch altar at the home of the cleric. */
+    /** sic: 1.12 looked for a block at the home of the cleric that it never registered, so no ritual lasts longer than this. */
     @Override
     public void tick() {
-        if (this.cleric.tickCount % 40 == 0 && Vec3.atLowerCornerOf(this.cleric.getHomePosition()).distanceToSqr(this.cleric.position()) > 16.0) {
+        if (this.cleric.tickCount % 40 == 0) {
             this.cleric.setRitualist(false);
         }
     }

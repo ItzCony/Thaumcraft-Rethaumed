@@ -72,11 +72,16 @@ import thaumcraft.client.renderers.entity.BaublesRenderLayer;
 import thaumcraft.client.renderers.entity.RenderBrainyZombie;
 import thaumcraft.client.renderers.entity.RenderCultist;
 import thaumcraft.client.renderers.entity.RenderCultistPortal;
+import thaumcraft.client.renderers.entity.RenderEldritchCrab;
+import thaumcraft.client.renderers.entity.RenderEldritchGolem;
+import thaumcraft.client.renderers.entity.RenderEldritchGuardian;
+import thaumcraft.client.renderers.entity.RenderEldritchOrb;
 import thaumcraft.client.renderers.entity.RenderElectricOrb;
 import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFireBat;
 import thaumcraft.client.renderers.entity.RenderFluxRift;
 import thaumcraft.client.renderers.entity.RenderFocusMine;
+import thaumcraft.client.renderers.entity.RenderInhabitedZombie;
 import thaumcraft.client.renderers.entity.RenderMindSpider;
 import thaumcraft.client.renderers.entity.RenderNoProjectile;
 import thaumcraft.client.renderers.entity.RenderPech;
@@ -280,6 +285,13 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.CULTIST_PORTAL_GREATER.get(), context -> new RenderCultistPortal(context, 1.3F, 1.5F, 0.1F));
         event.registerEntityRenderer(ModEntities.CULTIST_PORTAL_LESSER.get(), context -> new RenderCultistPortal(context, 1.25F, 1.4F, 0.0F));
         event.registerEntityRenderer(ModEntities.GOLEM_ORB.get(), RenderElectricOrb::new);
+        event.registerEntityRenderer(ModEntities.ELDRITCH_ORB.get(), RenderEldritchOrb::new);
+        event.registerEntityRenderer(ModEntities.ELDRITCH_GUARDIAN.get(), context -> new RenderEldritchGuardian(context, 0.5F));
+        event.registerEntityRenderer(ModEntities.ELDRITCH_WARDEN.get(), context -> new RenderEldritchGuardian(context, 0.6F));
+        event.registerEntityRenderer(ModEntities.ELDRITCH_GOLEM.get(), RenderEldritchGolem::new);
+        event.registerEntityRenderer(ModEntities.ELDRITCH_CRAB.get(), RenderEldritchCrab::new);
+        event.registerEntityRenderer(ModEntities.INHABITED_ZOMBIE.get(), RenderInhabitedZombie::new);
+        event.registerEntityRenderer(ModEntities.TAINTACLE_GIANT.get(), context -> new RenderTaintacle(context, 1.0F, 14));
         event.registerEntityRenderer(ModEntities.TAINT_SWARM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.TAINT_SEED.get(), context -> new RenderTaintSeed(context, 0.4F));
         event.registerEntityRenderer(ModEntities.TAINT_SEED_PRIME.get(), context -> new RenderTaintSeed(context, 0.6F));
@@ -353,6 +365,7 @@ public class ThaumcraftClient {
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
         event.registerPipeline(TileDioptraRenderer.GRID);
+        event.registerPipeline(RenderEldritchGuardian.GHOST);
         EnderShader.PIPELINES.forEach(event::registerPipeline);
     }
 

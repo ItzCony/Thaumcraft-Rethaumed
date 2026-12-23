@@ -1149,5 +1149,13 @@
   "tc.boss.enrage": "被你那有力的攻击激怒了。",
   "research.CrimsonRites.title": "血腥仪式",
   "research.CrimsonRites.stage.1": "我应该找到那边信徒们称之为血腥仪式的书，并且仔细的专研它。",
-  "research.CrimsonRites.stage.2": "书册内容多以密如蛛网，不知所云的字符写成，但你明确读懂的部分让你对那些血腥邪徒的目的隐隐约约有了奇怪的了解。 <BR>它们的起源之因仍笼罩在谜雾中，但似乎它们正致力于完成一种被它们称为”Apertis Oculis”的开眼仪式。这仪式究竟是做什么的尚不清楚，但你怀疑那并不是什么好事。 <BR>蛮有趣的是，你认为你的神秘学知识恰好能够补完它们长久以来一直在寻找的仪式所残缺的部分。很明显开展这类研究纯属疯子行径……"
+  "research.CrimsonRites.stage.2": "书册内容多以密如蛛网，不知所云的字符写成，但你明确读懂的部分让你对那些血腥邪徒的目的隐隐约约有了奇怪的了解。 <BR>它们的起源之因仍笼罩在谜雾中，但似乎它们正致力于完成一种被它们称为”Apertis Oculis”的开眼仪式。这仪式究竟是做什么的尚不清楚，但你怀疑那并不是什么好事。 <BR>蛮有趣的是，你认为你的神秘学知识恰好能够补完它们长久以来一直在寻找的仪式所残缺的部分。很明显开展这类研究纯属疯子行径……",
+  "entity.thaumcraft.eldritch_warden": "邪术典狱官",
+  "entity.thaumcraft.eldritch_golem": "邪术构装体",
+  "entity.thaumcraft.taintacle_giant": "巨型腐化触手",
+  "entity.thaumcraft.eldritch_guardian": "邪术守卫",
+  "entity.thaumcraft.eldritch_crab": "邪术爪牙",
+  "entity.thaumcraft.inhabited_zombie": "行尸走肉",
+  "entity.thaumcraft.eldritch_orb": "邪术球",
+  "tc.break.fly": "你被未知力量剥夺了飞行的能力。"
 }

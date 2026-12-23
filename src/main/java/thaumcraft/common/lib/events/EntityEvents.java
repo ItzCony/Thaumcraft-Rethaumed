@@ -27,6 +27,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -95,12 +96,15 @@ public final class EntityEvents {
                 && ItemFortressArmor.wearsMask(player, ItemFortressArmor.ANGRY_GHOST) && random.nextFloat() < damage / 10.0F) {
             attacker.addEffect(new MobEffectInstance(MobEffects.WITHER, 80));
         }
-        if (event.getEntity() instanceof Player player && (int) player.getAbsorptionAmount() > 0 && PlayerEvents.hasRunicShield(player)) {
+        // 1.12 also played runicshieldcharge for the eldritch, but its sounds.json spells that wrong, so nobody ever heard it
+        LivingEntity shielded = event.getEntity();
+        if (shielded instanceof IEldritchMob && shielded.getAbsorptionAmount() > 0.0F || shielded instanceof Player player && (int) player.getAbsorptionAmount() > 0 && PlayerEvents.hasRunicShield(player)) {
             Entity source = event.getSource().getEntity();
             int target = event.getSource().is(DamageTypes.FALL) ? ShieldPayload.FROM_BELOW
                     : event.getSource().is(DamageTypes.FALLING_BLOCK) ? ShieldPayload.FROM_ABOVE
                     : source != null ? source.getId() : ShieldPayload.ALL_AROUND;
-            PacketDistributor.sendToPlayersNear((ServerLevel) player.level(), null, player.getX(), player.getY(), player.getZ(), 32.0, new ShieldPayload(player.getId(), target));
+            PacketDistributor.sendToPlayersNear((ServerLevel) shielded.level(), null, shielded.getX(), shielded.getY(), shielded.getZ(), 32.0,
+                    new ShieldPayload(shielded.getId(), target));
         }
     }
 

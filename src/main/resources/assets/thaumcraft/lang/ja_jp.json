@@ -1130,5 +1130,13 @@
   "tc.boss.enrage": "はあなたの強烈な一撃に激昂している。",
   "research.CrimsonRites.title": "紅の儀典",
   "research.CrimsonRites.stage.1": "私は狂信者たちが紅の儀典と呼ぶ書物を手に入れて研究せねばならない。",
-  "research.CrimsonRites.stage.2": "この本の大部分はか細く難解な文章が記述されているが、理解できた事実は紅の教団の目標について奇妙な洞察を与えてくれた。<BR>かれらの起源は謎に包まれているが、彼らの目標は\"Apertis Oculis\"――開眼と呼ばれる儀式の達成らしい。詳しくは分からないが、なにか善からぬことのようだ。<BR>興味深いことに、彼らが長きに渡り追求してきた失われしピースは魔術によって埋めることができる考えられる。間違いなく狂人だけがこの研究を引き継ごうとするだろう……"
+  "research.CrimsonRites.stage.2": "この本の大部分はか細く難解な文章が記述されているが、理解できた事実は紅の教団の目標について奇妙な洞察を与えてくれた。<BR>かれらの起源は謎に包まれているが、彼らの目標は\"Apertis Oculis\"――開眼と呼ばれる儀式の達成らしい。詳しくは分からないが、なにか善からぬことのようだ。<BR>興味深いことに、彼らが長きに渡り追求してきた失われしピースは魔術によって埋めることができる考えられる。間違いなく狂人だけがこの研究を引き継ごうとするだろう……",
+  "entity.thaumcraft.eldritch_warden": "エルドリッチの守護神",
+  "entity.thaumcraft.eldritch_golem": "エルドリッチの構造物",
+  "entity.thaumcraft.taintacle_giant": "巨大蝕手",
+  "entity.thaumcraft.eldritch_guardian": "エルドリッチガーディアン",
+  "entity.thaumcraft.eldritch_crab": "エルドリッチのカニ",
+  "entity.thaumcraft.inhabited_zombie": "うろつく外皮",
+  "entity.thaumcraft.eldritch_orb": "エルドリッチオーブ",
+  "tc.break.fly": "何かがあなたの飛行能力を打ち消す"
 }

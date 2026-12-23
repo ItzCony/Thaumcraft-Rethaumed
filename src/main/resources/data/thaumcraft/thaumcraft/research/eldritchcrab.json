@@ -1,0 +1,21 @@
+{
+  "key": "!EldritchCrab",
+  "name": "entity.EldritchCrab.name",
+  "category": "BASICS",
+  "location": [
+    -10,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_crab.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.EldritchCrab.stage.1"
+    }
+  ]
+}

@@ -17,8 +17,11 @@ import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
+import thaumcraft.common.entities.monster.EntityEldritchCrab;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityGiantBrainyZombie;
+import thaumcraft.common.entities.monster.EntityInhabitedZombie;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntitySpellBat;
@@ -26,6 +29,9 @@ import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.entities.monster.boss.EntityCultistLeader;
 import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
+import thaumcraft.common.entities.monster.boss.EntityEldritchGolem;
+import thaumcraft.common.entities.monster.boss.EntityEldritchWarden;
+import thaumcraft.common.entities.monster.boss.EntityTaintacleGiant;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
@@ -38,6 +44,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall;
 import thaumcraft.common.entities.projectile.EntityAlumentum;
 import thaumcraft.common.entities.projectile.EntityBottleTaint;
 import thaumcraft.common.entities.projectile.EntityCausalityCollapser;
+import thaumcraft.common.entities.projectile.EntityEldritchOrb;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
@@ -111,6 +118,21 @@ public final class ModEntities {
             EntityCultistKnight::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).clientTrackingRange(4).notInPeaceful());
     public static final Supplier<EntityType<EntityCultistCleric>> CULTIST_CLERIC = ENTITY_TYPES.registerEntityType("cultist_cleric",
             EntityCultistCleric::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityEldritchWarden>> ELDRITCH_WARDEN = ENTITY_TYPES.registerEntityType("eldritch_warden",
+            EntityEldritchWarden::new, MobCategory.MONSTER, b -> b.sized(1.5F, 3.5F).eyeHeight(3.1F).noLootTable().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityEldritchGolem>> ELDRITCH_GOLEM = ENTITY_TYPES.registerEntityType("eldritch_golem",
+            EntityEldritchGolem::new, MobCategory.MONSTER, b -> b.sized(1.75F, 3.5F).eyeHeight(3.0F).noLootTable().fireImmune().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityTaintacleGiant>> TAINTACLE_GIANT = ENTITY_TYPES.registerEntityType("taintacle_giant",
+            EntityTaintacleGiant::new, MobCategory.MONSTER, b -> b.sized(1.1F, 6.0F).noLootTable().clientTrackingRange(6).notInPeaceful());
+    public static final Supplier<EntityType<EntityEldritchGuardian>> ELDRITCH_GUARDIAN = ENTITY_TYPES.registerEntityType("eldritch_guardian",
+            EntityEldritchGuardian::new, MobCategory.MONSTER, b -> b.sized(0.8F, 2.25F).eyeHeight(2.1F).noLootTable().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityEldritchCrab>> ELDRITCH_CRAB = ENTITY_TYPES.registerEntityType("eldritch_crab",
+            EntityEldritchCrab::new, MobCategory.MONSTER, b -> b.sized(0.8F, 0.6F).clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityInhabitedZombie>> INHABITED_ZOMBIE = ENTITY_TYPES.registerEntityType("inhabited_zombie",
+            EntityInhabitedZombie::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).eyeHeight(1.74F).passengerAttachments(2.0125F).ridingOffset(-0.7F)
+                    .noLootTable().clientTrackingRange(4).notInPeaceful());
+    public static final Supplier<EntityType<EntityEldritchOrb>> ELDRITCH_ORB = ENTITY_TYPES.registerEntityType("eldritch_orb",
+            EntityEldritchOrb::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
     public static final Supplier<EntityType<EntityGolemOrb>> GOLEM_ORB = ENTITY_TYPES.registerEntityType("golem_orb",
             EntityGolemOrb::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(3));
 
@@ -134,6 +156,12 @@ public final class ModEntities {
         event.put(CULTIST_LEADER.get(), EntityCultistLeader.createAttributes().build());
         event.put(CULTIST_KNIGHT.get(), EntityCultistKnight.createAttributes().build());
         event.put(CULTIST_CLERIC.get(), EntityCultistCleric.createAttributes().build());
+        event.put(ELDRITCH_WARDEN.get(), EntityEldritchWarden.createAttributes().build());
+        event.put(ELDRITCH_GOLEM.get(), EntityEldritchGolem.createAttributes().build());
+        event.put(TAINTACLE_GIANT.get(), EntityTaintacleGiant.createAttributes().build());
+        event.put(ELDRITCH_GUARDIAN.get(), EntityEldritchGuardian.createAttributes().build());
+        event.put(ELDRITCH_CRAB.get(), EntityEldritchCrab.createAttributes().build());
+        event.put(INHABITED_ZOMBIE.get(), EntityInhabitedZombie.createAttributes().build());
     }
 
     /** What else they ask for is in their checkSpawnRules. Where they live is in the biome modifiers. */
@@ -141,6 +169,8 @@ public final class ModEntities {
         onGround(event, BRAINY_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
         onGround(event, GIANT_BRAINY_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
         onGround(event, PECH.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, ELDRITCH_GUARDIAN.get(), Monster::checkAnyLightMonsterSpawnRules);
+        onGround(event, INHABITED_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
         onGround(event, WISP.get(), Mob::checkMobSpawnRules);
         onGround(event, FIREBAT.get(), Mob::checkMobSpawnRules);
     }

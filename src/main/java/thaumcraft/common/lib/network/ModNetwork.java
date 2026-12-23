@@ -19,6 +19,7 @@ import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
 import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
+import thaumcraft.common.lib.network.fx.SonicPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.lib.network.fx.ZapPayload;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -39,6 +40,7 @@ public final class ModNetwork {
                 .playToClient(BlockMistPayload.TYPE, BlockMistPayload.STREAM_CODEC)
                 .playToClient(WispZapPayload.TYPE, WispZapPayload.STREAM_CODEC)
                 .playToClient(SlashPayload.TYPE, SlashPayload.STREAM_CODEC)
+                .playToClient(SonicPayload.TYPE, SonicPayload.STREAM_CODEC)
                 .playToClient(ScanSourcePayload.TYPE, ScanSourcePayload.STREAM_CODEC)
                 .playToClient(ShieldPayload.TYPE, ShieldPayload.STREAM_CODEC)
                 .playToServer(BaublesInventoryPayload.TYPE, BaublesInventoryPayload.STREAM_CODEC, (payload, context) -> payload.handle((ServerPlayer) context.player()))

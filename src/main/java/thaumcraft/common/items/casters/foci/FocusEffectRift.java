@@ -3,6 +3,7 @@ package thaumcraft.common.items.casters.foci;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -18,9 +19,11 @@ import thaumcraft.api.casters.Trajectory;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.misc.BlockHole;
 import thaumcraft.common.tiles.misc.TileHole;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModSounds;
 
-/** Port of 1.12.2 FocusEffectRift: a tunnel that closes again. TODO(eldritch): it fails in the outer lands. */
+/** Port of 1.12.2 FocusEffectRift: a tunnel that closes again. */
 public class FocusEffectRift extends FocusEffectBase {
     public FocusEffectRift() {
         super("RIFT", "FOCUSRIFT", Aspect.ELDRITCH);
@@ -34,6 +37,10 @@ public class FocusEffectRift extends FocusEffectBase {
     @Override
     public boolean execute(HitResult target, @Nullable Trajectory trajectory, float finalPower, int num) {
         if (!(target instanceof BlockHitResult hit)) {
+            return false;
+        }
+        if (BiomeHandler.isOuterLands(this.level())) {
+            this.level().playSound(null, hit.getBlockPos(), ModSounds.WANDFAIL.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             return false;
         }
         float depth = this.getSettingValue("depth") * finalPower;

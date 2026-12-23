@@ -1,0 +1,21 @@
+{
+  "key": "!EldritchGuardian",
+  "name": "entity.EldritchGuardian.name",
+  "category": "BASICS",
+  "location": [
+    -9,
+    2
+  ],
+  "icons": [
+    "thaumcraft:textures/research/r_eldritchguardian.png"
+  ],
+  "meta": [
+    "HEX",
+    "HIDDEN"
+  ],
+  "stages": [
+    {
+      "text": "research.EldritchGuardian.stage.1"
+    }
+  ]
+}

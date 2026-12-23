@@ -32,7 +32,7 @@ public class RenderBrainyZombie extends AbstractZombieRenderer<EntityBrainyZombi
     }
 
     /** The small ones have a picture of their own in vanilla now; here they still share it with the big ones. */
-    private static LayerDefinition baby() {
+    static LayerDefinition baby() {
         return LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64).apply(HumanoidModel.BABY_TRANSFORMER);
     }
 

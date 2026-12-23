@@ -31,6 +31,7 @@ import thaumcraft.common.lib.network.fx.PollutePayload;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
 import thaumcraft.common.lib.network.fx.ShieldPayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
+import thaumcraft.common.lib.network.fx.SonicPayload;
 import thaumcraft.common.lib.network.fx.WispZapPayload;
 import thaumcraft.common.lib.network.fx.ZapPayload;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -77,6 +78,12 @@ final class EffectPackets {
             Entity shielded = context.player().level().getEntity(p.source());
             if (shielded != null) {
                 shield(shielded, p.target());
+            }
+        });
+        event.register(SonicPayload.TYPE, (p, context) -> {
+            Entity source = context.player().level().getEntity(p.source());
+            if (source != null) {
+                Minecraft.getInstance().particleEngine.add(new FXSonic((ClientLevel) source.level(), source, 10));
             }
         });
         event.register(SlashPayload.TYPE, (p, context) -> {
