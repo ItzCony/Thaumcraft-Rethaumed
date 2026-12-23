@@ -19,16 +19,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.golems.ISealDisplayer;
 import thaumcraft.api.golems.seals.SealPos;
+import thaumcraft.common.container.ContainerLogistics;
 import thaumcraft.common.container.SealBaseContainer;
 import thaumcraft.common.golems.seals.SealEntity;
 import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.init.ModSounds;
 
-/** Port of 1.12.2 ItemGolemBell: opens the window of a seal or takes the seal off; golems know themselves what to do with it. */
+/** Port of 1.12.2 ItemGolemBell: opens the window of a seal or takes the seal off, and that of the logistics; golems know themselves what to do with it. */
 public class ItemGolemBell extends Item implements ISealDisplayer {
-    // TODO(golems): crouching it opens the logistics window for whoever knows GOLEMLOGISTICS
     private static final double RANGE = 5.0;
 
     public ItemGolemBell(Properties properties) {
@@ -38,21 +39,26 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         player.swing(hand);
-        if (!(level instanceof ServerLevel server)) {
-            player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.0F + level.getRandom().nextFloat() * 0.1F);
+        if (!(player instanceof ServerPlayer user)) {
+            chime(player);
             return InteractionResult.PASS;
         }
         HitResult hit = ProjectileUtil.getHitResultOnViewVector(player, entity -> !entity.isSpectator() && entity.isPickable(), player.blockInteractionRange());
         if (hit.getType() == HitResult.Type.MISS) {
-            return InteractionResult.PASS;
+            if (!asksForLogistics(player)) {
+                return InteractionResult.PASS;
+            }
+            ContainerLogistics.open(user, null);
+            return InteractionResult.FAIL;
         }
         SealEntity seal = getSeal(player);
         if (seal != null) {
-            ring(server, (ServerPlayer) player, seal);
+            ring((ServerLevel) level, user, seal);
         }
         return InteractionResult.FAIL;
     }
 
+    /** 1.12 went on to {@link #use} as well, which took off the next seal behind this one. */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
@@ -60,12 +66,28 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             return InteractionResult.PASS;
         }
         player.swing(context.getHand());
-        SealEntity seal = SealHandler.getSealEntity(context.getLevel(), new SealPos(context.getClickedPos(), context.getClickedFace()));
-        if (seal == null || !(context.getLevel() instanceof ServerLevel level)) {
+        SealPos clicked = new SealPos(context.getClickedPos(), context.getClickedFace());
+        SealEntity seal = SealHandler.getSealEntity(context.getLevel(), clicked);
+        if (seal == null && !asksForLogistics(player)) {
             return InteractionResult.PASS;
         }
-        ring(level, (ServerPlayer) player, seal);
+        if (!(player instanceof ServerPlayer user)) {
+            chime(player);
+        } else if (seal != null) {
+            ring((ServerLevel) context.getLevel(), user, seal);
+        } else {
+            ContainerLogistics.open(user, clicked);
+        }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void chime(Player player) {
+        player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.0F + player.getRandom().nextFloat() * 0.1F);
+    }
+
+    /** 1.12 did not wait for the research to be finished. */
+    private static boolean asksForLogistics(Player player) {
+        return player.isShiftKeyDown() && ThaumcraftCapabilities.knowsResearchStrict(player, "GOLEMLOGISTICS");
     }
 
     private static void ring(ServerLevel level, ServerPlayer player, SealEntity seal) {

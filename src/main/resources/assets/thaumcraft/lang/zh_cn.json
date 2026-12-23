@@ -1362,5 +1362,10 @@
   "block.thaumcraft.placeholder_bars": "傀儡工坊",
   "block.thaumcraft.placeholder_anvil": "傀儡工坊",
   "block.thaumcraft.placeholder_cauldron": "傀儡工坊",
-  "block.thaumcraft.placeholder_table": "傀儡工坊"
+  "block.thaumcraft.placeholder_table": "傀儡工坊",
+  "tc.logistics.request": "需要",
+  "tc.logistics.search": "搜索",
+  "research.GOLEMLOGISTICS.title": "傀儡物流",
+  "research.GOLEMLOGISTICS.stage.1": "创造了供给印记之后我现在有了一个有趣的玩法。我应该可以直接向附近的傀儡要东西。 <BR>这需要对他们的寻路做一些调整，不过这个应该不难做。",
+  "research.GOLEMLOGISTICS.stage.2": "我现在可以通过潜行状态下手持§5傀儡使铃铛§0右击来向附近32个方块内的供给印记索取库存中的所有物品清单。然后我可以从这个列表中请求物品，这样一个傀儡会为我提供这个物品. <BR>如果我点击的是一个方块，这个物品将被放置在这个方块处，如果点的是个容器的话，会被放入容器中。你点击的方块的面也会被记录下来. <BR>如果我向空气点击，物品将直接传送给我.<PAGE>傀儡仍然会收到他们的范围的限制，所以我必须注意我尝试递送物品的位置。"
 }

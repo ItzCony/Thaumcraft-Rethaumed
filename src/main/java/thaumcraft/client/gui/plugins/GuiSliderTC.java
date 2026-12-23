@@ -16,7 +16,7 @@ public class GuiSliderTC extends AbstractWidget {
     private static final int KNOB = 8;
 
     private final float min;
-    private final float max;
+    private float max;
     private final boolean vertical;
     private final FloatConsumer onChange;
     /** From 0 to 1. */
@@ -39,9 +39,13 @@ public class GuiSliderTC extends AbstractWidget {
         return this.max;
     }
 
+    public void setMax(float max) {
+        this.max = max;
+    }
+
     /** Moves the knob without telling anyone. */
     public void setValue(float value) {
-        this.position = Mth.clamp((value - this.min) / (this.max - this.min), 0.0F, 1.0F);
+        this.position = this.max > this.min ? Mth.clamp((value - this.min) / (this.max - this.min), 0.0F, 1.0F) : 0.0F;
     }
 
     private void moveTo(MouseButtonEvent event) {

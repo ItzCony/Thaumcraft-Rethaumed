@@ -57,6 +57,7 @@ import thaumcraft.client.gui.GuiFocalManipulator;
 import thaumcraft.client.gui.GuiFocusPouch;
 import thaumcraft.client.gui.GuiGolemBuilder;
 import thaumcraft.client.gui.GuiHandMirror;
+import thaumcraft.client.gui.GuiLogistics;
 import thaumcraft.client.gui.GuiPech;
 import thaumcraft.client.gui.GuiPlayerExpanded;
 import thaumcraft.client.gui.GuiPotionSprayer;
@@ -128,6 +129,7 @@ import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
+import thaumcraft.common.lib.network.LogisticsPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
 import thaumcraft.common.lib.network.SealPayload;
 import thaumcraft.common.tiles.devices.TileStabilizer;
@@ -156,6 +158,7 @@ public class ThaumcraftClient {
             }
         });
         event.register(KnowledgeGainPayload.TYPE, (payload, context) -> HudHandler.onGain(payload));
+        event.register(LogisticsPayload.TYPE, (payload, context) -> payload.handle(context.player()));
         event.register(SealPayload.TYPE, (payload, context) -> SealHandler.receive(context.player().level(), payload));
         event.register(AuraPayload.TYPE, (payload, context) -> HudHandler.aura = payload);
     }
@@ -393,6 +396,7 @@ public class ThaumcraftClient {
         event.register(ModMenus.FOCUS_POUCH.get(), GuiFocusPouch::new);
         event.register(ModMenus.GOLEM_BUILDER.get(), GuiGolemBuilder::new);
         event.register(ModMenus.SEAL.get(), SealBaseGUI::new);
+        event.register(ModMenus.LOGISTICS.get(), GuiLogistics::new);
         event.register(ModMenus.ARCANE_WORKBENCH.get(), GuiArcaneWorkbench::new);
         event.register(ModMenus.THAUMATORIUM.get(), GuiThaumatorium::new);
         event.register(ModMenus.HAND_MIRROR.get(), GuiHandMirror::new);

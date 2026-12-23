@@ -80,6 +80,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -209,6 +210,7 @@ import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerGolemBuilder;
 import thaumcraft.common.container.ContainerHandMirror;
+import thaumcraft.common.container.ContainerLogistics;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
 import thaumcraft.common.container.ContainerResearchTable;
@@ -522,6 +524,8 @@ public final class ModGameTests {
         test("seal_settings", ModGameTests::sealSettings);
         test("golem_press_build", ModGameTests::golemPressBuild);
         test("golem_press_work", ModGameTests::golemPressWork);
+        test("golem_logistics", ModGameTests::golemLogistics);
+        test("golem_bell", ModGameTests::golemBell);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6205,6 +6209,73 @@ public final class ModGameTests {
                 .filter(part -> !part.key.equals("NONE")).forEach(part -> helper.assertTrue(
                         ModGameTests.class.getResource("/assets/thaumcraft/" + part.icon.getPath()) != null, "no picture of " + part.icon));
         helper.assertTrue(TheorycraftManager.aids.values().stream().anyMatch(aid -> aid.getAidObject() == ModBlocks.GOLEM_BUILDER.get()), "aid");
+        helper.succeed();
+    }
+
+    /** What is ordered at the logistics window gets to the chest or to the player, all of it and only once. */
+    private static void golemLogistics(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        ServerPlayer owner = player(helper);
+        owner.setPos(Vec3.atBottomCenterOf(centre.west(2)));
+        Container store = chest(helper, centre.west(5), new ItemStack(Items.STICK, 64), new ItemStack(Items.STICK, 26), new ItemStack(Items.APPLE, 3));
+        Container other = chest(helper, centre.east(4));
+        SealEntity provider = seal(helper, centre.west(5), Direction.EAST, "provider", owner);
+        SealEntity second = seal(helper, centre.west(5), Direction.UP, "provider", owner);
+        ItemResource stick = ItemResource.of(Items.STICK);
+        ItemResource apple = ItemResource.of(Items.APPLE);
+        helper.assertTrue(ContainerLogistics.findOffers(level, owner).equals(Map.of(stick, 90, apple, 3)), "two seals on a chest do not double it");
+        helper.assertTrue(ContainerLogistics.findOffers(level, player(helper)).isEmpty(), "not the seals of others");
+        removeSeals(helper, second);
+        ((ISealConfigToggles) provider.getSeal()).setToggle(5, true);
+        helper.assertTrue(ContainerLogistics.findOffers(level, owner).equals(Map.of(stick, 89, apple, 2)), "the last one stays");
+        ((ISealConfigToggles) provider.getSeal()).setToggle(5, false);
+
+        EntityThaumcraftGolem golem = golem(helper, owner, centre, golemOf(0, 0, 0, 0, 0));
+        GolemHelper.getProvisionRequests(level).clear();
+        ContainerLogistics toChest = new ContainerLogistics(1, owner.getInventory(), new SealPos(centre.east(4), Direction.WEST));
+        toChest.broadcastChanges();
+        helper.assertTrue(toChest.getOffers().get(stick) == 90 && toChest.slots.stream().noneMatch(Slot::hasItem), "the window hears of it");
+        toChest.order(owner, stick, 70);
+        helper.assertValueEqual(GolemHelper.getProvisionRequests(level).size(), 2, "a stack and the rest");
+        work(helper, golem, "it brings both", () -> other.countItem(Items.STICK) >= 70, provider);
+        toChest.order(owner, stick, 5);
+        toChest.order(owner, stick, 5);
+        work(helper, golem, "the same order twice", () -> other.countItem(Items.STICK) >= 80, provider);
+
+        ContainerLogistics toPlayer = new ContainerLogistics(1, owner.getInventory());
+        toPlayer.order(owner, apple, 100);
+        toPlayer.order(owner, ItemResource.of(Items.DIAMOND), 1);
+        helper.assertValueEqual(GolemHelper.getProvisionRequests(level).stream().filter(request -> !request.isInvalid()).count(), 1L, "only what there is");
+        work(helper, golem, "it brings the apples", () -> level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(1.0)).stream()
+                .anyMatch(item -> item.getItem().is(Items.APPLE) && item.getItem().getCount() == 3), provider);
+        for (int i = 0; i < 300; i++) {
+            provider.tickSealEntity(level);
+            run(golem, 1);
+        }
+        helper.assertTrue(other.countItem(Items.STICK) == 80 && store.countItem(Items.STICK) == 10 && golem.getCarrying().getFirst().isEmpty(), "and then no more");
+        removeSeals(helper, provider);
+        golem.discard();
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    /** Crouching with the bell opens the logistics for those who finished the research. */
+    private static void golemBell(GameTestHelper helper) {
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer owner = novice(helper);
+        owner.setPos(Vec3.atBottomCenterOf(centre));
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLEM_BELL.get()));
+        UseOnContext onFloor = new UseOnContext(owner, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(centre.below()), Direction.UP, centre.below(), false));
+        ItemStack bell = owner.getMainHandItem();
+        helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.PASS, "standing");
+        owner.setShiftKeyDown(true);
+        helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.PASS, "without research");
+        ThaumcraftCapabilities.getKnowledge(owner).addResearch("GOLEMLOGISTICS");
+        helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.PASS, "before it is finished");
+        ItemThaumonomicon.learnWithParents(owner, "GOLEMLOGISTICS");
+        helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.SUCCESS, "with it");
         helper.succeed();
     }
 

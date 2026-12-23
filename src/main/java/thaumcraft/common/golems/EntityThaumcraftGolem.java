@@ -411,7 +411,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             placer.set(ModDataComponents.GOLEM_XP.get(), this.rankXp);
             this.spawnAtLocation(level, placer, 0.5F);
             this.discard();
-        } else if (held.getItem() instanceof ItemGolemBell && ThaumcraftCapabilities.getKnowledge(player).isResearchKnown("GOLEMDIRECT")) {
+        } else if (held.getItem() instanceof ItemGolemBell && ThaumcraftCapabilities.knowsResearchStrict(player, "GOLEMDIRECT")) {
             this.leaveTask();
             this.playSound(ModSounds.SCAN.get(), 1.0F, 1.0F);
             this.setFollowingOwner(!this.isFollowingOwner());

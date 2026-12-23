@@ -51,6 +51,7 @@ public final class ModNetwork {
                 .playToServer(FocusNodesPayload.TYPE, FocusNodesPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(FocusNamePayload.TYPE, FocusNamePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(GolemPressPayload.TYPE, GolemPressPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+                .playToServer(LogisticsRequestPayload.TYPE, LogisticsRequestPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(FocusChangePayload.TYPE, FocusChangePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(ItemKeyPayload.TYPE, ItemKeyPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
@@ -58,6 +59,7 @@ public final class ModNetwork {
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)
                 .playToClient(AuraPayload.TYPE, AuraPayload.STREAM_CODEC)
                 .playToClient(SealPayload.TYPE, SealPayload.STREAM_CODEC)
+                .playToClient(LogisticsPayload.TYPE, LogisticsPayload.STREAM_CODEC)
                 .playToClient(MiscEventPayload.TYPE, MiscEventPayload.STREAM_CODEC)
                 .playToServer(ResearchProgressPayload.TYPE, ResearchProgressPayload.STREAM_CODEC,
                         (payload, context) -> ResearchManager.advanceFromBook((ServerPlayer) context.player(), payload.key()))

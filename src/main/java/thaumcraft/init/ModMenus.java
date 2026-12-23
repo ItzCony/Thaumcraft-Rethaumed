@@ -12,6 +12,7 @@ import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerGolemBuilder;
 import thaumcraft.common.container.ContainerHandMirror;
+import thaumcraft.common.container.ContainerLogistics;
 import thaumcraft.common.container.ContainerPech;
 import thaumcraft.common.container.ContainerPlayerExpanded;
 import thaumcraft.common.container.ContainerPotionSprayer;
@@ -52,6 +53,8 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ContainerGolemBuilder>> GOLEM_BUILDER = MENUS.register("golem_builder",
             () -> IMenuTypeExtension.create(ContainerGolemBuilder::new));
+    public static final Supplier<MenuType<ContainerLogistics>> LOGISTICS = MENUS.register("logistics",
+            () -> new MenuType<>(ContainerLogistics::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<SealBaseContainer>> SEAL = MENUS.register("seal", () -> IMenuTypeExtension.create(SealBaseContainer::new));
     public static final Supplier<MenuType<ContainerPech>> PECH = MENUS.register("pech", () -> IMenuTypeExtension.create(ContainerPech::new));
 

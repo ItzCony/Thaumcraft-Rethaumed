@@ -11,6 +11,9 @@ import thaumcraft.api.golems.tasks.Task;
 
 /** Port of 1.12.2 ProvisionRequest: a stack that golems should bring from a provider seal to a seal, an entity or a block. */
 public class ProvisionRequest {
+    private static final long SEAL_TIME = 10000L;
+    private static final long ORDER_TIME = 120000L;
+
     private final @Nullable ISealEntity seal;
     private final @Nullable Entity entity;
     private final @Nullable BlockPos pos;
@@ -21,7 +24,7 @@ public class ProvisionRequest {
     private int ui;
     private @Nullable Task linkedTask;
     private boolean invalid;
-    private long timeout = System.currentTimeMillis() + 10000L;
+    private long timeout = System.currentTimeMillis() + SEAL_TIME;
 
     private ProvisionRequest(@Nullable ISealEntity seal, @Nullable Entity entity, @Nullable BlockPos pos, @Nullable Direction side, ItemStack stack,
             boolean anyDamage, Object target) {
@@ -55,9 +58,16 @@ public class ProvisionRequest {
         return this.id;
     }
 
-    /** Requests of the same stack from different windows are different. */
+    public int getUI() {
+        return this.ui;
+    }
+
+    /** @param ui not 0 for what a player asks for: each order counts, and nobody will ask again when it is forgotten */
     public void setUI(int ui) {
         this.ui = ui;
+        if (ui != 0) {
+            this.timeout = System.currentTimeMillis() + ORDER_TIME;
+        }
     }
 
     public @Nullable ISealEntity getSeal() {
@@ -90,7 +100,14 @@ public class ProvisionRequest {
 
     public void setLinkedTask(@Nullable Task linkedTask) {
         this.linkedTask = linkedTask;
-        this.timeout = System.currentTimeMillis() + 120000L;
+        if (linkedTask != null || this.ui == 0) {
+            this.timeout = System.currentTimeMillis() + (linkedTask != null ? ORDER_TIME : SEAL_TIME);
+        }
+    }
+
+    /** Whether no golem is to bring it, or none any more. */
+    public boolean isOpen() {
+        return this.linkedTask == null || this.linkedTask.isSuspended();
     }
 
     public boolean isInvalid() {

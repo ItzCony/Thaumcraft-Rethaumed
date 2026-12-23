@@ -1370,5 +1370,10 @@
   "block.thaumcraft.placeholder_bars": "Golem Press",
   "block.thaumcraft.placeholder_anvil": "Golem Press",
   "block.thaumcraft.placeholder_cauldron": "Golem Press",
-  "block.thaumcraft.placeholder_table": "Golem Press"
+  "block.thaumcraft.placeholder_table": "Golem Press",
+  "tc.logistics.request": "Request",
+  "tc.logistics.search": "Search",
+  "research.GOLEMLOGISTICS.title": "Golem Logistics",
+  "research.GOLEMLOGISTICS.stage.1": "Having created the Provider Seal, I now have an interesting opportunity. It should be possible for me to directly request items from nearby golems.<BR>Some tweaking of their pathfinding will be required, but it should not be too hard to achieve.",
+  "research.GOLEMLOGISTICS.stage.2": "I can now sneak + right click with the §5Golemancer's Bell§0 to bring up an inventory of all items accessible by provider seals within 32 blocks. I can then request items from this list and a golem will deliver it.<BR>If I clicked on a block the item will be delivered to the block, or placed inside if it is an inventory. The side you clicked on will be taken into account.<BR>If I clicked on empty air the item will be delivered directly to me.<PAGE>Golems are still limited by their range so I must take care where I try and deliver items to."
 }

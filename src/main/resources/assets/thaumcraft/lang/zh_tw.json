@@ -1360,5 +1360,10 @@
   "block.thaumcraft.placeholder_bars": "傀儡壓製裝置",
   "block.thaumcraft.placeholder_anvil": "傀儡壓製裝置",
   "block.thaumcraft.placeholder_cauldron": "傀儡壓製裝置",
-  "block.thaumcraft.placeholder_table": "傀儡壓製裝置"
+  "block.thaumcraft.placeholder_table": "傀儡壓製裝置",
+  "tc.logistics.request": "需求",
+  "tc.logistics.search": "尋找",
+  "research.GOLEMLOGISTICS.title": "傀儡後勤",
+  "research.GOLEMLOGISTICS.stage.1": "我在製作出供給印記後發現了一個有趣的可能性。應該可以直接要求附近的傀儡把物品交給我。 <BR>需要稍微調整一下他們的尋路能力，但應該不會太難達成。",
+  "research.GOLEMLOGISTICS.stage.2": "現在我能透過§5傀儡師鈴鐺§0以潛行 + 右擊來開啟一個物品欄，列出了32格內的供給印記能操作的所有物品。我能從清單中要求一項物品，而傀儡會把它遞過來。 <BR>如果我點擊在方塊上，傀儡會把物品放在方塊上或是該方塊的物品欄中。方塊不同的面視為不同位置。 <BR>若直接點擊空氣，則物品會直接交給我。 <PAGE>傀儡的行動範圍有限，我必須注意交付物品的位置。"
 }

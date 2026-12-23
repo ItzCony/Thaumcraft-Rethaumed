@@ -1343,5 +1343,10 @@
   "block.thaumcraft.placeholder_bars": "ゴーレム型押し器",
   "block.thaumcraft.placeholder_anvil": "ゴーレム型押し器",
   "block.thaumcraft.placeholder_cauldron": "ゴーレム型押し器",
-  "block.thaumcraft.placeholder_table": "ゴーレム型押し器"
+  "block.thaumcraft.placeholder_table": "ゴーレム型押し器",
+  "tc.logistics.request": "要求",
+  "tc.logistics.search": "検索",
+  "research.GOLEMLOGISTICS.title": "ゴーレムの物流管理",
+  "research.GOLEMLOGISTICS.stage.1": "供給の印章を作成したことで面白いチャンスが得られた。近くのゴーレムから直接アイテムを要求することができるに違いない。<BR>彼らの経路探索には少し微調整が要るだろうが、そんなに難しいことではないだろう。",
+  "research.GOLEMLOGISTICS.stage.2": "§5ゴーレム術師の鐘§0でスニーク+右クリックすることで、32ブロック以内の供給の印章によってアクセス可能なアイテムの一覧が表示されるようになった。その一覧の中からアイテムを要求し、ゴーレムに配達させることができる。<BR>ブロックをクリックしたならアイテムはそのブロックへと配達され、またはそのブロックがインベントリを持っていればその中に置かれる。その際、クリックした面が考慮される。<BR>何もない空中をクリックした場合アイテムは直接自分へと届けられる。<PAGE>ゴーレムは依然として彼らの行動半径に縛られており、どこへアイテムを配達させるかには気をつけねばならない。"
 }

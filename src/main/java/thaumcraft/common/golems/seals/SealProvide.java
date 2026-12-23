@@ -1,6 +1,8 @@
 package thaumcraft.common.golems.seals;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,13 +59,29 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
                 : request.getEntity() != null ? request.getEntity().blockPosition() : request.getPos();
     }
 
+    /** How many of each item there are to give. */
+    public Map<ItemResource, Integer> getOffers(ServerLevel level, SealPos pos) {
+        Map<ItemResource, Integer> offers = new HashMap<>();
+        ResourceHandler<ItemResource> inventory = InventoryUtils.getItemHandlerAt(level, pos.pos(), pos.face());
+        for (int slot = 0; inventory != null && slot < inventory.size(); slot++) {
+            ItemResource item = inventory.getResource(slot);
+            if (!item.isEmpty() && !this.findMatch(List.of(item.toStack())).stack().isEmpty()) {
+                offers.merge(item, inventory.getAmountAsInt(slot), Integer::sum);
+            }
+        }
+        if (this.props[5].value) { // 1.12 offered the last one too, and then never gave it
+            offers.replaceAll((item, count) -> count - 1);
+            offers.values().removeIf(count -> count == 0);
+        }
+        return offers;
+    }
+
     @Override
     public void tickSeal(ServerLevel level, ISealEntity seal) {
         List<ProvisionRequest> requests = GolemHelper.getProvisionRequests(level);
         if (this.delay % 100 == 0) {
-            // sic: also those that nobody has taken up yet, their seals ask again
-            requests.removeIf(request -> request.isInvalid() || request.getLinkedTask() == null || request.getLinkedTask().isSuspended()
-                    || request.getLinkedTask().isCompleted() || request.getTimeout() < System.currentTimeMillis());
+            // 1.12 also forgot those that nobody had taken up yet, or that a golem gave up
+            requests.removeIf(request -> request.isInvalid() || request.getTimeout() < System.currentTimeMillis());
         }
         if (this.delay++ % 20 != 0) {
             return;
@@ -75,7 +93,7 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         }
         requests.removeIf(ProvisionRequest::isInvalid);
         for (ProvisionRequest request : requests) {
-            if (request.getLinkedTask() == null && target(request).distSqr(pos.pos()) < 4096.0
+            if (request.isOpen() && target(request).distSqr(pos.pos()) < 4096.0
                     && !this.findMatch(List.of(request.getStack())).stack().isEmpty()
                     && InventoryUtils.countTotalItemsIn(inventory, request.getStack(), requested(request)) > (this.props[5].value ? 1 : 0)) {
                 Task task = new Task(pos, pos.pos());
@@ -124,8 +142,9 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         playPickup(level, golem, 2.0F);
         golem.addRankXp(1);
         golem.swingArm();
-        // a seal is content with a golem that has it in hand
-        if (request.getEntity() != null || request.getPos() != null) {
+        if (request.getSeal() != null) {
+            request.setInvalid(true); // it is content with a golem that has it in hand
+        } else if (request.getEntity() != null || request.getPos() != null) {
             Task next = request.getEntity() != null ? new Task(pos, request.getEntity()) : new Task(pos, request.getPos());
             next.setPriority(task.getPriority());
             next.setData(request.getEntity() != null ? TO_ENTITY : TO_BLOCK);
@@ -142,9 +161,9 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         if (dropped.getCount() < wanted.getCount()) {
             ItemStack more = wanted.copyWithCount(wanted.getCount() - dropped.getCount());
             if (task.getData() == TO_ENTITY) {
-                GolemHelper.requestProvisioning(level, request.getEntity(), more, 0);
+                GolemHelper.requestProvisioning(level, request.getEntity(), more, request.getUI());
             } else {
-                GolemHelper.requestProvisioning(level, request.getPos(), request.getSide(), more, 0);
+                GolemHelper.requestProvisioning(level, request.getPos(), request.getSide(), more, request.getUI());
             }
         }
         if (task.getData() == TO_ENTITY) {
@@ -175,8 +194,9 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
 
     @Override
     public void onTaskSuspension(ServerLevel level, Task task) {
-        if (task.getLinkedProvision() != null) {
-            task.getLinkedProvision().setLinkedTask(null);
+        ProvisionRequest request = task.getLinkedProvision();
+        if (request != null && request.getLinkedTask() == task) { // 1.12 also took it from the golem on its way with it
+            request.setLinkedTask(null);
         }
         task.setLinkedProvision(null);
     }

@@ -1,0 +1,38 @@
+{
+  "key": "GOLEMLOGISTICS",
+  "name": "research.GOLEMLOGISTICS.title",
+  "category": "GOLEMANCY",
+  "location": [
+    3,
+    4
+  ],
+  "icons": [
+    "thaumcraft:textures/research/golem_logistics.png"
+  ],
+  "parents": [
+    "~SEALPROVIDE",
+    "GOLEMDIRECT"
+  ],
+  "stages": [
+    {
+      "text": "research.GOLEMLOGISTICS.stage.1",
+      "required_item": [
+        {
+          "ingredient": "minecraft:map",
+          "count": 1
+        },
+        {
+          "ingredient": "minecraft:ender_eye",
+          "count": 1
+        }
+      ],
+      "required_knowledge": [
+        "OBSERVATION;BASICS;1",
+        "OBSERVATION;GOLEMANCY;1"
+      ]
+    },
+    {
+      "text": "research.GOLEMLOGISTICS.stage.2"
+    }
+  ]
+}
