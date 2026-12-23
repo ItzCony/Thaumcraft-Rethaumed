@@ -5773,20 +5773,34 @@ public final class ModGameTests {
             if (legs == 3) {
                 helper.assertTrue(golem.isNoGravity(), "it flies");
             }
-            golem.setFollowingOwner(true);
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLEM_BELL.get()));
-            owner.setPos(Vec3.atBottomCenterOf(centre.east(6)));
-            golem.setFollowingOwner(false);
+            owner.setPos(Vec3.atBottomCenterOf(centre.east(5)));
+            golem.setPos(Vec3.atBottomCenterOf(centre.west(7)));
             golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
-            for (ticks = 0; ticks < 300 && golem.distanceToSqr(owner) > 9.0; ticks++) {
+            for (ticks = 0; ticks < 600 && golem.distanceToSqr(owner) > 9.0; ticks++) {
                 run(golem, 1);
             }
-            helper.assertTrue(golem.distanceToSqr(owner) <= 100.0, "it did not follow on legs " + legs);
+            helper.assertTrue(golem.distanceToSqr(owner) <= 9.0, "it did not follow on legs " + legs + ": " + golem.position().subtract(owner.position()));
+            if (legs == 0) { // hanging in the air it finds no way
+                golem.getNavigation().stop();
+                golem.setNoGravity(true);
+                golem.setOnGround(false);
+                golem.setDeltaMovement(Vec3.ZERO);
+                golem.setPos(Vec3.atBottomCenterOf(centre.offset(-7, 3, 0)));
+                run(golem, 10);
+                helper.assertTrue(golem.distanceToSqr(owner) <= 9.0, "whoever is left behind turns up: " + golem.position().subtract(owner.position()));
+            }
             golem.discard();
         }
         EntityThaumcraftGolem climber = golem(helper, owner, centre, golemOf(0, 0, 0, 2, 0));
         helper.assertFalse(climber.causeFallDamage(20.0, 1.0F, level.damageSources().fall()), "climbers land softly");
+        climber.holdItem(new ItemStack(Items.STICK, 5));
+        clearItems(helper);
+        climber.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(5.0)).stream()
+                .anyMatch(item -> item.getItem().is(Items.STICK) && item.getItem().getCount() == 5), "it drops what it carried");
         climber.discard();
+        clearItems(helper);
         helper.succeed();
     }
 
