@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "601 / 896 classes"
+      "label": "605 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "180 GameTests passing",
+      "label": "183 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -46,7 +46,7 @@
       "name": "World blocks & materials",
       "short": "World",
       "weight": 5.1,
-      "progress": 0.93,
+      "progress": 0.95,
       "notes": "85 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables, banners), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives."
     },
     {
@@ -118,8 +118,8 @@
       "name": "Worldgen & structures",
       "short": "Worldgen",
       "weight": 3.0,
-      "progress": 0.32,
-      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests, obelisks and eldritch structures still to do."
+      "progress": 0.98,
+      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests with their big oaks, giant mushrooms, vishrooms and glowing grass, taking the share of the land that 1.12 gave them. Barrows with spawners and a crypt. The eerie and the eldritch biome, which no world has by itself, as in 1.12."
     },
     {
       "id": "client",
@@ -134,7 +134,7 @@
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 142,
+      "done": 143,
       "total": 149
     },
     {

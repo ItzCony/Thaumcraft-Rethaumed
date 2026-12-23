@@ -12,19 +12,24 @@ import thaumcraft.init.ModBlocks;
 
 /** Port of 1.12.2 WorldGenSilverwoodTrees: a plus shaped trunk with roots and a round crown. Natural trees have shimmerleaves around. */
 public class WorldGenSilverwoodTrees extends WorldGenTreeTC {
-    private static final int MIN_HEIGHT = 7;
-    private static final int RANDOM_HEIGHT = 4;
-
+    private final int minHeight;
+    private final int randomHeight;
     private final boolean flowers;
 
     public WorldGenSilverwoodTrees(WorldGenLevel level, RandomSource random, boolean flowers) {
+        this(level, random, 7, 4, flowers);
+    }
+
+    public WorldGenSilverwoodTrees(WorldGenLevel level, RandomSource random, int minHeight, int randomHeight, boolean flowers) {
         super(level, random, ModBlocks.LOG_SILVERWOOD.get(), ModBlocks.LEAVES_SILVERWOOD.get());
+        this.minHeight = minHeight;
+        this.randomHeight = randomHeight;
         this.flowers = flowers;
     }
 
     @Override
     public boolean generate(BlockPos pos) {
-        int height = this.random.nextInt(RANDOM_HEIGHT) + MIN_HEIGHT;
+        int height = this.random.nextInt(this.randomHeight) + this.minHeight;
         if (!this.hasRoom(pos, height) || !this.isSoilBelow(pos)) {
             return false;
         }

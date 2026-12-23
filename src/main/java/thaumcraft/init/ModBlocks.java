@@ -81,6 +81,7 @@ import thaumcraft.common.blocks.misc.BlockGlimmer;
 import thaumcraft.common.blocks.misc.BlockHole;
 import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.blocks.misc.BlockPlaceholder;
+import thaumcraft.common.blocks.world.BlockGrassAmbient;
 import thaumcraft.common.blocks.world.BlockLoot;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.plants.BlockLeavesTC;
@@ -240,6 +241,8 @@ public final class ModBlocks {
             BlockPlantCinderpearl::new, p -> plant(p, 7));
     public static final DeferredBlock<BlockPlantVishroom> VISHROOM = BLOCKS.registerBlock("vishroom",
             BlockPlantVishroom::new, p -> plant(p, 6));
+    public static final DeferredBlock<BlockGrassAmbient> GRASS_AMBIENT = BLOCKS.registerBlock("grass_ambient",
+            BlockGrassAmbient::new, p -> p.mapColor(MapColor.GRASS).randomTicks().strength(0.6F).sound(SoundType.GRAVEL));
 
     private static Properties plant(Properties p, int light) {
         return p.mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> light)

@@ -2676,6 +2676,11 @@
         "alienis": 5
       },
       "generate": true
+    },
+    "thaumcraft:grass_ambient": {
+      "terra": 5,
+      "herba": 2,
+      "lux": 5
     }
   }
 }

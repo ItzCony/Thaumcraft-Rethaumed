@@ -10,6 +10,7 @@
     "minecraft:swamp",
     "minecraft:taiga",
     "minecraft:snowy_plains",
-    "minecraft:snowy_taiga"
+    "minecraft:snowy_taiga",
+    "thaumcraft:magical_forest"
   ]
 }

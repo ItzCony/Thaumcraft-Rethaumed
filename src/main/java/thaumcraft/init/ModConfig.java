@@ -30,6 +30,8 @@ public final class ModConfig {
             "Item aspects are hidden by default and pressing shift reveals them.",
             "Changing this setting to 'true' will reverse this behaviour and always",
             "display aspects unless shift is pressed.");
+    public static final BooleanValue BLUE_BIOME = option("blueBiome", false,
+            "Set this to true to get the old blue magical forest back.");
 
     static {
         BUILDER.pop().push("misc");
@@ -55,6 +57,9 @@ public final class ModConfig {
 
     public static final IntValue ORE_DENSITY = BUILDER.comment("The % of normal ore amounts that will be spawned. For example 50 will spawn half",
             "the ores while 200 will spawn double. Default 100").worldRestart().defineInRange("oreDensity", 100, 1, 500);
+    public static final BooleanValue GENERATE_MAGIC_FOREST = BUILDER.define("generateMagicForest", true);
+    public static final IntValue MAGICAL_FOREST_WEIGHT = BUILDER.comment("Higher values increases number of magical forest biomes. If you are using biome",
+            "addon mods you probably want to increase this weight quite a bit").worldRestart().defineInRange("biomeMagicalForestWeight", 5, 0, 100);
     public static final DoubleValue TAINT_SPREAD_RATE = BUILDER.comment("The % chance of taint fibres spreading on a block tick.",
             "Setting this to 0 will effectively stop taint fibre spread.").defineInRange("taintSpreadRate", 100.0, 0.0, 500.0);
     public static final IntValue TAINT_SPREAD_AREA = BUILDER.comment("The range at which taint can spread from a taint seed.",
@@ -85,6 +90,7 @@ public final class ModConfig {
     public static final BooleanValue ALLOW_SPAWN_FIRE_BAT = BUILDER.define("allowSpawnFireBat", true);
     public static final BooleanValue ALLOW_SPAWN_WISP = BUILDER.define("allowSpawnWisp", true);
     public static final BooleanValue ALLOW_SPAWN_PECH = BUILDER.define("allowSpawnPech", true);
+    public static final BooleanValue ALLOW_SPAWN_ELDER = BUILDER.define("allowSpawnElder", true);
     public static final BooleanValue ALLOW_CHAMPION_MOBS = BUILDER.comment("Setting this to false will disable spawning champion mobs. Even when false they will still",
             "have a greatly reduced chance of spawning in certain dangerous places.").define("allowChampionMobs", true);
 

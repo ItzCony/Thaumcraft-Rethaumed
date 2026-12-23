@@ -2,6 +2,7 @@ package thaumcraft.common.entities.monster;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,6 +57,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
@@ -75,6 +77,7 @@ import thaumcraft.common.items.casters.foci.FocusEffectEarth;
 import thaumcraft.common.items.casters.foci.FocusEffectFire;
 import thaumcraft.common.items.casters.foci.FocusEffectFlux;
 import thaumcraft.common.items.casters.foci.FocusMediumProjectile;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
@@ -302,12 +305,12 @@ public class EntityPech extends Monster implements RangedAttackMob {
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 
-    /** TODO(worldgen): in other dimensions there may be a magical forest or an eerie biome. */
     @Override
     public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
-        BlockPos pos = this.blockPosition();
+        Holder<Biome> biome = level.getBiome(this.blockPosition());
         return level.getEntitiesOfClass(EntityPech.class, this.getBoundingBox().inflate(16.0)).size() < 4
-                && this.level().dimension() == Level.OVERWORLD && level.getBiome(pos).is(Tags.Biomes.IS_MAGICAL) && super.checkSpawnRules(level, reason);
+                && (this.level().dimension() == Level.OVERWORLD || biome.is(BiomeHandler.MAGICAL_FOREST) || biome.is(BiomeHandler.EERIE))
+                && biome.is(Tags.Biomes.IS_MAGICAL) && super.checkSpawnRules(level, reason);
     }
 
     /** A full pack is not to be lost. */

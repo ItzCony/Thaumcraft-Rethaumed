@@ -18,7 +18,8 @@ public record SpawnAllowed(String mob) implements ICondition {
             "pech", ModConfig.ALLOW_SPAWN_PECH,
             "firebat", ModConfig.ALLOW_SPAWN_FIRE_BAT,
             "firebat_halloween", () -> ModConfig.ALLOW_SPAWN_FIRE_BAT.get() && SpecialDates.isHalloween(),
-            "wisp", ModConfig.ALLOW_SPAWN_WISP);
+            "wisp", ModConfig.ALLOW_SPAWN_WISP,
+            "eldritch_guardian", ModConfig.ALLOW_SPAWN_ELDER);
     private static final MapCodec<SpawnAllowed> CODEC = Codec.STRING.fieldOf("mob").xmap(SpawnAllowed::new, SpawnAllowed::mob);
     public static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
             DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, Thaumcraft.MODID);

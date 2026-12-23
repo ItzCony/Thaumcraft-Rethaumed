@@ -22,18 +22,18 @@ exist, they are rebuilt with the closest modern equivalent:
 | `.obj` models with custom loaders | NeoForge OBJ loader |
 
 > [!WARNING]
-> Early development. The mod builds and loads, but parts of Thaumcraft are not ported yet: no
-> ruins, no biomes of its own. Do not use it in worlds you care about.
+> Early development. The mod builds and loads, but parts of Thaumcraft are not ported yet.
+> Do not use it in worlds you care about.
 
 ## Progress
 
 <!-- progress:start -->
-**Overall: 85.5 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 87.6 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
 | 🚧 | **Core & registries** | `█████░░░░░` 50% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
-| 🚧 | **World blocks & materials** | `█████████░` 93% | 85 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables, banners), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives. |
+| 🚧 | **World blocks & materials** | `██████████` 95% | 85 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables, banners), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives. |
 | 🚧 | **Aspects & aura** | `██████████` 97% | All 37 aspects, aspect lists as item data, aspect data maps (493 items, 72 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift. |
 | 🚧 | **Alchemy & essentia** | `██████████` 99% | Crucible (74 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors. |
 | 🚧 | **Arcane crafting & infusion** | `██████████` 97% | Arcane workbench and charger: vis and crystal costs, GUI, all 74 arcane recipes, arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with all 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last. |
@@ -42,7 +42,7 @@ exist, they are rebuilt with the closest modern equivalent:
 | 🚧 | **Tools, armor & casting** | `██████████` 96% | Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, works the tubes and casts foci for vis from the aura: all of the media (touch, bolt, projectile, cloud, mine, plan, spellbat), scatter and the two splits, with all of the effects (fire, frost, air, earth, flux, break, curse, heal, rift, exchange). The focal manipulator shapes the foci for crystals, levels and vis. Focus pouch and the ring of foci. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Baubles have the seven slots and the inventory screen of the mod Baubles built in; all of Thaumcraft are there, with the runic shield. The armor and the blade of the Crimson Cult. The arcane grappler, which reels its shooter in. Bath salts and sanity soap wash warp off. |
 | ✅ | **Golems & seals** | `██████████` 100% | Golems of six materials with all of their heads, arms, legs and addons: they walk, roll, climb or fly, follow their owner or stay at home, fight with claws and darts, carry things and gain ranks. All 17 seals with their tasks: collect, store, empty, provide, stock, harvest, butcher, guard, lumberjack, break and use, the advanced ones among them, with areas, filters, priorities, colours, locks and redstone in their window. The golem press, raised with Salis Mundus, builds golems out of the chosen parts and machina. The bell opens the logistics, where golems are sent for anything that provider seals offer. |
 | 🚧 | **Entities & mobs** | `█████████░` 93% | Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems. The automated crossbows, plain and advanced, and the arcane bore, on foot or in a cart on the arcane activator rail. |
-| 🚧 | **Worldgen & structures** | `███░░░░░░░` 32% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests, obelisks and eldritch structures still to do. |
+| 🚧 | **Worldgen & structures** | `██████████` 98% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests with their big oaks, giant mushrooms, vishrooms and glowing grass, taking the share of the land that 1.12 gave them. Barrows with spawners and a crypt. The eerie and the eldritch biome, which no world has by itself, as in 1.12. |
 | 🚧 | **Rendering, GUI & FX** | `████████░░` 80% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do. |
 <!-- progress:end -->
 
@@ -62,8 +62,14 @@ exist, they are rebuilt with the closest modern equivalent:
 - **World generation:** cinnabar, quartz and amber ores and clusters of vis crystals, in newly
   generated chunks. Crystals drop their essence, and grow, spread or dissolve with the aura.
 - **Trees and plants:** greatwood (four saplings, some wild ones hide a cave spider nest) and silverwood
-  (its leaves refill the aura) with shimmerleaf around it; cinderpearl in deserts. Vishroom waits for the magical forest.
+  (its leaves refill the aura) with shimmerleaf around it; cinderpearl in deserts.
   Chunks from before the mod can get all of this too, one kind at a time, with the `regen` options of the config.
+- **Magical forest:** a biome of the overworld with blue-green leaves, big oaks, greatwoods, silverwoods, giant mushrooms,
+  vishrooms next to the trees, and grass that lets motes rise in the dark. Wisps, pechs and witches live there. It takes the
+  place of some of the vanilla forests, plains, swamps, hills and taigas, as often as in 1.12 (`biomeMagicalForestWeight`;
+  `generateMagicForest` turns it off, `blueBiome` brings the old blue back). Land that is already generated stays as it is.
+- **Barrows:** a grassy mound with a skeleton and a zombie spawner inside, and a crypt with urns and a chest under it. Every third
+  chest is a trap.
 - **Salis Mundus:** crafted from a bowl, flint, redstone and three different vis crystals. It turns a
   bookshelf into the Thaumonomicon, a crafting table into an arcane workbench and a cauldron into a crucible.
 - **Crucible:** boils over a heat source, dissolves items into aspects and crafts 61 alchemy recipes. Leftover
@@ -130,8 +136,8 @@ exist, they are rebuilt with the closest modern equivalent:
 - **Angry zombies:** they walk among the others, hit harder and may still have a brain. The giant one grows with every
   hit it takes.
 - **Pechs:** foragers, mages and stalkers pick up whatever lies around. Hit one and all of them come for you; give one
-  something it values and it trades: throw the dice and see what it has in its pack. They live in magical biomes,
-  which only other mods have so far.
+  something it values and it trades: throw the dice and see what it has in its pack. They live in magical
+  forests.
 - **Crimson Cult:** lesser portals open on bare ground and wake up when somebody comes near. Knights fight with swords,
   clerics throw fire and ball lightning (hit it to send it back), and whoever hurts one has all of them against him.
   The greater portal puts up banners and crates, sends twelve waves and then the praetor, who heals those around him.
@@ -170,8 +176,8 @@ exist, they are rebuilt with the closest modern equivalent:
 - **Arcane activator rail:** puts turrets and bores in carts to sleep while it has a signal, and does nothing to the cart.
 - **Banners:** in 16 colours, on the ground or on a wall. A phial paints its aspect on them, sneaking wipes it off.
 - **Void siphon:** makes void seeds from the rifts within 8 blocks, at the cost of their stability. Redstone stops it.
-- **Loot:** loot bags, urns and crates in three rarities. Champions and bosses drop them; the ruins are
-  still to do.
+- **Loot:** loot bags, urns and crates in three rarities. Champions and bosses drop them, and
+  urns and crates stand in barrows.
 - **Infusion altar:** Salis Mundus on the finished structure raises the pillars, a caster's gauntlet starts it. It
   draws essentia from open jars within 12 blocks, then takes the pedestal items one by one. Symmetry, candles and
   skulls keep it stable; below zero things go wrong.

@@ -36,7 +36,7 @@ public final class WorldGenSurface {
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,
                 chunk.offset(8 + Mth.nextInt(random, -4, 4), 0, 8 + Mth.nextInt(random, -4, 4)));
         if (random.nextInt(100) == 0) {
-            return false; // TODO(structures): the mound
+            return WorldGenMound.generate(level, random, pos);
         }
         return random.nextInt(500) == 0 && portal(level, pos);
     }

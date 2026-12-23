@@ -23,6 +23,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -36,10 +38,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.world.Container;
@@ -107,13 +113,19 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -122,13 +134,17 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -375,7 +391,11 @@ import thaumcraft.common.tiles.essentia.TileTubeValve;
 import thaumcraft.common.tiles.misc.TileBanner;
 import thaumcraft.common.world.ChunkRegeneration;
 import thaumcraft.common.world.aura.AuraHandler;
+import thaumcraft.common.world.biomes.BiomeHandler;
+import thaumcraft.common.world.biomes.MagicalForests;
+import thaumcraft.common.world.objects.WorldGenBigMagicTree;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
+import thaumcraft.common.world.objects.WorldGenMound;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSurface;
 import thaumcraft.init.ModAttachments;
@@ -545,6 +565,9 @@ public final class ModGameTests {
         test("turret_chooses", ModGameTests::turretChooses);
         test("arcane_rail", ModGameTests::arcaneRail);
         test("arcane_bore_digs", ModGameTests::arcaneBore);
+        test("magical_forest_share", ModGameTests::magicalForestShare);
+        test("magical_forest_grows", ModGameTests::magicalForestGrows);
+        test("mound", ModGameTests::mound);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -1620,7 +1643,10 @@ public final class ModGameTests {
 
     /** High above the test, out of its barrier cage: 17x17 of soil in cleared air. */
     private static BlockPos meadow(GameTestHelper helper, Block soil) {
-        BlockPos pos = helper.absolutePos(TABLE.above(20));
+        return meadow(helper, helper.absolutePos(TABLE.above(20)), soil);
+    }
+
+    private static BlockPos meadow(GameTestHelper helper, BlockPos pos, Block soil) {
         clearMeadow(helper, pos);
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-8, -1, -8), pos.offset(8, -1, 8))) {
             helper.getLevel().setBlock(p, soil.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -5310,7 +5336,10 @@ public final class ModGameTests {
 
     private static Monster champion(GameTestHelper helper, ChampionModifier modifier, BlockPos pos) {
         Zombie zombie = spawn(helper.getLevel(), EntityType.ZOMBIE, pos);
-        helper.assertValueEqual(ChampionModifier.number(zombie), ChampionModifier.NONE, "1.12 lost its list of champions on the way");
+        while (ChampionModifier.of(zombie) != null) { // now and then one comes as a champion
+            zombie.discard();
+            zombie = spawn(helper.getLevel(), EntityType.ZOMBIE, pos);
+        }
         zombie.setBaby(false);
         zombie.setNoAi(true);
         EntityUtils.makeChampion(zombie, modifier);
@@ -6581,6 +6610,144 @@ public final class ModGameTests {
             level.setBlock(centre.below(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             level.setBlock(centre.west(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    /** Magical forests take the share of the land that their weight on the biome lists of 1.12 gave them, and nothing else. */
+    private static void magicalForestShare(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Holder<MultiNoiseBiomeSourceParameterList> overworld = registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD);
+        Holder<Biome> forest = registries.lookupOrThrow(Registries.BIOME).getOrThrow(BiomeHandler.MAGICAL_FOREST);
+        Climate.Sampler sampler = RandomState.create(registries, NoiseGeneratorSettings.OVERWORLD, 1L).sampler();
+        MultiNoiseBiomeSource plain = MultiNoiseBiomeSource.createFromPreset(overworld);
+        MultiNoiseBiomeSource magical = MultiNoiseBiomeSource.createFromPreset(overworld);
+        MultiNoiseBiomeSource off = MultiNoiseBiomeSource.createFromPreset(overworld);
+        ((MagicalForests.Source) (Object) magical).thaumcraft$setMagicalForests(new MagicalForests(forest, 1L, 5));
+        ((MagicalForests.Source) (Object) off).thaumcraft$setMagicalForests(new MagicalForests(forest, 1L, 0));
+        helper.assertTrue(magical.possibleBiomes().contains(forest) && !plain.possibleBiomes().contains(forest), "possible biomes");
+
+        TagKey<Biome> replaced = TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "magical_forest_replaces"));
+        int[] land = new int[2], forests = new int[2];
+        for (int x = -100; x < 100; x++) {
+            for (int z = -100; z < 100; z++) {
+                Holder<Biome> before = plain.getNoiseBiome(x * 97, 16, z * 97, sampler);
+                Holder<Biome> after = magical.getNoiseBiome(x * 97, 16, z * 97, sampler);
+                helper.assertTrue(off.getNoiseBiome(x * 97, 16, z * 97, sampler) == before, "none without a weight");
+                if (!before.is(replaced)) {
+                    helper.assertTrue(after == before, "stays " + before);
+                    continue;
+                }
+                int cool = before.value().getBaseTemperature() < 0.3F ? 1 : 0;
+                land[cool]++;
+                forests[cool] += after.is(BiomeHandler.MAGICAL_FOREST) ? 1 : 0;
+            }
+        }
+        float warm = forests[0] / (float) land[0], cool = forests[1] / (float) land[1];
+        helper.assertTrue(Math.abs(warm - 5 / 65.0F) < 0.015F, "share of the warm land: " + warm + " of " + land[0]);
+        helper.assertTrue(Math.abs(cool - 5 / 45.0F) < 0.025F, "share of the cool land: " + cool + " of " + land[1]);
+        helper.succeed();
+    }
+
+    /** All that the magical forest is made of grows, and the big oaks hold their leaves. */
+    private static void magicalForestGrows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RandomSource random = level.getRandom();
+        for (int run = 0; run < 5; run++) {
+            BlockPos pos = meadow(helper, Blocks.GRASS_BLOCK);
+            helper.assertTrue(new WorldGenBigMagicTree(level, random).generate(pos), "big oak");
+            helper.assertTrue(level.getBlockState(pos).is(Blocks.OAK_LOG), "trunk");
+            assertLeavesHold(helper, pos, Blocks.OAK_LEAVES, Blocks.OAK_LOG);
+        }
+        BlockPos pos = meadow(helper, Blocks.GRASS_BLOCK);
+        level.setBlock(pos.above(4), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        helper.assertFalse(new WorldGenBigMagicTree(level, random).generate(pos), "no room");
+        clearMeadow(helper, pos);
+
+        pos = pos.atY(70); // some of the plants look for the ground from the bottom of the world of 1.12
+        Registry<Biome> biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+        Holder<Biome> before = level.getBiome(pos);
+        Holder<Biome> forest = biomes.getOrThrow(BiomeHandler.MAGICAL_FOREST);
+        BlockPos from = pos.offset(-12, -4, -12), to = pos.offset(12, 30, 12);
+        FillBiomeCommand.fill(level, from, to, forest);
+        try {
+            helper.assertTrue(level.getBiome(pos).is(BiomeHandler.MAGICAL_FOREST), "a forest");
+            meadow(helper, pos, Blocks.GRASS_BLOCK);
+            for (int i = 0; i < 40; i++) {
+                level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getValue(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "magical_forest/flowers"))
+                        .placeWithBiomeCheck(level, level.getChunkSource().getGenerator(), random, pos.offset(-8, 0, -8));
+            }
+            helper.assertTrue(BlockPos.betweenClosedStream(pos.offset(-8, 0, -8), pos.offset(8, 0, 8)).anyMatch(p -> level.getBlockState(p).is(BlockTags.FLOWERS)), "flowers grow");
+            Map<String, Block> grown = Map.of("ambient_grass", ModBlocks.GRASS_AMBIENT.get(), "grass", Blocks.FERN,
+                    "brown_mushrooms", Blocks.BROWN_MUSHROOM, "red_mushrooms", Blocks.RED_MUSHROOM, "rocks", Blocks.MOSSY_COBBLESTONE,
+                    "trees", Blocks.OAK_LOG, "vishrooms", ModBlocks.VISHROOM.get(), "big_mushrooms", Blocks.MUSHROOM_STEM,
+                    "brown_mushrooms_deep", Blocks.BROWN_MUSHROOM);
+            for (var entry : grown.entrySet()) {
+                // small mushrooms want shade or podzol
+                meadow(helper, pos, entry.getValue() instanceof MushroomBlock ? Blocks.PODZOL : Blocks.GRASS_BLOCK);
+                level.setBlock(pos, Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+                int logs = count(helper, pos, entry.getValue());
+                PlacedFeature feature = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
+                        .getValue(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "magical_forest/" + entry.getKey()));
+                for (int i = 0; i < 400 && (i % 40 != 0 || count(helper, pos, entry.getValue()) == logs); i++) {
+                    feature.placeWithBiomeCheck(level, level.getChunkSource().getGenerator(), random, pos.offset(-8, 0, -8));
+                }
+                helper.assertTrue(count(helper, pos, entry.getValue()) > logs, entry.getKey() + " grow");
+            }
+        } finally {
+            FillBiomeCommand.fill(level, from, to, before);
+            clearMeadow(helper, pos);
+        }
+
+        // the grass that makes motes is grass
+        BlockPos grass = helper.absolutePos(TABLE);
+        level.setBlockAndUpdate(grass, ModBlocks.GRASS_AMBIENT.get().defaultBlockState());
+        ServerPlayer player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(grass), Direction.UP, grass, false)));
+        helper.assertTrue(level.getBlockState(grass).is(Blocks.FARMLAND), "tilled");
+        level.setBlockAndUpdate(grass, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    /** The barrow stands on level ground only, with its spawners, urns and a chest that sometimes sits on TNT. */
+    private static void mound(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(TABLE).atY(100);
+        BlockPos from = pos.offset(-1, -12, -1), to = pos.offset(19, 8, 19);
+        Runnable ground = () -> BlockPos.betweenClosed(from, to).forEach(p ->
+                level.setBlock(p, (p.getY() < pos.getY() - 1 ? Blocks.STONE : p.getY() < pos.getY() ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS));
+        ground.run();
+        level.setBlock(pos.offset(18, 2, 18), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(pos.offset(18, 1, 18), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(pos.offset(18, 0, 18), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        helper.assertFalse(WorldGenMound.generate(level, level.getRandom(), pos), "too steep");
+        helper.assertTrue(level.getBlockState(pos.offset(9, -8, 7)).is(Blocks.STONE), "nothing changed");
+
+        int traps = 0;
+        for (int run = 0; run < 30; run++) {
+            ground.run();
+            level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            helper.assertTrue(WorldGenMound.generate(level, level.getRandom(), pos), "on a lawn");
+            BlockPos chest = pos.offset(10, -8, 9);
+            boolean trap = level.getBlockState(chest).is(Blocks.TRAPPED_CHEST);
+            helper.assertTrue(trap || level.getBlockState(chest).is(Blocks.CHEST), "a chest");
+            helper.assertTrue(level.getBlockState(chest.below(2)).is(Blocks.TNT) == trap, "TNT under a trap only");
+            helper.assertTrue(((ChestBlockEntity) level.getBlockEntity(chest)).getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON, "with loot");
+            helper.assertTrue(level.getBlockState(pos.offset(9, -8, 7)).getBlock() instanceof BlockLoot
+                    && level.getBlockState(pos.offset(9, -8, 11)).getBlock() instanceof BlockLoot, "urns or crates");
+            traps += trap ? 1 : 0;
+        }
+        helper.assertTrue(traps > 0 && traps < 30, "traps: " + traps + " of 30");
+        for (var entry : Map.of(4, EntityType.SKELETON, 14, EntityType.ZOMBIE).entrySet()) {
+            BlockPos at = pos.offset(4, -4, entry.getKey());
+            Entity shown = ((SpawnerBlockEntity) level.getBlockEntity(at)).getSpawner().getOrCreateDisplayEntity(level, at);
+            helper.assertTrue(shown != null && shown.getType() == entry.getValue(), "spawner of " + entry.getValue());
+        }
+        helper.assertTrue(BlockPos.betweenClosedStream(from, to).filter(p -> level.getBlockState(p).is(Blocks.IRON_BARS))
+                .allMatch(p -> level.getBlockState(p).getValue(IronBarsBlock.NORTH) || level.getBlockState(p).getValue(IronBarsBlock.EAST)), "bars reach the walls");
+        BlockPos.betweenClosed(from, to).forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE));
         clearItems(helper);
         helper.succeed();
     }

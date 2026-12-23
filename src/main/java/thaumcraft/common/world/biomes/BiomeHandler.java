@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -26,6 +27,11 @@ import thaumcraft.init.ModConfig;
  */
 public final class BiomeHandler {
     public record BiomeInfo(float auraLevel, Aspect tag, boolean greatwood, float greatwoodChance) {}
+
+    public static final ResourceKey<Biome> MAGICAL_FOREST = ResourceKey.create(Registries.BIOME, id("magical_forest"));
+    /** This one and the next exist, but no world has them by itself, as in 1.12. */
+    public static final ResourceKey<Biome> EERIE = ResourceKey.create(Registries.BIOME, id("eerie"));
+    public static final ResourceKey<Biome> ELDRITCH = ResourceKey.create(Registries.BIOME, id("eldritch"));
 
     private static final TagKey<Biome> BLACKLIST = TagKey.create(Registries.BIOME, id("blacklist"));
     private static final TagKey<Biome> ORE_BLACKLIST = TagKey.create(Registries.BIOME, id("ore_blacklist"));
@@ -66,7 +72,6 @@ public final class BiomeHandler {
         reg(Tags.Biomes.IS_SWAMP, 0.5F, Aspect.ENTROPY, true, 0.2F);
         reg(Tags.Biomes.IS_WASTELAND, 0.125F, Aspect.ENTROPY, false, 0.0F);
         reg(Tags.Biomes.IS_DEAD, 0.1F, Aspect.ENTROPY, false, 0.0F);
-        // TODO(worldgen): Thaumcraft's own biomes (eerie, eldritch, magical forest) are not ported yet.
     }
 
     private static Identifier id(String path) {

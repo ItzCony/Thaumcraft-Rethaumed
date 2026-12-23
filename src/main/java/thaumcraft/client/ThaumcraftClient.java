@@ -16,9 +16,11 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.api.distmarker.Dist;
@@ -26,6 +28,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
@@ -42,6 +45,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import org.joml.Vector4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.research.ResearchCategories;
@@ -138,12 +142,15 @@ import thaumcraft.common.lib.network.ResearchCompletePayload;
 import thaumcraft.common.lib.network.SealPayload;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModFluids;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMenus;
+import thaumcraft.mixin.ModifiableBiomeInfoAccessor;
 
 /** Client entry point. Port of 1.12.2 ClientProxy / ColorHandler. */
 @Mod(value = Thaumcraft.MODID, dist = Dist.CLIENT)
@@ -208,10 +215,25 @@ public class ThaumcraftClient {
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "golem"), GolemItemTint.MAP_CODEC);
     }
 
+    /** The colours of the magical forest are data of the server, those of the old blue one are up to the player. */
+    @SubscribeEvent
+    static void paintForestBlue(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (ModConfig.BLUE_BIOME.get()) {
+            event.getPlayer().registryAccess().lookupOrThrow(Registries.BIOME).getOptional(BiomeHandler.MAGICAL_FOREST).ifPresent(biome -> {
+                BiomeSpecialEffects blue = new BiomeSpecialEffects.Builder().waterColor(biome.getWaterColor())
+                        .grassColorOverride(0x66AACC).foliageColorOverride(0x77CCEE).build();
+                ModifiableBiomeInfo.BiomeInfo info = biome.modifiableBiomeInfo().get();
+                ((ModifiableBiomeInfoAccessor) biome.modifiableBiomeInfo()).setModifiedBiomeInfo(
+                        new ModifiableBiomeInfo.BiomeInfo(info.climateSettings(), blue, info.generationSettings(), info.mobSpawnSettings()));
+            });
+        }
+    }
+
     /** 1.12 ColorHandler: greatwood leaves use biome foliage colour, silverwood leaves stay white (untinted). */
     @SubscribeEvent
     static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(BlockTintSources.foliage()), ModBlocks.LEAVES_GREATWOOD.get());
+        event.register(List.of(BlockTintSources.grassBlock()), ModBlocks.GRASS_AMBIENT.get());
         for (var candle : ModBlocks.CANDLES.values()) {
             event.register(List.of(BlockTintSources.constant(0xFF000000 | candle.get().dye.getMapColor().col)), candle.get());
         }

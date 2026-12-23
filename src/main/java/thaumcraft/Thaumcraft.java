@@ -20,6 +20,7 @@ import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.lib.SpawnAllowed;
 import thaumcraft.common.world.OreCountPlacement;
+import thaumcraft.common.world.RandomHeightPlacement;
 import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
@@ -97,6 +98,7 @@ public class Thaumcraft {
         ModLoot.CONDITIONS.register(modEventBus);
         SpawnAllowed.CONDITIONS.register(modEventBus);
         ModLoot.MODIFIERS.register(modEventBus);
+        RandomHeightPlacement.init();
         OreCountPlacement.TYPES.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, thaumcraft.init.ModConfig.SPEC);
         ModDustTriggers.init();

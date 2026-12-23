@@ -51,10 +51,10 @@ public final class WorldGenVegetation {
         return pos.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()));
     }
 
-    /** TODO(worldgen): 1.12 also always allowed the forest hills and birch forest hills biomes, which are gone. */
+    /** 1.12 also always allowed the forest hills and birch forest hills, which are gone. */
     private static boolean generateSilverwood(WorldGenLevel level, RandomSource random, BlockPos pos) {
         Holder<Biome> biome = level.getBiome(pos);
-        return (BiomeHandler.getBiomeSupportsGreatwood(biome) / 2.0F > random.nextFloat() || biome.is(Tags.Biomes.IS_MAGICAL))
+        return (BiomeHandler.getBiomeSupportsGreatwood(biome) / 2.0F > random.nextFloat() || biome.is(Tags.Biomes.IS_MAGICAL) && !biome.is(BiomeHandler.MAGICAL_FOREST))
                 && new WorldGenSilverwoodTrees(level, random, true).generate(pos);
     }
 

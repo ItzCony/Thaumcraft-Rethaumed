@@ -17,7 +17,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModSounds;
 
@@ -77,13 +79,20 @@ public abstract class EntityTaintRooted extends Monster implements ITaintedMob {
     /** @param range squared */
     protected void spawnTentacles(ServerLevel level, double range) {
         LivingEntity target = this.getTarget();
-        // TODO(worldgen): in the eldritch biome also without taint, and it leaves fibres there
-        if (target != null && this.distanceToSqr(target) < range && this.getSensing().hasLineOfSight(target) && this.isOnTaint(target.blockPosition())) {
+        if (target == null || this.distanceToSqr(target) >= range || !this.getSensing().hasLineOfSight(target)) {
+            return;
+        }
+        BlockPos pos = target.blockPosition();
+        boolean eldritch = level.getBiome(pos).is(BiomeHandler.ELDRITCH);
+        if (eldritch || this.isOnTaint(pos)) {
             EntityTaintacleSmall small = new EntityTaintacleSmall(ModEntities.TAINTACLE_TINY.get(), level);
             small.snapTo(target.getX() + this.random.nextFloat() - this.random.nextFloat(), target.getY(),
                     target.getZ() + this.random.nextFloat() - this.random.nextFloat(), 0.0F, 0.0F);
             level.addFreshEntity(small);
             this.playSound(ModSounds.TENTACLE.get(), this.getSoundVolume(), this.getVoicePitch());
+            if (eldritch && level.isEmptyBlock(pos) && TaintHelper.isAdjacentToSolidBlock(level, pos)) {
+                level.setBlockAndUpdate(pos, BlockTaintFibre.stateAt(level, pos));
+            }
         }
     }
 

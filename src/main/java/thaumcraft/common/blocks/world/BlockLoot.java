@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.common.lib.utils.LootBags;
 
-/** Port of 1.12.2 BlockLoot: urns and crates full of loot. TODO(structures): they stand in barrows and ruins. */
+/** Port of 1.12.2 BlockLoot: urns and crates full of loot. They stand in barrows. */
 public class BlockLoot extends Block {
     public static final VoxelShape URN = Block.box(2, 1, 2, 14, 13, 14);
     public static final VoxelShape CRATE = Block.box(1, 0, 1, 15, 14, 15);

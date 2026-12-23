@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.world.objects.WorldGenCrystals;
 import thaumcraft.common.world.objects.WorldGenGreatwoodTrees;
+import thaumcraft.common.world.objects.WorldGenMagicalForest;
 import thaumcraft.common.world.objects.WorldGenSilverwoodTrees;
 import thaumcraft.common.world.objects.WorldGenSurface;
 import thaumcraft.common.world.objects.WorldGenVegetation;
@@ -35,6 +36,9 @@ public final class ModFeatures {
             (level, random, pos) -> new WorldGenSilverwoodTrees(level, random, false).generate(pos));
     /** Natural trees and flowers, once per chunk. */
     public static final Supplier<Feature<NoneFeatureConfiguration>> VEGETATION = feature("vegetation", WorldGenVegetation::generate);
+    public static final Supplier<Feature<NoneFeatureConfiguration>> MAGICAL_FOREST_TREE = feature("magical_forest_tree", WorldGenMagicalForest::generateTree);
+    public static final Supplier<Feature<NoneFeatureConfiguration>> AMBIENT_GRASS = feature("ambient_grass", WorldGenMagicalForest::generateAmbientGrass);
+    public static final Supplier<Feature<NoneFeatureConfiguration>> VISHROOM = feature("vishroom", WorldGenMagicalForest::generateVishroom);
     /** Once per chunk too. */
     public static final Supplier<Feature<NoneFeatureConfiguration>> SURFACE = feature("surface", WorldGenSurface::generate);
 

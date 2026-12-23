@@ -16,7 +16,7 @@ import thaumcraft.client.fx.FXDispatcher;
 
 /**
  * Port of 1.12.2 BlockPlantVishroom: a mushroom that makes whoever walks through it dizzy.
- * TODO(worldgen): grows only in magical forests, which are not ported yet.
+ * It grows only in magical forests.
  */
 public class BlockPlantVishroom extends BlockPlantTC {
     private static final MapCodec<BlockPlantVishroom> CODEC = simpleCodec(BlockPlantVishroom::new);

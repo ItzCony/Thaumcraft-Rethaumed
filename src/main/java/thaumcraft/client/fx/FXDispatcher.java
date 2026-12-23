@@ -304,6 +304,11 @@ public class FXDispatcher {
         ParticleEngine.addEffectWithDelay(fb, delay);
     }
 
+    public void drawWispyMotesOnBlock(BlockPos pos, int age, float grav) {
+        this.drawWispyMotes(pos.getX() + this.rand.nextFloat(), pos.getY(), pos.getZ() + this.rand.nextFloat(), 0.0, 0.0, 0.0, age,
+                0.4F + this.rand.nextFloat() * 0.6F, 0.6F + this.rand.nextFloat() * 0.4F, 0.6F + this.rand.nextFloat() * 0.4F, grav);
+    }
+
     public void drawWispyMotes(double d, double e, double f, double vx, double vy, double vz, int age, float grav) {
         this.drawWispyMotes(d, e, f, vx, vy, vz, age, 0.25F + this.rand.nextFloat() * 0.75F, 0.25F + this.rand.nextFloat() * 0.75F,
                 0.25F + this.rand.nextFloat() * 0.75F, grav);
