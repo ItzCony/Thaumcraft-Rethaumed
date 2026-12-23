@@ -41,10 +41,11 @@ public class FocusEffectExchange extends FocusEffectBase implements IFocusBlockP
         super("EXCHANGE", "FOCUSEXCHANGE", Aspect.EXCHANGE);
     }
 
-    /** sic: 1.12 meant to add 5, and 4 for silk touch, but its brackets were wrong. */
+    /** The brackets of 1.12 left only the last part of it. */
     @Override
     public int getComplexity() {
-        return (this.getSettingValue("fortune") + 1) * 3;
+        int fortune = this.getSettingValue("fortune");
+        return 5 + this.getSettingValue("silk") * 4 + (fortune == 0 ? 0 : (fortune + 1) * 3);
     }
 
     @Override

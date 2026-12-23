@@ -83,7 +83,7 @@ public class RenderGrapple extends EntityRenderer<EntityGrapple, RenderGrapple.S
     /** 1.12 calcPoints. */
     private static void extractRope(EntityGrapple grapple, LivingEntity thrower, State state, float partialTicks) {
         Vec3 end = thrower.getPosition(partialTicks);
-        if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) { // sic: also for the ropes of the others
+        if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && thrower == Minecraft.getInstance().getCameraEntity()) {
             float turn = (thrower.getYRot(partialTicks) - 0.5F) * Mth.DEG_TO_RAD;
             float side = grapple.getHand() == InteractionHand.MAIN_HAND ? 0.1F : -0.1F;
             Vec3 look = thrower.getLookAngle().scale(0.2);

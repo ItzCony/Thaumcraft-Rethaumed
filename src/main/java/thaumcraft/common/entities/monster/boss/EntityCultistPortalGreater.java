@@ -29,7 +29,6 @@ import thaumcraft.init.ModSounds;
 /** Port of 1.12.2 EntityCultistPortalGreater: puts up its banners, some loot, and then sends wave after wave and a praetor. */
 public class EntityCultistPortalGreater extends EntityCultistPortal {
     private static final int BOSS_STAGE = 12;
-    /** sic: it always shows full health, 1.12 too updated it only where a portal never gets. */
     private final ServerBossEvent bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), this.getDisplayName(),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
     private int stage;
@@ -46,6 +45,7 @@ public class EntityCultistPortalGreater extends EntityCultistPortal {
 
     @Override
     protected void serverTick(ServerLevel level) {
+        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth()); // 1.12 only did so where a portal never gets
         if (this.stagecounter > 0) {
             this.stagecounter--;
             if (this.stage == 0) {

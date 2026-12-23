@@ -41,6 +41,7 @@ public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra, Til
 
     public static class State extends BlockEntityRenderState {
         final float[] heights = new float[TileDioptra.SIZE * TileDioptra.SIZE];
+        float time;
         float red;
         float green;
         float blue;
@@ -70,6 +71,7 @@ public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra, Til
         }
         Entity viewer = Minecraft.getInstance().getCameraEntity();
         float time = viewer == null ? 0.0F : viewer.tickCount + partialTicks;
+        state.time = time;
         state.red = Mth.sin(time / 12.0F) * 0.05F + 0.85F;
         state.green = Mth.sin(time / 11.0F) * 0.05F + (tile.getBlockState().getValue(BlockDioptra.ENABLED) ? 0.9F : 0.45F);
         state.blue = Mth.sin(time / 10.0F) * 0.05F + 0.95F;
@@ -104,9 +106,9 @@ public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra, Til
         int color = ARGB.colorFromFloat(1.0F, state.red * 0.8F, Mth.clamp(state.green, 0.0F, 1.0F), Mth.clamp(state.blue, 0.0F, 1.0F));
         for (int a = 0; a < CELLS; a++) {
             for (int b = 0; b < CELLS; b++) {
-                // sic: the wave stood still in 1.12 as well, its clock was reset every tick
+                // 1.12 reset the clock of the wave every tick, so it stood still
                 double distance = Math.sqrt((a - 6) * (a - 6) + (b - 6) * (b - 6));
-                int light = (int) (200.0F + Mth.sin((float) (-distance * 10.0 / 8.0)) * 15.0F);
+                int light = (int) (200.0F + Mth.sin((float) ((state.time - distance * 10.0) / 8.0)) * 15.0F);
                 float x0 = a / (float) CELLS;
                 float x1 = (a + 1) / (float) CELLS;
                 float z0 = b / (float) CELLS;

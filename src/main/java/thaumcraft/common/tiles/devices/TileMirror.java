@@ -74,8 +74,8 @@ public class TileMirror extends TileMirrorBase implements Container {
         target.receive(stack);
         this.instability += stack.getCount();
         this.setChanged();
-        // sent to the level of the other mirror, as in 1.12: only seen when both are in the same dimension
-        target.getLevel().blockEvent(this.worldPosition, this.getBlockState().getBlock(), EVENT_SPARKLE, 0);
+        // 1.12 sent it to the level of the other mirror
+        this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), EVENT_SPARKLE, 0);
     }
 
     /** Puts a stack behind the glass, to come out here. */

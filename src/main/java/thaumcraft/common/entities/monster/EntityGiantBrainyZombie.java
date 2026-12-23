@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Port of 1.12.2 EntityGiantBrainyZombie: grows and gets stronger with every hit it takes.
- * sic: 1.12 also had up to twelve rotten flesh for it, but only ever dropped the loot of a zombie.
+ * 1.12 also had up to twenty-four rotten flesh for it, but only ever dropped the loot of a zombie.
  */
 public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     private static final EntityDataAccessor<Float> ANGER = SynchedEntityData.defineId(EntityGiantBrainyZombie.class, EntityDataSerializers.FLOAT);
@@ -70,11 +70,9 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
         return super.hurtServer(level, source, damage);
     }
 
-    /** sic: it only got bigger to touch once its anger was over 1, but looked bigger and saw from higher all along. */
+    /** In 1.12 it only got bigger to touch once its anger was over 1, but looked bigger all along. */
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        float anger = this.getAnger();
-        EntityDimensions size = anger > 0.997F ? EntityDimensions.scalable(0.6F + anger * 0.6F, 1.95F + anger * 1.95F) : super.getDefaultDimensions(pose);
-        return size.withEyeHeight(1.74F + anger * 1.74F - (this.isBaby() ? 0.81F : 0.0F));
+        return super.getDefaultDimensions(pose).scale(1.0F + this.getAnger());
     }
 }

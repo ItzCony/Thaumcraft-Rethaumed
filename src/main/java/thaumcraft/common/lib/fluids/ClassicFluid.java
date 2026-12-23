@@ -80,8 +80,8 @@ public final class ClassicFluid {
                     }
                 }
             }
-            if (this.canDisplace(pos.below())) {
-                this.flowInto(pos.below(), this.quanta() - 1); // sic: also what has just dried up
+            if (left > 0 && this.canDisplace(pos.below())) { // 1.12 let what had just dried up run down once more
+                this.flowInto(pos.below(), this.quanta() - 1);
                 return;
             }
             if (left <= 1 || !this.isSource(pos) && this.isFlowingDown(pos)) {

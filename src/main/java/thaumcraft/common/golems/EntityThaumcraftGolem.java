@@ -99,6 +99,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     /** Client: how fast the grinders turn and how far they have, in degrees. */
     public float grinderSpeed;
     public float grinderTurn;
+    /** Client: how old the golem was in the last picture of them. */
+    public float grinderAge;
     private boolean firstRun = true;
     private @Nullable GolemProperties properties;
     /** What it is at, not saved. */
@@ -161,7 +163,11 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         }
         this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health + properties.getRank());
         this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(this.has(EnumGolemTrait.WHEELED) ? 0.5 : 0.6);
-        this.setHome(this.getHomePosition().equals(BlockPos.ZERO) ? this.blockPosition() : this.getHomePosition());
+        if (this.isFollowingOwner()) {
+            this.clearHome(); // 1.12 gave it back at once, so it left its owner when it was loaded
+        } else {
+            this.setHome(this.getHomePosition().equals(BlockPos.ZERO) ? this.blockPosition() : this.getHomePosition());
+        }
         this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(this.has(EnumGolemTrait.SCOUT) ? 56.0 : 40.0);
         this.navigation = this.getGolemNavigator();
         if (this.has(EnumGolemTrait.FLYER)) {
@@ -286,24 +292,17 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         }
     }
 
-    /** sic: up from its home until something is in the way; without a roof it stays where it is. */
+    /** To its home, or the first place above it with enough room; 1.12 only went where there was a roof. */
     private void goHome() {
-        Vec3 before = this.position();
         BlockPos home = this.getHomePosition();
-        BlockPos pos = home;
-        double y = home.getY();
-        while (pos.getY() <= this.level().getMaxY()) {
-            pos = pos.above();
-            if (this.level().getBlockState(pos).blocksMotion()) {
-                this.teleportTo(home.getX() + 0.5, y, home.getZ() + 0.5);
-                if (!this.level().noCollision(this)) {
-                    this.teleportTo(before.x, before.y, before.z);
-                } else {
-                    this.getNavigation().stop();
-                }
+        for (int y = home.getY(); y <= this.level().getMaxY(); y++) {
+            Vec3 place = new Vec3(home.getX() + 0.5, y, home.getZ() + 0.5);
+            if (this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(place))) {
+                this.teleportTo(place.x, place.y, place.z);
+                this.resetFallDistance();
+                this.getNavigation().stop();
                 return;
             }
-            y++;
         }
     }
 
@@ -340,9 +339,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     @Override
     public void die(DamageSource source) {
         this.leaveTask();
-        List<ItemStack> carried = this.getCarrying().stream().map(ItemStack::copy).toList(); // sic: also what a player knocked out of its hands
         super.die(source);
-        this.dropAll(carried);
+        this.dropAll(this.getCarrying()); // what is left: 1.12 dropped once more what a player had knocked out of its hands
     }
 
     private void dropAll(List<ItemStack> carried) {
@@ -418,7 +416,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             if (this.isFollowingOwner()) {
                 player.sendOverlayMessage(Component.translatable("golem.follow"));
                 this.emote(EMOTE_FOLLOW);
-                // sic: 1.12 forgot its home here, only to be reminded of it by the next line
             } else {
                 player.sendOverlayMessage(Component.translatable("golem.stay"));
                 this.emote(EMOTE_STAY);

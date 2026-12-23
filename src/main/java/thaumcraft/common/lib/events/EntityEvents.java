@@ -62,6 +62,7 @@ import thaumcraft.init.ModConfig;
 import thaumcraft.init.ModDataMaps;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModMobEffects;
+import thaumcraft.init.ModSounds;
 
 /** Port of 1.12.2 EntityEvents, the parts for the fluids, the masks, runic shields and champions. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
@@ -131,7 +132,6 @@ public final class EntityEvents {
             return;
         }
         Entity source = event.getSource().getEntity();
-        // 1.12 also played runicshieldcharge for monsters, but its sounds.json spells that wrong, so nobody ever heard it
         ChampionModifier modifier = hurt instanceof Monster ? ChampionModifier.of(hurt) : null;
         if (hurt.getAbsorptionAmount() > 0.0F && (hurt instanceof IEldritchMob || modifier == ChampionModifier.WARDED)
                 || hurt instanceof Player player && (int) player.getAbsorptionAmount() > 0 && PlayerEvents.hasRunicShield(player)) {
@@ -140,11 +140,14 @@ public final class EntityEvents {
                     : source != null ? source.getId() : ShieldPayload.ALL_AROUND;
             PacketDistributor.sendToPlayersNear((ServerLevel) hurt.level(), null, hurt.getX(), hurt.getY(), hurt.getZ(), 32.0,
                     new ShieldPayload(hurt.getId(), target));
+            if (hurt instanceof Monster) { // silent in 1.12, its sounds.json spelled it wrong
+                hurt.playSound(ModSounds.RUNIC_SHIELD_CHARGE.get(), 0.66F, 1.1F + random.nextFloat() * 0.1F);
+            }
         } else if (modifier != null && source instanceof LivingEntity attacker) {
             modifier.onHurt((ServerLevel) hurt.level(), hurt, attacker, event.getSource());
         }
-        // sic: 1.12 looks at the attacker only when a monster is hurt, so the players never feel any of this
-        if (hurt instanceof Monster && damage > 0.0F && source instanceof Monster boss && ChampionModifier.of(boss) != null) {
+        // 1.12 looked at the attacker only when a monster was hurt, so the players never felt any of this
+        if (damage > 0.0F && source instanceof Monster boss && ChampionModifier.of(boss) != null) {
             ChampionModifier.of(boss).onAttack(boss, hurt, damage);
         }
     }

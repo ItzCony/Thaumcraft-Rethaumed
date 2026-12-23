@@ -48,26 +48,27 @@ public class TileGolemBuilder extends TileSingleItem implements IEssentiaTranspo
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileGolemBuilder tile) {
-        if (++tile.ticks % 5 != 0 || !tile.isWorking()) {
+        if (++tile.ticks % 5 != 0 || tile.golem == NONE) {
             return;
         }
-        if (tile.bufferedEssentia || tile.drawEssentia()) {
+        if (tile.isWorking() && (tile.bufferedEssentia || tile.drawEssentia())) {
             tile.bufferedEssentia = false;
             tile.cost--;
             tile.setChanged();
         }
-        // sic: a golem that finds no room at the end is lost
+        // it waits until there is room; 1.12 lost the golem
         if (tile.cost <= 0 && tile.hasRoomFor(tile.golem)) {
             ItemStack made = tile.getTheItem().isEmpty() ? placer(tile.golem) : tile.getTheItem().copyWithCount(tile.getTheItem().getCount() + 1);
             tile.golem = NONE;
             tile.setTheItem(made);
+            tile.sync();
             level.playSound(null, pos, ModSounds.WAND.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileGolemBuilder tile) {
         RandomSource random = level.getRandom();
-        if (tile.press < PRESSED && tile.cost > 0 && tile.golem > 0L) { // sic: it stands still for the plainest golem
+        if (tile.press < PRESSED && tile.isWorking()) { // 1.12 stood still for the plainest golem
             tile.press += 6;
             if (tile.press >= 60) {
                 tile.hiss(0.66F);
@@ -99,6 +100,11 @@ public class TileGolemBuilder extends TileSingleItem implements IEssentiaTranspo
         }
     }
 
+    /** Whether there is a golem in it, also a finished one that finds no room. */
+    public boolean isBusy() {
+        return this.golem != NONE;
+    }
+
     private boolean isWorking() {
         return this.cost > 0 && this.golem >= 0L;
     }
@@ -119,6 +125,9 @@ public class TileGolemBuilder extends TileSingleItem implements IEssentiaTranspo
 
     /** Takes the components from the blocks around or the player. */
     public boolean startCraft(long golem, Player player) {
+        if (this.isBusy()) {
+            return false;
+        }
         IGolemProperties properties = GolemProperties.fromLong(golem);
         List<ItemStack> components = properties.generateComponents();
         if (!this.hasRoomFor(golem)
@@ -176,7 +185,7 @@ public class TileGolemBuilder extends TileSingleItem implements IEssentiaTranspo
             if (source != null) {
                 Direction back = side.getOpposite();
                 if (!source.canOutputTo(back)) {
-                    return false; // sic: such a neighbour keeps it from the others
+                    continue; // 1.12 gave up on the others as well
                 }
                 if (source.getSuctionAmount(back) < this.getSuctionAmount(side) && source.takeEssentia(Aspect.MECHANISM, 1, back) == 1) {
                     return true;

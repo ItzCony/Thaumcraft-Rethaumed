@@ -90,10 +90,9 @@ public class TilePotionSprayer extends TileSingleItem implements IAspectContaine
     public static void serverTick(Level level, BlockPos pos, BlockState state, TilePotionSprayer tile) {
         if (++tile.counter % 5 == 0) {
             tile.currentSuction = null;
-            if (tile.getTheItem().isEmpty() || tile.charges >= MAX_CHARGES) {
-                return; // sic: a pulse that ends before the next tick is missed
+            if (!tile.getTheItem().isEmpty() && tile.charges < MAX_CHARGES) { // 1.12 missed a short pulse otherwise
+                tile.brew(level);
             }
-            tile.brew(level);
         }
         if (state.getValue(BlockPotionSprayer.ENABLED)) {
             tile.activated = false;

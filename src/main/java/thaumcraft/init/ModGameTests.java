@@ -105,6 +105,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -526,6 +527,7 @@ public final class ModGameTests {
         test("golem_press_work", ModGameTests::golemPressWork);
         test("golem_logistics", ModGameTests::golemLogistics);
         test("golem_bell", ModGameTests::golemBell);
+        test("old_bugs_stay_fixed", ModGameTests::oldBugsFixed);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -2253,7 +2255,7 @@ public final class ModGameTests {
         Animal second = helper.spawn(EntityType.GOAT, TABLE.offset(3, 1, 2));
         runDevices(helper, 300);
         helper.assertTrue(first.isInLove() && second.isInLove(), "a pair in love");
-        helper.assertValueEqual(jar.amount, 8, "ten charges, and two of the five that the pair took");
+        helper.assertValueEqual(jar.amount, 5, "ten charges, and the five that the pair took");
         helper.killAllEntitiesOfClass(Goat.class);
         helper.setBlock(TABLE.above(), Blocks.AIR);
         helper.setBlock(TABLE, Blocks.AIR); // or the transfusers of other tests would find the jar
@@ -3983,7 +3985,7 @@ public final class ModGameTests {
         ItemStack[] robes = {new ItemStack(ModItems.VOID_ROBE_HELM.get()), new ItemStack(ModItems.VOID_ROBE_CHEST.get()), new ItemStack(ModItems.VOID_ROBE_LEGS.get())};
         Player robed = armored(helper, robes);
         assertClose(helper, lost(helper, robed, blow, 20.0F), 0.982857, "a blow to the robes");
-        helper.assertValueEqual(SpecialArmorEvents.getArmorDisplay(robed), 20, "bar of the robes");
+        helper.assertValueEqual(SpecialArmorEvents.getArmorDisplay(robed), 0, "robes count once on the bar");
         assertClose(helper, CasterManager.getTotalVisDiscount(robed), 0.15, "vis discount");
         helper.assertValueEqual(WarpEvents.getWarpFromGear(robed), 9, "warp");
         helper.assertTrue(EntityUtils.hasGoggles(robed) && !EntityUtils.hasGoggles(player), "goggles in the hood");
@@ -4698,7 +4700,7 @@ public final class ModGameTests {
         ItemCaster caster = ModItems.CASTER_BASIC.get();
         ItemStack gauntlet = new ItemStack(caster);
         FocusEffectExchange exchange = (FocusEffectExchange) node(new FocusEffectExchange(), "silk", 1);
-        helper.assertValueEqual(exchange.getComplexity(), 3, "complexity as in 1.12");
+        helper.assertValueEqual(exchange.getComplexity(), 9, "complexity");
         caster.setFocus(gauntlet, focus(new FocusMediumTouch(), exchange));
         ServerPlayer player = digger(helper, centre, gauntlet);
         player.setShiftKeyDown(true);
@@ -4744,7 +4746,7 @@ public final class ModGameTests {
             helper.assertTrue(first[0] < cow.getMaxHealth(), "hurt in the cloud");
         });
         helper.runAfterDelay(14, () -> {
-            helper.assertTrue(cow.getHealth() < first[0], "again within two seconds, as in 1.12");
+            helper.assertTrue(cow.getHealth() == first[0], "spared for two seconds");
             cow.discard();
         });
         helper.runAfterDelay(110, () -> {
@@ -5364,7 +5366,8 @@ public final class ModGameTests {
                 strike(player, boss, 0.5F);
             }
             helper.assertTrue(fragile.hasEffect(kind.getValue()), kind.getKey() + " to a monster");
-            helper.assertTrue(player.getHealth() < 20.0F && player.getActiveEffects().isEmpty(), "players never felt it in 1.12");
+            helper.assertTrue(player.hasEffect(kind.getValue()), kind.getKey() + " to a player");
+            player.removeAllEffects();
             boss.discard();
             if (fragile != victim) {
                 fragile.discard();
@@ -5693,7 +5696,12 @@ public final class ModGameTests {
         helper.assertTrue(golem.getGolemColor() == DyeColor.RED.getId() + 1 && owner.getMainHandItem().isEmpty(), "a red flag");
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLEM_BELL.get()));
         golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
-        helper.assertTrue(golem.isFollowingOwner(), "it follows");
+        helper.assertTrue(golem.isFollowingOwner() && !golem.hasHome(), "it follows");
+        TagValueOutput away = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        golem.saveWithoutId(away);
+        EntityThaumcraftGolem back = new EntityThaumcraftGolem(ModEntities.GOLEM.get(), level);
+        back.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), away.buildResult()));
+        helper.assertTrue(back.isFollowingOwner() && !back.hasHome(), "and still does after loading");
         golem.setPos(golem.position().add(2.0, 0.0, 0.0));
         golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
         helper.assertTrue(!golem.isFollowingOwner() && golem.getHomePosition().equals(centre.east(2)), "it stays here");
@@ -6276,6 +6284,90 @@ public final class ModGameTests {
         helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.PASS, "before it is finished");
         ItemThaumonomicon.learnWithParents(owner, "GOLEMLOGISTICS");
         helper.assertTrue(bell.onItemUseFirst(onFloor) == InteractionResult.SUCCESS, "with it");
+        helper.succeed();
+    }
+
+    /** What 1.12 lost, doubled or never reached for want of a letter. */
+    private static void oldBugsFixed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        ServerPlayer player = player(helper);
+        player.getInventory().clearContent();
+
+        // the part that the chest has stays when the player pays
+        Container store = chest(helper, centre.west(), new ItemStack(Items.STICK));
+        player.getInventory().add(new ItemStack(Items.STICK, 2));
+        helper.assertTrue(InventoryUtils.consumeItemsFromAdjacentInventoryOrPlayer(level, centre, player, List.of(new ItemStack(Items.STICK, 2))), "paid");
+        helper.assertTrue(store.countItem(Items.STICK) == 1 && player.getInventory().isEmpty(), "only once");
+
+        // a finished golem waits for room in the press
+        TileGolemBuilder press = device(helper, TABLE.above(4), ModBlocks.GOLEM_BUILDER.get(), Direction.UP, TileGolemBuilder.class);
+        GolemProperties golem = golemOf(0, 0, 0, 0, 0);
+        golem.generateComponents().forEach(part -> player.getInventory().add(part.copy()));
+        helper.assertTrue(press.startCraft(golem.toLong(), player), "ordered");
+        press.setItem(0, new ItemStack(Items.DIRT));
+        press.cost = 0;
+        for (int i = 0; i < 10; i++) {
+            TileGolemBuilder.serverTick(level, press.getBlockPos(), press.getBlockState(), press);
+        }
+        helper.assertTrue(press.isBusy() && press.getItem(0).is(Items.DIRT), "no room yet");
+        helper.assertFalse(press.startCraft(golem.toLong(), player), "one at a time");
+        press.setItem(0, ItemStack.EMPTY);
+        for (int i = 0; i < 5; i++) {
+            TileGolemBuilder.serverTick(level, press.getBlockPos(), press.getBlockState(), press);
+        }
+        helper.assertTrue(!press.isBusy() && ItemStack.matches(press.getItem(0), ItemGolemPlacer.make(golem)), "there it is");
+        press.setItem(0, ItemStack.EMPTY);
+        level.removeBlock(press.getBlockPos(), false);
+
+        // a pech hands nothing over twice: what fits on a stack is not in the next slot as well
+        EntityPech pech = spawn(level, ModEntities.PECH.get(), centre.east(3));
+        ContainerPech menu = new ContainerPech(1, player.getInventory(), pech);
+        for (int deal = 0; deal < 500; deal++) {
+            pech.setPechType(deal % 3);
+            menu.getSlot(0).set(new ItemStack(Items.ENDER_PEARL));
+            menu.clickMenuButton(player, ContainerPech.BUTTON_TRADE);
+            for (int slot = 1; slot <= 4; slot++) {
+                ItemStack bought = menu.getSlot(slot).getItem();
+                for (int other = slot + 1; other <= 4; other++) {
+                    helper.assertFalse(bought.isStackable() && ItemStack.isSameItemSameComponents(bought, menu.getSlot(other).getItem()), "twice " + bought);
+                }
+            }
+            for (int slot = 1; slot <= 4; slot++) {
+                menu.getSlot(slot).set(ItemStack.EMPTY);
+            }
+        }
+        pech.discard();
+
+        // books are enchanted, and Thaumcraft's own monsters may be champions
+        int books = 0;
+        for (int i = 0; i < 3000; i++) {
+            ItemStack loot = LootBags.generate(0, level.getRandom(), level.registryAccess());
+            helper.assertFalse(loot.is(Items.BOOK), "a plain book");
+            books += loot.is(Items.ENCHANTED_BOOK) ? 1 : 0;
+        }
+        helper.assertTrue(books > 0, "enchanted books");
+        for (var entry : Map.of(EntityType.ZOMBIE, 0, EntityType.WITCH, 1, ModEntities.TAINTACLE.get(), 2, ModEntities.INHABITED_ZOMBIE.get(), 3).entrySet()) {
+            helper.assertValueEqual(entry.getKey().builtInRegistryHolder().getData(ModDataMaps.CHAMPIONS), entry.getValue(), entry.getKey() + " as a champion");
+        }
+
+        // cocoa is planted again on its log
+        BlockPos pod = centre.offset(3, 0, 0);
+        level.setBlock(pod.north(), Blocks.JUNGLE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(pod, Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.FACING, Direction.NORTH).setValue(CocoaBlock.AGE, 2), Block.UPDATE_CLIENTS);
+        SealEntity harvest = seal(helper, pod.below(), Direction.UP, "harvest", player);
+        EntityThaumcraftGolem farmer = golem(helper, player, centre, golemOf(0, 1, 1, 0, 0));
+        work(helper, farmer, "it picks the pod", () -> level.isEmptyBlock(pod), harvest);
+        farmer.holdItem(new ItemStack(Items.COCOA_BEANS));
+        work(helper, farmer, "it plants cocoa", () -> level.getBlockState(pod).is(Blocks.COCOA)
+                && level.getBlockState(pod).getValue(CocoaBlock.FACING) == Direction.NORTH, harvest);
+        removeSeals(helper, harvest);
+        farmer.discard();
+        level.removeBlock(pod, false);
+        level.removeBlock(pod.north(), false);
+        level.removeBlock(centre.west(), false);
+        clearItems(helper);
         helper.succeed();
     }
 
@@ -6882,6 +6974,7 @@ public final class ModGameTests {
     /** Every card can be made, drawn, sent, shown and played. */
     private static void theorycraftCards(GameTestHelper helper) {
         ServerPlayer player = player(helper);
+        ResearchManager.addKnowledge(player, KnowledgeType.OBSERVATION, "ALCHEMY", 64);
         TileResearchTable table = researchTable(helper);
         helper.assertValueEqual(TheorycraftManager.cards.size(), 33, "cards");
         List<String> neverDrawn = new ArrayList<>();
@@ -6924,7 +7017,7 @@ public final class ModGameTests {
                 throw new IllegalStateException(name, e);
             }
         }
-        helper.assertValueEqual(neverDrawn, List.of("CardAnalyze"), "never drawn, as in 1.12");
+        helper.assertValueEqual(neverDrawn, List.of(), "never drawn");
         helper.succeed();
     }
 

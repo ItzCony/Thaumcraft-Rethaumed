@@ -28,6 +28,10 @@ public class RenderEldritchGolem extends MobRenderer<EntityEldritchGolem, ModelE
     public void extractRenderState(EntityEldritchGolem golem, ModelEldritchGolem.State state, float partialTicks) {
         super.extractRenderState(golem, state, partialTicks);
         state.headless = golem.isHeadless();
+        if (golem.getSpawnTimer() > 0 && !state.headless) { // the model turns the head by half of it
+            state.yRot = 0.0F;
+            state.xRot = golem.getSpawnTimer();
+        }
         state.attackTime = golem.getAttackTimer() > 0 ? golem.getAttackTimer() - partialTicks : 0.0F;
     }
 

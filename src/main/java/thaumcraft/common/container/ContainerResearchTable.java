@@ -146,13 +146,13 @@ public class ContainerResearchTable extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
-        // sic: 1.12 only moves things out of the table with shift, never into it
-        if (index >= 2 || !slot.hasItem()) {
+        if (!slot.hasItem()) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = slot.getItem();
         ItemStack clicked = stack.copy();
-        if (!this.moveItemStackTo(stack, 2, this.slots.size(), true)) {
+        // 1.12 only moved things out of the table that way, never into it
+        if (index < 2 ? !this.moveItemStackTo(stack, 2, this.slots.size(), true) : !this.moveItemStackTo(stack, 0, 2, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {

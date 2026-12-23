@@ -105,7 +105,7 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
                 continue;
             }
             if (!source.canOutputTo(back)) {
-                return; // sic
+                continue;
             }
             Aspect aspect = source.getEssentiaAmount(back) > 0 && source.getSuctionAmount(back) < this.getSuctionAmount(face)
                     && this.getSuctionAmount(face) >= source.getMinimumSuction() ? source.getEssentiaType(back) : null;
@@ -113,7 +113,9 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
                 continue;
             }
             if (aspect == Aspect.FLUX) {
-                this.clogLattice(level); // sic: the flux stays in the tube
+                if (source.takeEssentia(aspect, 1, back) > 0) { // 1.12 left it in the tube
+                    this.clogLattice(level);
+                }
             } else {
                 this.essentia += source.takeEssentia(aspect, 1, back);
             }
@@ -238,7 +240,7 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
         return taken;
     }
 
-    /** Sic: 1.12 took it and forgot to store it. */
+    /** 1.12 took it and forgot to store it. */
     @Override
     public int addEssentia(@Nullable Aspect aspect, int amount, @Nullable Direction face) {
         return this.canInputFrom(face) ? Math.min(amount, MAX - this.essentia) : 0;

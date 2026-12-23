@@ -124,32 +124,29 @@ public abstract class EntityThaumcraftBoss extends Monster {
         }
     }
 
-    /** sic: 1.12 looks up the one it found before, not the one it looks at, and compares damage with an id. */
+    /**
+     * Turns to whoever has hurt it the most, if that is a good deal more than its target did, and grows with the players that fight it.
+     * 1.12 looked up the wrong one of them, compared the damage with an id and so hardly ever did either.
+     */
     private void chooseTarget(LivingEntity target) {
-        List<Integer> gone = new ArrayList<>();
+        this.aggro.keySet().removeIf(id -> !(this.level().getEntity(id) instanceof LivingEntity living) || !living.isAlive() || this.distanceToSqr(living) > 16384.0);
         int players = 0;
-        int chosen = target.getId();
-        int least = this.aggro.getOrDefault(chosen, 0);
+        int least = this.aggro.getOrDefault(target.getId(), 0);
         int most = least;
-        Entity found = null;
+        LivingEntity chosen = target;
         for (Map.Entry<Integer, Integer> entry : this.aggro.entrySet()) {
+            LivingEntity attacker = (LivingEntity) this.level().getEntity(entry.getKey());
             int damage = entry.getValue();
+            if (attacker instanceof Player) {
+                players++;
+            }
             if (damage > least + 25 && damage > least * 1.1 && damage > most) {
-                found = this.level().getEntity(chosen);
-                if (found != null && !found.isRemoved() && this.distanceToSqr(found) <= 16384.0) {
-                    chosen = entry.getKey();
-                    most = chosen;
-                    if (found instanceof Player) {
-                        players++;
-                    }
-                } else {
-                    gone.add(entry.getKey());
-                }
+                chosen = attacker;
+                most = damage;
             }
         }
-        gone.forEach(this.aggro::remove);
-        if (found instanceof LivingEntity living && chosen != target.getId()) {
-            this.setTarget(living);
+        if (chosen != target) {
+            this.setTarget(chosen);
         }
         this.growFor(players - 1);
     }

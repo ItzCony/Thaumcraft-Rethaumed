@@ -114,16 +114,16 @@ public final class ToolEvents {
         PacketDistributor.sendToPlayersNear(level, null, from.getX(), from.getY(), from.getZ(), 64.0, new SlashPayload(from.getId(), to.getId()));
     }
 
-    /** sic: once for each hand. */
+    /** 1.12 asked the main hand once for each hand. */
     @SubscribeEvent
     static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isShiftKeyDown()) {
             return;
         }
-        ItemStack stack = held(player);
+        ItemStack stack = event.getItemStack();
         int rank = level(stack, EnumInfusionEnchantment.SOUNDING);
         if (rank > 0) {
-            stack.hurtAndBreak(5, player, player.getUsedItemHand().asEquipmentSlot());
+            stack.hurtAndBreak(5, player, event.getHand().asEquipmentSlot());
             event.getLevel().playSound(null, event.getPos(), ModSounds.WANDFAIL.get(), SoundSource.BLOCKS,
                     0.2F, 0.2F + event.getLevel().getRandom().nextFloat() * 0.2F);
             PacketDistributor.sendToPlayer(player, new ScanSourcePayload(event.getPos(), rank));

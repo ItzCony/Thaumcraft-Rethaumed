@@ -119,8 +119,8 @@ public class RenderThaumcraftGolem extends MobRenderer<EntityThaumcraftGolem, Re
         state.speed = (float) (x * x + z * z);
         state.turn = golem.getYRot() - golem.yRotO;
         state.wheel = golem.wheelTurn;
-        state.rightGrinder = grind(golem, state.swing);
-        state.leftGrinder = grind(golem, state.swing);
+        state.rightGrinder = grind(golem, state.swing, golem.tickCount + partialTicks);
+        state.leftGrinder = state.rightGrinder;
         LocalPlayer player = Minecraft.getInstance().player;
         state.behindWall = player != null && player.isShiftKeyDown()
                 && (player.getMainHandItem().getItem() instanceof ISealDisplayer || player.getOffhandItem().getItem() instanceof ISealDisplayer)
@@ -133,11 +133,13 @@ public class RenderThaumcraftGolem extends MobRenderer<EntityThaumcraftGolem, Re
         state.hauledBlock = hauled.getItem() instanceof BlockItem;
     }
 
-    /** sic: they slow down with each picture, not with time. */
-    private static float grind(EntityThaumcraftGolem golem, float swing) {
+    /** 1.12 turned them twice with each picture; this is what that was at sixty pictures a second. */
+    private static float grind(EntityThaumcraftGolem golem, float swing, float age) {
+        float turns = Mth.clamp(age - golem.grinderAge, 0.0F, 10.0F) * 6.0F;
         float speed = Math.max(golem.grinderSpeed, swing * 20.0F);
-        golem.grinderTurn = (golem.grinderTurn + speed) % 360.0F;
-        golem.grinderSpeed = speed * 0.99F;
+        golem.grinderAge = age;
+        golem.grinderTurn = (golem.grinderTurn + speed * turns) % 360.0F;
+        golem.grinderSpeed = speed * (float) Math.pow(0.99, turns);
         return golem.grinderTurn;
     }
 

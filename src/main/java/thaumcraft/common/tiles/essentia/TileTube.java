@@ -126,8 +126,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInt
             if (this.suction > 0 && (suck == this.suction || suck == this.suction - 1)
                     && this.suctionType != ic.getSuctionType(loc.getOpposite()) && !(ic instanceof TileTubeFilter)) {
                 int color = this.suctionType == null ? -1 : List.copyOf(Aspect.aspects.values()).indexOf(this.suctionType);
-                // as in 1.12 the event names the plain tube, so the other kinds stop without steam
-                this.level.blockEvent(this.worldPosition, ModBlocks.TUBE.get(), 1, color);
+                // 1.12 named the plain tube, so the other kinds stopped without steam
+                this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), 1, color);
                 this.venting = 40;
             }
         }

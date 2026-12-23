@@ -8,7 +8,8 @@ An unofficial, work-in-progress port of **Thaumcraft 6.1.BETA26** (Minecraft 1.1
 **Minecraft 26.1.2** on **NeoForge**.
 
 The goal is a faithful port of the original gameplay, not a reimagining: same aspects, same numbers, same
-recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest modern equivalent:
+recipes. Bugs of 1.12 are fixed where the old code clearly meant something else. Where 1.12 mechanics no longer
+exist, they are rebuilt with the closest modern equivalent:
 
 | 1.12.2 | 26.1.2 |
 |---|---|
@@ -142,8 +143,9 @@ recipes. Where 1.12 mechanics no longer exist, they are rebuilt with the closest
   only the guardians come by themselves, with the mist of warp; the others have spawn eggs.
 - **Champions:** stronger monsters with a name, a colour and particles of their own, in fourteen kinds: bold, spined,
   armored, mighty, grim, warded, warped, undying, fiery, sickly, venomous, vampiric, infested and tainted. They leave
-  more experience and a loot bag. As in 1.12 only the giant taintacle is always one; the data map
-  `thaumcraft:champions` lets other monsters become champions, and `allowChampionMobs` turns that off.
+  more experience and a loot bag. The giant taintacle is always one, and now and
+  then a zombie, spider, blaze, enderman, skeleton, witch, eldritch crab, taintacle or inhabited zombie, which 1.12
+  meant but never got. The data map `thaumcraft:champions` has that list, and `allowChampionMobs` turns it off.
 - **Tainted creatures:** an animal or a monster that is about to die of flux taint may live on, covered in fibres, and
   go after the players.
 - **Golems:** of wood, iron, clay, brass, thaumium or void metal, with the heads, arms, legs and addons of 1.12, each with

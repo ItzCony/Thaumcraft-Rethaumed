@@ -40,9 +40,10 @@ import thaumcraft.init.ModEntities;
 /** Port of 1.12.2 EntityFocusCloud: lingers, and works the rest of a focus on all that is in it. Drawn only by its particles. */
 public class EntityFocusCloud extends Entity implements IEntityWithComplexSpawn {
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(EntityFocusCloud.class, EntityDataSerializers.FLOAT);
-    /** Ticks until a block is struck again, by any cloud. */
-    private static final int BLOCK_REST = 40;
-    private static final Map<GlobalPos, Long> RESTING = new HashMap<>();
+    /** Ticks until a block or a creature is struck again, by any cloud. */
+    private static final int REST = 40;
+    /** By GlobalPos or UUID. */
+    private static final Map<Object, Long> RESTING = new HashMap<>();
 
     private FocusPackage focusPackage = new FocusPackage();
     private int duration;
@@ -112,24 +113,24 @@ public class EntityFocusCloud extends Entity implements IEntityWithComplexSpawn 
         Vec3 from = this.position();
         List<Trajectory> trajectories = new ArrayList<>();
         List<HitResult> targets = new ArrayList<>();
+        long now = level.getGameTime();
+        RESTING.values().removeIf(until -> until <= now || until > now + REST);
         for (Entity entity : level.getEntities(this, new AABB(from, from).inflate(radius))) {
             if (entity instanceof EntityFocusCloud) {
                 entity.move(MoverType.SELF, entity.position().subtract(from).scale(0.02));
             }
-            // sic: 1.12 meant to spare them for two seconds, but looked for the wrong kind of number and never did
-            if (entity instanceof LivingEntity) {
+            // 1.12 looked for the wrong kind of number, so it never spared them
+            if (entity instanceof LivingEntity && RESTING.putIfAbsent(entity.getUUID(), now + REST) == null) {
                 Vec3 middle = entity.position().add(0.0, entity.getBbHeight() / 2.0F, 0.0);
                 targets.add(new EntityHitResult(entity, middle));
                 trajectories.add(new Trajectory(from, middle.subtract(from)));
             }
         }
-        long now = level.getGameTime();
-        RESTING.values().removeIf(until -> until <= now || until > now + BLOCK_REST);
         for (int i = 0; i < radius; i++) {
             Vec3 way = new Vec3(this.random.nextGaussian(), this.random.nextGaussian(), this.random.nextGaussian()).normalize();
             BlockHitResult hit = level.clip(new ClipContext(from, from.add(way.scale(radius)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this));
             if (hit.getType() != HitResult.Type.MISS
-                    && RESTING.putIfAbsent(GlobalPos.of(level.dimension(), hit.getBlockPos().immutable()), now + BLOCK_REST) == null) {
+                    && RESTING.putIfAbsent(GlobalPos.of(level.dimension(), hit.getBlockPos().immutable()), now + REST) == null) {
                 targets.add(hit);
                 trajectories.add(new Trajectory(from, way));
             }

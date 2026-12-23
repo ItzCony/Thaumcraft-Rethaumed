@@ -329,6 +329,15 @@
       "thaumcraft:pech_charge2"
     ]
   },
+  "runicshieldcharge": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "thaumcraft:runicshieldcharge",
+        "stream": false
+      }
+    ]
+  },
   "wandfail": {
     "sounds": [
       {

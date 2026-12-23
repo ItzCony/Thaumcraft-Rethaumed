@@ -53,7 +53,7 @@ public final class CropUtils {
 
     /** 1.12 ThaumcraftApi.getSeed: what grows into it. Empty when there is nothing to plant. */
     public static ItemStack getSeed(Block block) {
-        return block instanceof CropBlock || block == Blocks.NETHER_WART ? new ItemStack(block) : ItemStack.EMPTY;
+        return block instanceof CropBlock || block == Blocks.NETHER_WART || block == Blocks.COCOA ? new ItemStack(block) : ItemStack.EMPTY;
     }
 
     private CropUtils() {}

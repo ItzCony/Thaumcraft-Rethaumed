@@ -1,0 +1,13 @@
+{
+  "values": {
+    "minecraft:zombie": 0,
+    "minecraft:spider": 0,
+    "minecraft:blaze": 0,
+    "minecraft:enderman": 0,
+    "minecraft:skeleton": 0,
+    "minecraft:witch": 1,
+    "thaumcraft:eldritch_crab": 0,
+    "thaumcraft:taintacle": 2,
+    "thaumcraft:inhabited_zombie": 3
+  }
+}

@@ -63,7 +63,7 @@ public class SealGuard implements ISeal, ISealGui, ISealConfigArea {
 
     private boolean isValidTarget(ServerLevel level, LivingEntity target) {
         return this.props[0].value && target instanceof Enemy
-                || this.props[1].value && (isAnimal(target) || target instanceof Enemy) // sic: monsters were animals too
+                || this.props[1].value && isAnimal(target) // for 1.12 monsters were animals too
                 || this.props[2].value && target instanceof Player && level.isPvpAllowed();
     }
 

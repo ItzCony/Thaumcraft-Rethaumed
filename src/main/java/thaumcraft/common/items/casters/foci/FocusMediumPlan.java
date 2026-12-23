@@ -150,7 +150,7 @@ public class FocusMediumPlan extends FocusMedium implements IArchitect {
         int x = Math.abs(pos.getX() - from.getX());
         int y = Math.abs(pos.getY() - from.getY());
         int z = Math.abs(pos.getZ() - from.getZ());
-        // sic: on the walls the sizes go by the axes that are shown, not by those of the world
+        // on the walls the sizes go by the axes that the gauntlet shows, not by those of the world
         boolean inside = switch (side.getAxis()) {
             case Y -> x <= area.x() && z <= area.z();
             case Z -> x <= area.z() && y <= area.x();

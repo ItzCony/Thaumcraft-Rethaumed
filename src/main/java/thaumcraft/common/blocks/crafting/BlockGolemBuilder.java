@@ -116,7 +116,7 @@ public class BlockGolemBuilder extends BaseEntityBlock {
                 if (part.is(ModBlocks.PLACEHOLDER_BARS.get())) {
                     level.setBlockAndUpdate(p, Block.updateFromNeighbourShapes(Blocks.IRON_BARS.defaultBlockState(), level, p));
                 } else if (part.is(ModBlocks.PLACEHOLDER_ANVIL.get())) {
-                    level.setBlockAndUpdate(p, Blocks.ANVIL.defaultBlockState()); // sic: as good as new
+                    level.setBlockAndUpdate(p, Blocks.ANVIL.defaultBlockState()); // as good as new
                 } else if (part.is(ModBlocks.PLACEHOLDER_CAULDRON.get())) {
                     level.setBlockAndUpdate(p, Blocks.CAULDRON.defaultBlockState());
                 } else if (part.is(ModBlocks.PLACEHOLDER_TABLE.get())) {

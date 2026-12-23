@@ -63,7 +63,7 @@ public class FocusMediumTouch extends FocusMedium {
         return hit.getType() == HitResult.Type.MISS ? null : hit;
     }
 
-    /** Where it ends. sic: at an entity it is as far as the feet, but straight on. */
+    /** Where it ends: at an entity as far as its feet are, but straight on. */
     protected Vec3 end(Trajectory trajectory) {
         HitResult hit = this.hit(trajectory);
         if (hit != null && !(hit instanceof EntityHitResult)) {

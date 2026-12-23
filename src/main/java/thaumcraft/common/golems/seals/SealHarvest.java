@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,11 +45,14 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
     private static final class Replant {
         private final ItemStack seed;
         private final boolean farmland;
+        /** Where what it grows on is. */
+        private final Direction side;
         private int task;
 
-        private Replant(ItemStack seed, boolean farmland, int task) {
+        private Replant(ItemStack seed, boolean farmland, Direction side, int task) {
             this.seed = seed;
             this.farmland = farmland;
+            this.side = side;
             this.task = task;
         }
     }
@@ -71,9 +75,15 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
     @Override
     public void tickSeal(ServerLevel level, ISealEntity seal) {
         if (this.delay % 100 == 0) {
-            // sic: 1.12 meant to call off the tasks of those as well, but looked them up by the wrong key
             AABB area = GolemHelper.getBoundsForArea(seal);
-            this.replantTasks.keySet().removeIf(pos -> !area.contains(pos.getCenter()));
+            this.replantTasks.entrySet().removeIf(entry -> {
+                boolean outside = !area.contains(entry.getKey().getCenter());
+                Task task = outside ? TaskHandler.getTask(level, entry.getValue().task) : null;
+                if (task != null) {
+                    task.setSuspended(true); // 1.12 looked it up by the wrong key
+                }
+                return outside;
+            });
         }
         if (this.delay++ % 5 != 0) {
             return;
@@ -124,16 +134,17 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
         golem.addRankXp(1);
         golem.swingArm();
         ItemStack seed = CropUtils.getSeed(crop.getBlock());
-        // sic: cocoa has its seeds in 1.12 too, but was never planted again: it took it for a block that faces any direction
-        if (this.props[0].value && !seed.isEmpty() && crop.getBlock().defaultBlockState().canSurvive(level, pos)) {
+        if (this.props[0].value && !seed.isEmpty() && crop.canSurvive(level, pos)) {
             boolean farmland = level.getBlockState(pos.below()).getBlock() instanceof FarmlandBlock;
-            this.replantTasks.put(pos, new Replant(seed, farmland, newTask(level, task.getSealPos(), pos, task.getPriority())));
+            // 1.12 had seeds for cocoa, but took it for a block that faces any direction and never planted it
+            Direction side = crop.getBlock() instanceof CocoaBlock ? crop.getValue(CocoaBlock.FACING) : Direction.DOWN;
+            this.replantTasks.put(pos, new Replant(seed, farmland, side, newTask(level, task.getSealPos(), pos, task.getPriority())));
         }
     }
 
     private static void replant(ServerLevel level, IGolemAPI golem, BlockPos pos, Replant replant) {
         ServerPlayer player = GolemInteractionHelper.fakePlayer(level, golem);
-        BlockHitResult hit = new BlockHitResult(pos.getBottomCenter(), Direction.UP, pos.below(), false);
+        BlockHitResult hit = new BlockHitResult(pos.getCenter().relative(replant.side, 0.5), replant.side.getOpposite(), pos.relative(replant.side), false);
         if (replant.farmland && level.getBlockState(pos.below()).is(BlockTags.DIRT)) {
             ItemStack hoe = new ItemStack(Items.DIAMOND_HOE);
             hoe.useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, hoe, hit));
@@ -165,7 +176,8 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
         this.replantTasks.clear();
         for (ValueInput child : input.childrenListOrEmpty("replant")) {
             child.read("pos", BlockPos.CODEC).ifPresent(pos -> this.replantTasks.put(pos,
-                    new Replant(child.read("seed", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY), child.getBooleanOr("farmland", false), 0)));
+                    new Replant(child.read("seed", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY), child.getBooleanOr("farmland", false),
+                            child.read("side", Direction.CODEC).orElse(Direction.DOWN), 0)));
         }
     }
 
@@ -178,6 +190,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
                 child.store("pos", BlockPos.CODEC, pos);
                 child.store("seed", ItemStack.OPTIONAL_CODEC, replant.seed);
                 child.putBoolean("farmland", replant.farmland);
+                child.store("side", Direction.CODEC, replant.side);
             });
         }
     }

@@ -20,7 +20,7 @@ public class ItemVoidArmor extends Item implements VoidGear {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         VoidGear.mend(stack, level, owner);
         if (slot != null && slot.isArmor()) {
-            VoidGear.mend(stack, level, owner); // sic: worn it did so twice, as an item and as armor
+            VoidGear.mend(stack, level, owner); // worn it does so twice, as an item and as armor
         }
     }
 }

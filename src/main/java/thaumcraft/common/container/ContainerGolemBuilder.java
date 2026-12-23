@@ -23,6 +23,9 @@ public class ContainerGolemBuilder extends ContainerSingleSlot<TileGolemBuilder>
         this(containerId, inventory, (TileGolemBuilder) inventory.player.level().getBlockEntity(extra.readBlockPos()));
     }
 
+    /** The golem that the player looks at, none below 0. */
+    private long chosen = -1L;
+
     public ContainerGolemBuilder(int containerId, Inventory inventory, TileGolemBuilder press) {
         super(ModMenus.GOLEM_BUILDER.get(), containerId, inventory, press, 160, 104, 24, 142);
         this.addData(() -> press.cost, value -> press.cost = value);
@@ -49,7 +52,16 @@ public class ContainerGolemBuilder extends ContainerSingleSlot<TileGolemBuilder>
         return false;
     }
 
-    /** Whether the blocks around had that component when the golem was chosen. */
+    /** 1.12 looked only when a golem was chosen, not when the chests changed. */
+    @Override
+    public void broadcastChanges() {
+        if (this.chosen >= 0L && this.tile.getLevel().getGameTime() % 10L == 0L) {
+            this.found = this.tile.checkCraft(this.chosen);
+        }
+        super.broadcastChanges();
+    }
+
+    /** Whether the blocks around have that component. */
     public boolean isFound(int component) {
         return (this.found >> component & 1) != 0;
     }
@@ -59,7 +71,8 @@ public class ContainerGolemBuilder extends ContainerSingleSlot<TileGolemBuilder>
         IGolemProperties properties = GolemProperties.fromLong(golem);
         properties.setRank(0);
         if (!start) {
-            this.found = this.tile.checkCraft(properties.toLong());
+            this.chosen = properties.toLong();
+            this.found = this.tile.checkCraft(this.chosen);
         } else if (this.tile.cost <= 0 && isKnown(player, properties)) {
             this.tile.startCraft(properties.toLong(), player);
         }

@@ -55,7 +55,6 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
         this.getNavigation().setCanOpenDoors(true);
     }
 
-    /** sic: 1.12 wanted a helm to slow it down, but set the speed before it could have one. */
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.ATTACK_DAMAGE, 4.0).add(Attributes.MOVEMENT_SPEED, 0.3);
     }
@@ -85,6 +84,8 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
 
     public void setHelm(boolean helm) {
         this.entityData.set(HELM, helm);
+        // 1.12 wanted that as well, but set the speed before it could have a helm
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(helm ? 0.275 : 0.3);
     }
 
     @Override

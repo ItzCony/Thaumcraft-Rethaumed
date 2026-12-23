@@ -183,9 +183,8 @@ public class EntityFluxRift extends Entity {
     /** 1.12 setSize: the same seed always gives the same crack. */
     private void refreshShape() {
         this.calcSteps(new Random(this.getRiftSeed()));
-        // sic: 1.12 started from Double.MIN_VALUE, which is just above 0, so the far corner is never below the position
         Vec3 min = new Vec3(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
-        Vec3 max = Vec3.ZERO;
+        Vec3 max = min.scale(-1.0); // 1.12 started from Double.MIN_VALUE, which is just above 0
         for (Vec3 p : this.points) {
             min = new Vec3(Math.min(min.x, p.x), Math.min(min.y, p.y), Math.min(min.z, p.z));
             max = new Vec3(Math.max(max.x, p.x), Math.max(max.y, p.y), Math.max(max.z, p.z));
@@ -389,7 +388,7 @@ public class EntityFluxRift extends Entity {
                 if (target != null) {
                     this.castFluxCloud(target);
                 }
-                return false; // sic: it costs nothing
+                return target != null; // it cost nothing in 1.12
             }
             case COLLAPSE -> this.setCollapse(true);
         }

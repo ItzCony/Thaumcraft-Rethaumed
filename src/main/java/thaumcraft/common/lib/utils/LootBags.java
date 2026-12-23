@@ -51,7 +51,6 @@ public final class LootBags {
         add(bags, () -> new ItemStack(Items.EXPERIENCE_BOTTLE), 5, 10, 20);
         add(bags, () -> new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 1, 2, 3);
         add(bags, () -> new ItemStack(Items.GOLDEN_APPLE), 3, 6, 9);
-        // sic: 1.12 meant to enchant the book, but threw the enchanted one away
         add(bags, () -> new ItemStack(Items.BOOK), 10, 10, 10);
         BuiltInRegistries.POTION.listElements().forEach(potion -> {
             add(bags, () -> PotionContents.createItemStack(Items.POTION, potion), 2, 2, 2);
@@ -83,7 +82,8 @@ public final class LootBags {
                 return gear;
             }
         }
-        return LOOT.get(rarity).getRandomOrThrow(rand).get();
+        ItemStack loot = LOOT.get(rarity).getRandomOrThrow(rand).get();
+        return loot.is(Items.BOOK) ? enchant(loot, rarity, rand, registries) : loot; // 1.12 threw the enchanted book away
     }
 
     /** A worn tool or a piece of armour, maybe enchanted. */
@@ -101,10 +101,14 @@ public final class LootBags {
         ItemStack stack = new ItemStack(item);
         stack.setDamageValue(rand.nextInt(1 + stack.getMaxDamage() / 6));
         if (rand.nextInt(4) < rarity) {
-            stack = EnchantmentHelper.enchantItem(rand, stack, (int) (5.0F + rarity * 0.75F * rand.nextInt(18)), registries,
-                    registries.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.IN_ENCHANTING_TABLE));
+            stack = enchant(stack, rarity, rand, registries);
         }
         return stack;
+    }
+
+    private static ItemStack enchant(ItemStack stack, int rarity, RandomSource rand, RegistryAccess registries) {
+        return EnchantmentHelper.enchantItem(rand, stack, (int) (5.0F + rarity * 0.75F * rand.nextInt(18)), registries,
+                registries.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.IN_ENCHANTING_TABLE));
     }
 
     /** Only the weapon slot is not one kind of thing of better and better material. */

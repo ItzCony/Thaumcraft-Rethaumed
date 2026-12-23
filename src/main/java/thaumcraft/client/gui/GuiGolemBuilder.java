@@ -122,10 +122,9 @@ public class GuiGolemBuilder extends AbstractContainerScreen<ContainerGolemBuild
     }
 
     private boolean isWorking() {
-        return this.menu.tile.cost > 0;
+        return this.menu.tile.cost > 0 || this.menu.tile.isBusy();
     }
 
-    /** sic: what lay around the press when the golem was chosen counts until another one is. */
     private boolean isOwned(int component) {
         return this.menu.isFound(component)
                 || InventoryUtils.isPlayerCarryingAmount(this.minecraft.player, this.components.get(component), true);

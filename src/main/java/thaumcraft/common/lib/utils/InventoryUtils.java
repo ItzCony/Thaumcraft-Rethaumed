@@ -206,8 +206,8 @@ public final class InventoryUtils {
             }
         }
         for (ItemStack stack : stacks) {
-            // sic: when the chests have only a part of it, that is gone as well
-            if (!consumeFromAdjacentChests(level, pos, stack.copy())) {
+            // in 1.12 the part that the chests had was gone as well
+            if (!checkAdjacentChests(level, pos, stack) || !consumeFromAdjacentChests(level, pos, stack.copy())) {
                 consumePlayerItem(player, stack, true);
             }
         }

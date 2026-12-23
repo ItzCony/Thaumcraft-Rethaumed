@@ -28,6 +28,8 @@ public class EntityGrapple extends ThrowableProjectile implements IEntityWithCom
     private InteractionHand hand = InteractionHand.MAIN_HAND;
     /** Whoever threw it, for good: a player that comes back from death is somebody else. */
     private @Nullable LivingEntity thrower;
+    /** The creature it holds on to; 1.12 only took the place where its feet were. Only the server knows. */
+    private @Nullable Entity hooked;
     private boolean pulling;
     private boolean boosted;
     private boolean added;
@@ -99,6 +101,9 @@ public class EntityGrapple extends ThrowableProjectile implements IEntityWithCom
         }
         if (!this.level().isClientSide()) {
             this.replaceOther(thrower);
+            if (this.hooked != null && this.hooked.isAlive()) {
+                this.setPos(this.hooked.position().add(0.0, this.hooked.getBbHeight() / 2.0F, 0.0));
+            }
         }
         if (this.pulling && this.isAlive()) {
             if (thrower.isShiftKeyDown()) {
@@ -154,8 +159,8 @@ public class EntityGrapple extends ThrowableProjectile implements IEntityWithCom
     protected void onHit(HitResult hit) {
         if (!this.level().isClientSide()) {
             this.startPulling();
-            // sic: it holds on to where the feet of a creature were, not to the creature
-            this.setPos(hit instanceof EntityHitResult target ? target.getEntity().position() : hit.getLocation());
+            this.setPos(hit.getLocation());
+            this.hooked = hit instanceof EntityHitResult target ? target.getEntity() : null;
             this.level().broadcastEntityEvent(this, PULL);
         }
     }

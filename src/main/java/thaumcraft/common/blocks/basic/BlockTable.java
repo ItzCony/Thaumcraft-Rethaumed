@@ -35,7 +35,8 @@ public class BlockTable extends Block {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
             BlockHitResult hit) {
-        if (!level.isClientSide() && this == ModBlocks.TABLE_WOOD.get() && stack.getItem() instanceof IScribeTools) {
+        boolean tools = this == ModBlocks.TABLE_WOOD.get() && stack.getItem() instanceof IScribeTools;
+        if (!level.isClientSide() && tools) {
             level.setBlockAndUpdate(pos, ModBlocks.RESEARCH_TABLE.get().defaultBlockState().setValue(BlockResearchTable.FACING, player.getDirection()));
             if (level.getBlockEntity(pos) instanceof TileResearchTable tile) {
                 tile.setItem(0, stack.copy());
@@ -43,6 +44,6 @@ public class BlockTable extends Block {
                 EventHooks.firePlayerCraftingEvent(player, new ItemStack(ModBlocks.RESEARCH_TABLE.get()), new SimpleContainer(1));
             }
         }
-        return InteractionResult.SUCCESS; // sic: nothing can be placed against a table without sneaking
+        return tools ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND; // 1.12 let nothing be placed against a table
     }
 }

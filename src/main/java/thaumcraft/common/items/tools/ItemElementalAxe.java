@@ -43,8 +43,8 @@ public class ItemElementalAxe extends AxeItem {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         RandomSource rand = level.getRandom();
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, user.getBoundingBox().inflate(RANGE))) {
-            // sic: half the height is added, so things are drawn to below the feet and only the lift makes up for it
-            Vec3 way = item.position().subtract(user.position()).add(0.0, user.getBbHeight() / 2.0F, 0.0).normalize().scale(0.3);
+            // 1.12 drew them to half the height below the feet
+            Vec3 way = item.position().subtract(user.position()).subtract(0.0, user.getBbHeight() / 2.0F, 0.0).normalize().scale(0.3);
             Vec3 speed = item.getDeltaMovement().subtract(way.x, way.y - 0.1, way.z);
             item.setDeltaMovement(Mth.clamp(speed.x, -0.25, 0.25), Mth.clamp(speed.y, -0.25, 0.25), Mth.clamp(speed.z, -0.25, 0.25));
             if (level.isClientSide()) {

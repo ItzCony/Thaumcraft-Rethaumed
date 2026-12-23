@@ -12,6 +12,27 @@
       ]
     },
     {
+      "rolls": {
+        "type": "minecraft:binomial",
+        "n": 12.0,
+        "p": 0.5
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rotten_flesh",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2.0,
+              "add": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [

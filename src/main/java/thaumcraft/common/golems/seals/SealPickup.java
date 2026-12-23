@@ -52,7 +52,7 @@ public class SealPickup extends SealFiltered implements ISealConfigArea {
                 }
             }
         }
-        if (this.delay % 100 != 0) { // sic
+        if (this.delay % 100 == 0) {
             this.itemEntities.values().removeIf(id -> level.getEntity(id) == null);
         }
     }

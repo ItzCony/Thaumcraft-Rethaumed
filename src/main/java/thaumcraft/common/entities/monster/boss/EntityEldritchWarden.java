@@ -199,7 +199,7 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
         this.fieldFrenzyCounter--;
     }
 
-    /** sic: 1.12 picked up to twenty places around when home was blocked, but only ever looked at home. */
+    /** Home, or one of twenty places around when it is blocked: 1.12 picked those, but only ever looked at home. */
     private void teleportHome(ServerLevel level) {
         BlockPos home = this.getHomePosition();
         EntityTeleportEvent.EnderEntity event = EventHooks.onEnderTeleport(this, home.getX(), home.getY(), home.getZ());
@@ -208,15 +208,18 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
         }
         Vec3 from = this.position();
         BlockPos to = BlockPos.containing(event.getTargetX(), event.getTargetY(), event.getTargetZ());
-        if (!level.isLoaded(to) || !level.getBlockState(to.below()).blocksMotion() || level.getBlockState(to).blocksMotion()) {
-            return;
+        for (int tries = 0; tries <= 20; tries++) {
+            BlockPos place = tries == 0 ? to : to.offset(this.random.nextInt(8) - this.random.nextInt(8), 0, this.random.nextInt(8) - this.random.nextInt(8));
+            if (!level.isLoaded(place) || !level.getBlockState(place.below()).blocksMotion() || level.getBlockState(place).blocksMotion()) {
+                continue;
+            }
+            this.setPos(place.getX() + 0.5, place.getY() + 0.1, place.getZ() + 0.5);
+            if (level.noCollision(this)) {
+                this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
+                return;
+            }
         }
-        this.setPos(to.getX() + 0.5, to.getY() + 0.1, to.getZ() + 0.5);
-        if (!level.noCollision(this)) {
-            this.setPos(from);
-            return;
-        }
-        this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
+        this.setPos(from);
     }
 
     @Override

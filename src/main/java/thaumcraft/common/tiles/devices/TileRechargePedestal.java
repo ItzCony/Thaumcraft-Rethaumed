@@ -28,9 +28,8 @@ public class TileRechargePedestal extends TileSingleItem implements IAspectConta
     public static void tick(Level level, BlockPos pos, BlockState state, TileRechargePedestal tile) {
         if (tile.counter++ % 10 == 0 && RechargeHelper.rechargeItem(level, tile.getTheItem(), pos, null, 5) > 0.0F) {
             tile.sync();
-            List<Aspect> primals = Aspect.getPrimalAspects();
-            // sic: only the lowest byte of the colour, the blue, reaches the clients
-            level.blockEvent(pos, state.getBlock(), 5, primals.get(level.getRandom().nextInt(primals.size())).getColor());
+            // 1.12 sent the colour, but only the lowest byte of a number gets through
+            level.blockEvent(pos, state.getBlock(), 5, level.getRandom().nextInt(Aspect.getPrimalAspects().size()));
         }
     }
 
@@ -43,7 +42,8 @@ public class TileRechargePedestal extends TileSingleItem implements IAspectConta
             RandomSource random = this.level.getRandom();
             BlockPos above = this.worldPosition.above();
             FXDispatcher.INSTANCE.visSparkle(above.getX() + random.nextInt(3) - random.nextInt(3), above.getY() + random.nextInt(3),
-                    above.getZ() + random.nextInt(3) - random.nextInt(3), above.getX(), above.getY(), above.getZ(), param);
+                    above.getZ() + random.nextInt(3) - random.nextInt(3), above.getX(), above.getY(), above.getZ(),
+                    Aspect.getPrimalAspects().get(param).getColor());
         }
         return true;
     }

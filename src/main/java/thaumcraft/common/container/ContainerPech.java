@@ -94,18 +94,20 @@ public class ContainerPech extends AbstractContainerMenu {
         this.inventory.removeItem(0, 1);
     }
 
-    /** sic: what was added to a stack goes into the next empty slot as well, and only the item was compared. */
+    /** 1.12 also put what it had added to a stack into the next empty slot, and lost what found no room. */
     private void give(ItemStack stack) {
         for (int i = 1; i < SIZE; i++) {
             ItemStack there = this.inventory.getItem(i);
             if (there.isEmpty()) {
                 this.inventory.setItem(i, stack);
-                break;
+                return;
             }
-            if (ItemStack.isSameItem(there, stack) && there.getCount() + stack.getCount() < there.getMaxStackSize()) {
+            if (ItemStack.isSameItemSameComponents(there, stack) && there.getCount() + stack.getCount() <= there.getMaxStackSize()) {
                 there.grow(stack.getCount());
+                return;
             }
         }
+        this.player.getInventory().placeItemBackInInventory(stack);
     }
 
     @Override

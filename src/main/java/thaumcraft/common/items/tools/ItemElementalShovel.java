@@ -49,8 +49,8 @@ public class ItemElementalShovel extends ShovelItem implements IArchitect {
                     z = b;
                 } else {
                     y = b;
-                    // sic: 1 and 2 do the same on a floor
-                    if (orientation == 0 ? side.getAxis() == Direction.Axis.Z : alongX) {
+                    // on a floor 2 stands across 1; in 1.12 both did the same
+                    if (orientation == 0 ? side.getAxis() == Direction.Axis.Z : alongX == (orientation == 1)) {
                         x = a;
                     } else {
                         z = a;

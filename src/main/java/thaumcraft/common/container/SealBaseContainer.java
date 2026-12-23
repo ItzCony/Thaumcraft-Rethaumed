@@ -116,16 +116,16 @@ public class SealBaseContainer extends AbstractContainerMenu {
         int more = button % 2 == 0 ? -1 : 1;
         BlockPos area = this.seal.getArea();
         return switch (button) {
-            // sic: whoever is not the owner may lock it and make it heed redstone, but not the other way round
+            // the owner only: 1.12 let anybody lock it and make it heed redstone, but not the other way round
             case LOCK, UNLOCK -> {
-                boolean allowed = this.category == ISealGui.CAT_PRIORITY && (button == LOCK || this.isOwner(player));
+                boolean allowed = this.category == ISealGui.CAT_PRIORITY && this.isOwner(player);
                 if (allowed) {
                     this.seal.setLocked(button == LOCK);
                 }
                 yield allowed;
             }
             case REDSTONE_ON, REDSTONE_OFF -> {
-                boolean allowed = button == REDSTONE_ON || this.isOwner(player);
+                boolean allowed = this.isOwner(player);
                 if (allowed) {
                     this.seal.setRedstoneSensitive(button == REDSTONE_ON);
                 }
@@ -170,8 +170,9 @@ public class SealBaseContainer extends AbstractContainerMenu {
         }
         if (slotIndex >= 0 && this.slots.get(slotIndex) instanceof Ghost ghost) {
             if (ghost.isActive()) {
-                // sic: whatever kind of click it is, so that dragging over a slot with the left button is one with the right button
-                ghost.click(button == 1, input == ContainerInput.QUICK_MOVE, this.getCarried());
+                // 1.12 took dragging with the left button for a click with the right one
+                boolean right = (input == ContainerInput.QUICK_CRAFT ? getQuickcraftType(button) : button) == 1;
+                ghost.click(right, input == ContainerInput.QUICK_MOVE, this.getCarried());
                 this.settingsChanged();
             }
             return;
@@ -179,7 +180,7 @@ public class SealBaseContainer extends AbstractContainerMenu {
         super.clicked(slotIndex, button, input, player);
     }
 
-    /** sic: no slot takes anything that way. */
+    /** No slot takes anything that way. */
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
         return ItemStack.EMPTY;

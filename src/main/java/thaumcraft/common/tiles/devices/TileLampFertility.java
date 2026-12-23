@@ -12,6 +12,8 @@ import thaumcraft.init.ModBlockEntities;
 /** Port of 1.12.2 TileLampFertility: every 15 seconds, five desiderium make two animals of a kind fall in love. */
 public class TileLampFertility extends TileLampEssentia {
     private static final int MAX_CHARGES = 10;
+    /** For a pair; 1.12 also took it from two charges, down to -3. */
+    private static final int COST = 5;
     private static final int RANGE = 7;
     /** No more love where so many of a kind already live. */
     private static final int MAX_ANIMALS = 9;
@@ -41,7 +43,7 @@ public class TileLampFertility extends TileLampEssentia {
                 this.setLit(true);
             }
         }
-        if (!powered && this.charges > 1 && this.count++ % 300 == 0) {
+        if (!powered && this.charges >= COST && this.count++ % 300 == 0) {
             this.updateAnimals(level);
         }
     }
@@ -55,7 +57,7 @@ public class TileLampFertility extends TileLampEssentia {
             List<Animal> kind = animals.stream().filter(other -> other.getClass() == animal.getClass()).toList();
             List<Animal> pair = kind.stream().filter(TileLampFertility::isReady).limit(2).toList();
             if (kind.size() <= MAX_ANIMALS && pair.size() == 2) {
-                this.charges -= 5; // sic: down to -3 in 1.12 too
+                this.charges -= COST;
                 this.setChanged();
                 pair.forEach(lover -> lover.setInLove(null));
                 return;

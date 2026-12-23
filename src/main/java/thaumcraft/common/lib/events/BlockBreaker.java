@@ -84,11 +84,12 @@ public final class BlockBreaker {
                 if (data.visCost() > 0.0F) {
                     AuraHelper.drainVis(level, data.pos(), data.visCost(), false);
                 }
+            } else if (data.fx()) {
+                progress(level, data, -1); // 1.12 left the cracks there
             }
         }
     }
 
-    /** sic: what stops for want of vis leaves its cracks, until the client forgets them. */
     private static void progress(ServerLevel level, BreakData data, int progress) {
         level.destroyBlockProgress(data.pos().hashCode(), data.pos(), progress);
     }

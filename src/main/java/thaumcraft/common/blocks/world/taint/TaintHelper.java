@@ -65,7 +65,7 @@ public final class TaintHelper {
             if (seed.distSqr(pos) <= area) {
                 if (entitiesNear(level, seed, EntityTaintSeed.class, 1.0).isEmpty()) {
                     removeTaintSeed(level, seed);
-                    return false; // sic: also with another seed near
+                    continue; // 1.12 gave up here, also with another seed near
                 }
                 return true;
             }

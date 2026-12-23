@@ -22,7 +22,7 @@ public class ItemFocusPouch extends ItemBauble {
         super(properties, BaubleType.BELT);
     }
 
-    /** sic: only the one in the main hand opens. */
+    /** Only the one in the main hand opens. */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) {

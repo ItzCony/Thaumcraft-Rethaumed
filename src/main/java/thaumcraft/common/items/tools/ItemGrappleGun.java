@@ -53,8 +53,8 @@ public class ItemGrappleGun extends Item implements IRechargable {
             float turn = (player.getYRot() - 0.5F) * Mth.DEG_TO_RAD;
             int side = hand == InteractionHand.MAIN_HAND ? 1 : -1;
             Vec3 look = player.getLookAngle();
-            // sic: 1.12 adds the height of the look to z
-            grapple.setPos(grapple.getX() - Mth.cos(turn) * 0.2F * side + look.x, grapple.getY(), grapple.getZ() - Mth.sin(turn) * 0.3F * side + look.y);
+            // 1.12 added the height of the look to z
+            grapple.setPos(grapple.getX() - Mth.cos(turn) * 0.2F * side + look.x, grapple.getY() + look.y, grapple.getZ() - Mth.sin(turn) * 0.3F * side + look.z);
             if (level.addFreshEntity(grapple)) {
                 RechargeHelper.consumeCharge(stack, player, 1);
                 stack.set(ModDataComponents.LOADED.get(), Unit.INSTANCE);

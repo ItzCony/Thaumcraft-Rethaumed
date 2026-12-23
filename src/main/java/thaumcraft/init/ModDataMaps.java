@@ -35,8 +35,7 @@ public final class ModDataMaps {
 
     /**
      * 1.12 IMC message championWhiteList: which monsters may be champions, and how much likelier than one in a hundred.
-     * sic: Thaumcraft sent its own list (zombies, spiders, blazes, endermen, skeletons, witches 1, eldritch crabs, taintacles 2
-     * and inhabited zombies 3) to the mod "Thaumcraft", but it is called "thaumcraft". None of them ever became one.
+     * Thaumcraft sent its own list to the mod "Thaumcraft", but it is called "thaumcraft", so none of those ever became one in 1.12.
      */
     public static final DataMapType<EntityType<?>, Integer> CHAMPIONS = DataMapType
             .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "champions"), Registries.ENTITY_TYPE, Codec.INT)

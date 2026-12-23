@@ -30,7 +30,7 @@ public class ItemVoidRobeArmor extends ItemRobeArmor implements VoidGear, ISpeci
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         VoidGear.mend(stack, level, owner);
         if (slot != null && slot.isArmor()) {
-            VoidGear.mend(stack, level, owner); // sic: see ItemVoidArmor
+            VoidGear.mend(stack, level, owner); // see ItemVoidArmor
         }
     }
 
@@ -45,10 +45,10 @@ public class ItemVoidRobeArmor extends ItemRobeArmor implements VoidGear, ISpeci
         return new Share(magic, this.defense / (magic ? 35.0 : 25.0));
     }
 
-    /** sic: the bar counts its armor points twice. */
+    /** 1.12 counted its armor points a second time here. */
     @Override
     public int getArmorDisplay(Player player) {
-        return this.defense;
+        return 0;
     }
 
     @Override

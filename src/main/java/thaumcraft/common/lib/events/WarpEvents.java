@@ -2,12 +2,14 @@ package thaumcraft.common.lib.events;
 
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -93,9 +95,7 @@ public final class WarpEvents {
             player.sendOverlayMessage(Component.translatable("tc.addwarptemp"));
         }
         if (type != WarpType.TEMPORARY && amount > 0) {
-            // only this player hears the whispers
-            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.WHISPERS.get()),
-                    SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.5F, 1.0F, player.getRandom().nextLong()));
+            onlyHears(player, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.WHISPERS.get()), SoundSource.PLAYERS, player.position(), 0.5F, 1.0F);
             if (ThaumcraftCapabilities.knowsResearchStrict(player, "FIRSTSTEPS")
                     && ResearchManager.completeResearch(player, "WARP")) {
                 ResearchManager.purpleMessage(player, "research.WARP.warn");
@@ -168,13 +168,13 @@ public final class WarpEvents {
             return;
         }
         if (eff <= 4) {
-            if (!ModConfig.NO_STRESS.get()) { // sic: as in 1.12, everybody nearby hears it but the player
-                level.playSound(player, player.blockPosition(), SoundEvents.CREEPER_PRIMED, SoundSource.AMBIENT, 1.0F, 0.5F);
+            if (!ModConfig.NO_STRESS.get()) {
+                onlyHears(player, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.CREEPER_PRIMED), SoundSource.AMBIENT, player.position(), 1.0F, 0.5F);
             }
         } else if (eff <= 8) {
             if (!ModConfig.NO_STRESS.get()) {
-                level.playSound(player, player.getX() + spread(rand) * 10.0F, player.getY() + spread(rand) * 10.0F, player.getZ() + spread(rand) * 10.0F,
-                        SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 4.0F, (1.0F + spread(rand) * 0.2F) * 0.7F);
+                onlyHears(player, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, player.position().add(spread(rand) * 10.0F, spread(rand) * 10.0F, spread(rand) * 10.0F),
+                        4.0F, (1.0F + spread(rand) * 0.2F) * 0.7F);
             }
         } else if (eff <= 12) {
             message(player, 11);
@@ -270,10 +270,15 @@ public final class WarpEvents {
         message(player, 7);
     }
 
+    /** A sound in the head of the player; in 1.12 everybody nearby heard the creeper and the blast but them. */
+    private static void onlyHears(ServerPlayer player, Holder<SoundEvent> sound, SoundSource source, Vec3 from, float volume, float pitch) {
+        player.connection.send(new ClientboundSoundPacket(sound, source, from.x, from.y, from.z, volume, pitch, player.getRandom().nextLong()));
+    }
+
     private static void spawnPortal(ServerPlayer player) {
         ServerLevel level = player.level();
         EntityCultistPortalLesser portal = new EntityCultistPortalLesser(ModEntities.CULTIST_PORTAL_LESSER.get(), level);
-        // sic: it hangs a block above the ground
+        // it hangs a block above the ground, like those of the world
         if (placeAround(player, portal, new Vec3(0.5, 1.0, 0.5), floor -> level.getBlockState(floor).isSolidRender())) {
             EventHooks.finalizeMobSpawn(portal, level, level.getCurrentDifficultyAt(portal.blockPosition()), EntitySpawnReason.EVENT, null);
             level.addFreshEntity(portal);

@@ -50,7 +50,10 @@ import thaumcraft.init.ModSounds;
 public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldritchMob, RangedAttackMob {
     private static final EntityDataAccessor<Boolean> HEADLESS = SynchedEntityData.defineId(EntityEldritchGolem.class, EntityDataSerializers.BOOLEAN);
     private static final byte ATTACK = 4;
+    private static final byte WAKE = 18;
     private static final byte ARC = 19;
+    /** Ticks until it has raised its head and fights. */
+    private static final int WAKE_TIME = 100;
     private static final float HEADLESS_EYES = 3.33F;
     /** It charges up to 150 and then throws until nothing is left. */
     private int beamCharge;
@@ -103,12 +106,16 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
         return this.entityData.get(HEADLESS);
     }
 
+    public int getSpawnTimer() {
+        return this.spawnTimer;
+    }
+
     private void loseHead() {
         this.entityData.set(HEADLESS, true);
         this.goalSelector.addGoal(2, new AILongRangeAttack<>(this, 3.0, 1.0, 5, 5, 24.0F));
     }
 
-    /** sic: its eyes are higher without a head. */
+    /** The beam comes from there once the head is off. */
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
         EntityDimensions dimensions = super.getDefaultDimensions(pose);
@@ -131,7 +138,7 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
-        this.spawnTimer = 100;
+        this.spawnTimer = WAKE_TIME;
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 
@@ -164,7 +171,9 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
 
     @Override
     public void tick() {
-        // sic: 1.12 told the client only of a timer of 150, so nobody ever saw it wake up with its head down
+        if (this.spawnTimer == WAKE_TIME && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, WAKE); // 1.12 waited for a timer of 150 that never was
+        }
         if (this.spawnTimer > 0) {
             this.heal(2.0F);
         }
@@ -210,7 +219,7 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (damage > this.getHealth() && !this.isHeadless()) {
             this.loseHead();
-            this.spawnTimer = 100;
+            this.spawnTimer = WAKE_TIME;
             float yaw = this.getYRot() % 360.0F * Mth.DEG_TO_RAD;
             level.explode(this, this.getX() + Mth.cos(yaw) * 0.75F, this.getEyeY(), this.getZ() + Mth.sin(yaw) * 0.75F, 2.0F, false, Level.ExplosionInteraction.NONE);
             return false;
@@ -264,15 +273,19 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
                     this.findArc();
                 }
             }
+            case WAKE -> this.spawnTimer = WAKE_TIME;
             default -> super.handleEntityEvent(id);
         }
     }
 
-    /** sic: 1.12 went down with a number that it did not look at, so only what stands higher than its feet draws an arc. */
     private void findArc() {
         float radius = 2.0F + this.random.nextFloat() * 2.0F;
         double angle = Math.toRadians(this.random.nextInt(360));
         BlockPos pos = BlockPos.containing(this.getX() + radius * Math.cos(angle), this.getY(), this.getZ() + radius * Math.sin(angle));
+        // 1.12 went down with a number that it did not look at, so only what stood higher than its feet drew an arc
+        for (int down = 0; down < 5 && this.level().isEmptyBlock(pos); down++) {
+            pos = pos.below();
+        }
         if (this.level().isEmptyBlock(pos.above()) && !this.level().isEmptyBlock(pos)) {
             this.arc = pos;
             this.arcing = 8 + this.random.nextInt(5);

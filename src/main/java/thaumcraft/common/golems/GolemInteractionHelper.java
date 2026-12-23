@@ -10,8 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -34,7 +36,7 @@ public final class GolemInteractionHelper {
 
     /**
      * Clicks a block with the stack; what the player holds afterwards the golem takes or drops.
-     * sic: 1.12 wanted the golem to step aside when it was in the way of a block it placed, but looked for it at the origin of the world.
+     * It steps aside when it is in the way of a block it places; 1.12 looked for it at the origin of the world.
      */
     public static void golemClick(ServerLevel level, IGolemAPI golem, BlockPos pos, Direction face, ItemStack stack, boolean sneaking, boolean rightClick) {
         ServerPlayer player = fakePlayer(level, golem);
@@ -42,6 +44,10 @@ public final class GolemInteractionHelper {
         player.setShiftKeyDown(sneaking);
         if (rightClick) {
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
+            Entity body = golem.getGolemEntity();
+            if (stack.getItem() instanceof BlockItem && body.getBoundingBox().intersects(new AABB(pos.relative(face)))) {
+                body.setPos(body.position().add(face.getUnitVec3()));
+            }
             player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         } else {
             player.gameMode.handleBlockBreakAction(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, face, level.getMaxY(), 0);

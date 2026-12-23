@@ -72,13 +72,8 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea {
         }
         ItemStack block = new ItemStack(state.getBlock());
         InvFilter filter = new InvFilter(!this.props[0].value, true, false, false);
-        for (ItemStack entry : this.getInv()) {
-            // sic: a whitelist wants the block to be all of its entries at once
-            if (!entry.isEmpty() && InventoryUtils.areItemStacksEqual(block, entry, filter) == this.isBlacklist()) {
-                return false;
-            }
-        }
-        return true;
+        // for 1.12 the block had to be all entries of a whitelist at once
+        return InventoryUtils.matchesFilters(this.getInv(), this.isBlacklist(), block, filter);
     }
 
     @Override

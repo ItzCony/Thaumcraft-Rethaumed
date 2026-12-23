@@ -41,8 +41,8 @@ public class CardAnalyze extends TheorycraftCard {
         ArrayList<String> cats = new ArrayList<>();
 
         for (ResearchCategory rc : ResearchCategories.CATEGORIES.values()) {
-            // sic: 1.12 asked about the category of the card, which is not chosen yet, so this card is never drawn
-            if (!rc.key().equals("BASICS") && ThaumcraftCapabilities.getKnowledge(player).getKnowledge(KnowledgeType.OBSERVATION, this.cat) > 0) {
+            // 1.12 asked about the category of the card, which is not chosen yet, so this card was never drawn
+            if (!rc.key().equals("BASICS") && ThaumcraftCapabilities.getKnowledge(player).getKnowledge(KnowledgeType.OBSERVATION, rc.key()) > 0) {
                 cats.add(rc.key());
             }
         }

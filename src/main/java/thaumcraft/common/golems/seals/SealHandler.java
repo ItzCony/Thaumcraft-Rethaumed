@@ -144,7 +144,7 @@ public final class SealHandler {
     }
 
     private static void tickSealEntities(ServerLevel level) {
-        // sic: 1.12 counted for all dimensions together, so that some of them never looked whether a seal still has its block
+        // 1.12 counted for all dimensions together, so that some of them never looked whether a seal still has its block
         boolean check = level.getGameTime() % 20 == 0;
         for (SealEntity seal : getSeals(level)) {
             SealPos pos = seal.getSealPos();
