@@ -618,7 +618,7 @@
   "item.thaumcraft.resonator": "에센시아 공명장치",
   "tc.resonator1": "§9%2$s를 %1$s만큼 보유중§0",
   "tc.resonator2": "§5흡입력: %1$s %2$s §0 ",
-  "tc.resonator3": "Untyped",
+  "tc.resonator3": "무속성",
   "research.ESSENTIASMELTER.bellows": "추출기 옆에 풀무를 달 경우 열이 크게 증가하기 때문에, 더 빨리 융해할 수 있습니다.",
   "research.ESSENTIATRANSPORT.title": "고급 에센시아 수송",
   "research.ESSENTIATRANSPORT.stage.1": "인퓨전 중에는 에센시아가 단지에서 빠져나와 인퓨전 매트릭스로 들어갑니다. 매트릭스의 마법이 인퓨전 진행을 안정적이게 유지하지만, 보통 에센시아는 다른 무엇에도 사용할 수 없는 형태로 바뀝니다.<BR>인퓨전 과정 외부의 공기를 통해 에센시아를 파악하고 안정적으로 유지할 수 있는 방법만 찾을 수 있다면 좋을 것 같습니다.",

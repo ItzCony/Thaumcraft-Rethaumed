@@ -3254,6 +3254,9 @@ public final class ModGameTests {
     private static <T extends Entity> T spawn(ServerLevel level, EntityType<T> type, BlockPos pos) {
         T entity = type.create(level, EntitySpawnReason.COMMAND);
         entity.setPos(Vec3.atBottomCenterOf(pos));
+        if (entity instanceof Monster) { // or now and then one comes as a champion, with other health and damage
+            entity.setData(ModAttachments.CHAMPION, ChampionModifier.NONE);
+        }
         level.addFreshEntity(entity);
         return entity;
     }
@@ -5381,10 +5384,6 @@ public final class ModGameTests {
 
     private static Monster champion(GameTestHelper helper, ChampionModifier modifier, BlockPos pos) {
         Zombie zombie = spawn(helper.getLevel(), EntityType.ZOMBIE, pos);
-        while (ChampionModifier.of(zombie) != null) { // now and then one comes as a champion
-            zombie.discard();
-            zombie = spawn(helper.getLevel(), EntityType.ZOMBIE, pos);
-        }
         zombie.setBaby(false);
         zombie.setNoAi(true);
         EntityUtils.makeChampion(zombie, modifier);
