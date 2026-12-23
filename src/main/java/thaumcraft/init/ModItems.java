@@ -36,6 +36,7 @@ import thaumcraft.common.blocks.basic.BlockBannerTCItem;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
+import thaumcraft.common.entities.construct.ItemTurretPlacer;
 import thaumcraft.common.golems.ItemGolemBell;
 import thaumcraft.common.golems.ItemGolemPlacer;
 import thaumcraft.common.golems.seals.ItemSealPlacer;
@@ -164,6 +165,10 @@ public final class ModItems {
             .map(key -> ITEMS.registerItem("seal_" + key.substring(key.indexOf(':') + 1), p -> new ItemSealPlacer(key, p))).toList();
     public static final DeferredItem<ItemGolemPlacer> GOLEM = ITEMS.registerItem("golem", ItemGolemPlacer::new);
     public static final DeferredItem<ItemGolemBell> GOLEM_BELL = ITEMS.registerItem("golem_bell", ItemGolemBell::new, p -> p.stacksTo(1));
+    /** 1.12 ItemTurretPlacer, one item with three damage values. */
+    public static final DeferredItem<ItemTurretPlacer> TURRET_BASIC = ITEMS.registerItem("turret_basic", p -> new ItemTurretPlacer(ModEntities.TURRET_BASIC, p));
+    public static final DeferredItem<ItemTurretPlacer> TURRET_ADVANCED = ITEMS.registerItem("turret_advanced", p -> new ItemTurretPlacer(ModEntities.TURRET_ADVANCED, p));
+    public static final DeferredItem<ItemTurretPlacer> TURRET_BORE = ITEMS.registerItem("turret_bore", p -> new ItemTurretPlacer(ModEntities.ARCANE_BORE, p));
     public static final DeferredItem<ItemGrappleGun> GRAPPLE_GUN = ITEMS.registerItem("grapple_gun", ItemGrappleGun::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> GRAPPLE_GUN_TIP = ITEMS.registerSimpleItem("grapple_gun_tip");

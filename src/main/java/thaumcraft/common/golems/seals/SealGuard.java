@@ -41,7 +41,7 @@ public class SealGuard implements ISeal, ISealGui, ISealConfigArea {
     }
 
     /** 1.12 IAnimals: all creatures that are not hostile, villagers and golems of vanilla among them. */
-    static boolean isAnimal(LivingEntity target) {
+    public static boolean isAnimal(LivingEntity target) {
         MobCategory category = target.getType().getCategory();
         return category != MobCategory.MISC && category != MobCategory.MONSTER || target instanceof Animal || target instanceof Npc
                 || target instanceof AbstractGolem;

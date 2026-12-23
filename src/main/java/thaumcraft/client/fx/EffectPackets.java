@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -23,6 +24,7 @@ import thaumcraft.common.entities.monster.EntityWisp;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.BlockMistPayload;
+import thaumcraft.common.lib.network.fx.BoreDigPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.FocusEffectPayload;
 import thaumcraft.common.lib.network.fx.FocusImpactPayload;
@@ -92,6 +94,13 @@ final class EffectPackets {
             if (source != null && target != null) {
                 fx.drawSlash(source.getX(), source.getY() + source.getBbHeight() / 2.0F, source.getZ(),
                         target.getX(), target.getY() + target.getBbHeight() / 2.0F, target.getZ(), 8);
+            }
+        });
+        event.register(BoreDigPayload.TYPE, (p, context) -> {
+            Entity bore = context.player().level().getEntity(p.bore());
+            ItemStack block = new ItemStack(context.player().level().getBlockState(p.pos()).getBlock());
+            for (int i = 0; bore != null && i < p.delay(); i++) {
+                fx.boreDigFx(p.pos(), bore, block, p.delay(), i);
             }
         });
         event.register(ScanSourcePayload.TYPE, (p, context) -> fx.scanOres(p.pos(), p.size()));

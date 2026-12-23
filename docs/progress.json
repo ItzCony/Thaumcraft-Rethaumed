@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "581 / 896 classes"
+      "label": "601 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "176 GameTests passing",
+      "label": "180 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -70,16 +70,16 @@
       "name": "Arcane crafting & infusion",
       "short": "Infusion",
       "weight": 9.4,
-      "progress": 0.79,
-      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, arcane recipes (70 of 74 so far, the rest wait for their items), arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with 55 of 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last."
+      "progress": 0.97,
+      "notes": "Arcane workbench and charger: vis and crystal costs, GUI, all 74 arcane recipes, arcane pattern crafter. Infusion altar: runic matrix, three kinds of pillars and pedestals, essentia from jars, symmetry, instability, all its visual effects, recipe type with all 56 recipes. Infusion stabilizers with their redstone inlay. Infusion enchantments, each level dearer than the last. Goggles and masks are built into a helmet that stays what it was. Runic shielding raises armor and baubles, each level dearer than the last."
     },
     {
       "id": "research",
       "name": "Research & Thaumonomicon",
       "short": "Research",
       "weight": 8.6,
-      "progress": 0.98,
-      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, 145 of 148 entries (the rest wait for their content). Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 13 of its 14 aids (the last one asked for a block that 1.12 never had). The spiders, the portals of the cult and the guardians in the mist come with the warp."
+      "progress": 0.99,
+      "notes": "Player knowledge, observations, research stages and addenda, thaumometer scanning (things, creatures, enchantments, effects and the sky), celestial notes, warp with its events and seven effects, curios, sanity checker, Thaumonomicon with browser, pages, recipes and search, all 148 entries. Recipes are locked behind their research. Research table with theorycrafting: all 33 cards that 1.12 used and 13 of its 14 aids (the last one asked for a block that 1.12 never had). The spiders, the portals of the cult and the guardians in the mist come with the warp."
     },
     {
       "id": "devices",
@@ -110,8 +110,8 @@
       "name": "Entities & mobs",
       "short": "Entities",
       "weight": 10.1,
-      "progress": 0.79,
-      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems. Turrets and the arcane bore still to do."
+      "progress": 0.93,
+      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems. The automated crossbows, plain and advanced, and the arcane bore, on foot or in a cart on the arcane activator rail."
     },
     {
       "id": "worldgen",
@@ -126,27 +126,27 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.77,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do."
+      "progress": 0.8,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do."
     }
   ],
   "metrics": [
     {
       "icon": "▣",
       "label": "Blocks",
-      "done": 141,
+      "done": 142,
       "total": 149
     },
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 106,
+      "done": 107,
       "total": 108
     },
     {
       "icon": "☗",
       "label": "Entities",
-      "done": 40,
+      "done": 43,
       "total": 43
     }
   ]

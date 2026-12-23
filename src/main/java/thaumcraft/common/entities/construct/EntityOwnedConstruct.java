@@ -67,6 +67,11 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
         this.validSpawn = true;
     }
 
+    /** Whether it lets go of that target. */
+    protected boolean spares(LivingEntity target) {
+        return this.isAlliedTo(target);
+    }
+
     @Override
     protected int decreaseAirSupply(int air) {
         return air;
@@ -105,7 +110,7 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     @Override
     public void tick() {
         super.tick();
-        if (this.getTarget() != null && this.isAlliedTo(this.getTarget())) {
+        if (this.getTarget() != null && this.spares(this.getTarget())) {
             this.setTarget(null);
         }
         if (!this.level().isClientSide() && !this.validSpawn) {

@@ -8,7 +8,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import thaumcraft.init.ModEntities;
 
-/** Port of 1.12.2 EntityGolemDart: a small arrow. TODO(golems): the dart launcher shoots it. */
+/** Port of 1.12.2 EntityGolemDart: a small arrow. The dart launcher shoots it. */
 public class EntityGolemDart extends AbstractArrow {
     public EntityGolemDart(EntityType<? extends EntityGolemDart> type, Level level) {
         super(type, level);

@@ -567,6 +567,20 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    /** The crumbs of one tick of digging, of which there are {@code delay}. */
+    public void boreDigFx(BlockPos pos, Entity bore, ItemStack block, int delay, int wait) {
+        for (int i = 0; i < 50.0F / delay; i++) {
+            double x = pos.getX() + this.rand.nextFloat();
+            double y = pos.getY() + this.rand.nextFloat();
+            double z = pos.getZ() + this.rand.nextFloat();
+            if (this.rand.nextInt(4) == 0) {
+                ParticleEngine.addEffectWithDelay(new FXBoreSparkle(this.level(), x, y, z, bore.getX(), bore.getEyeY(), bore.getZ()).follow(bore), wait);
+            } else if (!block.isEmpty()) {
+                ParticleEngine.addEffectWithDelay(new FXBoreParticles(this.level(), x, y, z, bore.getX(), bore.getY(), bore.getZ(), block).follow(bore), wait);
+            }
+        }
+    }
+
     /** A puff in the direction (x2, y2, z2), now and then with a spark. */
     public void drawVentParticles2(double x, double y, double z, double x2, double y2, double z2, int color, float scale) {
         FXVent2 fb = new FXVent2(this.level(), x, y, z, x2, y2, z2, color, scale);

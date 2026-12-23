@@ -442,5 +442,14 @@
       "thaumcraft:ice2",
       "thaumcraft:ice3"
     ]
+  },
+  "rumble": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "thaumcraft:rumble",
+        "stream": false
+      }
+    ]
   }
 }

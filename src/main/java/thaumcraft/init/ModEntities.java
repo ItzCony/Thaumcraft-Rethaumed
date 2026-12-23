@@ -16,6 +16,9 @@ import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
+import thaumcraft.common.entities.construct.EntityArcaneBore;
+import thaumcraft.common.entities.construct.EntityTurretCrossbow;
+import thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.EntityEldritchCrab;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
@@ -143,6 +146,12 @@ public final class ModEntities {
             EntityGrapple::new, MobCategory.MISC, b -> b.sized(0.1F, 0.1F).noLootTable().clientTrackingRange(4).updateInterval(20));
     public static final Supplier<EntityType<EntityThaumcraftGolem>> GOLEM = ENTITY_TYPES.registerEntityType("golem",
             EntityThaumcraftGolem::new, MobCategory.MISC, b -> b.sized(0.4F, 0.9F).eyeHeight(0.7F).noLootTable().clientTrackingRange(4).updateInterval(3));
+    public static final Supplier<EntityType<EntityTurretCrossbow>> TURRET_BASIC = ENTITY_TYPES.registerEntityType("turret_basic",
+            EntityTurretCrossbow::new, MobCategory.MISC, b -> b.sized(0.95F, 1.25F).eyeHeight(1.25F * 0.66F).clientTrackingRange(4).updateInterval(3));
+    public static final Supplier<EntityType<EntityTurretCrossbowAdvanced>> TURRET_ADVANCED = ENTITY_TYPES.registerEntityType("turret_advanced",
+            EntityTurretCrossbowAdvanced::new, MobCategory.MISC, b -> b.sized(0.95F, 1.5F).eyeHeight(1.0F).clientTrackingRange(4).updateInterval(3));
+    public static final Supplier<EntityType<EntityArcaneBore>> ARCANE_BORE = ENTITY_TYPES.registerEntityType("arcane_bore",
+            EntityArcaneBore::new, MobCategory.MISC, b -> b.sized(0.9F, 0.9F).eyeHeight(0.8125F).clientTrackingRange(4).updateInterval(3));
     public static final Supplier<EntityType<EntityGolemDart>> GOLEM_DART = ENTITY_TYPES.registerEntityType("golem_dart",
             EntityGolemDart::new, MobCategory.MISC, b -> b.sized(0.2F, 0.2F).noLootTable().clientTrackingRange(4).updateInterval(20)
                     .setShouldReceiveVelocityUpdates(false));
@@ -171,6 +180,9 @@ public final class ModEntities {
         event.put(ELDRITCH_GOLEM.get(), EntityEldritchGolem.createAttributes().build());
         event.put(TAINTACLE_GIANT.get(), EntityTaintacleGiant.createAttributes().build());
         event.put(GOLEM.get(), EntityThaumcraftGolem.createAttributes().build());
+        event.put(TURRET_BASIC.get(), EntityTurretCrossbow.createAttributes(30.0).build());
+        event.put(TURRET_ADVANCED.get(), EntityTurretCrossbow.createAttributes(40.0).build());
+        event.put(ARCANE_BORE.get(), EntityArcaneBore.createAttributes().build());
         event.put(ELDRITCH_GUARDIAN.get(), EntityEldritchGuardian.createAttributes().build());
         event.put(ELDRITCH_CRAB.get(), EntityEldritchCrab.createAttributes().build());
         event.put(INHABITED_ZOMBIE.get(), EntityInhabitedZombie.createAttributes().build());

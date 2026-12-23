@@ -1,0 +1,35 @@
+{
+  "key": "BASICTURRET",
+  "name": "research.BASICTURRET.title",
+  "category": "ARTIFICE",
+  "location": [
+    -2,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:turret_basic"
+  ],
+  "parents": [
+    "MINDCLOCKWORK",
+    "ARCANEEAR"
+  ],
+  "stages": [
+    {
+      "text": "research.BASICTURRET.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ],
+      "required_research": [
+        "f_DISPENSER"
+      ]
+    },
+    {
+      "text": "research.BASICTURRET.stage.2",
+      "recipes": [
+        "thaumcraft:automatedcrossbow",
+        "thaumcraft:activatorrail"
+      ]
+    }
+  ]
+}

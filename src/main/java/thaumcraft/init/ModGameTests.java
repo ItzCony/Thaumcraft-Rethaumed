@@ -15,6 +15,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -69,6 +70,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Monster;
@@ -77,6 +79,8 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -107,6 +111,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.PipeBlock;
@@ -115,11 +120,13 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
@@ -200,6 +207,7 @@ import thaumcraft.common.blocks.devices.BlockVisBattery;
 import thaumcraft.common.blocks.devices.BlockVisGenerator;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockTube;
+import thaumcraft.common.blocks.misc.BlockArcaneRail;
 import thaumcraft.common.blocks.world.BlockLoot;
 import thaumcraft.common.blocks.world.ore.BlockCrystal;
 import thaumcraft.common.blocks.world.taint.BlockFluxGoo;
@@ -207,6 +215,7 @@ import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.container.BaublesContainer;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
+import thaumcraft.common.container.ContainerConstruct;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.container.ContainerFocusPouch;
 import thaumcraft.common.container.ContainerGolemBuilder;
@@ -224,6 +233,10 @@ import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.entities.ai.combat.EntityCritterAIAttackMelee;
+import thaumcraft.common.entities.construct.EntityArcaneBore;
+import thaumcraft.common.entities.construct.EntityPlacedConstruct;
+import thaumcraft.common.entities.construct.EntityTurretCrossbow;
+import thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced;
 import thaumcraft.common.entities.monster.EntityEldritchCrab;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.EntityFireBat;
@@ -528,6 +541,10 @@ public final class ModGameTests {
         test("golem_logistics", ModGameTests::golemLogistics);
         test("golem_bell", ModGameTests::golemBell);
         test("old_bugs_stay_fixed", ModGameTests::oldBugsFixed);
+        test("turret_shoots", ModGameTests::turretShoots);
+        test("turret_chooses", ModGameTests::turretChooses);
+        test("arcane_rail", ModGameTests::arcaneRail);
+        test("arcane_bore_digs", ModGameTests::arcaneBore);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6367,6 +6384,203 @@ public final class ModGameTests {
         level.removeBlock(pod, false);
         level.removeBlock(pod.north(), false);
         level.removeBlock(centre.west(), false);
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static <T extends EntityPlacedConstruct> T place(GameTestHelper helper, ServerPlayer owner, Item item, BlockPos pos, Class<T> type) {
+        ItemStack stack = new ItemStack(item, 2);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
+        stack.onItemUseFirst(new UseOnContext(owner, InteractionHand.MAIN_HAND, hit));
+        helper.assertValueEqual(stack.getCount(), 1, "one is used");
+        stack.onItemUseFirst(new UseOnContext(owner, InteractionHand.MAIN_HAND, hit));
+        helper.assertValueEqual(stack.getCount(), 1, "no room for another");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return helper.getLevel().getEntitiesOfClass(type, new AABB(pos)).getFirst();
+    }
+
+    private static int dropped(GameTestHelper helper, Item item) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(TABLE)).inflate(16.0)).stream()
+                .map(ItemEntity::getItem).filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** The basic turret loads itself, shoots at monsters only, and gives back what it has, once. */
+    private static void turretShoots(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper, Blocks.STONE);
+        clearItems(helper);
+        ServerPlayer owner = player(helper);
+        owner.setPos(Vec3.atBottomCenterOf(centre.offset(5, 0, 5)));
+        level.setBlock(centre.below(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.UP), Block.UPDATE_CLIENTS);
+        DispenserBlockEntity dispenser = (DispenserBlockEntity) level.getBlockEntity(centre.below());
+        dispenser.setItem(2, new ItemStack(Items.STICK));
+        dispenser.setItem(4, new ItemStack(Items.SPECTRAL_ARROW, 20));
+        level.setBlock(centre.north(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        EntityTurretCrossbow turret = place(helper, owner, ModItems.TURRET_BASIC.get(), centre, EntityTurretCrossbow.class);
+        helper.assertTrue(turret.isOwner(owner), "it knows whose it is");
+        Cow cow = spawn(level, EntityType.COW, centre.west(2));
+        run(turret, 60);
+        helper.assertTrue(turret.getMainHandItem().is(Items.SPECTRAL_ARROW) && dispenser.getItem(4).isEmpty(), "loaded from below");
+        helper.assertTrue(turret.getTarget() == null, "it leaves animals alone");
+        Husk husk = spawn(level, EntityType.HUSK, centre.south(5));
+        husk.setNoAi(true);
+        run(turret, 200);
+        List<AbstractArrow> arrows = level.getEntitiesOfClass(AbstractArrow.class, new AABB(centre).inflate(4.0));
+        helper.assertTrue(turret.getTarget() == husk && !arrows.isEmpty() && turret.getMainHandItem().getCount() == 20 - arrows.size(), "it shoots: " + arrows.size());
+        helper.assertTrue(arrows.stream().allMatch(arrow -> arrow instanceof SpectralArrow && arrow.getDeltaMovement().z > 1.5 && level.isEmptyBlock(arrow.blockPosition())),
+                "real arrows at the husk, not into the wall behind");
+        arrows.forEach(Entity::discard);
+        husk.discard();
+        cow.discard();
+
+        int left = turret.getMainHandItem().getCount();
+        ContainerConstruct menu = new ContainerConstruct(1, owner.getInventory(), turret);
+        helper.assertTrue(menu.stillValid(owner) && menu.quickMoveStack(owner, 0).getCount() == left && turret.getMainHandItem().isEmpty(), "taken out");
+        owner.getInventory().add(new ItemStack(Items.STICK));
+        for (int slot = 1; slot < menu.slots.size(); slot++) {
+            menu.quickMoveStack(owner, slot);
+        }
+        helper.assertTrue(turret.getMainHandItem().is(Items.SPECTRAL_ARROW) && turret.getMainHandItem().getCount() == left, "only arrows go in");
+        helper.assertFalse(menu.clickMenuButton(owner, 1), "it has no buttons");
+
+        ServerPlayer stranger = player(helper);
+        stranger.setShiftKeyDown(true);
+        turret.interact(stranger, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(turret.isAlive(), "not for strangers");
+        owner.setShiftKeyDown(true);
+        turret.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(turret.isRemoved() && !menu.stillValid(owner) && dropped(helper, ModItems.TURRET_BASIC.get()) == 1
+                && dropped(helper, Items.SPECTRAL_ARROW) == left, "back in its box");
+        clearItems(helper);
+
+        for (int i = 0; i < 20; i++) { // 1.12 dropped them twice every now and then
+            EntityTurretCrossbow victim = place(helper, owner, ModItems.TURRET_BASIC.get(), centre, EntityTurretCrossbow.class);
+            victim.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ARROW, 7));
+            victim.hurtServer(level, level.damageSources().playerAttack(stranger), 1000.0F);
+            helper.assertValueEqual(dropped(helper, Items.ARROW), 7, "arrows of a broken one");
+            victim.discard();
+            clearItems(helper);
+        }
+        helper.succeed();
+    }
+
+    /** The advanced one goes for what its owner ticks, and with the last button for friends only. */
+    private static void turretChooses(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper, Blocks.STONE);
+        clearItems(helper);
+        ServerPlayer owner = player(helper);
+        owner.setPos(Vec3.atBottomCenterOf(centre.offset(5, 0, 5)));
+        EntityTurretCrossbowAdvanced turret = place(helper, owner, ModItems.TURRET_ADVANCED.get(), centre, EntityTurretCrossbowAdvanced.class);
+        turret.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ARROW, 64));
+        Husk husk = spawn(level, EntityType.HUSK, centre.south(5));
+        husk.setNoAi(true);
+        Cow cow = spawn(level, EntityType.COW, centre.west(3));
+        Wolf wolf = spawn(level, EntityType.WOLF, centre.east(3));
+        wolf.tame(owner);
+        ContainerConstruct menu = new ContainerConstruct(1, owner.getInventory(), turret);
+        Supplier<LivingEntity> chosen = () -> {
+            for (int i = 0; i < 300 && turret.getTarget() == null; i++) {
+                run(turret, 1);
+            }
+            run(turret, 30);
+            return turret.getTarget();
+        };
+        helper.assertTrue(chosen.get() == husk, "monsters by default");
+        menu.clickMenuButton(owner, 2);
+        helper.assertTrue(!turret.isTargeting(1) && chosen.get() == null, "nothing");
+        menu.clickMenuButton(owner, 1);
+        helper.assertTrue(chosen.get() == cow, "animals, but not its owner's");
+        menu.clickMenuButton(owner, 4);
+        helper.assertTrue(chosen.get() == wolf, "its owner's, but no others");
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        turret.saveWithoutId(saved);
+        EntityTurretCrossbowAdvanced loaded = new EntityTurretCrossbowAdvanced(ModEntities.TURRET_ADVANCED.get(), level);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        helper.assertTrue(loaded.isTargeting(0) && !loaded.isTargeting(1) && loaded.isTargeting(3), "saved");
+        level.getEntitiesOfClass(AbstractArrow.class, new AABB(centre).inflate(12.0)).forEach(Entity::discard);
+        List.of(turret, husk, cow, wolf).forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    /** The arcane rail carries a signal, puts turrets to sleep, and does nothing to carts. */
+    private static void arcaneRail(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper, Blocks.STONE);
+        BlockState rail = ModBlocks.ACTIVATOR_RAIL.get().defaultBlockState().setValue(BlockArcaneRail.SHAPE, RailShape.EAST_WEST);
+        for (int x = -4; x <= 6; x++) {
+            level.setBlockAndUpdate(centre.east(x), rail);
+        }
+        ServerPlayer owner = player(helper);
+        owner.setPos(Vec3.atBottomCenterOf(centre.offset(5, 0, 5)));
+        EntityTurretCrossbow turret = place(helper, owner, ModItems.TURRET_BASIC.get(), centre.above(), EntityTurretCrossbow.class);
+        turret.setPos(Vec3.atBottomCenterOf(centre));
+        run(turret, 2);
+        helper.assertFalse(turret.isNoAi(), "awake");
+        level.setBlockAndUpdate(centre.offset(-4, 0, 1), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        List<Boolean> powered = IntStream.rangeClosed(-4, 6).mapToObj(x -> level.getBlockState(centre.east(x)).getValue(BlockArcaneRail.POWERED)).toList();
+        helper.assertValueEqual(powered, IntStream.rangeClosed(-4, 6).mapToObj(x -> x <= 4).toList(), "eight rails further");
+        run(turret, 2);
+        helper.assertTrue(turret.isNoAi(), "asleep");
+        AbstractMinecart cart = spawn(level, EntityType.MINECART, centre);
+        helper.assertTrue(turret.startRiding(cart), "it rides");
+        cart.setDeltaMovement(0.3, 0.0, 0.0);
+        for (int i = 0; i < 5; i++) {
+            cart.tick();
+        }
+        helper.assertTrue(turret.getVehicle() == cart && cart.getX() > centre.getX() + 1.0, "and is not thrown out");
+        level.setBlockAndUpdate(centre.offset(-4, 0, 1), Blocks.AIR.defaultBlockState());
+        run(turret, 2);
+        helper.assertFalse(turret.isNoAi(), "awake again");
+        List.of(turret, cart).forEach(Entity::discard);
+        for (int x = -4; x <= 6; x++) {
+            level.setBlock(centre.east(x), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        helper.succeed();
+    }
+
+    /** The bore digs out a wall of ore, takes vis for it, loses nothing, and turns when its owner hits it. */
+    private static void arcaneBore(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = player(helper);
+        for (boolean infused : new boolean[] {false, true}) {
+            BlockPos centre = fluidFloor(helper, Blocks.STONE);
+            clearItems(helper);
+            owner.setPos(Vec3.atBottomCenterOf(centre.west(5)));
+            owner.setYRot(-90.0F);
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(2, 0, -1), centre.offset(3, 2, 1))) {
+                level.setBlock(p, Blocks.IRON_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            Container chest = chest(helper, centre.west());
+            EntityArcaneBore bore = place(helper, owner, ModItems.TURRET_BORE.get(), centre, EntityArcaneBore.class);
+            ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+            if (infused) {
+                EnumInfusionEnchantment.addInfusionEnchantment(pickaxe, EnumInfusionEnchantment.BURROWING, 1);
+                EnumInfusionEnchantment.addInfusionEnchantment(pickaxe, EnumInfusionEnchantment.DESTRUCTIVE, 1);
+            }
+            bore.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
+            helper.assertValueEqual(bore.getFacing(), Direction.EAST, "facing");
+            helper.assertValueEqual(List.of(bore.getDigRadius(), bore.getDigDepth(), bore.getDigSpeed(Blocks.STONE.defaultBlockState())),
+                    infused ? List.of(6, 64, 3) : List.of(4, 32, 3), "what it can do");
+            AuraHelper.addVis(level, centre, 200.0F);
+            run(bore, 100);
+            helper.assertTrue(!bore.isActive() && chest.countItem(Items.RAW_IRON) == 0, "it waits for redstone");
+            float vis = AuraHelper.getVis(level, centre);
+            level.setBlock(centre.below(2), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+            Supplier<Integer> left = () -> (int) BlockPos.betweenClosedStream(centre.offset(2, 0, -1), centre.offset(3, 2, 1)).filter(p -> !level.isEmptyBlock(p)).count();
+            for (int i = 0; i < 6000 && left.get() > 0; i++) {
+                run(bore, 1);
+            }
+            helper.assertValueEqual(left.get(), 0, "ores left");
+            helper.assertValueEqual(chest.countItem(Items.RAW_IRON) + dropped(helper, Items.RAW_IRON), 18, "all of it, " + infused);
+            helper.assertTrue(bore.isActive() && AuraHelper.getVis(level, centre) < vis, "it takes vis");
+            bore.hurtServer(level, level.damageSources().playerAttack(owner), 5.0F);
+            helper.assertTrue(bore.getHealth() == bore.getMaxHealth() && bore.getFacing() == Direction.WEST, "a push turns it: " + bore.getFacing());
+            bore.discard();
+            level.setBlock(centre.below(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(centre.west(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         clearItems(helper);
         helper.succeed();
     }

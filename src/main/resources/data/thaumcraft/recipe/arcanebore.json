@@ -1,0 +1,26 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ARCANEBORE",
+  "instability": 4,
+  "aspects": {
+    "potentia": 25,
+    "terra": 25,
+    "machina": 100,
+    "vacuos": 25,
+    "motus": 25
+  },
+  "central": "thaumcraft:turret_basic",
+  "components": [
+    "thaumcraft:plank_greatwood",
+    "thaumcraft:plank_greatwood",
+    "thaumcraft:mechanism_complex",
+    "#c:plates/brass",
+    "minecraft:diamond_pickaxe",
+    "minecraft:diamond_shovel",
+    "thaumcraft:morphic_resonator",
+    "thaumcraft:rare_earth"
+  ],
+  "result": {
+    "id": "thaumcraft:turret_bore"
+  }
+}

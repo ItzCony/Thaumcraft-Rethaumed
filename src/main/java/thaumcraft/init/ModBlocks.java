@@ -72,6 +72,7 @@ import thaumcraft.common.blocks.essentia.BlockJar;
 import thaumcraft.common.blocks.essentia.BlockSmelter;
 import thaumcraft.common.blocks.essentia.BlockSmelterAttachment;
 import thaumcraft.common.blocks.essentia.BlockTube;
+import thaumcraft.common.blocks.misc.BlockArcaneRail;
 import thaumcraft.common.blocks.misc.BlockBarrier;
 import thaumcraft.common.blocks.misc.BlockEffect;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
@@ -497,6 +498,9 @@ public final class ModBlocks {
     /** 1.12 BlockRedstoneRelay: Material.CIRCUITS, breaks at once. */
     public static final DeferredBlock<BlockRedstoneRelay> REDSTONE_RELAY = BLOCKS.registerBlock("redstone_relay", BlockRedstoneRelay::new,
             p -> p.instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY));
+    /** 1.12 activatorRail, a BlockRailPowered. */
+    public static final DeferredBlock<BlockArcaneRail> ACTIVATOR_RAIL = BLOCKS.registerBlock("activator_rail", BlockArcaneRail::new,
+            p -> p.noCollision().strength(0.7F));
     /** 1.12 BlockArcaneEar: Material.WOOD, hardness 1, resistance 20. */
     public static final DeferredBlock<BlockArcaneEar> ARCANE_EAR = BLOCKS.registerBlock("arcane_ear", p -> new BlockArcaneEar(false, p),
             p -> planks(p).strength(1.0F, 12.0F).noOcclusion());

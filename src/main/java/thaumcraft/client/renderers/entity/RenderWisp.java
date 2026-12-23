@@ -19,7 +19,7 @@ import thaumcraft.common.entities.monster.EntityWisp;
 /** Port of 1.12.2 RenderWisp: a spark in a halo, in a node of its colour. */
 public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
     public static final RenderType PARTICLES = type("thaumcraft_wisp", "textures/misc/particles.png");
-    private static final RenderType NODES = type("thaumcraft_wisp_node", "textures/misc/auranodes.png");
+    static final RenderType NODES = type("thaumcraft_wisp_node", "textures/misc/auranodes.png");
     static final int LIGHT = 220;
 
     public static class State extends EntityRenderState {
@@ -32,7 +32,7 @@ public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
         super(context);
     }
 
-    private static RenderType type(String name, String texture) {
+    static RenderType type(String name, String texture) {
         return RenderType.create(name, RenderSetup.builder(ParticleEngine.LIT_ADDITIVE)
                 .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Thaumcraft.MODID, texture)).useLightmap().createRenderSetup());
     }
@@ -69,12 +69,16 @@ public class RenderWisp extends EntityRenderer<EntityWisp, RenderWisp.State> {
 
     /** 1.12 UtilsFX.renderFacingQuad: one cell of a sheet of so many times so many. */
     public static void cell(PoseStack.Pose pose, VertexConsumer buffer, int cells, int cell, float half, int color) {
+        cell(pose, buffer, cells, cell, half, color, LIGHT);
+    }
+
+    static void cell(PoseStack.Pose pose, VertexConsumer buffer, int cells, int cell, float half, int color, int light) {
         float size = 1.0F / cells;
         float u = cell % cells * size;
         float v = cell / cells * size;
-        buffer.addVertex(pose, -half, -half, 0.0F).setUv(u, v + size).setColor(color).setLight(LIGHT);
-        buffer.addVertex(pose, half, -half, 0.0F).setUv(u + size, v + size).setColor(color).setLight(LIGHT);
-        buffer.addVertex(pose, half, half, 0.0F).setUv(u + size, v).setColor(color).setLight(LIGHT);
-        buffer.addVertex(pose, -half, half, 0.0F).setUv(u, v).setColor(color).setLight(LIGHT);
+        buffer.addVertex(pose, -half, -half, 0.0F).setUv(u, v + size).setColor(color).setLight(light);
+        buffer.addVertex(pose, half, -half, 0.0F).setUv(u + size, v + size).setColor(color).setLight(light);
+        buffer.addVertex(pose, half, half, 0.0F).setUv(u + size, v).setColor(color).setLight(light);
+        buffer.addVertex(pose, -half, half, 0.0F).setUv(u, v).setColor(color).setLight(light);
     }
 }

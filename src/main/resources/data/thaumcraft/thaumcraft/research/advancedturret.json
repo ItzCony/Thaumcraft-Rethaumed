@@ -1,0 +1,31 @@
+{
+  "key": "ADVANCEDTURRET",
+  "name": "research.ADVANCEDTURRET.title",
+  "category": "ARTIFICE",
+  "location": [
+    -4,
+    -4
+  ],
+  "icons": [
+    "thaumcraft:turret_advanced"
+  ],
+  "parents": [
+    "MINDBIOTHAUMIC",
+    "BASICTURRET"
+  ],
+  "stages": [
+    {
+      "text": "research.ADVANCEDTURRET.stage.1",
+      "required_knowledge": [
+        "OBSERVATION;GOLEMANCY;1",
+        "OBSERVATION;ARTIFICE;1"
+      ]
+    },
+    {
+      "text": "research.ADVANCEDTURRET.stage.2",
+      "recipes": [
+        "thaumcraft:advancedcrossbow"
+      ]
+    }
+  ]
+}

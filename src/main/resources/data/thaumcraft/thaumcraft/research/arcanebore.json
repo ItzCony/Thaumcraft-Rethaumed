@@ -1,0 +1,33 @@
+{
+  "key": "ARCANEBORE",
+  "name": "research.ARCANEBORE.title",
+  "category": "ARTIFICE",
+  "location": [
+    -3,
+    -6
+  ],
+  "icons": [
+    "thaumcraft:turret_bore"
+  ],
+  "parents": [
+    "INFUSION",
+    "BASICTURRET",
+    "FOCUSBREAK"
+  ],
+  "stages": [
+    {
+      "text": "research.ARCANEBORE.stage.1",
+      "required_knowledge": [
+        "THEORY;GOLEMANCY;1",
+        "OBSERVATION;ARTIFICE;1",
+        "OBSERVATION;AUROMANCY;1"
+      ]
+    },
+    {
+      "text": "research.ARCANEBORE.stage.2",
+      "recipes": [
+        "thaumcraft:arcanebore"
+      ]
+    }
+  ]
+}

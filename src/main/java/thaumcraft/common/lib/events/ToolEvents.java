@@ -35,6 +35,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.entities.EntityFollowingItem;
+import thaumcraft.common.entities.construct.EntityArcaneBore;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 import thaumcraft.common.lib.network.fx.ScanSourcePayload;
 import thaumcraft.common.lib.network.fx.SlashPayload;
@@ -47,7 +48,7 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 ToolEvents: what the infusion enchantments do. The rare earth in ores is a loot modifier now, and the
- * blocks that wait for Salis Mundus are in DustTriggerMultiblock. TODO(golems): the arcane bore uses them too.
+ * blocks that wait for Salis Mundus are in DustTriggerMultiblock.
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class ToolEvents {
@@ -71,6 +72,10 @@ public final class ToolEvents {
     }
 
     private static void wear(ItemStack stack, Player player) {
+        if (EntityArcaneBore.isBore(player)) {
+            player.takeXpDelay++; // it wears its pickaxe itself, by the number of blocks
+            return;
+        }
         stack.hurtAndBreak(1, player, player.getUsedItemHand().asEquipmentSlot());
     }
 

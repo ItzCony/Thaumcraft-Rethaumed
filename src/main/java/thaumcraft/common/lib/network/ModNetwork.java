@@ -11,6 +11,7 @@ import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.network.fx.BlockArcPayload;
 import thaumcraft.common.lib.network.fx.BlockBamfPayload;
 import thaumcraft.common.lib.network.fx.BlockMistPayload;
+import thaumcraft.common.lib.network.fx.BoreDigPayload;
 import thaumcraft.common.lib.network.fx.EssentiaSourcePayload;
 import thaumcraft.common.lib.network.fx.FocusEffectPayload;
 import thaumcraft.common.lib.network.fx.FocusImpactPayload;
@@ -40,6 +41,7 @@ public final class ModNetwork {
                 .playToClient(BlockMistPayload.TYPE, BlockMistPayload.STREAM_CODEC)
                 .playToClient(WispZapPayload.TYPE, WispZapPayload.STREAM_CODEC)
                 .playToClient(SlashPayload.TYPE, SlashPayload.STREAM_CODEC)
+                .playToClient(BoreDigPayload.TYPE, BoreDigPayload.STREAM_CODEC)
                 .playToClient(SonicPayload.TYPE, SonicPayload.STREAM_CODEC)
                 .playToClient(ScanSourcePayload.TYPE, ScanSourcePayload.STREAM_CODEC)
                 .playToClient(ShieldPayload.TYPE, ShieldPayload.STREAM_CODEC)

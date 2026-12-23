@@ -1,0 +1,11 @@
+{
+  "type": "thaumcraft:arcane_shapeless",
+  "research": "FIRSTSTEPS",
+  "vis": 10,
+  "ingredients": [
+    "minecraft:activator_rail"
+  ],
+  "result": {
+    "id": "thaumcraft:activator_rail"
+  }
+}

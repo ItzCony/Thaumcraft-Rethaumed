@@ -18,7 +18,7 @@ import thaumcraft.common.lib.network.BaublesInventoryPayload;
 import thaumcraft.common.lib.network.FocusChangePayload;
 import thaumcraft.common.lib.network.ItemKeyPayload;
 
-/** Port of 1.12.2 KeyHandler. TODO(golems): the bell. */
+/** Port of 1.12.2 KeyHandler. It also sent a key for the golem bell, which the server never answered. */
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 public final class KeyHandler {
     /** Whether the ring of foci is wanted; locked once something was chosen, until the key goes down again. */

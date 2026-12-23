@@ -8,10 +8,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Port of 1.12.2 FXBoreSparkle: a twinkle that flies to a target. */
 public class FXBoreSparkle extends FXParticle {
-    private final Vec3 target;
+    private Vec3 target;
+    private @Nullable Entity follows;
     /** How much it strays from its way. */
     protected double wobble = 0.01;
 
@@ -31,8 +33,17 @@ public class FXBoreSparkle extends FXParticle {
         }
     }
 
+    /** Goes for the eyes of that one, wherever it is. */
+    public FXBoreSparkle follow(Entity target) {
+        this.follows = target;
+        return this;
+    }
+
     @Override
     public void tick() {
+        if (this.follows != null) {
+            this.target = this.follows.getEyePosition();
+        }
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
