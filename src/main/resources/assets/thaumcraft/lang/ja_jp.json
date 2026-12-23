@@ -1154,5 +1154,7 @@
   "champion.mod.infested": "宿られし",
   "entity.thaumcraft.eldritch_warden.custom": "%2$sもの、%1$s",
   "entity.thaumcraft.eldritch_golem.custom": "%1$s エルドリッチの構造物",
-  "entity.thaumcraft.cultist_leader.custom": "%2$s執政官、%1$s"
+  "entity.thaumcraft.cultist_leader.custom": "%2$s執政官、%1$s",
+  "item.thaumcraft.grapple_gun": "神秘の鉤縄",
+  "entity.thaumcraft.golem_dart": "ゴーレムダーツ"
 }

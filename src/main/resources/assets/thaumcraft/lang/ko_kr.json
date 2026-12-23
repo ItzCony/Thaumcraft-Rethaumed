@@ -1164,5 +1164,7 @@
   "champion.mod.tainted": "오염된",
   "entity.thaumcraft.eldritch_warden.custom": "%2$s %1$s",
   "entity.thaumcraft.eldritch_golem.custom": "%1$s 엘드리치 골렘",
-  "entity.thaumcraft.cultist_leader.custom": "%2$s 고위 성직자 %1$s"
+  "entity.thaumcraft.cultist_leader.custom": "%2$s 고위 성직자 %1$s",
+  "item.thaumcraft.grapple_gun": "아케인 기동장치",
+  "entity.thaumcraft.golem_dart": "골렘 다트"
 }

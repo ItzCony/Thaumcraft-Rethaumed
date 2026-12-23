@@ -7,7 +7,7 @@
     3
   ],
   "icons": [
-    "thaumcraft:grapple_gun_spool"
+    "thaumcraft:grapple_gun"
   ],
   "parents": [
     "BASEARTIFICE",
@@ -34,7 +34,8 @@
       "text": "research.GRAPPLEGUN.stage.2",
       "recipes": [
         "thaumcraft:grappleguntip",
-        "thaumcraft:grapplegunspool"
+        "thaumcraft:grapplegunspool",
+        "thaumcraft:grapplegun"
       ]
     }
   ]

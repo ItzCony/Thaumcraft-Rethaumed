@@ -72,6 +72,7 @@ import thaumcraft.common.items.tools.ItemElementalHoe;
 import thaumcraft.common.items.tools.ItemElementalPickaxe;
 import thaumcraft.common.items.tools.ItemElementalShovel;
 import thaumcraft.common.items.tools.ItemElementalSword;
+import thaumcraft.common.items.tools.ItemGrappleGun;
 import thaumcraft.common.items.tools.ItemHandMirror;
 import thaumcraft.common.items.tools.ItemPrimalCrusher;
 import thaumcraft.common.items.tools.ItemResonator;
@@ -152,6 +153,8 @@ public final class ModItems {
     public static final DeferredItem<Item> MODULE_AGGRESSION = ITEMS.registerSimpleItem("module_aggression");
     public static final DeferredItem<ItemCrystalEssence> CRYSTAL_ESSENCE = ITEMS.registerItem("crystal_essence", ItemCrystalEssence::new);
     public static final DeferredItem<Item> JAR_BRACE = ITEMS.registerSimpleItem("jar_brace");
+    public static final DeferredItem<ItemGrappleGun> GRAPPLE_GUN = ITEMS.registerItem("grapple_gun", ItemGrappleGun::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> GRAPPLE_GUN_TIP = ITEMS.registerSimpleItem("grapple_gun_tip");
     public static final DeferredItem<Item> GRAPPLE_GUN_SPOOL = ITEMS.registerSimpleItem("grapple_gun_spool");
 

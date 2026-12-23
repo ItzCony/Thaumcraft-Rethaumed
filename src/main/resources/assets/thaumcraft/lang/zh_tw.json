@@ -1172,5 +1172,7 @@
   "champion.mod.infested": "瘟疫",
   "entity.thaumcraft.eldritch_warden.custom": "%1$s [%2$s]",
   "entity.thaumcraft.eldritch_golem.custom": "異象構裝體 [%1$s]",
-  "entity.thaumcraft.cultist_leader.custom": "審判者 %1$s[%2$s]"
+  "entity.thaumcraft.cultist_leader.custom": "審判者 %1$s[%2$s]",
+  "item.thaumcraft.grapple_gun": "奧術鉤索",
+  "entity.thaumcraft.golem_dart": "傀儡飛鏢"
 }

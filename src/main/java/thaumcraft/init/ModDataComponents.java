@@ -96,5 +96,9 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<ItemContainerContents>> FOCI = DATA_COMPONENTS.registerComponentType("foci",
             b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
+    /** 1.12 NBT "loaded" of a grappler: its globe is out. */
+    public static final Supplier<DataComponentType<Unit>> LOADED = DATA_COMPONENTS.registerComponentType("loaded",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
     private ModDataComponents() {}
 }

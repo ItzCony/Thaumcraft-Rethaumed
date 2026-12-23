@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "483 / 896 classes"
+      "label": "489 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "161 GameTests passing",
+      "label": "163 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -94,8 +94,8 @@
       "name": "Tools, armor & casting",
       "short": "Gear",
       "weight": 7.8,
-      "progress": 0.88,
-      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, works the tubes and casts foci for vis from the aura: all of the media (touch, bolt, projectile, cloud, mine, plan, spellbat), scatter and the two splits, with all of the effects (fire, frost, air, earth, flux, break, curse, heal, rift, exchange). The focal manipulator shapes the foci for crystals, levels and vis. Focus pouch and the ring of foci. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Baubles have the seven slots and the inventory screen of the mod Baubles built in; all of Thaumcraft are there, with the runic shield. The armor and the blade of the Crimson Cult. The grapple gun still to do. Bath salts and sanity soap wash warp off."
+      "progress": 0.96,
+      "notes": "Thaumometer scans, shows the aura and the aspects of creatures; caster's gauntlet starts the infusion altar, works the tubes and casts foci for vis from the aura: all of the media (touch, bolt, projectile, cloud, mine, plan, spellbat), scatter and the two splits, with all of the effects (fire, frost, air, earth, flux, break, curse, heal, rift, exchange). The focal manipulator shapes the foci for crystals, levels and vis. Focus pouch and the ring of foci. Loot bags, the wand of a pech, causality collapser and flux sponge. Essentia resonator, the magic hand mirror, items that store vis, the boots of the traveller and the primordial pearl. Tools and armor of thaumium and of void metal, the robes of a thaumaturge and the Goggles of Revealing, with vis discount, warp and what goggles show. Elemental tools, the primal crusher and all eight infusion enchantments of tools and weapons. Thaumium fortress armor with its three masks and the void robes, which take their share of a blow by the rules of 1.12. Baubles have the seven slots and the inventory screen of the mod Baubles built in; all of Thaumcraft are there, with the runic shield. The armor and the blade of the Crimson Cult. The arcane grappler, which reels its shooter in. Bath salts and sanity soap wash warp off."
     },
     {
       "id": "golems",
@@ -110,8 +110,8 @@
       "name": "Entities & mobs",
       "short": "Entities",
       "weight": 10.1,
-      "progress": 0.74,
-      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. Other projectiles still to do."
+      "progress": 0.77,
+      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems, turrets and the arcane bore still to do."
     },
     {
       "id": "worldgen",
@@ -140,13 +140,13 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 103,
+      "done": 104,
       "total": 108
     },
     {
       "icon": "☗",
       "label": "Entities",
-      "done": 37,
+      "done": 39,
       "total": 43
     }
   ]

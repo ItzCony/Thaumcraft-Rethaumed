@@ -1173,5 +1173,7 @@
   "champion.mod.infested": "L'infesté",
   "entity.thaumcraft.eldritch_warden.custom": "%1$s, %2$s",
   "entity.thaumcraft.eldritch_golem.custom": "Construction Eldritch %1$s",
-  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s, %2$s"
+  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s, %2$s",
+  "item.thaumcraft.grapple_gun": "Grappin arcanique",
+  "entity.thaumcraft.golem_dart": "Dard de Golem"
 }

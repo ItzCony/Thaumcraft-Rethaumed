@@ -82,6 +82,8 @@ import thaumcraft.client.renderers.entity.RenderFallingTaint;
 import thaumcraft.client.renderers.entity.RenderFireBat;
 import thaumcraft.client.renderers.entity.RenderFluxRift;
 import thaumcraft.client.renderers.entity.RenderFocusMine;
+import thaumcraft.client.renderers.entity.RenderGolemDart;
+import thaumcraft.client.renderers.entity.RenderGrapple;
 import thaumcraft.client.renderers.entity.RenderInhabitedZombie;
 import thaumcraft.client.renderers.entity.RenderMindSpider;
 import thaumcraft.client.renderers.entity.RenderNoProjectile;
@@ -287,6 +289,8 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.CULTIST_PORTAL_LESSER.get(), context -> new RenderCultistPortal(context, 1.25F, 1.4F, 0.0F));
         event.registerEntityRenderer(ModEntities.GOLEM_ORB.get(), RenderElectricOrb::new);
         event.registerEntityRenderer(ModEntities.ELDRITCH_ORB.get(), RenderEldritchOrb::new);
+        event.registerEntityRenderer(ModEntities.GRAPPLE.get(), RenderGrapple::new);
+        event.registerEntityRenderer(ModEntities.GOLEM_DART.get(), RenderGolemDart::new);
         event.registerEntityRenderer(ModEntities.ELDRITCH_GUARDIAN.get(), context -> new RenderEldritchGuardian(context, 0.5F));
         event.registerEntityRenderer(ModEntities.ELDRITCH_WARDEN.get(), context -> new RenderEldritchGuardian(context, 0.6F));
         event.registerEntityRenderer(ModEntities.ELDRITCH_GOLEM.get(), RenderEldritchGolem::new);

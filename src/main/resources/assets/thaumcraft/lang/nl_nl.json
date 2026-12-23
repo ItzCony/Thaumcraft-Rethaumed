@@ -1125,5 +1125,7 @@
   "champion.mod.infested": "Geinfesteerde",
   "entity.thaumcraft.eldritch_warden.custom": "%1$s de %2$s",
   "entity.thaumcraft.eldritch_golem.custom": "%1$s Eldritch Constructie",
-  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s de %2$s"
+  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s de %2$s",
+  "item.thaumcraft.grapple_gun": "Obscure Werphaak",
+  "entity.thaumcraft.golem_dart": "Golem Pijltje"
 }

@@ -36,7 +36,7 @@ public class RenderFocusMine extends EntityRenderer<EntityFocusMine, RenderFocus
         super(context);
     }
 
-    private static ModelPart bake() {
+    static ModelPart bake() {
         MeshDefinition mesh = new MeshDefinition();
         CubeListBuilder prong = CubeListBuilder.create().texOffs(0, 10).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 5.0F);
         mesh.getRoot().addOrReplaceChild("core", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.ZERO);

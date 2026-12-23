@@ -234,7 +234,9 @@ import thaumcraft.common.entities.projectile.EntityEldritchOrb;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
+import thaumcraft.common.entities.projectile.EntityGolemDart;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
+import thaumcraft.common.entities.projectile.EntityGrapple;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -481,6 +483,8 @@ public final class ModGameTests {
         test("champion_attack", ModGameTests::championAttack);
         test("champion_spawn", ModGameTests::championSpawn);
         test("tainted_creature", ModGameTests::taintedCreature);
+        test("grapple_reels_in", ModGameTests::grapple);
+        test("grapple_gun_and_dart", ModGameTests::grappleGun);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -5451,6 +5455,102 @@ public final class ModGameTests {
         String name = leader.getName().getString();
         helper.assertTrue(name.startsWith("Praetor ") && name.endsWith(" the Tainted"), "name of a boss: " + name);
         leader.discard();
+        helper.succeed();
+    }
+
+    private static void grapple(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Cow cow = spawn(level, EntityType.COW, centre);
+        cow.setNoAi(true);
+        level.setBlockAndUpdate(centre.east(4), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(centre.east(4).above(), Blocks.STONE.defaultBlockState());
+        EntityGrapple grapple = new EntityGrapple(level, cow, InteractionHand.MAIN_HAND);
+        grapple.shoot(1.0, 0.0, 0.0, 1.5F, 0.0F);
+        level.addFreshEntity(grapple);
+        cow.setDeltaMovement(Vec3.ZERO);
+        cow.fallDistance = 5.0;
+        run(grapple, 1);
+        helper.assertTrue(EntityGrapple.isOut(cow) && !grapple.isPulling() && cow.getDeltaMovement().equals(Vec3.ZERO), "it flies");
+        for (int i = 0; i < 10 && !grapple.isPulling(); i++) {
+            run(grapple, 1);
+        }
+        assertClose(helper, grapple.getX(), centre.getX() + 4, "it sticks to the wall");
+        Vec3 way = grapple.position().subtract(cow.position());
+        way = way.scale(1.0 / (way.length() * (8.0 - way.length()) * 5.0));
+        Vec3 pulled = cow.getDeltaMovement();
+        assertClose(helper, pulled.x, way.x, "pull");
+        assertClose(helper, pulled.y, way.y + 0.433, "and a jump");
+        assertClose(helper, cow.fallDistance, 0.0, "no fall");
+        run(grapple, 1);
+        assertClose(helper, cow.getDeltaMovement().y - pulled.y, way.y + 0.033, "one jump only");
+        cow.setPos(cow.position().add(0.0, 20.0, 0.0));
+        cow.setDeltaMovement(Vec3.ZERO);
+        run(grapple, 1);
+        assertClose(helper, cow.getDeltaMovement().subtract(0.0, 0.033, 0.0).length(), 0.2, "from afar");
+
+        EntityGrapple other = new EntityGrapple(level, cow, InteractionHand.OFF_HAND);
+        other.setNoGravity(true);
+        level.addFreshEntity(other);
+        run(other, 1);
+        helper.assertTrue(grapple.isRemoved() && other.isAlive() && EntityGrapple.isOut(cow), "only the last one stays");
+        run(other, 28);
+        helper.assertTrue(other.isAlive(), "a second and a half");
+        run(other, 2);
+        helper.assertTrue(other.isRemoved() && !EntityGrapple.isOut(cow), "it hit nothing");
+
+        cow.setPos(Vec3.atBottomCenterOf(centre));
+        EntityGrapple last = new EntityGrapple(level, cow, InteractionHand.MAIN_HAND);
+        last.shoot(1.0, 0.0, 0.0, 1.5F, 0.0F);
+        level.addFreshEntity(last);
+        run(last, 5);
+        helper.assertTrue(last.isPulling() && last.isAlive(), "again");
+        cow.setShiftKeyDown(true);
+        run(last, 1);
+        helper.assertTrue(last.isRemoved() && !EntityGrapple.isOut(cow), "whoever crouches lets go");
+        fluidFloor(helper);
+        helper.succeed();
+    }
+
+    private static void grappleGun(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ItemStack gun = new ItemStack(ModItems.GRAPPLE_GUN.get());
+        ServerPlayer player = digger(helper, centre, gun);
+        player.setYRot(0.0F); // whatever is alive starts turned a little
+        player.setXRot(0.0F);
+        AABB around = new AABB(centre).inflate(6.0);
+        gun.use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(level.getEntitiesOfClass(EntityGrapple.class, around).isEmpty() && !gun.has(ModDataComponents.LOADED), "nothing without vis");
+
+        RechargeHelper.rechargeItemBlindly(gun, player, 100);
+        gun.use(level, player, InteractionHand.MAIN_HAND);
+        List<EntityGrapple> out = level.getEntitiesOfClass(EntityGrapple.class, around);
+        helper.assertTrue(out.size() == 1 && gun.has(ModDataComponents.LOADED) && RechargeHelper.getCharge(gun) == 99, "one vis for each shot");
+        EntityGrapple grapple = out.getFirst();
+        assertClose(helper, grapple.getX(), player.getX() - 0.2, "beside the head");
+        assertClose(helper, grapple.getY(), player.getEyeY() - 0.1, "height");
+        helper.assertTrue(Math.abs(grapple.getDeltaMovement().length() - 1.5) < 0.01, "speed");
+        run(grapple, 1);
+        gun.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        helper.assertTrue(gun.has(ModDataComponents.LOADED), "the globe is out");
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 40 && grapple.isAlive(); i++) {
+            run(grapple, 1);
+        }
+        gun.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        helper.assertFalse(gun.has(ModDataComponents.LOADED), "and back");
+
+        Cow cow = spawn(level, EntityType.COW, centre.east(2));
+        cow.setNoAi(true);
+        EntityGolemDart dart = new EntityGolemDart(level, player);
+        dart.setPos(cow.getX() - 1.5, cow.getY(0.5), cow.getZ());
+        dart.shoot(1.0, 0.0, 0.0, 1.6F, 0.0F);
+        level.addFreshEntity(dart);
+        run(dart, 2);
+        helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && dart.isRemoved(), "a dart hurts like an arrow");
+        helper.assertTrue(dart.getType().builtInRegistryHolder().is(EntityTypeTags.ARROWS), "it is one");
+        cow.discard();
         helper.succeed();
     }
 

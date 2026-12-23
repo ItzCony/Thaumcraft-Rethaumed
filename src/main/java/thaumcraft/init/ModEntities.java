@@ -48,7 +48,9 @@ import thaumcraft.common.entities.projectile.EntityEldritchOrb;
 import thaumcraft.common.entities.projectile.EntityFocusCloud;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
 import thaumcraft.common.entities.projectile.EntityFocusProjectile;
+import thaumcraft.common.entities.projectile.EntityGolemDart;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
+import thaumcraft.common.entities.projectile.EntityGrapple;
 
 /** Port of 1.12.2 ConfigEntities. */
 public final class ModEntities {
@@ -135,6 +137,12 @@ public final class ModEntities {
             EntityEldritchOrb::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(20));
     public static final Supplier<EntityType<EntityGolemOrb>> GOLEM_ORB = ENTITY_TYPES.registerEntityType("golem_orb",
             EntityGolemOrb::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(3));
+
+    public static final Supplier<EntityType<EntityGrapple>> GRAPPLE = ENTITY_TYPES.registerEntityType("grapple",
+            EntityGrapple::new, MobCategory.MISC, b -> b.sized(0.1F, 0.1F).noLootTable().clientTrackingRange(4).updateInterval(20));
+    public static final Supplier<EntityType<EntityGolemDart>> GOLEM_DART = ENTITY_TYPES.registerEntityType("golem_dart",
+            EntityGolemDart::new, MobCategory.MISC, b -> b.sized(0.2F, 0.2F).noLootTable().clientTrackingRange(4).updateInterval(20)
+                    .setShouldReceiveVelocityUpdates(false));
 
     public static void createAttributes(EntityAttributeCreationEvent event) {
         event.put(BRAINY_ZOMBIE.get(), EntityBrainyZombie.createAttributes().build());

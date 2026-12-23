@@ -426,5 +426,12 @@
       "thaumcraft:crabtalk2",
       "thaumcraft:crabtalk3"
     ]
+  },
+  "ice": {
+    "sounds": [
+      "thaumcraft:ice1",
+      "thaumcraft:ice2",
+      "thaumcraft:ice3"
+    ]
   }
 }

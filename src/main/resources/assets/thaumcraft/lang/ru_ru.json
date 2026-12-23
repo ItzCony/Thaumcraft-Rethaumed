@@ -1168,5 +1168,7 @@
   "champion.mod.infested": "Паразитирующий",
   "entity.thaumcraft.eldritch_warden.custom": "%1$s the %2$s",
   "entity.thaumcraft.eldritch_golem.custom": "%1$s, Потусторонняя конструкция",
-  "entity.thaumcraft.cultist_leader.custom": "%1$s the %2$s, Претор"
+  "entity.thaumcraft.cultist_leader.custom": "%1$s the %2$s, Претор",
+  "item.thaumcraft.grapple_gun": "Мистический хвататель",
+  "entity.thaumcraft.golem_dart": "Дротик голема"
 }

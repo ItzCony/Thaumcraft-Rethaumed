@@ -1173,5 +1173,7 @@
   "champion.mod.infested": "瘟疫横行的",
   "entity.thaumcraft.eldritch_warden.custom": "%2$s典狱官%1$s",
   "entity.thaumcraft.eldritch_golem.custom": "邪术构装体%1$s",
-  "entity.thaumcraft.cultist_leader.custom": "血腥主教%1$s%2$s世"
+  "entity.thaumcraft.cultist_leader.custom": "血腥主教%1$s%2$s世",
+  "item.thaumcraft.grapple_gun": "奥术机动装置",
+  "entity.thaumcraft.golem_dart": "傀儡飞镖"
 }
