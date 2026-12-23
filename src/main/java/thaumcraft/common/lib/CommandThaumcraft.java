@@ -130,10 +130,7 @@ public final class CommandThaumcraft {
         return 1;
     }
 
-    /**
-     * Reads the research files again.
-     * shortcut: who joins later still gets what the world was loaded with, until it is loaded again; send the payload on login if that matters.
-     */
+    /** Reads the research files again. Who joins later is told by {@link thaumcraft.common.lib.events.ResearchEvents}. */
     private static int reload(CommandSourceStack source) {
         MinecraftServer server = source.getServer();
         Map<Identifier, ResearchEntry> entries = new LinkedHashMap<>();

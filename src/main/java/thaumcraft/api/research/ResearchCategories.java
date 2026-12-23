@@ -36,6 +36,13 @@ public final class ResearchCategories {
         BY_KEY.put(registries.lookupOrThrow(ResearchEntry.REGISTRY), map(entries));
     }
 
+    /** @return whether it is no longer what the registry holds, which is all that a joining client gets */
+    public static boolean isReplaced(RegistryAccess registries) {
+        Registry<ResearchEntry> registry = registries.lookupOrThrow(ResearchEntry.REGISTRY);
+        Collection<ResearchEntry> entries = getResearch(registries);
+        return entries.size() != registry.size() || !entries.stream().allMatch(entry -> registry.getKey(entry) != null);
+    }
+
     private static Map<String, ResearchEntry> byKey(Player player) {
         return byKey(player.registryAccess());
     }

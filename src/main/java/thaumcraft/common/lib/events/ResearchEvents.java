@@ -23,10 +23,13 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.common.lib.network.ResearchReloadPayload;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModConfig;
@@ -41,7 +44,11 @@ public final class ResearchEvents {
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        ResearchManager.unlockAutomatic((ServerPlayer) event.getEntity());
+        ServerPlayer player = (ServerPlayer) event.getEntity();
+        if (ResearchCategories.isReplaced(player.registryAccess())) {
+            PacketDistributor.sendToPlayer(player, new ResearchReloadPayload(List.copyOf(ResearchCategories.getResearch(player))));
+        }
+        ResearchManager.unlockAutomatic(player);
     }
 
     @SubscribeEvent

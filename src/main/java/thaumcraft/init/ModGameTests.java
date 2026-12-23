@@ -6809,7 +6809,9 @@ public final class ModGameTests {
     private static void researchReloads(GameTestHelper helper) {
         ServerPlayer player = novice(helper);
         List<ResearchEntry> before = List.copyOf(ResearchCategories.getResearch(player));
+        helper.assertFalse(ResearchCategories.isReplaced(player.registryAccess()), "as loaded with the world");
         helper.assertValueEqual(run(player, "thaumcraft reload"), before.size(), "entries read");
+        helper.assertTrue(ResearchCategories.isReplaced(player.registryAccess()), "who joins now is told");
         List<ResearchEntry> after = List.copyOf(ResearchCategories.getResearch(player));
         helper.assertValueEqual(after.stream().map(ResearchEntry::key).collect(java.util.stream.Collectors.toSet()),
                 before.stream().map(ResearchEntry::key).collect(java.util.stream.Collectors.toSet()), "the same research");
