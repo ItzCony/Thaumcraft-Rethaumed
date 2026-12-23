@@ -1386,5 +1386,9 @@
   "research.ADVANCEDTURRET.title": "高等自動十字弩",
   "research.ADVANCEDTURRET.stage.1": "最近關於進階奧術中樞的研究成果使我能夠自動砲台進行一些必要的改進。",
   "research.ADVANCEDTURRET.stage.2": "高等自動十字弩運作方式與基本款雷同，但加上了幾項顯著的改善。 <BR>額外的鐵板使它更加堅固，更複雜的裝填機關給予它更高的發射速度。 <BR>最後一點，可以指定其攻擊目標的類型。",
-  "block.thaumcraft.grass_ambient": "蘊魔草地"
+  "block.thaumcraft.grass_ambient": "蘊魔草地",
+  "block.thaumcraft.empty": "空間",
+  "thaumcraft.configuration.graphics": "圖形設定",
+  "thaumcraft.configuration.misc": "雜項設定",
+  "thaumcraft.configuration.world": "世界設定"
 }

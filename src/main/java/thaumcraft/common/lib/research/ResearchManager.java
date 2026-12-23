@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
@@ -16,6 +17,7 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.api.research.ResearchEvent;
 import thaumcraft.common.lib.events.WarpEvents;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
@@ -31,7 +33,8 @@ public final class ResearchManager {
     public static void addKnowledge(ServerPlayer player, KnowledgeType type, String category, int raw) {
         PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
         int before = knowledge.getKnowledge(type, category);
-        if (raw == 0 || !knowledge.addKnowledge(type, category, raw)) {
+        if (raw == 0 || NeoForge.EVENT_BUS.post(new ResearchEvent.Knowledge(player, type, category, raw)).isCanceled()
+                || !knowledge.addKnowledge(type, category, raw)) {
             return;
         }
         for (int gained = knowledge.getKnowledge(type, category) - before; gained > 0; gained--) {
@@ -47,6 +50,15 @@ public final class ResearchManager {
             player.syncData(ModAttachments.KNOWLEDGE);
         }
         return added;
+    }
+
+    /** What everyone knows from the start. */
+    public static void unlockAutomatic(ServerPlayer player) {
+        for (ResearchEntry entry : ResearchCategories.getResearch(player)) {
+            if (entry.hasMeta(ResearchEntry.Meta.AUTOUNLOCK)) {
+                addResearch(player, entry.key());
+            }
+        }
     }
 
     /** Runs through all the stages without asking for their requirements. */
@@ -70,7 +82,8 @@ public final class ResearchManager {
      */
     public static boolean progressResearch(ServerPlayer player, String key, boolean markNew) {
         PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
-        if (ThaumcraftCapabilities.isResearchComplete(player, key) || !doesPlayerHaveRequisites(player, key)) {
+        if (ThaumcraftCapabilities.isResearchComplete(player, key) || !doesPlayerHaveRequisites(player, key)
+                || NeoForge.EVENT_BUS.post(new ResearchEvent.Research(player, key)).isCanceled()) {
             return false;
         }
         knowledge.addResearch(key);

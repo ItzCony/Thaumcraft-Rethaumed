@@ -1388,5 +1388,9 @@
   "research.ADVANCEDTURRET.title": "Advanced automated crossbow",
   "research.ADVANCEDTURRET.stage.1": "My recent discovery of advanced artificial minds might allow me to make some much needed improvements to my automated turrets.",
   "research.ADVANCEDTURRET.stage.2": "The advanced automated crossbow works much like its basic counterpart, with a few significant improvements.<br>the addition of iron plating makes it much sturdier, and a more complicated loading mechanism gives it a greater rate of fire.<br>lastly, it is possible to specify the type of targets it can attack.",
-  "block.thaumcraft.grass_ambient": "Bloc d'herbe ambiante"
+  "block.thaumcraft.grass_ambient": "Bloc d'herbe ambiante",
+  "block.thaumcraft.empty": "Espace vide",
+  "thaumcraft.configuration.graphics": "Paramètres graphiques",
+  "thaumcraft.configuration.misc": "Paramètres divers",
+  "thaumcraft.configuration.world": "Paramètres du monde"
 }

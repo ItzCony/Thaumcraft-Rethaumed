@@ -12,10 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import thaumcraft.api.capabilities.PlayerKnowledge.ResearchFlag;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.init.ModAttachments;
 import thaumcraft.init.ModConfig;
 
 /** Port of 1.12.2 ItemThaumonomicon. The creative-only one teaches everything when it is opened. */
@@ -69,5 +71,14 @@ public class ItemThaumonomicon extends Item {
             }
         }
         ResearchManager.completeResearch(player, key);
+        for (ResearchEntry other : ResearchCategories.getResearch(player)) {
+            if (other.stages().stream().anyMatch(stage -> stage.requiredResearch().contains(key))) {
+                ThaumcraftCapabilities.getKnowledge(player).setResearchFlag(other.key(), ResearchFlag.PAGE);
+            }
+        }
+        if (entry != null && ThaumcraftCapabilities.isResearchComplete(player, key)) {
+            entry.siblings().forEach(sibling -> learnWithParents(player, sibling));
+        }
+        player.syncData(ModAttachments.KNOWLEDGE);
     }
 }

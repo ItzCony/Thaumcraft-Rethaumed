@@ -39,6 +39,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IEssentiaContainerItem;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.baubles.IBauble;
@@ -255,6 +258,12 @@ public final class PlayerEvents {
         int charge = RechargeHelper.getCharge(event.getItemStack());
         if (charge >= 0) {
             event.getToolTip().add(Component.translatable("tc.charge").append(" " + charge).withStyle(ChatFormatting.YELLOW));
+        }
+        AspectList essentia = event.getItemStack().getItem() instanceof IEssentiaContainerItem item ? item.getAspects(event.getItemStack()) : null;
+        if (essentia != null) {
+            for (Aspect aspect : essentia.getAspectsSortedByName()) {
+                event.getToolTip().add(Component.literal(aspect.getName() + " x" + essentia.getAmount(aspect)));
+            }
         }
         for (EnumInfusionEnchantment.Entry entry : EnumInfusionEnchantment.getInfusionEnchantments(event.getItemStack())) {
             MutableComponent line = Component.translatable("enchantment.infusion." + entry.id()).withStyle(ChatFormatting.GOLD);

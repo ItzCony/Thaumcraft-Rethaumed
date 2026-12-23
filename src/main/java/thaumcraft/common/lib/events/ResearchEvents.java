@@ -27,8 +27,6 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
-import thaumcraft.api.research.ResearchCategories;
-import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModConfig;
@@ -43,11 +41,7 @@ public final class ResearchEvents {
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        for (ResearchEntry entry : ResearchCategories.getResearch(event.getEntity())) {
-            if (entry.hasMeta(ResearchEntry.Meta.AUTOUNLOCK)) {
-                ResearchManager.addResearch((ServerPlayer) event.getEntity(), entry.key());
-            }
-        }
+        ResearchManager.unlockAutomatic((ServerPlayer) event.getEntity());
     }
 
     @SubscribeEvent

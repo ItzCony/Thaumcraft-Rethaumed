@@ -22,17 +22,17 @@ exist, they are rebuilt with the closest modern equivalent:
 | `.obj` models with custom loaders | NeoForge OBJ loader |
 
 > [!WARNING]
-> Early development. The mod builds and loads, but parts of Thaumcraft are not ported yet.
+> In development. Nearly all of Thaumcraft is ported; multiplayer has not been tested yet.
 > Do not use it in worlds you care about.
 
 ## Progress
 
 <!-- progress:start -->
-**Overall: 87.6 % ported** (each subsystem weighted by its share of the original code).
+**Overall: 97.0 % ported** (each subsystem weighted by its share of the original code).
 
 | | Subsystem | Progress | Notes |
 |---|---|---|---|
-| 🚧 | **Core & registries** | `█████░░░░░` 50% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do. |
+| 🚧 | **Core & registries** | `██████████` 98% | Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options and a screen for them, the /thaumcraft command, research events for other mods, GameTests. All events of 1.12 are gone through. |
 | 🚧 | **World blocks & materials** | `██████████` 95% | 85 world and material blocks (ores, stone, greatwood/silverwood, slabs/stairs, metal blocks, amber, paving stones, pillars, vis crystals, magical plants, tallow candles, tables, banners), 22 item types, recipes, loot tables, tags, 9 languages. Amber ore hides curios, porous stone crystals and gems. Vis crystals grow, spread and dissolve with the aura. Purifying fluid and liquid death flow as in 1.12; flux goo dries up, breeds slimes and leaves fibres. The taint spreads over soil, stone and trees while a taint seed lives. |
 | 🚧 | **Aspects & aura** | `██████████` 97% | All 37 aspects, aspect lists as item data, aspect data maps (493 items, 72 entities), recipe-based aspect generation, aura chunks with vis/flux regeneration. Scanning with the thaumometer, aspects in item tooltips. Flux pollution shows, and too much flux opens a rift. |
 | 🚧 | **Alchemy & essentia** | `██████████` 99% | Crucible (74 recipes, takes water from pipes), nitor in 16 colours, alumentum, three essentia smelteries with GUI, arcane alembic, warded and void jars, phials, labels and jar braces done. All six essentia tubes with suction, venting and the caster's controls, essentia transfusers, bellows, slurry pump, venting port, centrifuge and resonator. Thaumatorium with GUI and mnemonic matrices, essentia mirrors. |
@@ -43,7 +43,7 @@ exist, they are rebuilt with the closest modern equivalent:
 | ✅ | **Golems & seals** | `██████████` 100% | Golems of six materials with all of their heads, arms, legs and addons: they walk, roll, climb or fly, follow their owner or stay at home, fight with claws and darts, carry things and gain ranks. All 17 seals with their tasks: collect, store, empty, provide, stock, harvest, butcher, guard, lumberjack, break and use, the advanced ones among them, with areas, filters, priorities, colours, locks and redstone in their window. The golem press, raised with Salis Mundus, builds golems out of the chosen parts and machina. The bell opens the logistics, where golems are sent for anything that provider seals offer. |
 | 🚧 | **Entities & mobs** | `█████████░` 93% | Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems. The automated crossbows, plain and advanced, and the arcane bore, on foot or in a cart on the arcane activator rail. |
 | 🚧 | **Worldgen & structures** | `██████████` 98% | Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests with their big oaks, giant mushrooms, vishrooms and glowing grass, taking the share of the land that 1.12 gave them. Barrows with spawners and a crypt. The eerie and the eldritch biome, which no world has by itself, as in 1.12. |
-| 🚧 | **Rendering, GUI & FX** | `████████░░` 80% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do. |
+| 🚧 | **Rendering, GUI & FX** | `██████████` 97% | Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Every renderer, GUI and effect that 1.12 used is there; what golems carry is not seen through walls yet. |
 <!-- progress:end -->
 
 ### What works right now
@@ -235,8 +235,13 @@ exist, they are rebuilt with the closest modern equivalent:
   plan, the dearer every cast; each focus has its limit, and an element used again costs half as much more.
 - **Nitor and alumentum:** nitor in 16 colours heats a crucible; alumentum is a strong fuel and explodes when thrown.
 - **Tooltips:** hold shift over an item to see its aspects.
-- **Config:** `config/thaumcraft-common.toml` has the original options of what is ported, among them wuss mode, the
-  density of ores and crystals, and switches for the shaders and each kind of world generation.
+- **Config:** `config/thaumcraft-common.toml` has the original options, among them wuss mode, the density of ores and
+  crystals, and switches for the shaders and each kind of world generation. They can be changed in the mod list as well.
+- **Command:** operators give, revoke and reset research and set warp with `/thaumcraft` (also `/thaum` and `/tc`);
+  `/thaumcraft help` lists it all. `/thaumcraft reload` reads the research files of the data packs again.
+- **For other mods and data packs:** `ResearchEvent` tells of research and knowledge before a player gets it. Tags and data
+  maps took the place of the messages between mods: `standard_crops` and `stacked_crops` (what golems harvest),
+  `lamp_blacklist`, `portable_hole_blacklist`, `special_mining_result`, `champions`.
 
 ## Building
 

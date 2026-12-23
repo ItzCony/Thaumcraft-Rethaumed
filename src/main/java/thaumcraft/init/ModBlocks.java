@@ -302,6 +302,9 @@ public final class ModBlocks {
             BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
     public static final DeferredBlock<BlockPillar> PILLAR_ELDRITCH = BLOCKS.registerBlock("pillar_eldritch",
             BlockPillar::new, p -> stone(p).strength(2.5F).noOcclusion());
+    /** 1.12 BlockTranslucent "empty": a solid block with nothing but its edges. */
+    public static final DeferredBlock<TransparentBlock> EMPTY = BLOCKS.registerBlock("empty", TransparentBlock::new,
+            p -> p.strength(0.5F, 1.2F).sound(SoundType.STONE).noOcclusion());
     /** Invisible mob-only wall kept above barrier paving stones. Has no item. */
     public static final DeferredBlock<BlockBarrier> BARRIER = BLOCKS.registerBlock("barrier", BlockBarrier::new,
             p -> p.mapColor(MapColor.NONE).replaceable().noLootTable().noOcclusion().pushReaction(PushReaction.DESTROY)

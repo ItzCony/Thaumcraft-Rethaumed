@@ -18,6 +18,12 @@ import thaumcraft.Thaumcraft;
 
 /** Port of 1.12.2 CropUtils, what the lamp of growth asks. */
 public final class CropUtils {
+    /** 1.12 inter-mod messages "harvestStandardCrop" and "harvestStackedCrop": what golems harvest whenever they see it. */
+    public static final TagKey<Block> STANDARD_CROPS =
+            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "standard_crops"));
+    /** The same, but the lowest one stays. */
+    public static final TagKey<Block> STACKED_CROPS =
+            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "stacked_crops"));
     /** 1.12 inter-mod message "lampBlacklist": plants that the lamp of growth leaves alone. */
     public static final TagKey<Block> LAMP_BLACKLIST =
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "lamp_blacklist"));
@@ -40,10 +46,10 @@ public final class CropUtils {
         if (block instanceof BonemealableBlock plant && !(block instanceof StemBlock) && !plant.isValidBonemealTarget(level, pos, state)) {
             return true;
         }
-        if (block == Blocks.SUGAR_CANE || block == Blocks.CACTUS) { // the parts above the first
+        if (state.is(STACKED_CROPS)) { // the parts above the first
             return level.getBlockState(pos.below()).is(block);
         }
-        return block instanceof CropBlock crop && crop.isMaxAge(state) || block == Blocks.MELON || block == Blocks.PUMPKIN
+        return block instanceof CropBlock crop && crop.isMaxAge(state) || state.is(STANDARD_CROPS)
                 || block == Blocks.NETHER_WART && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE;
     }
 

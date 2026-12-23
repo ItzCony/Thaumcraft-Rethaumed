@@ -43,6 +43,8 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -139,6 +141,7 @@ import thaumcraft.common.lib.network.AuraPayload;
 import thaumcraft.common.lib.network.KnowledgeGainPayload;
 import thaumcraft.common.lib.network.LogisticsPayload;
 import thaumcraft.common.lib.network.ResearchCompletePayload;
+import thaumcraft.common.lib.network.ResearchReloadPayload;
 import thaumcraft.common.lib.network.SealPayload;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.common.tiles.essentia.TileTubeFilter;
@@ -157,6 +160,7 @@ import thaumcraft.mixin.ModifiableBiomeInfoAccessor;
 @EventBusSubscriber(modid = Thaumcraft.MODID, value = Dist.CLIENT)
 public class ThaumcraftClient {
     public ThaumcraftClient(ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ItemThaumonomicon.openScreen = () -> Minecraft.getInstance().setScreen(new GuiResearchBrowser());
     }
 
@@ -168,6 +172,8 @@ public class ThaumcraftClient {
                 Minecraft.getInstance().getToastManager().addToast(new ResearchToast(entry));
             }
         });
+        event.register(ResearchReloadPayload.TYPE, (payload, context) ->
+                ResearchCategories.replaceResearch(context.player().registryAccess(), payload.entries()));
         event.register(KnowledgeGainPayload.TYPE, (payload, context) -> HudHandler.onGain(payload));
         event.register(LogisticsPayload.TYPE, (payload, context) -> payload.handle(context.player()));
         event.register(SealPayload.TYPE, (payload, context) -> SealHandler.receive(context.player().level(), payload));

@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "605 / 896 classes"
+      "label": "607 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "183 GameTests passing",
+      "label": "187 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -38,8 +38,8 @@
       "name": "Core & registries",
       "short": "Core",
       "weight": 11.1,
-      "progress": 0.5,
-      "notes": "Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options, GameTests. Many events still to do."
+      "progress": 0.98,
+      "notes": "Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options and a screen for them, the /thaumcraft command, research events for other mods, GameTests. All events of 1.12 are gone through."
     },
     {
       "id": "world",
@@ -126,8 +126,8 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.8,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do."
+      "progress": 0.97,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Every renderer, GUI and effect that 1.12 used is there; what golems carry is not seen through walls yet."
     }
   ],
   "metrics": [

@@ -57,6 +57,7 @@ public final class ModNetwork {
                 .playToServer(FocusChangePayload.TYPE, FocusChangePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToServer(ItemKeyPayload.TYPE, ItemKeyPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
                 .playToClient(PollutePayload.TYPE, PollutePayload.STREAM_CODEC)
+                .playToClient(ResearchReloadPayload.TYPE, ResearchReloadPayload.STREAM_CODEC)
                 .playToClient(ResearchCompletePayload.TYPE, ResearchCompletePayload.STREAM_CODEC)
                 .playToClient(KnowledgeGainPayload.TYPE, KnowledgeGainPayload.STREAM_CODEC)
                 .playToClient(AuraPayload.TYPE, AuraPayload.STREAM_CODEC)

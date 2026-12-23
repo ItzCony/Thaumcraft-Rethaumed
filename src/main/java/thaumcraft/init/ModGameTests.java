@@ -2,6 +2,8 @@ package thaumcraft.init;
 
 import com.google.common.collect.Multimaps;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -18,6 +20,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +37,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -41,6 +45,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
@@ -90,12 +95,14 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -162,6 +169,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -208,6 +216,7 @@ import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.api.research.ItemRef;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.api.research.ResearchEvent;
 import thaumcraft.api.research.ScanningManager;
 import thaumcraft.api.research.theorycraft.AidBookshelf;
 import thaumcraft.api.research.theorycraft.ResearchTableData;
@@ -336,6 +345,7 @@ import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.PlayerEvents;
 import thaumcraft.common.lib.events.SpecialArmorEvents;
 import thaumcraft.common.lib.events.WarpEvents;
+import thaumcraft.common.lib.network.ResearchReloadPayload;
 import thaumcraft.common.lib.potions.Incurable;
 import thaumcraft.common.lib.potions.WarpPotion;
 import thaumcraft.common.lib.research.ResearchManager;
@@ -568,6 +578,10 @@ public final class ModGameTests {
         test("magical_forest_share", ModGameTests::magicalForestShare);
         test("magical_forest_grows", ModGameTests::magicalForestGrows);
         test("mound", ModGameTests::mound);
+        test("command_teaches", ModGameTests::commandTeaches);
+        test("research_reloads", ModGameTests::researchReloads);
+        test("research_event_stops", ModGameTests::researchEventStops);
+        test("label_keeps_phial", ModGameTests::labelKeepsPhial);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6752,6 +6766,98 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+
+    private static int run(ServerPlayer player, String command) {
+        CommandSourceStack source = player.createCommandSourceStack().withPermission(PermissionSet.ALL_PERMISSIONS).withSuppressedOutput();
+        try {
+            return player.level().getServer().getCommands().getDispatcher().execute(command, source);
+        } catch (CommandSyntaxException e) {
+            return -1;
+        }
+    }
+
+    private static void commandTeaches(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        ResearchEntry child = ResearchCategories.getResearch(player).stream()
+                .filter(e -> e.parents().stream().anyMatch(p -> ResearchCategories.getResearch(player, ResearchEntry.cleanKey(p)) != null)).findFirst().orElseThrow();
+        String parent = child.parents().stream().map(ResearchEntry::cleanKey).filter(p -> ResearchCategories.getResearch(player, p) != null).findFirst().orElseThrow();
+        helper.assertValueEqual(run(player, "tc research @s " + child.key()), 1, "give");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, child.key()), child.key() + " is known");
+        helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, parent), parent + " as well");
+        helper.assertValueEqual(run(player, "thaum research @s revoke " + parent), 1, "revoke");
+        helper.assertFalse(ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(child.key()), "the children go with it");
+        helper.assertValueEqual(run(player, "thaumcraft research @s NOTHING"), -1, "no such research");
+
+        helper.assertValueEqual(run(player, "thaumcraft research @s all"), 1, "all");
+        for (ResearchEntry entry : ResearchCategories.getResearch(player)) {
+            helper.assertTrue(ThaumcraftCapabilities.isResearchComplete(player, entry.key()), entry.key() + " is known");
+        }
+        run(player, "thaumcraft research @s reset");
+        helper.assertFalse(ThaumcraftCapabilities.isResearchComplete(player, child.key()), "forgotten");
+
+        run(player, "thaumcraft warp @s set 7 PERM");
+        run(player, "thaumcraft warp @s set 0");
+        run(player, "thaumcraft warp @s set 0 TEMP");
+        run(player, "thaumcraft warp @s add 5 TEMP");
+        PlayerWarp warp = ThaumcraftCapabilities.getWarp(player);
+        helper.assertValueEqual(warp, new PlayerWarp(7, 0, 5, 12), "warp");
+        CommandSourceStack stranger = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
+        helper.assertFalse(helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("thaumcraft").canUse(stranger), "only for operators");
+        helper.succeed();
+    }
+
+    private static void researchReloads(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        List<ResearchEntry> before = List.copyOf(ResearchCategories.getResearch(player));
+        helper.assertValueEqual(run(player, "thaumcraft reload"), before.size(), "entries read");
+        List<ResearchEntry> after = List.copyOf(ResearchCategories.getResearch(player));
+        helper.assertValueEqual(after.stream().map(ResearchEntry::key).collect(java.util.stream.Collectors.toSet()),
+                before.stream().map(ResearchEntry::key).collect(java.util.stream.Collectors.toSet()), "the same research");
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        ResearchReloadPayload.STREAM_CODEC.encode(buf, new ResearchReloadPayload(after));
+        Thaumcraft.LOGGER.info("research payload: {} bytes", buf.readableBytes());
+        helper.assertValueEqual(ResearchReloadPayload.STREAM_CODEC.decode(buf).entries().size(), after.size(), "entries sent");
+        helper.succeed();
+    }
+
+    private static void researchEventStops(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        String key = ResearchCategories.getResearch(player).stream().filter(e -> e.parents().isEmpty()).findFirst().orElseThrow().key();
+        boolean[] stop = {true};
+        NeoForge.EVENT_BUS.addListener(ResearchEvent.Research.class, event -> {
+            if (event.getEntity() == player && stop[0]) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(ResearchEvent.Knowledge.class, event -> {
+            if (event.getEntity() == player && stop[0]) event.setCanceled(true);
+        });
+        helper.assertFalse(ResearchManager.completeResearch(player, key), "cancelled");
+        ResearchManager.addKnowledge(player, KnowledgeType.THEORY, "BASICS", 5);
+        helper.assertFalse(ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(key), "not known");
+        helper.assertValueEqual(ThaumcraftCapabilities.getKnowledge(player).getKnowledgeRaw(KnowledgeType.THEORY, "BASICS"), 0, "no theory");
+        stop[0] = false;
+        helper.assertTrue(ResearchManager.completeResearch(player, key), "goes on");
+        ResearchManager.addKnowledge(player, KnowledgeType.THEORY, "BASICS", 5);
+        helper.assertValueEqual(ThaumcraftCapabilities.getKnowledge(player).getKnowledgeRaw(KnowledgeType.THEORY, "BASICS"), 5, "theory");
+        helper.succeed();
+    }
+
+    private static void labelKeepsPhial(GameTestHelper helper) {
+        ServerPlayer player = novice(helper);
+        InventoryMenu menu = player.inventoryMenu;
+        ItemStack phial = ModItems.PHIAL.get().makeStack(Aspect.FIRE);
+        menu.getCraftSlots().setItem(0, new ItemStack(ModItems.LABEL.get(), 2));
+        menu.getCraftSlots().setItem(1, phial.copy());
+        menu.slotsChanged(menu.getCraftSlots());
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried().is(ModItems.LABEL.get()), "a label: " + menu.getCarried());
+        helper.assertTrue(ItemStack.matches(menu.getCraftSlots().getItem(1), phial), "the phial stays: " + menu.getCraftSlots().getItem(1));
+        helper.assertValueEqual(menu.getCraftSlots().getItem(0).getCount(), 1, "blank labels left");
+
+        List<Component> lines = new ArrayList<>();
+        NeoForge.EVENT_BUS.post(new ItemTooltipEvent(phial, player, lines, TooltipFlag.NORMAL, Item.TooltipContext.EMPTY));
+        helper.assertTrue(lines.stream().anyMatch(line -> line.getString().equals(Aspect.FIRE.getName() + " x10")), "the tooltip tells what is inside: " + lines);
+        helper.succeed();
+    }
     private static void gearNumbers(GameTestHelper helper) {
         // damage and speed on top of the 1 and the 4 of a bare hand
         Object[][] tools = {

@@ -1369,5 +1369,9 @@
   "research.ADVANCEDTURRET.title": "自動弓改",
   "research.ADVANCEDTURRET.stage.1": "最近の高度な人工知能の発見によって自動砲台に待望の改良が施せるようになったはずだ。",
   "research.ADVANCEDTURRET.stage.2": "自動弓改は通常版と大部分が同じだが、いくつかの重大な改良が施されている。<BR>鉄の装甲を追加したことでより頑丈になり、より手の込んだ装填機構により連射速度が増強されている。<BR>最後に、攻撃すべき対象の種類を指定することができる。",
-  "block.thaumcraft.grass_ambient": "環境草ブロック"
+  "block.thaumcraft.grass_ambient": "環境草ブロック",
+  "block.thaumcraft.empty": "何もない空間",
+  "thaumcraft.configuration.graphics": "描画設定",
+  "thaumcraft.configuration.misc": "その他の設定",
+  "thaumcraft.configuration.world": "ワールド設定"
 }

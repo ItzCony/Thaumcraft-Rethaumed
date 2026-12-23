@@ -4,8 +4,8 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
-
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -27,12 +27,27 @@ public final class ResearchCategories {
         return byKey(player).values();
     }
 
-    private static synchronized Map<String, ResearchEntry> byKey(Player player) {
-        return BY_KEY.computeIfAbsent(player.registryAccess().lookupOrThrow(ResearchEntry.REGISTRY), registry -> {
-            Map<String, ResearchEntry> map = new LinkedHashMap<>();
-            registry.forEach(entry -> map.put(entry.key(), entry));
-            return map;
-        });
+    public static Collection<ResearchEntry> getResearch(RegistryAccess registries) {
+        return byKey(registries).values();
+    }
+
+    /** Puts these in the place of what the registry holds, on the side the registries belong to. */
+    public static synchronized void replaceResearch(RegistryAccess registries, Iterable<ResearchEntry> entries) {
+        BY_KEY.put(registries.lookupOrThrow(ResearchEntry.REGISTRY), map(entries));
+    }
+
+    private static Map<String, ResearchEntry> byKey(Player player) {
+        return byKey(player.registryAccess());
+    }
+
+    private static synchronized Map<String, ResearchEntry> byKey(RegistryAccess registries) {
+        return BY_KEY.computeIfAbsent(registries.lookupOrThrow(ResearchEntry.REGISTRY), ResearchCategories::map);
+    }
+
+    private static Map<String, ResearchEntry> map(Iterable<ResearchEntry> entries) {
+        Map<String, ResearchEntry> map = new LinkedHashMap<>();
+        entries.forEach(entry -> map.put(entry.key(), entry));
+        return map;
     }
 
     private ResearchCategories() {}

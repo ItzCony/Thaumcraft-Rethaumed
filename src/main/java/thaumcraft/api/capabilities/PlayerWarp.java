@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
  * @param counter how close the next warp event is; every gain of warp winds it up, every event lets it run down
  */
 public record PlayerWarp(int permanent, int normal, int temporary, int counter) {
-    private static final int MAX = 500;
+    public static final int MAX = 500;
     public static final MapCodec<PlayerWarp> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.optionalFieldOf("permanent", 0).forGetter(PlayerWarp::permanent),
             Codec.INT.optionalFieldOf("normal", 0).forGetter(PlayerWarp::normal),
