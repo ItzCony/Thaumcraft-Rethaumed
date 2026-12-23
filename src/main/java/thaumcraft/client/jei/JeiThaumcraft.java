@@ -3,6 +3,7 @@ package thaumcraft.client.jei;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import mezz.jei.api.IModPlugin;
@@ -17,6 +18,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -66,11 +68,14 @@ public final class JeiThaumcraft implements IModPlugin {
     static final Supplier<IRecipeHolderType<ArcaneRecipe>> ARCANE = IRecipeHolderType.createDeferred(ModRecipes.ARCANE_TYPE);
     static final Supplier<IRecipeHolderType<CrucibleRecipe>> CRUCIBLE = IRecipeHolderType.createDeferred(ModRecipes.CRUCIBLE_TYPE);
     static final Supplier<IRecipeHolderType<InfusionRecipe>> INFUSION = IRecipeHolderType.createDeferred(ModRecipes.INFUSION_TYPE);
+    static final IRecipeType<DustCategory.Transmutation> DUST = IRecipeType.create(Thaumcraft.MODID, "salis_mundus", DustCategory.Transmutation.class);
 
     /** Null while JEI is not running. */
     private @Nullable IRecipeManager manager;
     /** The recipes JEI shows now. */
-    private final Map<IRecipeHolderType<?>, List<?>> shown = new HashMap<>();
+    private final Map<IRecipeType<?>, List<?>> shown = new HashMap<>();
+    /** Kept, as JEI hides the very objects it was given. */
+    private List<DustCategory.Transmutation> transmutations = List.of();
 
     /** A recipe the crafting table makes in code, shown with the ingredients the Thaumonomicon gives. */
     private record ShownRecipe<R extends CraftingRecipe>(Supplier<List<List<ItemStack>>> ingredients) implements ICraftingCategoryExtension<R> {
@@ -113,7 +118,7 @@ public final class JeiThaumcraft implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new ArcaneCategory(gui), new CrucibleCategory(gui), new InfusionCategory(gui));
+        registration.addRecipeCategories(new ArcaneCategory(gui), new CrucibleCategory(gui), new InfusionCategory(gui), new DustCategory(gui));
     }
 
     @Override
@@ -127,6 +132,8 @@ public final class JeiThaumcraft implements IModPlugin {
         registration.addRecipes(ARCANE.get(), recipes(ModRecipes.ARCANE_TYPE.get()));
         registration.addRecipes(CRUCIBLE.get(), recipes(ModRecipes.CRUCIBLE_TYPE.get()));
         registration.addRecipes(INFUSION.get(), recipes(ModRecipes.INFUSION_TYPE.get()));
+        this.transmutations = DustCategory.Transmutation.all();
+        registration.addRecipes(DUST, this.transmutations);
     }
 
     private static <I extends RecipeInput, R extends Recipe<I>> List<RecipeHolder<R>> recipes(RecipeType<R> type) {
@@ -139,6 +146,7 @@ public final class JeiThaumcraft implements IModPlugin {
         registration.addCraftingStation(ARCANE.get(), ModBlocks.ARCANE_WORKBENCH);
         registration.addCraftingStation(CRUCIBLE.get(), ModBlocks.CRUCIBLE, ModBlocks.THAUMATORIUM);
         registration.addCraftingStation(INFUSION.get(), ModBlocks.INFUSION_MATRIX);
+        registration.addCraftingStation(DUST, ModItems.SALIS_MUNDUS);
     }
 
     /** In the workbench the grid is in slots 1 to 9, the crystals in 10 to 15, the inventory from 16 on. */
@@ -196,16 +204,16 @@ public final class JeiThaumcraft implements IModPlugin {
     private void lockAll() {
         Player player = Minecraft.getInstance().player;
         if (this.manager != null && player != null) {
-            this.lock(player, ARCANE.get(), ModRecipes.ARCANE_TYPE.get());
-            this.lock(player, CRUCIBLE.get(), ModRecipes.CRUCIBLE_TYPE.get());
-            this.lock(player, INFUSION.get(), ModRecipes.INFUSION_TYPE.get());
+            this.lock(player, ARCANE.get(), recipes(ModRecipes.ARCANE_TYPE.get()), RecipeHolder::value);
+            this.lock(player, CRUCIBLE.get(), recipes(ModRecipes.CRUCIBLE_TYPE.get()), RecipeHolder::value);
+            this.lock(player, INFUSION.get(), recipes(ModRecipes.INFUSION_TYPE.get()), RecipeHolder::value);
+            this.lock(player, DUST, this.transmutations, DustCategory.Transmutation::trigger);
         }
     }
 
     /** Research can also be taken away, so this hides and shows. */
-    private <I extends RecipeInput, R extends Recipe<I>> void lock(Player player, IRecipeHolderType<R> type, RecipeType<R> recipes) {
-        Map<Boolean, List<RecipeHolder<R>>> known = recipes(recipes).stream()
-                .collect(Collectors.partitioningBy(recipe -> BookRecipes.knows(player, recipe.value())));
+    private <T> void lock(Player player, IRecipeType<T> type, List<T> recipes, Function<T, Object> value) {
+        Map<Boolean, List<T>> known = recipes.stream().collect(Collectors.partitioningBy(recipe -> BookRecipes.knows(player, value.apply(recipe))));
         if (!known.get(true).equals(this.shown.put(type, known.get(true)))) {
             this.manager.hideRecipes(type, known.get(false));
             this.manager.unhideRecipes(type, known.get(true));

@@ -23,7 +23,7 @@
 <text x="454.0" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6e7681" text-anchor="middle">Forge 1.12.2</text>
 <line x1="410.91999999999996" y1="119" x2="497.0" y2="119" stroke="#6e7681" stroke-width="1.5"/>
 <rect x="737.8" y="106" width="190.2" height="26" rx="13" fill="#3fb950" fill-opacity=".14"/>
-<text x="832.9" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3fb950" text-anchor="middle">✓  187 GameTests passing</text>
+<text x="832.9" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3fb950" text-anchor="middle">✓  188 GameTests passing</text>
 <rect x="558.2" y="106" width="169.6" height="26" rx="13" fill="#1c1f2c"/>
 <text x="643.0" y="123.0" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="middle">{}  607 / 896 classes</text>
 <g clip-path="url(#barclip)">

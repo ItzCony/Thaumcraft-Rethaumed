@@ -60,7 +60,9 @@ public final class StructureRenderer extends PictureInPictureRenderer<StructureR
      * @param scale  pixels per block
      * @param layers how many layers to show, from the bottom
      */
-    static void draw(GuiGraphicsExtractor g, DustTriggerMultiblock structure, int x, int y, float scale, int layers, float rotX, float rotY) {
+    public static void draw(GuiGraphicsExtractor g, DustTriggerMultiblock structure, int x, int y, float scale, int layers, float rotX, float rotY) {
+        x += Math.round(g.pose().m20()); // pictures in pictures do not follow the pose
+        y += Math.round(g.pose().m21());
         DustTriggerMultiblock.Part[][][] parts = structure.blueprint();
         Minecraft mc = Minecraft.getInstance();
         List<Block> blocks = new ArrayList<>();

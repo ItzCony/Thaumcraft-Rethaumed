@@ -44,6 +44,14 @@ public class DustTriggerSimple implements IDustTrigger {
         this.result = result;
     }
 
+    public TagKey<Block> targets() {
+        return this.targets;
+    }
+
+    public ItemStack result() {
+        return new ItemStack(this.result.get());
+    }
+
     public String research() {
         return this.research;
     }

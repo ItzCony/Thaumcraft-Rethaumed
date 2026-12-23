@@ -1,18 +1,26 @@
 package thaumcraft.common.lib.crafting;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,6 +30,7 @@ import org.jspecify.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.common.blocks.misc.BlockPlaceholder;
 
 /** Port of 1.12.2 DustTriggerMultiblock: Salis Mundus on any block of a finished structure turns it into a device. */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
@@ -62,6 +71,26 @@ public class DustTriggerMultiblock implements IDustTrigger {
 
     public Part[][][] blueprint() {
         return this.blueprint;
+    }
+
+    /** What to build it of, as the Thaumonomicon lists it. */
+    public List<ItemStack> ingredients() {
+        Map<Block, Integer> count = new LinkedHashMap<>();
+        this.parts().forEach(part -> count.merge(part.shown().get().getBlock(), 1, Integer::sum));
+        return count.entrySet().stream()
+                .map(e -> new ItemStack(e.getKey() == Blocks.LAVA ? Items.LAVA_BUCKET : e.getKey(), e.getValue())).toList();
+    }
+
+    /** The device it becomes, for an altar one of its pillars. The lowest one, as a Thaumatorium has two halves. */
+    public ItemStack result() {
+        return this.parts().map(Part::target).filter(Objects::nonNull).map(target -> target.get().getBlock())
+                .filter(block -> !(block instanceof BlockPlaceholder)).map(ItemStack::new).filter(stack -> !stack.isEmpty())
+                .reduce((above, below) -> below).orElse(ItemStack.EMPTY);
+    }
+
+    /** From the top down. */
+    private Stream<Part> parts() {
+        return Arrays.stream(this.blueprint).flatMap(Arrays::stream).flatMap(Arrays::stream).filter(Objects::nonNull);
     }
 
     public String research() {

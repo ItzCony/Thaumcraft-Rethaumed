@@ -240,8 +240,8 @@ exist, they are rebuilt with the closest modern equivalent:
 - **Command:** operators give, revoke and reset research and set warp with `/thaumcraft` (also `/thaum` and `/tc`);
   `/thaumcraft help` lists it all. `/thaumcraft reload` reads the research files of the data packs again.
 - **Just Enough Items:** with [JEI](https://github.com/mezz/JustEnoughItems) installed, its lookup also has the arcane
-  workbench, the crucible and infusion, but only the recipes you have researched. Its `+` button fills the workbench,
-  crystals included. JEI is optional.
+  workbench, the crucible, infusion and what Salis Mundus transforms, but only what you have researched. Its `+` button
+  fills the workbench, crystals included. Point at a structure to see its layers. JEI is optional.
 - **For other mods and data packs:** `ResearchEvent` tells of research and knowledge before a player gets it. Tags and data
   maps took the place of the messages between mods: `standard_crops` and `stacked_crops` (what golems harvest),
   `lamp_blacklist`, `portable_hole_blacklist`, `special_mining_result`, `champions`.

@@ -1,18 +1,14 @@
 package thaumcraft.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.IntConsumer;
-
-import com.mojang.blaze3d.platform.InputConstants;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,19 +23,16 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
-import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerKnowledge.KnowledgeType;
+import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
@@ -743,19 +736,9 @@ public class GuiResearchPage extends Screen {
     }
 
     private void drawParts(GuiGraphicsExtractor g, DustTriggerMultiblock structure, int x, int y, int mx, int my) {
-        Map<Block, Integer> count = new LinkedHashMap<>();
-        for (DustTriggerMultiblock.Part[][] layer : structure.blueprint()) {
-            for (DustTriggerMultiblock.Part[] row : layer) {
-                for (DustTriggerMultiblock.Part part : row) {
-                    if (part != null) {
-                        count.merge(part.shown().get().getBlock(), 1, Integer::sum);
-                    }
-                }
-            }
-        }
         int i = 0;
-        for (Map.Entry<Block, Integer> e : count.entrySet()) {
-            this.stack(g, List.of(new ItemStack(e.getKey() == Blocks.LAVA ? Items.LAVA_BUCKET : e.getKey())), e.getValue(), 0, x - 85 + i++ * 17, y + 90, mx, my, true);
+        for (ItemStack part : structure.ingredients()) {
+            this.stack(g, List.of(part), part.getCount(), 0, x - 85 + i++ * 17, y + 90, mx, my, true);
         }
     }
 

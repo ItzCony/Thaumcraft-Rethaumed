@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -28,6 +27,7 @@ import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
+import thaumcraft.common.lib.crafting.DustTriggerSimple;
 import thaumcraft.init.ModDustTriggers;
 
 /** The recipes as the Thaumonomicon shows them. The server sends them to the client for this. */
@@ -51,6 +51,7 @@ public final class BookRecipes {
             case CrucibleRecipe r -> r.research();
             case InfusionRecipe r -> r.research();
             case DustTriggerMultiblock r -> r.research();
+            case DustTriggerSimple r -> r.research();
             default -> "";
         };
     }

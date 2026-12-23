@@ -1,5 +1,7 @@
 package thaumcraft.init;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -14,12 +16,10 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockPedestal;
-import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Facing;
 import thaumcraft.common.lib.crafting.DustTriggerMultiblock.Part;
+import thaumcraft.common.lib.crafting.DustTriggerMultiblock;
 import thaumcraft.common.lib.crafting.DustTriggerSimple;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Port of the 1.12.2 {@code ConfigRecipes.initializeAlchemyRecipes} dust triggers (what Salis Mundus transmutes).
@@ -37,7 +37,7 @@ public final class ModDustTriggers {
 
 
     /** The structures the Thaumonomicon shows, by the id its pages use. */
-    public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new HashMap<>();
+    public static final Map<Identifier, DustTriggerMultiblock> BLUEPRINTS = new LinkedHashMap<>();
 
     private ModDustTriggers() {}
 

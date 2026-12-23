@@ -18,6 +18,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,6 +30,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -582,6 +584,7 @@ public final class ModGameTests {
         test("research_reloads", ModGameTests::researchReloads);
         test("research_event_stops", ModGameTests::researchEventStops);
         test("label_keeps_phial", ModGameTests::labelKeepsPhial);
+        test("blueprint_parts", ModGameTests::blueprintParts);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6860,6 +6863,30 @@ public final class ModGameTests {
         helper.assertTrue(lines.stream().anyMatch(line -> line.getString().equals(Aspect.FIRE.getName() + " x10")), "the tooltip tells what is inside: " + lines);
         helper.succeed();
     }
+    /** Amounts from the blueprints of 1.12 ConfigRecipes. */
+    private static void blueprintParts(GameTestHelper helper) {
+        Map<String, String> parts = Map.of(
+                "infernalfurnace", "12 nether_bricks 12 obsidian 1 iron_bars 1 lava_bucket = infernal_furnace",
+                "infusionaltar", "8 stone_arcane 1 pedestal_arcane 1 infusion_matrix = pillar_arcane",
+                "infusionaltarancient", "8 stone_ancient 1 pedestal_ancient 1 infusion_matrix = pillar_ancient",
+                "infusionaltareldritch", "8 stone_eldritch_tile 1 pedestal_eldritch 1 infusion_matrix = pillar_eldritch",
+                "thaumatorium", "2 metal_alchemical 1 crucible = thaumatorium",
+                "golempress", "1 iron_bars 1 cauldron 1 piston 1 anvil 1 table_stone = golem_builder");
+        helper.assertValueEqual(ModDustTriggers.BLUEPRINTS.size(), parts.size(), "blueprints");
+        parts.forEach((id, expected) -> {
+            DustTriggerMultiblock structure = ModDustTriggers.BLUEPRINTS.get(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, id));
+            Set<String> found = structure.ingredients().stream().map(s -> s.getCount() + " " + path(s)).collect(Collectors.toSet());
+            String[] sides = expected.split(" = ");
+            helper.assertValueEqual(found, Set.of(sides[0].split(" (?=\\d)")), id);
+            helper.assertValueEqual(path(structure.result()), sides[1], id + " result");
+        });
+        helper.succeed();
+    }
+
+    private static String path(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+    }
+
     private static void gearNumbers(GameTestHelper helper) {
         // damage and speed on top of the 1 and the 4 of a bare hand
         Object[][] tools = {
