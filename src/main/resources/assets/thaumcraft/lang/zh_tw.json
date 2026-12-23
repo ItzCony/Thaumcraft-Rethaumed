@@ -1,6 +1,7 @@
 {
   "itemGroup.thaumcraft": "Thaumcraft",
   "item.thaumcraft.amber": "琥珀",
+  "block.thaumcraft.amber_block": "琥珀塊",
   "block.thaumcraft.ore_amber": "琥珀礦",
   "block.thaumcraft.ore_cinnabar": "硃砂礦",
   "block.thaumcraft.ore_quartz": "石英礦",
@@ -40,7 +41,6 @@
   "block.thaumcraft.leaves_silverwood": "銀木樹葉",
   "block.thaumcraft.sapling_greatwood": "長老之木樹苗",
   "block.thaumcraft.sapling_silverwood": "銀木樹苗",
-  "block.thaumcraft.amber_block": "琥珀塊",
   "block.thaumcraft.paving_stone_travel": "旅行路磚",
   "block.thaumcraft.paving_stone_barrier": "結界石",
   "block.thaumcraft.pillar_arcane": "注魔樁",
@@ -1354,6 +1354,7 @@
   "research.SEALUSE.title": "控制印記：使用",
   "research.SEALUSE.stage.1": "I should be able to design a seal that allows golems to interact with the world in more complex ways than simply carrying items around or attacking things. There are many objects that require manual operation and maybe I can have golems do that for me.",
   "research.SEALUSE.stage.2": "This seal allows a golem to act like a player and left- or right-click on a marked block.<BR>The golem can also click with any items it happens to be holding, or specific filtered items.<BR>The seal will remain even if the block it was placed on is removed, allowing the seal to target empty air if desired.<BR>If a whitelist item is specified, the golem can also request to be §5Provisioned§0.",
+  "research.SEALSTOCK.title": "控制印記：堆疊",
   "research.SEALSTOCK.stage.1": "I need a seal that will allow me to keep a minimum number of items stocked in a container at all times.",
   "research.SEALSTOCK.stage.2": "This seal is similar to the store seal, except it keeps a certain number of items stocked inside its container at all times. The seal only insures that a minimum number of items are kept in stock - it will not prevent overstocking should it occur by other means.<BR>This seal requires provider seals to know where to get the items.",
   "block.thaumcraft.golem_builder": "傀儡壓製裝置",

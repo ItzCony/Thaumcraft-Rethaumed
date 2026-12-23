@@ -588,6 +588,7 @@ public final class ModGameTests {
         test("label_keeps_phial", ModGameTests::labelKeepsPhial);
         test("blueprint_parts", ModGameTests::blueprintParts);
         test("names_are_translated", ModGameTests::namesAreTranslated);
+        test("tainted_brains", ModGameTests::taintedBrains);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -5092,10 +5093,18 @@ public final class ModGameTests {
         helper.assertTrue(banner.aspect == Aspect.FIRE && phial.isEmpty(), "painted with the phial");
         List<ItemStack> drops = Block.getDrops(state, level, pos, banner);
         helper.assertTrue(drops.size() == 1 && drops.getFirst().get(ModDataComponents.ASPECT_FILTER) == Aspect.FIRE, "the item keeps it");
+        ItemStack picked = state.getCloneItemStack(level, pos, false);
+        helper.assertTrue(picked.is(ModBlocks.BANNERS.get(DyeColor.BLUE).asItem()), "picks the blue one");
+        helper.assertTrue(picked.get(ModDataComponents.ASPECT_FILTER) == Aspect.FIRE, "with its aspect");
         player.setShiftKeyDown(true);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(banner.aspect == null, "wiped");
+        banner.aspect = Aspect.FIRE;
+        ItemStack full = ModItems.PHIAL.get().makeStack(Aspect.WATER);
+        player.setItemInHand(InteractionHand.MAIN_HAND, full);
+        player.gameMode.useItemOn(player, level, full, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(banner.aspect == null && full.getCount() == 1, "wiped with a phial in hand");
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(pos.south(), Blocks.AIR.defaultBlockState());
         helper.succeed();
@@ -5114,6 +5123,13 @@ public final class ModGameTests {
         crab.discard();
         EntityCultistKnight knight = cultist(helper, ModEntities.CULTIST_KNIGHT.get(), centre.east(3));
         helper.assertTrue(guardian.canAttack(knight) && knight.canAttack(guardian), "no friends of the cult");
+        guardian.setRemainingFireTicks(1000);
+        for (int i = 0; i < 200 && !knight.isOnFire(); i++) {
+            knight.invulnerableTime = 0;
+            knight.setHealth(knight.getMaxHealth());
+            guardian.doHurtTarget(level, knight);
+        }
+        helper.assertTrue(knight.isOnFire(), "a burning guardian sets fire to what it strikes");
         knight.discard();
 
         ServerPlayer player = player(helper);
@@ -6950,6 +6966,29 @@ public final class ModGameTests {
             }
         }
         text.getSiblings().forEach(sibling -> untranslated(sibling, missing));
+    }
+
+    /** Creatures of today that think with their brain attack as well once they are tainted. */
+    private static void taintedBrains(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        for (EntityType<? extends PathfinderMob> type : List.of(EntityType.AXOLOTL, EntityType.FROG, EntityType.GOAT, EntityType.ARMADILLO, EntityType.CAMEL,
+                EntityType.SNIFFER, EntityType.HOGLIN)) {
+            PathfinderMob mob = spawn(level, type, centre);
+            EntityUtils.makeTainted(mob);
+            Husk husk = spawn(level, EntityType.HUSK, centre.south(2));
+            husk.setNoAi(true);
+            mob.setOnGround(true);
+            mob.setTarget(husk);
+            helper.assertTrue(mob.getTarget() == husk, type + " forgets whom it is after");
+            for (int i = 0; i < 200 && husk.getHealth() == husk.getMaxHealth(); i++) {
+                run(mob, 1);
+            }
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), type + " does not attack");
+            husk.discard();
+            mob.discard();
+        }
+        helper.succeed();
     }
 
     private static void gearNumbers(GameTestHelper helper) {

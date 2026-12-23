@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -41,9 +42,15 @@ public final class ModDataMaps {
             .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "champions"), Registries.ENTITY_TYPE, Codec.INT)
             .build();
 
+    /** 1.12 ThaumcraftApi.addWarpToItem: how much warp the making of an item gives. */
+    public static final DataMapType<Item, Integer> CRAFTING_WARP = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "crafting_warp"), Registries.ITEM, ExtraCodecs.POSITIVE_INT)
+            .build();
+
     @SubscribeEvent
     static void register(RegisterDataMapTypesEvent event) {
         event.register(ITEM_ASPECTS);
+        event.register(CRAFTING_WARP);
         event.register(SMELTING_BONUS);
         event.register(SPECIAL_MINING_RESULT);
         event.register(ENTITY_ASPECTS);

@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -39,6 +40,12 @@ public class ItemPhial extends ItemGenericEssentiaContainer {
 
     @Override
     public void onCraftedBy(ItemStack stack, Player player) {}
+
+    /** Whoever sneaks with a phial still reaches the block, as the banner that forgets its aspect. */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
+        return true;
+    }
 
     /** Fill from an alembic or a jar, or empty into a jar. */
     @Override

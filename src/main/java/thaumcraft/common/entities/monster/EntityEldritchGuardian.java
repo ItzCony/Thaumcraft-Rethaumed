@@ -92,6 +92,17 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
         return super.hurtServer(level, source, source.is(Tags.DamageTypes.IS_MAGIC) ? damage / 2.0F : damage);
     }
 
+    /** A burning one sets fire to what it strikes. 1.12 asked for a hand that is null, which it never is. */
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = super.doHurtTarget(level, target);
+        int difficulty = level.getDifficulty().getId();
+        if (hurt && this.getMainHandItem().isEmpty() && this.isOnFire() && this.random.nextFloat() < difficulty * 0.3F) {
+            target.igniteForSeconds(2 * difficulty);
+        }
+        return hurt;
+    }
+
     @Override
     public void tick() {
         super.tick();

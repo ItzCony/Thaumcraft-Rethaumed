@@ -1,5 +1,6 @@
 package thaumcraft.common.lib.events;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
@@ -34,6 +37,7 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -171,6 +175,14 @@ public final class EntityEvents {
             if (modifier != null) {
                 modifier.tick(mob);
             }
+        }
+    }
+
+    /** Some animals ask their brain whom to attack, but the goals of {@link EntityUtils#resetAI} tell only the body. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onTarget(LivingChangeTargetEvent event) {
+        if (event.getEntity() instanceof PathfinderMob mob && !(mob instanceof Monster) && ChampionModifier.of(mob) == ChampionModifier.TAINTED) {
+            mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, Optional.ofNullable(event.getNewAboutToBeSetTarget()));
         }
     }
 

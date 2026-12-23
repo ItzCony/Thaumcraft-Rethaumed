@@ -11,6 +11,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.camel.Camel;
 import org.jspecify.annotations.Nullable;
 import thaumcraft.api.capabilities.PlayerWarp.WarpType;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
@@ -75,6 +78,15 @@ public enum ChampionModifier {
             case UNDYING -> {
                 if (boss.tickCount % 20 == 0) {
                     boss.heal(1.0F);
+                }
+            }
+            case TAINTED -> {
+                // it lost the thoughts that end these, see EntityUtils.resetAI
+                boss.getBrain().eraseMemory(MemoryModuleType.PLAY_DEAD_TICKS);
+                if (boss instanceof Armadillo armadillo && armadillo.isScared()) {
+                    armadillo.rollOut();
+                } else if (boss instanceof Camel camel && camel.isCamelSitting()) {
+                    camel.standUp();
                 }
             }
             default -> {}

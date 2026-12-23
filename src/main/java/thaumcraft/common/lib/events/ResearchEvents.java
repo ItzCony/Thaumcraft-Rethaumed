@@ -31,8 +31,8 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.common.lib.network.ResearchReloadPayload;
 import thaumcraft.common.lib.research.ResearchManager;
-import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModConfig;
+import thaumcraft.init.ModDataMaps;
 import thaumcraft.init.ModItems;
 
 /** The research parts of 1.12.2 PlayerEvents, CraftingEvents, EntityEvents and ConfigResearch.checkPeriodicStuff. */
@@ -97,9 +97,9 @@ public final class ResearchEvents {
     @SubscribeEvent
     static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !event.getCrafting().isEmpty()) {
-            // 1.12 ConfigResearch.initWarp: the only thing whose making alone gives warp
-            if (event.getCrafting().is(ModBlocks.JAR_BRAIN.asItem()) && !ModConfig.WUSS_MODE.get()) {
-                WarpEvents.addWarp(player, PlayerWarp.WarpType.NORMAL, 1);
+            Integer warp = event.getCrafting().typeHolder().getData(ModDataMaps.CRAFTING_WARP);
+            if (warp != null && !ModConfig.WUSS_MODE.get()) {
+                WarpEvents.addWarp(player, PlayerWarp.WarpType.NORMAL, warp);
             }
             ResearchManager.onCrafted(player, event.getCrafting());
         }

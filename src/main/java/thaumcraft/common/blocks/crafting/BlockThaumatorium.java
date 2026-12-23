@@ -69,7 +69,8 @@ public class BlockThaumatorium extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.THAUMATORIUM.get(), TileThaumatorium::serverTick);
+        return createTickerHelper(type, ModBlockEntities.THAUMATORIUM.get(),
+                level.isClientSide() ? TileThaumatorium::clientTick : TileThaumatorium::serverTick);
     }
 
     @Override

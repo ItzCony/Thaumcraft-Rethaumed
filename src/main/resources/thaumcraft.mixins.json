@@ -3,6 +3,6 @@
   "package": "thaumcraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["AbstractFurnaceAccessor", "EnderManAccessor", "EntityAccessor", "EntityFluidInteractionMixin", "ExperienceOrbAccessor", "ItemStackTheFlatteningFixAccessor", "LivingEntityAccessor", "MultiNoiseBiomeSourceMixin", "PlayerMixin", "PotionBrewingAccessor", "PotionMixAccessor"],
-  "client": ["GameRendererMixin", "LivingEntityRendererMixin", "ModifiableBiomeInfoAccessor"],
+  "client": ["GameRendererMixin", "LivingEntityRendererMixin", "ModifiableBiomeInfoAccessor", "RenderSetupAccessor", "RenderTypeAccessor", "TextureBindingAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

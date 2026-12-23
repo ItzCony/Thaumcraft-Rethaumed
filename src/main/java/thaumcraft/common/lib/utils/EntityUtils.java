@@ -189,7 +189,7 @@ public final class EntityUtils {
 
     /**
      * 1.12 ChampionModTainted.resetAI: a tainted animal goes after the players.
-     * shortcut: axolotls and frogs ask only their brain for a target, so they stay harmless; give them one there if that matters.
+     * Axolotls, frogs and hoglins ask only their brain for it, EntityEvents.onTarget tells it.
      */
     public static void resetAI(PathfinderMob mob) {
         if (mob instanceof Monster) {

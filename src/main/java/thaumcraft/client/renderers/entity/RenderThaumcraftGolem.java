@@ -318,12 +318,9 @@ public class RenderThaumcraftGolem extends MobRenderer<EntityThaumcraftGolem, Re
             }
         }
 
-        /** shortcut: what it carries is not seen through walls as in 1.12; items choose how they are drawn themselves. */
         private void item(ItemStackRenderState item) {
-            if (this.throughWalls) {
-                return;
-            }
-            item.submit(this.pose, this.collector, this.light, OverlayTexture.NO_OVERLAY, this.state.outlineColor);
+            SubmitNodeCollector target = this.throughWalls ? new GhostItems(this.collector, TYPE_THROUGH_WALLS, this.color) : this.collector;
+            item.submit(this.pose, target, this.light, OverlayTexture.NO_OVERLAY, this.state.outlineColor);
         }
     }
 }

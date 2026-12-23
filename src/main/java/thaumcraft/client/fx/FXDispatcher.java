@@ -32,7 +32,7 @@ import thaumcraft.init.ModSounds;
 
 /**
  * Port of 1.12.2 FXDispatcher: every visual effect of the mod by name, with the numbers of 1.12. Client only, so common code
- * may call it only where the level is known to be a client one. Effects of content that is not ported yet are still missing.
+ * may call it only where the level is known to be a client one.
  */
 public class FXDispatcher {
     public static final FXDispatcher INSTANCE = new FXDispatcher();

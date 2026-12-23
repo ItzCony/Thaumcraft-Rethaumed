@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -39,6 +40,7 @@ import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.devices.BlockBrainBox;
 import thaumcraft.common.container.ContainerThaumatorium;
@@ -54,6 +56,7 @@ import thaumcraft.init.ModBlocks;
 public class TileThaumatorium extends TileThaumcraft
         implements IAspectContainer, IEssentiaTransport, ContainerSingleItem.BlockContainerSingleItem, MenuProvider {
     private static final int SUCTION = 128;
+    private static final int VENT_TICKS = 7;
 
     /** A recipe to make, and who chose it: the one who is credited with the crafting. */
     public record Order(ResourceKey<Recipe<?>> recipe, UUID player) {
@@ -71,6 +74,8 @@ public class TileThaumatorium extends TileThaumcraft
     private @Nullable Aspect currentSuction;
     private int counter;
     private boolean heated;
+    /** Client: ticks that it still steams. */
+    private int venting;
 
     public TileThaumatorium(BlockPos pos, BlockState state) {
         super(ModBlockEntities.THAUMATORIUM.get(), pos, state);
@@ -81,6 +86,29 @@ public class TileThaumatorium extends TileThaumcraft
     }
 
     // ------------------------------------------------------------------ crafting
+
+    public static void clientTick(Level level, BlockPos pos, BlockState state, TileThaumatorium tile) {
+        if (tile.venting <= 0) {
+            return;
+        }
+        tile.venting--;
+        RandomSource random = level.getRandom();
+        Direction facing = tile.facing();
+        FXDispatcher.INSTANCE.drawVentParticles(
+                pos.getX() + 0.6 - random.nextFloat() * 0.2 + facing.getStepX() / 2.0,
+                pos.getY() + 0.6 - random.nextFloat() * 0.2,
+                pos.getZ() + 0.6 - random.nextFloat() * 0.2 + facing.getStepZ() / 2.0,
+                facing.getStepX() / 4.0 + 0.1 - random.nextFloat() * 0.2,
+                0.1 - random.nextFloat() * 0.2,
+                facing.getStepZ() / 4.0 + 0.1 - random.nextFloat() * 0.2, 0xFFFFFF);
+    }
+
+    /** 1.12 steamed on this event too, but nothing ever sent it. */
+    @Override
+    public boolean triggerEvent(int id, int value) {
+        this.venting = VENT_TICKS;
+        return true;
+    }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileThaumatorium tile) {
         if (tile.counter % 40 == 0) {
@@ -142,6 +170,7 @@ public class TileThaumatorium extends TileThaumcraft
         InventoryUtils.ejectStackAt(this.level, this.worldPosition, this.facing(), result);
         this.level.playSound(null, this.worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.25F,
                 2.6F + (this.level.getRandom().nextFloat() - this.level.getRandom().nextFloat()) * 0.8F);
+        this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), 0, 0);
         this.currentCraft = -1;
         this.sync();
     }

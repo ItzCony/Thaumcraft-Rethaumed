@@ -1,6 +1,7 @@
 {
   "itemGroup.thaumcraft": "神秘时代",
   "item.thaumcraft.amber": "琥珀",
+  "block.thaumcraft.amber_block": "琥珀方块",
   "block.thaumcraft.ore_amber": "琥珀矿石",
   "block.thaumcraft.ore_cinnabar": "朱砂矿石",
   "block.thaumcraft.ore_quartz": "石英矿石",
@@ -40,7 +41,6 @@
   "block.thaumcraft.leaves_silverwood": "银树树叶",
   "block.thaumcraft.sapling_greatwood": "宏伟之木树苗",
   "block.thaumcraft.sapling_silverwood": "银树树苗",
-  "block.thaumcraft.amber_block": "琥珀方块",
   "block.thaumcraft.paving_stone_travel": "旅行者铺路石",
   "block.thaumcraft.paving_stone_barrier": "屏障石",
   "block.thaumcraft.pillar_arcane": "注魔柱",
@@ -1393,6 +1393,7 @@
   "thaumcraft.configuration.graphics": "图形设置",
   "thaumcraft.configuration.misc": "杂项设置",
   "thaumcraft.configuration.world": "世界设置",
+  "thaumcraft.configuration.title": "神秘时代",
   "item.thaumcraft.thaumonomicon": "魔导手册",
   "item.thaumcraft.thaumonomicon_cheat": "作弊者魔导手册",
   "item.thaumcraft.enchanted_placeholder.text": "必须至少拥有以下附魔：",
