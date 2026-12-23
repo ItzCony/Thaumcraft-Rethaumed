@@ -1157,5 +1157,21 @@
   "entity.thaumcraft.eldritch_crab": "Crabe Eldritch",
   "entity.thaumcraft.inhabited_zombie": "Enveloppe rampante",
   "entity.thaumcraft.eldritch_orb": "Orbe Eldritch",
-  "tc.break.fly": "Quelque chose perturbe votre capacité à voler."
+  "tc.break.fly": "Quelque chose perturbe votre capacité à voler.",
+  "champion.mod.bold": "Le Brave",
+  "champion.mod.spine": "L'Epineux",
+  "champion.mod.armor": "Le Blindé",
+  "champion.mod.mighty": "Le Puissant",
+  "champion.mod.grim": "Le Sinistre",
+  "champion.mod.warded": "Le Protégé",
+  "champion.mod.warp": "Le Perverti",
+  "champion.mod.undying": "Le Non-mort",
+  "champion.mod.fiery": "L'ardent",
+  "champion.mod.sickly": "Le maladif",
+  "champion.mod.venomous": "Le vénéneux",
+  "champion.mod.vampiric": "Le vampirique",
+  "champion.mod.infested": "L'infesté",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s, %2$s",
+  "entity.thaumcraft.eldritch_golem.custom": "Construction Eldritch %1$s",
+  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s, %2$s"
 }

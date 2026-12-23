@@ -3,6 +3,7 @@ package thaumcraft.common.entities.monster.boss;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -77,6 +78,11 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public Component getChampionName(Component modifier) {
+        return Component.translatable("entity.thaumcraft.eldritch_golem.custom", modifier);
     }
 
     @Override

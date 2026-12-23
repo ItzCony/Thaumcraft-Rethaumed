@@ -1,5 +1,6 @@
 package thaumcraft.common.entities.monster.boss;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -45,7 +46,6 @@ import thaumcraft.init.ModSounds;
 /** Port of 1.12.2 EntityCultistLeader: the Crimson Praetor keeps the cultists around him alive. */
 public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedAttackMob {
     private static final EntityDataAccessor<Byte> TITLE = SynchedEntityData.defineId(EntityCultistLeader.class, EntityDataSerializers.BYTE);
-    /** TODO(champions): only the name of a champion has it. */
     private static final String[] TITLES = {"Alberic", "Anselm", "Bastian", "Beturian", "Chabier", "Chorache", "Chuse", "Dodorol", "Ebardo", "Ferrando",
             "Fertus", "Guillen", "Larpe", "Obano", "Zelipe"};
 
@@ -69,6 +69,11 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new AICultistHurtByTarget(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public Component getChampionName(Component modifier) {
+        return Component.translatable("entity.thaumcraft.cultist_leader.custom", TITLES[this.entityData.get(TITLE)], modifier);
     }
 
     @Override

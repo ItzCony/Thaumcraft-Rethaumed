@@ -80,7 +80,9 @@ public abstract class EntityThaumcraftBoss extends Monster {
         this.entityData.set(AGGRO, anger);
     }
 
-    // TODO(champions): the names of those that are champions, 1.12 generateName
+    /** 1.12 generateName: only a champion has a name of its own. There its key was wrong, and the key was all one saw. */
+    public abstract Component getChampionName(Component modifier);
+
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
         this.setHomeTo(this.blockPosition(), 24);

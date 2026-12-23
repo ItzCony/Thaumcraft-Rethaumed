@@ -1109,5 +1109,21 @@
   "entity.thaumcraft.eldritch_crab": "Eldritch Krab",
   "entity.thaumcraft.inhabited_zombie": "Schuifelende Dode",
   "entity.thaumcraft.eldritch_orb": "Eldritch Bol",
-  "tc.break.fly": "Something disrupts your ability to fly."
+  "tc.break.fly": "Something disrupts your ability to fly.",
+  "champion.mod.bold": "Forse",
+  "champion.mod.spine": "Gestekelde",
+  "champion.mod.armor": "Bepantserde",
+  "champion.mod.mighty": "Machtige",
+  "champion.mod.grim": "Grim",
+  "champion.mod.warded": "Afwerende",
+  "champion.mod.warp": "Gewarpte",
+  "champion.mod.undying": "Ondode",
+  "champion.mod.fiery": "Vurige",
+  "champion.mod.sickly": "Zieke",
+  "champion.mod.venomous": "Giftige",
+  "champion.mod.vampiric": "Vampirische",
+  "champion.mod.infested": "Geinfesteerde",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s de %2$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$s Eldritch Constructie",
+  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s de %2$s"
 }

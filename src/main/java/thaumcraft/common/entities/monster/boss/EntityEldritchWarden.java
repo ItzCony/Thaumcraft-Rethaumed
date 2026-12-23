@@ -57,7 +57,6 @@ import thaumcraft.init.ModSounds;
 /** Port of 1.12.2 EntityEldritchWarden: once its shield is gone it goes home and covers the floor with sap. */
 public class EntityEldritchWarden extends EntityThaumcraftBoss implements RangedAttackMob, IEldritchMob {
     private static final EntityDataAccessor<Byte> NAME = SynchedEntityData.defineId(EntityEldritchWarden.class, EntityDataSerializers.BYTE);
-    /** TODO(champions): only the name of a champion has it. */
     private static final String[] TITLES = {"Aphoom-Zhah", "Basatan", "Chaugnar Faugn", "Mnomquah", "Nyogtha", "Oorn", "Shaikorth", "Rhan-Tegoth",
             "Rhogog", "Shudde M'ell", "Vulthoom", "Yag-Kosha", "Yibb-Tstll", "Zathog", "Zushakon"};
     private static final byte LIFT_LEFT = 15;
@@ -98,6 +97,11 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EntityCultist.class, true));
+    }
+
+    @Override
+    public Component getChampionName(Component modifier) {
+        return Component.translatable("entity.thaumcraft.eldritch_warden.custom", TITLES[this.entityData.get(NAME)], modifier);
     }
 
     @Override

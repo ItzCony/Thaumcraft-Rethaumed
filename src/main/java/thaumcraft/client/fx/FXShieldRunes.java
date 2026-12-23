@@ -10,7 +10,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
-/** Port of 1.12.2 FXShieldRunes: a dome of runes over a pedestal. or around an entity. TODO(champions): the ripples around them. */
+/** Port of 1.12.2 FXShieldRunes: a dome of runes over a pedestal, or around an entity. */
 public class FXShieldRunes extends FXHemisphere {
     private static final List<SingleQuadParticle.Layer> FRAMES = frames("hemis", ParticleEngine::litAdditive);
     private static final float SIZE = 0.4F;

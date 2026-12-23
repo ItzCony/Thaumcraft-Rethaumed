@@ -8,21 +8,25 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.init.ModItems;
 
-/** Port of 1.12.2 EntityTaintacleGiant: the last of a group leaves the pearl. TODO(champions): each of them is one. */
+/** Port of 1.12.2 EntityTaintacleGiant: the last of a group leaves the pearl. Each of them is a champion. */
 public class EntityTaintacleGiant extends EntityTaintacle implements IEldritchMob {
     private static final EntityDataAccessor<Integer> AGGRO = SynchedEntityData.defineId(EntityTaintacleGiant.class, EntityDataSerializers.INT);
     private final ServerBossEvent bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), this.getDisplayName(),
@@ -42,6 +46,12 @@ public class EntityTaintacleGiant extends EntityTaintacle implements IEldritchMo
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(AGGRO, 0);
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
+        EntityUtils.makeChampion(this, true);
+        return groupData;
     }
 
     public int getAnger() {

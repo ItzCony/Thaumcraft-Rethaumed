@@ -33,12 +33,22 @@ public final class ModDataMaps {
             .synced(AspectEntry.ASPECT_MAP_CODEC, false)
             .build();
 
+    /**
+     * 1.12 IMC message championWhiteList: which monsters may be champions, and how much likelier than one in a hundred.
+     * sic: Thaumcraft sent its own list (zombies, spiders, blazes, endermen, skeletons, witches 1, eldritch crabs, taintacles 2
+     * and inhabited zombies 3) to the mod "Thaumcraft", but it is called "thaumcraft". None of them ever became one.
+     */
+    public static final DataMapType<EntityType<?>, Integer> CHAMPIONS = DataMapType
+            .builder(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "champions"), Registries.ENTITY_TYPE, Codec.INT)
+            .build();
+
     @SubscribeEvent
     static void register(RegisterDataMapTypesEvent event) {
         event.register(ITEM_ASPECTS);
         event.register(SMELTING_BONUS);
         event.register(SPECIAL_MINING_RESULT);
         event.register(ENTITY_ASPECTS);
+        event.register(CHAMPIONS);
     }
 
     /** 1.12 ThaumcraftApi.addSmeltingBonus: what an infernal furnace may give on top, tried once and once more for each bellows. */

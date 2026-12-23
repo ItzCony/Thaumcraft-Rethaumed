@@ -4,6 +4,7 @@ import com.google.common.collect.Multimaps;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -55,8 +56,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -66,7 +69,10 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -195,6 +201,7 @@ import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.EntityFollowingItem;
 import thaumcraft.common.entities.EntitySpecialItem;
+import thaumcraft.common.entities.ai.combat.EntityCritterAIAttackMelee;
 import thaumcraft.common.entities.monster.EntityEldritchCrab;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.EntityFireBat;
@@ -214,6 +221,7 @@ import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
+import thaumcraft.common.entities.monster.mods.ChampionModifier;
 import thaumcraft.common.entities.monster.tainted.EntityTaintCrawler;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
@@ -254,6 +262,7 @@ import thaumcraft.common.items.casters.foci.FocusMediumTouch;
 import thaumcraft.common.items.casters.foci.FocusModScatter;
 import thaumcraft.common.items.casters.foci.FocusModSplitTarget;
 import thaumcraft.common.items.curios.ItemCurio;
+import thaumcraft.common.items.curios.ItemLootBag;
 import thaumcraft.common.items.curios.ItemPrimordialPearl;
 import thaumcraft.common.items.curios.ItemThaumonomicon;
 import thaumcraft.common.items.tools.ItemElementalShovel;
@@ -263,6 +272,7 @@ import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 import thaumcraft.common.lib.events.BlockBreaker;
+import thaumcraft.common.lib.events.EntityEvents;
 import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.lib.events.PlayerEvents;
 import thaumcraft.common.lib.events.SpecialArmorEvents;
@@ -467,6 +477,10 @@ public final class ModGameTests {
         test("eldritch_warden_frenzy", ModGameTests::warden);
         test("giant_taintacle", ModGameTests::giantTaintacle);
         test("mist_brings_guardians", ModGameTests::mistGuardians);
+        test("champion_defence", ModGameTests::championDefence);
+        test("champion_attack", ModGameTests::championAttack);
+        test("champion_spawn", ModGameTests::championSpawn);
+        test("tainted_creature", ModGameTests::taintedCreature);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -3311,7 +3325,6 @@ public final class ModGameTests {
         run(seed, 20);
         helper.assertTrue(TaintHelper.isNearTaintSeed(level, centre), "known to the taint");
         helper.assertValueEqual(seed.boost, 80, "boost");
-        helper.assertTrue(count(level, centre, ModBlocks.TAINT_FIBRE.get()) > 0, "spreads fibres");
         helper.assertTrue(seed.position().distanceTo(Vec3.atBottomCenterOf(centre)) < 0.1, "does not walk");
         MobEffectInstance taint = cow.getEffect(ModMobEffects.FLUX_TAINT);
         helper.assertTrue(taint != null && taint.getAmplifier() == 1, "poisons who is near: " + taint);
@@ -3320,6 +3333,11 @@ public final class ModGameTests {
         helper.assertTrue(!seed.canAttack(small.getFirst()) && seed.isAlliedTo(small.getFirst()), "no quarrel within the taint");
         run(small.getFirst(), 201 + 20);
         helper.assertTrue(small.getFirst().isDeadOrDying(), "lasts ten seconds");
+        for (int i = 0; i < 200 && count(level, centre, ModBlocks.TAINT_FIBRE.get()) == 0; i++) { // most of its tries end in the air
+            seed.boost = 1;
+            run(seed, 1);
+        }
+        helper.assertTrue(count(level, centre, ModBlocks.TAINT_FIBRE.get()) > 0, "spreads fibres");
 
         EntityTaintacle tentacle = spawn(level, ModEntities.TAINTACLE.get(), centre.offset(-5, 0, 0));
         BlockPos under = tentacle.blockPosition().below();
@@ -4533,6 +4551,10 @@ public final class ModGameTests {
         BlockPos floor = fluidFloor(helper).below();
         clearItems(helper);
         setVis(helper, 100.0F);
+        // the area may reach into other chunks, which an earlier test may have drained
+        for (BlockPos corner : List.of(floor.offset(-2, 0, -1), floor.offset(2, 0, -1), floor.offset(-2, 0, 1), floor.offset(2, 0, 1))) {
+            AuraHelper.addVis(level, corner, 10.0F);
+        }
         ItemCaster caster = ModItems.CASTER_BASIC.get();
         ItemStack gauntlet = new ItemStack(caster);
         caster.setFocus(gauntlet, focus(new FocusMediumPlan(), node(new FocusEffectBreak(), "power", 5)));
@@ -5211,6 +5233,224 @@ public final class ModGameTests {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         helper.assertTrue(found > 0, "guardians in the mist");
+        helper.succeed();
+    }
+
+    /** Vanilla fires this around the tick, and {@link #run} does not. */
+    private static void champion(Mob mob, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            mob.tickCount++;
+            EventHooks.fireEntityTickPre(mob);
+        }
+    }
+
+    private static Monster champion(GameTestHelper helper, ChampionModifier modifier, BlockPos pos) {
+        Zombie zombie = spawn(helper.getLevel(), EntityType.ZOMBIE, pos);
+        helper.assertValueEqual(ChampionModifier.number(zombie), ChampionModifier.NONE, "1.12 lost its list of champions on the way");
+        zombie.setBaby(false);
+        zombie.setNoAi(true);
+        EntityUtils.makeChampion(zombie, modifier);
+        return zombie;
+    }
+
+    private static boolean strike(Entity victim, LivingEntity attacker, float damage) {
+        victim.invulnerableTime = 0;
+        return victim.hurtServer((ServerLevel) victim.level(), attacker.damageSources().mobAttack(attacker), damage);
+    }
+
+    private static void championDefence(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Cow cow = spawn(level, EntityType.COW, centre.south(3));
+        Zombie plain = spawn(level, EntityType.ZOMBIE, centre.east(3));
+        strike(plain, cow, 10.0F);
+        Monster armored = champion(helper, ChampionModifier.ARMORED, centre);
+        assertClose(helper, armored.getMaxHealth(), 120.0, "health of a champion");
+        helper.assertValueEqual(armored.getCustomName().getString(), "Armored Zombie", "name");
+        armored.setHealth(100.0F);
+        strike(armored, cow, 10.0F);
+        assertClose(helper, 100.0 - armored.getHealth(), (20.0 - plain.getHealth()) * 0.76, "armor");
+        armored.discard();
+
+        Monster spined = champion(helper, ChampionModifier.SPINED, centre);
+        strike(spined, cow, 1.0F);
+        helper.assertTrue(cow.getHealth() <= 9.0F && cow.getHealth() >= 7.0F, "spines hurt: " + cow.getHealth());
+        spined.discard();
+
+        Monster infested = champion(helper, ChampionModifier.INFESTED, centre);
+        for (int i = 0; i < 40; i++) {
+            strike(infested, cow, 0.1F);
+        }
+        List<EntityTaintCrawler> crawlers = level.getEntitiesOfClass(EntityTaintCrawler.class, new AABB(centre).inflate(4.0));
+        helper.assertTrue(crawlers.size() > 4 && crawlers.size() < 30, "crawlers of 40 hits: " + crawlers.size());
+        crawlers.forEach(Entity::discard);
+        infested.discard();
+
+        Monster warded = champion(helper, ChampionModifier.WARDED, centre);
+        assertClose(helper, warded.getAbsorptionAmount(), 10.0, "half of its own health");
+        warded.setAbsorptionAmount(3.0F);
+        champion(warded, 100);
+        assertClose(helper, warded.getAbsorptionAmount(), 7.0, "the ward grows back");
+        champion(warded, 1000);
+        assertClose(helper, warded.getAbsorptionAmount(), 10.0, "but no higher");
+        warded.discard();
+
+        Monster undying = champion(helper, ChampionModifier.UNDYING, centre);
+        undying.setHealth(50.0F);
+        champion(undying, 100);
+        assertClose(helper, undying.getHealth(), 55.0, "heals");
+        undying.discard();
+        helper.succeed();
+    }
+
+    private static void championAttack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Husk victim = spawn(level, EntityType.HUSK, centre.east(3));
+        victim.setNoAi(true);
+        for (var kind : Map.of(ChampionModifier.GRIM, MobEffects.WITHER, ChampionModifier.SICKLY, MobEffects.HUNGER, ChampionModifier.VENOMOUS, MobEffects.POISON).entrySet()) {
+            Monster boss = champion(helper, kind.getKey(), centre);
+            LivingEntity fragile = kind.getKey() == ChampionModifier.VENOMOUS ? spawn(level, ModEntities.PECH.get(), centre.west(3)) : victim;
+            for (int i = 0; i < 40; i++) {
+                fragile.setHealth(20.0F);
+                strike(fragile, boss, 0.5F);
+                player.setHealth(20.0F);
+                strike(player, boss, 0.5F);
+            }
+            helper.assertTrue(fragile.hasEffect(kind.getValue()), kind.getKey() + " to a monster");
+            helper.assertTrue(player.getHealth() < 20.0F && player.getActiveEffects().isEmpty(), "players never felt it in 1.12");
+            boss.discard();
+            if (fragile != victim) {
+                fragile.discard();
+            }
+        }
+        Monster vampiric = champion(helper, ChampionModifier.VAMPIRIC, centre);
+        vampiric.setHealth(50.0F);
+        victim.setHealth(20.0F);
+        strike(victim, vampiric, 10.0F);
+        assertClose(helper, vampiric.getHealth(), 55.0, "drinks half of it");
+        vampiric.discard();
+        Monster bold = champion(helper, ChampionModifier.BOLD, centre);
+        assertClose(helper, bold.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.23 * 1.3, "speed");
+        assertClose(helper, bold.getAttributeValue(Attributes.ATTACK_DAMAGE), 9.0, "three times the damage");
+        bold.discard();
+        Monster mighty = champion(helper, ChampionModifier.MIGHTY, centre);
+        assertClose(helper, mighty.getAttributeValue(Attributes.ATTACK_DAMAGE), 27.0, "nine times the damage");
+        mighty.discard();
+        helper.succeed();
+    }
+
+    private static void championSpawn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        Zombie zombie = spawn(level, EntityType.ZOMBIE, centre);
+        int best = level.getDifficulty() == Difficulty.HARD ? 2 : level.getDifficulty() == Difficulty.EASY ? -2 : 0;
+        helper.assertTrue(EntityEvents.isChampion(level, zombie, 0, best) && !EntityEvents.isChampion(level, zombie, 0, best + 1), "one in a hundred");
+        helper.assertTrue(EntityEvents.isChampion(level, zombie, 3, best + 2) && !EntityEvents.isChampion(level, zombie, 3, best + 3), "three in a hundred");
+        ModConfig.ALLOW_CHAMPION_MOBS.set(false);
+        try {
+            helper.assertTrue(EntityEvents.isChampion(level, zombie, 3, -2) && !EntityEvents.isChampion(level, zombie, 3, -1), "not without the option");
+        } finally {
+            ModConfig.ALLOW_CHAMPION_MOBS.set(true);
+        }
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(9.0);
+        helper.assertFalse(EntityEvents.isChampion(level, zombie, 3, best), "too weak");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Set<ChampionModifier> seen = EnumSet.noneOf(ChampionModifier.class);
+        for (int i = 0; i < 60; i++) {
+            EntityTaintacleGiant giant = ModEntities.TAINTACLE_GIANT.get().create(level, EntitySpawnReason.EVENT);
+            giant.setPos(Vec3.atBottomCenterOf(centre));
+            EventHooks.finalizeMobSpawn(giant, level, level.getCurrentDifficultyAt(centre), EntitySpawnReason.EVENT, null);
+            level.addFreshEntity(giant);
+            ChampionModifier modifier = ChampionModifier.of(giant);
+            helper.assertTrue(modifier != null && giant.isPersistenceRequired(), "each giant is a champion");
+            seen.add(modifier);
+            assertClose(helper, giant.getMaxHealth(), 275.0, "health");
+            helper.assertValueEqual(giant.getName().getString(), modifier.getName().getString() + " Giant Taintacle", "name");
+            giant.setHealth(1.0F);
+            giant.setAbsorptionAmount(0.0F);
+            giant.hurtServer(level, level.damageSources().playerAttack(player), 30.0F);
+            helper.assertTrue(giant.isDeadOrDying(), "dead");
+            giant.discard();
+            int bags = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(12.0), item -> item.getItem().getItem() instanceof ItemLootBag).stream()
+                    .mapToInt(item -> item.getItem().getCount()).sum();
+            helper.assertValueEqual(bags, modifier == ChampionModifier.TAINTED ? 0 : 1, "loot bags of " + modifier);
+            clearItems(helper);
+        }
+        helper.assertTrue(seen.size() > 8, "of all kinds: " + seen);
+        level.getEntitiesOfClass(ExperienceOrb.class, new AABB(centre).inflate(12.0)).forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    private static boolean attacks(PathfinderMob mob) {
+        return mob.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof EntityCritterAIAttackMelee);
+    }
+
+    private static void taintedCreature(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        Cow cow = spawn(level, EntityType.COW, centre);
+        cow.addEffect(new MobEffectInstance(ModMobEffects.FLUX_TAINT, 10000));
+        Pig other = spawn(level, EntityType.PIG, centre.east(4));
+        strike(cow, other, 1.0F);
+        run(cow, 5);
+        helper.assertTrue(ChampionModifier.of(cow) == null && !attacks(cow), "a cow in panic");
+        cow.setHealth(1.9F);
+        for (int i = 0; i < 40 && ChampionModifier.of(cow) == null; i++) {
+            strike(cow, other, 0.01F);
+        }
+        helper.assertTrue(ChampionModifier.of(cow) == ChampionModifier.TAINTED && cow.isAlive() && attacks(cow), "the taint takes it");
+        helper.assertTrue(cow.getMaxHealth() == 35.0F && cow.getHealth() > 26.0F, "and makes it stronger: " + cow.getHealth());
+        cow.setHealth(20.0F);
+        ModMobEffects.FLUX_TAINT.get().applyEffectTick(level, cow, 0);
+        assertClose(helper, cow.getHealth(), 21.0, "taint heals it now");
+        other.discard();
+
+        Husk husk = spawn(level, EntityType.HUSK, centre.south(3));
+        husk.setNoAi(true);
+        // vanilla looks for a way to attack once in 20 ticks of the world, which stands still here: it has to be on its feet the first time
+        cow.setPos(Vec3.atBottomCenterOf(centre));
+        cow.setDeltaMovement(0.0, -0.1, 0.0);
+        cow.setOnGround(true);
+        cow.setTarget(husk);
+        for (int i = 0; i < 200 && husk.getHealth() == husk.getMaxHealth(); i++) {
+            run(cow, 1);
+        }
+        float bite = husk.getMaxHealth() - husk.getHealth();
+        husk.discard();
+        ServerPlayer player = player(helper);
+        player.setInvulnerable(false); // a FakePlayer is, and mobs ignore whoever is
+        player.setPos(Vec3.atBottomCenterOf(centre.south(3)));
+        level.addFreshEntity(player);
+        run(cow, 60);
+        boolean angry = cow.getTarget() == player;
+        player.discard(); // nothing hurts a FakePlayer
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        cow.saveWithoutId(saved);
+        cow.discard();
+        Cow loaded = EntityType.COW.create(level, EntitySpawnReason.LOAD);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        loaded.setUUID(UUID.randomUUID());
+        level.addFreshEntity(loaded);
+        boolean still = attacks(loaded);
+        loaded.discard();
+        helper.assertTrue(angry && still, "it goes after players, also after loading");
+        helper.assertTrue(bite > 4.0F && bite <= 4.6F, "it hits as hard as it is big, but for the armor: " + bite);
+
+        Villager villager = spawn(level, EntityType.VILLAGER, centre);
+        run(villager, 5);
+        EntityUtils.makeTainted(villager);
+        run(villager, 50);
+        helper.assertTrue(attacks(villager) && villager.getBrain().getRunningBehaviors().isEmpty(), "a villager forgets what it did");
+        villager.discard();
+        EntityCultistLeader leader = cultist(helper, ModEntities.CULTIST_LEADER.get(), centre);
+        EntityUtils.makeTainted(leader);
+        String name = leader.getName().getString();
+        helper.assertTrue(name.startsWith("Praetor ") && name.endsWith(" the Tainted"), "name of a boss: " + name);
+        leader.discard();
         helper.succeed();
     }
 

@@ -3,6 +3,6 @@
   "package": "thaumcraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["AbstractFurnaceAccessor", "EnderManAccessor", "EntityAccessor", "EntityFluidInteractionMixin", "ExperienceOrbAccessor", "LivingEntityAccessor", "PlayerMixin", "PotionBrewingAccessor", "PotionMixAccessor"],
-  "client": ["GameRendererMixin"],
+  "client": ["GameRendererMixin", "LivingEntityRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

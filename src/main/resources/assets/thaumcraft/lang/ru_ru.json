@@ -1152,5 +1152,21 @@
   "entity.thaumcraft.eldritch_crab": "Потусторонний краб",
   "entity.thaumcraft.inhabited_zombie": "Неуклюжий кадавр",
   "entity.thaumcraft.eldritch_orb": "Потусторонняя сфера",
-  "tc.break.fly": "Что-то мешает Вам воспользоваться полётом."
+  "tc.break.fly": "Что-то мешает Вам воспользоваться полётом.",
+  "champion.mod.bold": "Смелый",
+  "champion.mod.spine": "Колючий",
+  "champion.mod.armor": "Бронированный",
+  "champion.mod.mighty": "Могучий",
+  "champion.mod.grim": "Жестокий",
+  "champion.mod.warded": "Защищённый",
+  "champion.mod.warp": "Искажённый",
+  "champion.mod.undying": "Бессмертный",
+  "champion.mod.fiery": "Огненный",
+  "champion.mod.sickly": "Нездоровый",
+  "champion.mod.venomous": "Ядовитый",
+  "champion.mod.vampiric": "Вампирский",
+  "champion.mod.infested": "Паразитирующий",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s the %2$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$s, Потусторонняя конструкция",
+  "entity.thaumcraft.cultist_leader.custom": "%1$s the %2$s, Претор"
 }

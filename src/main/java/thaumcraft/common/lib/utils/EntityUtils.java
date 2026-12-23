@@ -1,10 +1,33 @@
 package thaumcraft.common.lib.utils;
 
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.util.GoalUtils;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -15,9 +38,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
+import thaumcraft.Thaumcraft;
 import thaumcraft.api.baubles.BaublesApi;
 import thaumcraft.api.items.IGoggles;
 import thaumcraft.common.entities.EntitySpecialItem;
+import thaumcraft.common.entities.ai.combat.EntityCritterAIAttackMelee;
+import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
+import thaumcraft.common.entities.monster.mods.ChampionModifier;
+import thaumcraft.init.ModAttachments;
 
 /** Port of the parts of 1.12.2 EntityUtils that have no home of their own. */
 public final class EntityUtils {
@@ -103,6 +131,92 @@ public final class EntityUtils {
             from.captureDrops().add(item);
         } else {
             level.addFreshEntity(item);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ champions
+
+    /** @param persist whether it stays in the world for good */
+    public static void makeChampion(Monster mob, boolean persist) {
+        if (ChampionModifier.number(mob) != ChampionModifier.UNDECIDED) {
+            return;
+        }
+        ChampionModifier[] all = ChampionModifier.values();
+        ChampionModifier modifier = mob instanceof Creeper ? ChampionModifier.BOLD : all[mob.getRandom().nextInt(all.length)];
+        makeChampion(mob, modifier);
+        if (persist) {
+            mob.setPersistenceRequired();
+        }
+    }
+
+    public static void makeChampion(Monster mob, ChampionModifier modifier) {
+        mob.setData(ModAttachments.CHAMPION, modifier.ordinal());
+        if (mob instanceof EntityThaumcraftBoss boss) {
+            boss.setCustomName(boss.getChampionName(modifier.getName()));
+        } else {
+            modify(mob, Attributes.MAX_HEALTH, "champion_health", 100.0, AttributeModifier.Operation.ADD_VALUE);
+            modify(mob, Attributes.ATTACK_DAMAGE, "champion_damage", 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            mob.heal(25.0F);
+            mob.setCustomName(Component.empty().append(modifier.getName()).append(" ").append(mob.getName()));
+        }
+        switch (modifier) {
+            case BOLD -> modify(mob, Attributes.MOVEMENT_SPEED, "bold", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            case MIGHTY -> modify(mob, Attributes.ATTACK_DAMAGE, "mighty", 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            case WARDED -> {
+                int ward = ChampionModifier.ward(mob);
+                modify(mob, Attributes.MAX_ABSORPTION, "warded", ward, AttributeModifier.Operation.ADD_VALUE);
+                mob.setAbsorptionAmount(mob.getAbsorptionAmount() + ward);
+            }
+            default -> {}
+        }
+    }
+
+    /** What flux taint makes of a creature instead of killing it. */
+    public static void makeTainted(PathfinderMob mob) {
+        if (ChampionModifier.of(mob) != null) {
+            return;
+        }
+        mob.setData(ModAttachments.CHAMPION, ChampionModifier.TAINTED.ordinal());
+        if (mob instanceof EntityThaumcraftBoss boss) {
+            boss.setCustomName(boss.getChampionName(ChampionModifier.TAINTED.getName()));
+        } else {
+            modify(mob, Attributes.MAX_HEALTH, "tainted_health", 25.0, AttributeModifier.Operation.ADD_VALUE);
+            modify(mob, Attributes.ATTACK_DAMAGE, "tainted_damage", 0.5, AttributeModifier.Operation.ADD_VALUE);
+            mob.heal(25.0F);
+        }
+        resetAI(mob);
+    }
+
+    /**
+     * 1.12 ChampionModTainted.resetAI: a tainted animal goes after the players.
+     * shortcut: axolotls and frogs ask only their brain for a target, so they stay harmless; give them one there if that matters.
+     */
+    public static void resetAI(PathfinderMob mob) {
+        if (mob instanceof Monster) {
+            return;
+        }
+        GoalSelector goals = mob.goalSelector;
+        // one by one: this also stops them, or they would hold on to the legs for ever
+        List.copyOf(goals.getAvailableGoals()).forEach(goal -> goals.removeGoal(goal.getGoal()));
+        List.copyOf(mob.targetSelector.getAvailableGoals()).forEach(goal -> mob.targetSelector.removeGoal(goal.getGoal()));
+        mob.getBrain().removeAllBehaviors(); // villagers and others think with it now
+        goals.addGoal(0, new FloatGoal(mob));
+        goals.addGoal(2, new EntityCritterAIAttackMelee(mob, 1.2, false));
+        goals.addGoal(5, new MoveTowardsRestrictionGoal(mob, 1.0));
+        if (GoalUtils.hasGroundPathNavigation(mob)) {
+            goals.addGoal(6, new MoveThroughVillageGoal(mob, 1.0, false, 4, () -> false));
+        }
+        goals.addGoal(7, new RandomStrollGoal(mob, 1.0));
+        goals.addGoal(8, new LookAtPlayerGoal(mob, Player.class, 8.0F));
+        goals.addGoal(8, new RandomLookAroundGoal(mob));
+        mob.targetSelector.addGoal(1, new HurtByTargetGoal(mob).setAlertOthers(ZombifiedPiglin.class));
+        mob.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, true));
+    }
+
+    private static void modify(LivingEntity mob, Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation operation) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance != null) {
+            instance.addOrReplacePermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, name), amount, operation));
         }
     }
 }

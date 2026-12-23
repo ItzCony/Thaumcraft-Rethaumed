@@ -69,6 +69,7 @@ import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.StructureRenderer;
 import thaumcraft.client.lib.EnderShader;
 import thaumcraft.client.renderers.entity.BaublesRenderLayer;
+import thaumcraft.client.renderers.entity.LayerTainted;
 import thaumcraft.client.renderers.entity.RenderBrainyZombie;
 import thaumcraft.client.renderers.entity.RenderCultist;
 import thaumcraft.client.renderers.entity.RenderCultistPortal;
@@ -366,6 +367,7 @@ public class ThaumcraftClient {
         TileMirrorRenderer.PIPELINES.forEach(event::registerPipeline);
         event.registerPipeline(TileDioptraRenderer.GRID);
         event.registerPipeline(RenderEldritchGuardian.GHOST);
+        event.registerPipeline(LayerTainted.PIPELINE);
         EnderShader.PIPELINES.forEach(event::registerPipeline);
     }
 

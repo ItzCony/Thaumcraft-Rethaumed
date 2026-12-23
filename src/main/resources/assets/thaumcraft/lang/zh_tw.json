@@ -1156,5 +1156,21 @@
   "entity.thaumcraft.eldritch_crab": "異象魔蟹",
   "entity.thaumcraft.inhabited_zombie": "蹣跚屍軀",
   "entity.thaumcraft.eldritch_orb": "異象珠",
-  "tc.break.fly": "有一股力量奪去了你的飛行能力。"
+  "tc.break.fly": "有一股力量奪去了你的飛行能力。",
+  "champion.mod.bold": "魯莽",
+  "champion.mod.spine": "尖棘",
+  "champion.mod.armor": "裝甲",
+  "champion.mod.mighty": "強大",
+  "champion.mod.grim": "冷峻",
+  "champion.mod.warded": "守護",
+  "champion.mod.warp": "扭曲",
+  "champion.mod.undying": "不朽",
+  "champion.mod.fiery": "炙熱",
+  "champion.mod.sickly": "病弱",
+  "champion.mod.venomous": "惡毒",
+  "champion.mod.vampiric": "嗜血",
+  "champion.mod.infested": "瘟疫",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s [%2$s]",
+  "entity.thaumcraft.eldritch_golem.custom": "異象構裝體 [%1$s]",
+  "entity.thaumcraft.cultist_leader.custom": "審判者 %1$s[%2$s]"
 }

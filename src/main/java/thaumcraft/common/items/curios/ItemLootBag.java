@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import thaumcraft.common.lib.utils.LootBags;
 import thaumcraft.init.ModSounds;
 
-/** Port of 1.12.2 ItemLootBag. TODO(champions, mobs): champions and bosses drop them. */
+/** Port of 1.12.2 ItemLootBag. Champions and bosses drop them. */
 public class ItemLootBag extends Item {
     private final int rarity;
 

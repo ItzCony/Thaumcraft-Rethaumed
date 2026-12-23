@@ -83,6 +83,8 @@ public final class ModConfig {
     public static final BooleanValue ALLOW_SPAWN_FIRE_BAT = BUILDER.define("allowSpawnFireBat", true);
     public static final BooleanValue ALLOW_SPAWN_WISP = BUILDER.define("allowSpawnWisp", true);
     public static final BooleanValue ALLOW_SPAWN_PECH = BUILDER.define("allowSpawnPech", true);
+    public static final BooleanValue ALLOW_CHAMPION_MOBS = BUILDER.comment("Setting this to false will disable spawning champion mobs. Even when false they will still",
+            "have a greatly reduced chance of spawning in certain dangerous places.").define("allowChampionMobs", true);
 
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
 

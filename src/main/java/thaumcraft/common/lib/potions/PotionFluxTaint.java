@@ -11,6 +11,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.entities.monster.mods.ChampionModifier;
 
 /** Port of 1.12.2 PotionFluxTaint: hurts the living through armor, and heals the mobs of the taint. */
 public class PotionFluxTaint extends MobEffect {
@@ -24,7 +25,7 @@ public class PotionFluxTaint extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity mob, int amplification) {
-        if (mob instanceof ITaintedMob) {
+        if (mob instanceof ITaintedMob || ChampionModifier.of(mob) == ChampionModifier.TAINTED) {
             mob.heal(1.0F);
         } else if (!mob.isInvertedHealAndHarm()) {
             mob.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TAINT_DAMAGE)), 1.0F);

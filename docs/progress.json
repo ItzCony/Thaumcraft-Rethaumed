@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "465 / 896 classes"
+      "label": "483 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "157 GameTests passing",
+      "label": "161 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -110,8 +110,8 @@
       "name": "Entities & mobs",
       "short": "Entities",
       "weight": 10.1,
-      "progress": 0.68,
-      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions and other projectiles still to do."
+      "progress": 0.74,
+      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. Other projectiles still to do."
     },
     {
       "id": "worldgen",
@@ -126,8 +126,8 @@
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.72,
-      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains. Other block entity renderers, GUIs and effects still to do."
+      "progress": 0.73,
+      "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Other block entity renderers, GUIs and effects still to do."
     }
   ],
   "metrics": [

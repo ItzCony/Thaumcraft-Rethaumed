@@ -1157,5 +1157,21 @@
   "entity.thaumcraft.eldritch_crab": "邪术爪牙",
   "entity.thaumcraft.inhabited_zombie": "行尸走肉",
   "entity.thaumcraft.eldritch_orb": "邪术球",
-  "tc.break.fly": "你被未知力量剥夺了飞行的能力。"
+  "tc.break.fly": "你被未知力量剥夺了飞行的能力。",
+  "champion.mod.bold": "悍勇无畏的",
+  "champion.mod.spine": "张牙舞爪的",
+  "champion.mod.armor": "全副武装的",
+  "champion.mod.mighty": "威猛强力的",
+  "champion.mod.grim": "冷酷无情的",
+  "champion.mod.warded": "百毒不侵的",
+  "champion.mod.warp": "乖戾扭曲的",
+  "champion.mod.undying": "永恒不朽的",
+  "champion.mod.fiery": "火爆狂躁的",
+  "champion.mod.sickly": "疾病缠身的",
+  "champion.mod.venomous": "荼毒四野的",
+  "champion.mod.vampiric": "嗜血成性的",
+  "champion.mod.infested": "瘟疫横行的",
+  "entity.thaumcraft.eldritch_warden.custom": "%2$s典狱官%1$s",
+  "entity.thaumcraft.eldritch_golem.custom": "邪术构装体%1$s",
+  "entity.thaumcraft.cultist_leader.custom": "血腥主教%1$s%2$s世"
 }

@@ -1147,5 +1147,22 @@
   "entity.thaumcraft.eldritch_crab": "엘드리치 게",
   "entity.thaumcraft.inhabited_zombie": "이계방랑의 허스크",
   "entity.thaumcraft.eldritch_orb": "엘드리치 구체",
-  "tc.break.fly": "무언가가 당신의 비행 능력을 방해하고 있습니다."
+  "tc.break.fly": "무언가가 당신의 비행 능력을 방해하고 있습니다.",
+  "champion.mod.bold": "용맹한",
+  "champion.mod.spine": "가시돋힌",
+  "champion.mod.armor": "중무장한",
+  "champion.mod.mighty": "강력한",
+  "champion.mod.grim": "잔혹한",
+  "champion.mod.warded": "보호받는",
+  "champion.mod.warp": "뒤틀린",
+  "champion.mod.undying": "불사의",
+  "champion.mod.fiery": "타오르는",
+  "champion.mod.sickly": "허약의",
+  "champion.mod.venomous": "유독한",
+  "champion.mod.vampiric": "흡혈의",
+  "champion.mod.infested": "감염된",
+  "champion.mod.tainted": "오염된",
+  "entity.thaumcraft.eldritch_warden.custom": "%2$s %1$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$s 엘드리치 골렘",
+  "entity.thaumcraft.cultist_leader.custom": "%2$s 고위 성직자 %1$s"
 }

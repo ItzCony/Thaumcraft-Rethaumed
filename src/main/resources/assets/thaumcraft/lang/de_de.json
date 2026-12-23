@@ -813,5 +813,21 @@
   "item.thaumcraft.crimson_blade": "Karmesinklinge",
   "tc.boss.crimson": "Ein Rubinportal öffnet sich in der Nähe, die Ankunft des Karmesinkultes ankündigend. Du musst das Portal schnell verschließen!",
   "tc.boss.enrage": "ist durch deine kraftvollen Schläge wütend geworden.",
-  "tc.break.fly": "Irgendetwas verhindert, dass du fliegst."
+  "tc.break.fly": "Irgendetwas verhindert, dass du fliegst.",
+  "champion.mod.bold": "Mutige",
+  "champion.mod.spine": "Schaurige",
+  "champion.mod.armor": "Gepanzerte",
+  "champion.mod.mighty": "Mächtige",
+  "champion.mod.grim": "Grimmige",
+  "champion.mod.warded": "Verbannte",
+  "champion.mod.warp": "Verzerrte",
+  "champion.mod.undying": "Unvergängliche",
+  "champion.mod.fiery": "Feurige",
+  "champion.mod.sickly": "Kränkliche",
+  "champion.mod.venomous": "Giftige",
+  "champion.mod.vampiric": "Vampirische",
+  "champion.mod.infested": "Verseuchte",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s der %2$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$ss Unheimliches Konstrukt",
+  "entity.thaumcraft.cultist_leader.custom": "Prätor %1$s der %2$s"
 }

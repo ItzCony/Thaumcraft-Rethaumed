@@ -1138,5 +1138,21 @@
   "entity.thaumcraft.eldritch_crab": "エルドリッチのカニ",
   "entity.thaumcraft.inhabited_zombie": "うろつく外皮",
   "entity.thaumcraft.eldritch_orb": "エルドリッチオーブ",
-  "tc.break.fly": "何かがあなたの飛行能力を打ち消す"
+  "tc.break.fly": "何かがあなたの飛行能力を打ち消す",
+  "champion.mod.bold": "勇猛なる",
+  "champion.mod.spine": "棘ある",
+  "champion.mod.armor": "鎧いし",
+  "champion.mod.mighty": "強き",
+  "champion.mod.grim": "残忍なる",
+  "champion.mod.warded": "護られし",
+  "champion.mod.warp": "歪みし",
+  "champion.mod.undying": "不死なる",
+  "champion.mod.fiery": "燃え盛る",
+  "champion.mod.sickly": "吐き気を催す",
+  "champion.mod.venomous": "毒ある",
+  "champion.mod.vampiric": "吸血せし",
+  "champion.mod.infested": "宿られし",
+  "entity.thaumcraft.eldritch_warden.custom": "%2$sもの、%1$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$s エルドリッチの構造物",
+  "entity.thaumcraft.cultist_leader.custom": "%2$s執政官、%1$s"
 }

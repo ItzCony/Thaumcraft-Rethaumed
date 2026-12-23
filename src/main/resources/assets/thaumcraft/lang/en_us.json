@@ -1162,5 +1162,21 @@
   "entity.thaumcraft.eldritch_crab": "Eldritch Crab",
   "entity.thaumcraft.inhabited_zombie": "Shambling Husk",
   "entity.thaumcraft.eldritch_orb": "Eldritch Orb",
-  "tc.break.fly": "Something disrupts your ability to fly."
+  "tc.break.fly": "Something disrupts your ability to fly.",
+  "champion.mod.bold": "Bold",
+  "champion.mod.spine": "Spined",
+  "champion.mod.armor": "Armored",
+  "champion.mod.mighty": "Mighty",
+  "champion.mod.grim": "Grim",
+  "champion.mod.warded": "Warded",
+  "champion.mod.warp": "Warped",
+  "champion.mod.undying": "Undying",
+  "champion.mod.fiery": "Fiery",
+  "champion.mod.sickly": "Sickly",
+  "champion.mod.venomous": "Venomous",
+  "champion.mod.vampiric": "Vampiric",
+  "champion.mod.infested": "Infested",
+  "entity.thaumcraft.eldritch_warden.custom": "%1$s the %2$s",
+  "entity.thaumcraft.eldritch_golem.custom": "%1$s Eldritch Construct",
+  "entity.thaumcraft.cultist_leader.custom": "Praetor %1$s the %2$s"
 }

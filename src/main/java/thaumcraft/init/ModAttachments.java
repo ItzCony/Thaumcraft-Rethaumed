@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -13,6 +14,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.common.container.BaublesContainer;
+import thaumcraft.common.entities.monster.mods.ChampionModifier;
 import thaumcraft.common.world.aura.AuraChunk;
 
 /** Data attachments replacing 1.12.2 chunk / entity NBT. */
@@ -50,6 +52,10 @@ public final class ModAttachments {
     /** The bauble slots, a part of the player in the mod Baubles. */
     public static final Supplier<AttachmentType<BaublesContainer>> BAUBLES = ATTACHMENT_TYPES.register("baubles", () ->
             AttachmentType.builder(BaublesContainer::new).serialize(BaublesContainer.CODEC).copyOnDeath().sync(BaublesContainer.SYNC).build());
+
+    /** 1.12 attribute tc.mobmod: the number of a {@link thaumcraft.common.entities.monster.mods.ChampionModifier}, or whether it is none. */
+    public static final Supplier<AttachmentType<Integer>> CHAMPION = ATTACHMENT_TYPES.register("champion", () ->
+            AttachmentType.builder(() -> ChampionModifier.UNDECIDED).serialize(Codec.INT.fieldOf("modifier")).sync(ByteBufCodecs.VAR_INT).build());
 
     private ModAttachments() {}
 }
