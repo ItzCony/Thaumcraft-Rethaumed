@@ -162,6 +162,13 @@ import thaumcraft.api.crafting.ArcaneRecipe;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.golems.EnumGolemTrait;
+import thaumcraft.api.golems.parts.GolemAddon;
+import thaumcraft.api.golems.parts.GolemArm;
+import thaumcraft.api.golems.parts.GolemHead;
+import thaumcraft.api.golems.parts.GolemLeg;
+import thaumcraft.api.golems.parts.GolemMaterial;
+import thaumcraft.api.golems.parts.GolemPart;
 import thaumcraft.api.items.IArchitect;
 import thaumcraft.api.items.RechargeHelper;
 import thaumcraft.api.research.ItemRef;
@@ -237,6 +244,9 @@ import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 import thaumcraft.common.entities.projectile.EntityGolemDart;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
 import thaumcraft.common.entities.projectile.EntityGrapple;
+import thaumcraft.common.golems.EntityThaumcraftGolem;
+import thaumcraft.common.golems.GolemProperties;
+import thaumcraft.common.golems.ItemGolemPlacer;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -485,6 +495,10 @@ public final class ModGameTests {
         test("tainted_creature", ModGameTests::taintedCreature);
         test("grapple_reels_in", ModGameTests::grapple);
         test("grapple_gun_and_dart", ModGameTests::grappleGun);
+        test("golem_parts", ModGameTests::golemParts);
+        test("golem_orders", ModGameTests::golemOrders);
+        test("golem_fights", ModGameTests::golemFights);
+        test("golem_walks", ModGameTests::golemWalks);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -5551,6 +5565,228 @@ public final class ModGameTests {
         helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && dart.isRemoved(), "a dart hurts like an arrow");
         helper.assertTrue(dart.getType().builtInRegistryHolder().is(EntityTypeTags.ARROWS), "it is one");
         cow.discard();
+        helper.succeed();
+    }
+
+    private static GolemProperties golemOf(int material, int head, int arms, int legs, int addon) {
+        GolemProperties golem = new GolemProperties();
+        golem.setMaterial(GolemMaterial.getMaterials().get(material));
+        golem.setHead(GolemHead.getHeads().get(head));
+        golem.setArms(GolemArm.getArms().get(arms));
+        golem.setLegs(GolemLeg.getLegs().get(legs));
+        golem.setAddon(GolemAddon.getAddons().get(addon));
+        return golem;
+    }
+
+    private static EntityThaumcraftGolem golem(GameTestHelper helper, ServerPlayer owner, BlockPos pos, GolemProperties properties) {
+        ServerLevel level = helper.getLevel();
+        EntityThaumcraftGolem golem = new EntityThaumcraftGolem(ModEntities.GOLEM.get(), level);
+        golem.setPos(Vec3.atBottomCenterOf(pos));
+        golem.setOwner(owner);
+        golem.setValidSpawn();
+        golem.setProperties(properties);
+        golem.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
+        level.addFreshEntity(golem);
+        return golem;
+    }
+
+    private static void golemParts(GameTestHelper helper) {
+        GolemProperties plain = golemOf(0, 0, 0, 0, 0);
+        helper.assertValueEqual(plain.toLong(), 0L, "nothing but the first of each");
+        helper.assertValueEqual(plain.getTraits(), Set.of(EnumGolemTrait.LIGHT), "wood");
+        helper.assertValueEqual(plain.generateComponents().stream().map(ItemStack::toString).toList(), List.of("3 thaumcraft:plank_greatwood",
+                "2 thaumcraft:mechanism_simple", "1 thaumcraft:mind_clockwork"), "what it takes");
+        GolemProperties dear = golemOf(5, 2, 4, 3, 1);
+        dear.setRank(7);
+        GolemProperties copy = GolemProperties.fromLong(dear.toLong());
+        helper.assertTrue(copy.getMaterial().key.equals("VOID") && copy.getHead().key.equals("SMART_ARMORED") && copy.getArms().key.equals("DARTS")
+                && copy.getLegs().key.equals("FLYER") && copy.getAddon().key.equals("ARMORED") && copy.getRank() == 7, "a long remembers all");
+        helper.assertValueEqual(copy.getTraits(), Set.of(EnumGolemTrait.REPAIR, EnumGolemTrait.SMART, EnumGolemTrait.FIGHTER, EnumGolemTrait.CLUMSY,
+                EnumGolemTrait.RANGED, EnumGolemTrait.FLYER, EnumGolemTrait.HEAVY), "armor makes up for both weak parts");
+        helper.assertValueEqual(golemOf(0, 0, 0, 0, 1).getTraits(), Set.of(EnumGolemTrait.ARMORED), "heavy armor on light wood");
+        helper.assertTrue(GolemProperties.fromLong(-1L).getMaterial() != null, "no such part");
+
+        List<GolemPart<?>> parts = new ArrayList<>(GolemHead.getHeads());
+        parts.addAll(GolemArm.getArms());
+        parts.addAll(GolemLeg.getLegs());
+        parts.addAll(GolemAddon.getAddons());
+        helper.assertValueEqual(parts.size(), 18, "parts");
+        for (GolemPart<?> part : parts) {
+            part.components.forEach(component -> helper.assertFalse(component.apply(plain.getMaterial()).isEmpty(), "made of nothing: " + part.key));
+            if (part.model != null) {
+                hasAsset(helper, part.model.objModel());
+                if (part.model.texture() != null) {
+                    hasAsset(helper, part.model.texture());
+                }
+            }
+        }
+        GolemMaterial.getMaterials().forEach(material -> hasAsset(helper, material.texture));
+        helper.succeed();
+    }
+
+    private static void hasAsset(GameTestHelper helper, Identifier file) {
+        helper.assertTrue(ModGameTests.class.getResource("/assets/" + file.getNamespace() + "/" + file.getPath()) != null, "no " + file);
+    }
+
+    private static void golemOrders(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        clearItems(helper);
+        ItemStack placer = ItemGolemPlacer.make(golemOf(1, 1, 0, 0, 3));
+        placer.set(ModDataComponents.GOLEM_XP.get(), 123);
+        ServerPlayer owner = digger(helper, centre.west(3), placer);
+        AABB around = new AABB(centre).inflate(5.0);
+        placer.onItemUseFirst(new UseOnContext(owner, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(centre.below()), Direction.UP, centre.below(), false)));
+        List<EntityThaumcraftGolem> golems = level.getEntitiesOfClass(EntityThaumcraftGolem.class, around);
+        helper.assertTrue(golems.size() == 1 && placer.isEmpty(), "one golem out of one item");
+        EntityThaumcraftGolem golem = golems.getFirst();
+        run(golem, 1);
+        helper.assertTrue(golem.isAlive() && golem.isOwner(owner) && golem.rankXp == 123 && golem.getHomePosition().equals(centre), "it knows whose it is");
+        assertClose(helper, golem.getMaxHealth(), 22.0, "iron, but fragile");
+        helper.assertValueEqual(golem.getArmorValue(), 6, "armor");
+        assertClose(helper, golem.getHealth(), 10.0, "it starts weak");
+        run(golem, 100);
+        assertClose(helper, golem.getHealth(), 11.0, "and mends itself");
+        run(golem, 1);
+
+        golem.holdItem(new ItemStack(Items.STICK, 60));
+        helper.assertValueEqual(golem.canCarryAmount(new ItemStack(Items.STICK)), 4 + 64, "two stacks for a hauler");
+        ItemStack rest = golem.holdItem(new ItemStack(Items.STICK, 10));
+        helper.assertTrue(rest.isEmpty() && golem.getMainHandItem().getCount() == 64 && golem.getOffhandItem().getCount() == 6, "both hands");
+        helper.assertTrue(golem.holdItem(new ItemStack(Items.STONE, 2)).getCount() == 2 && !golem.canCarry(new ItemStack(Items.STONE), true), "full");
+        helper.assertTrue(golem.canCarry(new ItemStack(Items.STICK, 60), true) && !golem.canCarry(new ItemStack(Items.STICK, 60), false), "a part of it");
+        helper.assertValueEqual(golem.dropItem(new ItemStack(Items.STICK, 64)).getCount(), 64, "one hand");
+        helper.assertTrue(golem.getMainHandItem().getCount() == 6 && golem.getOffhandItem().isEmpty(), "the other hand gives");
+
+        ServerPlayer stranger = digger(helper, centre.west(3), new ItemStack(Items.RED_DYE));
+        golem.interact(stranger, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertValueEqual((int) golem.getGolemColor(), 0, "not his");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RED_DYE));
+        golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(golem.getGolemColor() == DyeColor.RED.getId() + 1 && owner.getMainHandItem().isEmpty(), "a red flag");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLEM_BELL.get()));
+        golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(golem.isFollowingOwner(), "it follows");
+        golem.setPos(golem.position().add(2.0, 0.0, 0.0));
+        golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(!golem.isFollowingOwner() && golem.getHomePosition().equals(centre.east(2)), "it stays here");
+
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        golem.saveWithoutId(saved);
+        EntityThaumcraftGolem loaded = new EntityThaumcraftGolem(ModEntities.GOLEM.get(), level);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        helper.assertTrue(loaded.getProperties().toLong() == golem.getProperties().toLong() && loaded.getGolemColor() == golem.getGolemColor()
+                && loaded.rankXp == 123 && loaded.getHomePosition().equals(centre.east(2)) && loaded.isOwned(), "saved");
+        assertClose(helper, loaded.getHealth(), golem.getHealth(), "with its health");
+
+        owner.setShiftKeyDown(true);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NAME_TAG));
+        golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(golem.isAlive(), "a tag is not an order");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        List<ItemStack> dropped = level.getEntitiesOfClass(ItemEntity.class, around).stream().map(ItemEntity::getItem).toList();
+        helper.assertTrue(golem.isRemoved() && dropped.stream().anyMatch(stack -> stack.is(Items.STICK) && stack.getCount() == 6), "it lets go of all");
+        helper.assertTrue(dropped.stream().anyMatch(stack -> stack.is(ModItems.GOLEM.get()) && stack.getOrDefault(ModDataComponents.GOLEM_XP.get(), 0) == 123
+                && stack.getOrDefault(ModDataComponents.GOLEM_PROPS.get(), 0L) == golem.getProperties().toLong()), "and into the pocket");
+        EntityThaumcraftGolem nobodys = spawn(level, ModEntities.GOLEM.get(), centre);
+        run(nobodys, 1);
+        helper.assertTrue(nobodys.isRemoved(), "nobody placed it");
+        clearItems(helper);
+        helper.succeed();
+    }
+
+    private static void golemFights(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer owner = player(helper);
+        EntityThaumcraftGolem brute = golem(helper, owner, centre, golemOf(4, 0, 2, 0, 0));
+        assertClose(helper, brute.getAttributeValue(Attributes.ATTACK_DAMAGE), 6.0, "thaumium claws");
+        float health = brute.getHealth();
+        brute.hurtServer(level, level.damageSources().lava(), 4.0F);
+        brute.invulnerableTime = 0;
+        brute.hurtServer(level, level.damageSources().cactus(), 4.0F);
+        assertClose(helper, brute.getHealth(), health, "neither fire nor thorns");
+        brute.setHealth(brute.getMaxHealth());
+        brute.invulnerableTime = 0;
+        brute.hurtServer(level, level.damageSources().explosion(null, null), 1000.0F);
+        helper.assertTrue(brute.isAlive() && brute.getHealth() < brute.getMaxHealth(), "nor a blast");
+        brute.causeFallDamage(10.0, 1.0F, level.damageSources().fall());
+        helper.assertTrue(brute.getHealth() < brute.getMaxHealth() / 2.0F + 5.0F, "but a fall");
+        brute.discard();
+
+        EntityThaumcraftGolem deft = golem(helper, owner, centre, golemOf(1, 1, 1, 0, 2));
+        assertClose(helper, deft.getAttributeValue(Attributes.ATTACK_DAMAGE), 3.0, "iron hands");
+        Husk husk = spawn(level, EntityType.HUSK, centre.east());
+        husk.setHealth(1.0F);
+        AABB around = new AABB(centre).inflate(5.0);
+        level.getEntitiesOfClass(ExperienceOrb.class, around).forEach(Entity::discard);
+        helper.assertTrue(deft.doHurtTarget(level, husk) && !husk.isAlive(), "a kill");
+        helper.assertFalse(level.getEntitiesOfClass(ExperienceOrb.class, around).isEmpty(), "as if by a player");
+        helper.assertValueEqual(deft.rankXp, 8, "it learns");
+        deft.addRankXp(1000);
+        helper.assertTrue(deft.getProperties().getRank() == 1 && deft.rankXp == 8, "a rank");
+        husk = spawn(level, EntityType.HUSK, centre.east(4));
+        husk.setNoAi(true);
+        deft.setTarget(husk);
+        deft.setDeltaMovement(0.0, -0.1, 0.0); // the first look for a way is the only one while the world stands still
+        deft.setOnGround(true);
+        for (int i = 0; i < 200 && husk.getHealth() == husk.getMaxHealth(); i++) {
+            run(deft, 1);
+        }
+        helper.assertTrue(deft.isInCombat() && husk.getHealth() < husk.getMaxHealth(), "it goes for him");
+        deft.setTarget(owner);
+        run(deft, 1);
+        helper.assertTrue(deft.getTarget() == null && !deft.isInCombat(), "not for its owner");
+        deft.discard();
+
+        EntityThaumcraftGolem archer = golem(helper, owner, centre.west(6), golemOf(0, 0, 4, 0, 0));
+        husk.setHealth(20.0F);
+        husk.setPos(Vec3.atBottomCenterOf(centre.east(5)));
+        archer.setTarget(husk);
+        around = around.inflate(4.0);
+        for (int i = 0; i < 80 && level.getEntitiesOfClass(EntityGolemDart.class, around).isEmpty(); i++) {
+            run(archer, 1);
+        }
+        helper.assertFalse(level.getEntitiesOfClass(EntityGolemDart.class, around).isEmpty(), "darts");
+        helper.assertTrue(archer.distanceToSqr(husk) > 4.0, "from afar");
+        level.getEntitiesOfClass(EntityGolemDart.class, around).forEach(Entity::discard);
+        archer.discard();
+        husk.discard();
+        helper.succeed();
+    }
+
+    private static void golemWalks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fluidFloor(helper);
+        ServerPlayer owner = player(helper);
+        for (int legs = 0; legs < 4; legs++) {
+            EntityThaumcraftGolem golem = golem(helper, owner, centre.west(4), golemOf(0, 0, 0, legs, 0));
+            run(golem, 1);
+            golem.setPos(Vec3.atBottomCenterOf(centre.east(4)));
+            int ticks = 0;
+            while (ticks < 600 && golem.getHomePosition().distToCenterSqr(golem.position()) > 5.0) {
+                run(golem, 1);
+                ticks++;
+            }
+            helper.assertTrue(ticks < 600, "it did not come home on legs " + legs + ": " + golem.position().subtract(Vec3.atBottomCenterOf(centre)));
+            if (legs == 3) {
+                helper.assertTrue(golem.isNoGravity(), "it flies");
+            }
+            golem.setFollowingOwner(true);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLEM_BELL.get()));
+            owner.setPos(Vec3.atBottomCenterOf(centre.east(6)));
+            golem.setFollowingOwner(false);
+            golem.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            for (ticks = 0; ticks < 300 && golem.distanceToSqr(owner) > 9.0; ticks++) {
+                run(golem, 1);
+            }
+            helper.assertTrue(golem.distanceToSqr(owner) <= 100.0, "it did not follow on legs " + legs);
+            golem.discard();
+        }
+        EntityThaumcraftGolem climber = golem(helper, owner, centre, golemOf(0, 0, 0, 2, 0));
+        helper.assertFalse(climber.causeFallDamage(20.0, 1.0F, level.damageSources().fall()), "climbers land softly");
+        climber.discard();
         helper.succeed();
     }
 

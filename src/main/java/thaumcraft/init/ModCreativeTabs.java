@@ -17,6 +17,7 @@ import thaumcraft.api.items.ItemGenericEssentiaContainer;
 import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.blocks.devices.BlockInfernalFurnace;
 import thaumcraft.common.blocks.misc.BlockPlaceholder;
+import thaumcraft.common.golems.ItemGolemPlacer;
 import thaumcraft.common.items.baubles.ItemVerdantCharm;
 import thaumcraft.common.items.consumables.ItemPhial;
 
@@ -51,6 +52,10 @@ public final class ModCreativeTabs {
                     Aspect.aspects.values().forEach(a -> output.accept(container.makeStack(a)));
                 } else {
                     output.accept(ModItems.infused(e.get().getDefaultInstance()));
+                }
+                if (e == ModItems.GOLEM) {
+                    ItemGolemPlacer.examples().forEach(output::accept);
+                    return;
                 }
                 if (e == ModItems.VERDANT_CHARM) { // 1.12 getSubItems
                     for (int kind : new int[] {ItemVerdantCharm.LIFE, ItemVerdantCharm.SUSTAIN}) {

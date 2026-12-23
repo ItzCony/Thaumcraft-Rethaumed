@@ -51,6 +51,7 @@ import thaumcraft.common.entities.projectile.EntityFocusProjectile;
 import thaumcraft.common.entities.projectile.EntityGolemDart;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
 import thaumcraft.common.entities.projectile.EntityGrapple;
+import thaumcraft.common.golems.EntityThaumcraftGolem;
 
 /** Port of 1.12.2 ConfigEntities. */
 public final class ModEntities {
@@ -140,6 +141,8 @@ public final class ModEntities {
 
     public static final Supplier<EntityType<EntityGrapple>> GRAPPLE = ENTITY_TYPES.registerEntityType("grapple",
             EntityGrapple::new, MobCategory.MISC, b -> b.sized(0.1F, 0.1F).noLootTable().clientTrackingRange(4).updateInterval(20));
+    public static final Supplier<EntityType<EntityThaumcraftGolem>> GOLEM = ENTITY_TYPES.registerEntityType("golem",
+            EntityThaumcraftGolem::new, MobCategory.MISC, b -> b.sized(0.4F, 0.9F).eyeHeight(0.7F).noLootTable().clientTrackingRange(4).updateInterval(3));
     public static final Supplier<EntityType<EntityGolemDart>> GOLEM_DART = ENTITY_TYPES.registerEntityType("golem_dart",
             EntityGolemDart::new, MobCategory.MISC, b -> b.sized(0.2F, 0.2F).noLootTable().clientTrackingRange(4).updateInterval(20)
                     .setShouldReceiveVelocityUpdates(false));
@@ -167,6 +170,7 @@ public final class ModEntities {
         event.put(ELDRITCH_WARDEN.get(), EntityEldritchWarden.createAttributes().build());
         event.put(ELDRITCH_GOLEM.get(), EntityEldritchGolem.createAttributes().build());
         event.put(TAINTACLE_GIANT.get(), EntityTaintacleGiant.createAttributes().build());
+        event.put(GOLEM.get(), EntityThaumcraftGolem.createAttributes().build());
         event.put(ELDRITCH_GUARDIAN.get(), EntityEldritchGuardian.createAttributes().build());
         event.put(ELDRITCH_CRAB.get(), EntityEldritchCrab.createAttributes().build());
         event.put(INHABITED_ZOMBIE.get(), EntityInhabitedZombie.createAttributes().build());

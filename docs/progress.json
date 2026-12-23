@@ -23,11 +23,11 @@
   "chips": [
     {
       "icon": "{}",
-      "label": "489 / 896 classes"
+      "label": "521 / 896 classes"
     },
     {
       "icon": "✓",
-      "label": "163 GameTests passing",
+      "label": "167 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -102,16 +102,16 @@
       "name": "Golems & seals",
       "short": "Golems",
       "weight": 8.0,
-      "progress": 0.0,
-      "notes": "Golem crafting, AI, seals."
+      "progress": 0.4,
+      "notes": "Golems of six materials with all of their heads, arms, legs and addons: they walk, roll, climb or fly, follow their owner or stay at home, fight with claws and darts, carry things and gain ranks. The golem press, the seals with their tasks and the logistics still to do."
     },
     {
       "id": "entities",
       "name": "Entities & mobs",
       "short": "Entities",
       "weight": 10.1,
-      "progress": 0.77,
-      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems, turrets and the arcane bore still to do."
+      "progress": 0.79,
+      "notes": "Thrown alumentum, the ball of a focus, the hovering and the following item, the causality collapser and flux rifts with all of their events, the cloud, the mine and the spellbat of the foci. Creatures of the taint: seeds, tentacles, crawlers, swarms, thaumic slimes, falling crust and the Bottle of Taint. Wisps, fire bats, mind spiders, angry zombies and the pechs with their trade. The Crimson Cult: knights, clerics, the praetor, both portals and their ball lightning. The eldritch: guardians, crabs, the husks they live in, and the bosses warden, construct and giant taintacle. Champions with all of their fourteen kinds, and the creatures that flux taint takes over. The globe of the grappler and the dart of the golems. Golems. Turrets and the arcane bore still to do."
     },
     {
       "id": "worldgen",
@@ -140,13 +140,13 @@
     {
       "icon": "◆",
       "label": "Item types",
-      "done": 104,
+      "done": 106,
       "total": 108
     },
     {
       "icon": "☗",
       "label": "Entities",
-      "done": 39,
+      "done": 40,
       "total": 43
     }
   ]

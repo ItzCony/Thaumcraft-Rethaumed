@@ -350,6 +350,11 @@
       "alienis": 10,
       "exanimis": 10,
       "humanus": 5
+    },
+    "thaumcraft:golem": {
+      "machina": 10,
+      "humanus": 10,
+      "motus": 10
     }
   }
 }

@@ -183,6 +183,20 @@ public class FXDispatcher {
         ParticleEngine.addEffect(fb);
     }
 
+    public void drawGolemFlyParticles(double x, double y, double z, double x2, double y2, double z2) {
+        FXGeneric fb = new FXGeneric(this.level(), x, y, z, x2, y2, z2);
+        fb.setMaxAge(20 + this.rand.nextInt(5));
+        fb.setAlpha(0.3F, 0.0F);
+        fb.setGridSize(16);
+        fb.setParticles(56, 1, 1);
+        fb.setScale(1.5F, 3.0F, 8.0F);
+        fb.setLayer(0);
+        fb.setSlowDown(1.0);
+        fb.setWind(0.001);
+        fb.setRotationSpeed(this.rand.nextFloat(), this.rand.nextBoolean() ? -1.0F : 1.0F);
+        ParticleEngine.addEffect(fb);
+    }
+
     public void visSparkle(int x, int y, int z, int x2, int y2, int z2, int color) {
         FXVisSparkle fb = new FXVisSparkle(this.level(), x + this.rand.nextFloat(), y + this.rand.nextFloat(), z + this.rand.nextFloat(),
                 x2 + 0.4 + this.rand.nextFloat() * 0.2F, y2 + 0.4 + this.rand.nextFloat() * 0.2F, z2 + 0.4 + this.rand.nextFloat() * 0.2F);

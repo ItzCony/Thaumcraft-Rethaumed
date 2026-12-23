@@ -47,6 +47,7 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.common.blocks.misc.BlockFluidDeath;
+import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.mods.ChampionModifier;
@@ -125,7 +126,7 @@ public final class EntityEvents {
         }
         LivingEntity hurt = event.getEntity();
         if (hurt instanceof PathfinderMob mob && mob.getHealth() < 2.0F && !mob.isInvertedHealAndHarm() && !(mob instanceof ITaintedMob)
-                && mob.hasEffect(ModMobEffects.FLUX_TAINT) && random.nextBoolean()) { // TODO(golems): not those that belong to somebody
+                && mob.hasEffect(ModMobEffects.FLUX_TAINT) && !(mob instanceof EntityOwnedConstruct) && random.nextBoolean()) {
             EntityUtils.makeTainted(mob);
             return;
         }

@@ -100,5 +100,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Unit>> LOADED = DATA_COMPONENTS.registerComponentType("loaded",
             b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
 
+    /** 1.12 NBT "props" of a golem in the pocket, see {@link thaumcraft.common.golems.GolemProperties}. */
+    public static final Supplier<DataComponentType<Long>> GOLEM_PROPS = DATA_COMPONENTS.registerComponentType("golem_props",
+            b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    /** 1.12 NBT "xp" of a golem in the pocket: the experience since its last rank. */
+    public static final Supplier<DataComponentType<Integer>> GOLEM_XP = DATA_COMPONENTS.registerComponentType("golem_xp",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {}
 }

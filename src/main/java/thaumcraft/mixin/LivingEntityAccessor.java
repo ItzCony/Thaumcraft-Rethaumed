@@ -9,4 +9,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface LivingEntityAccessor {
     @Accessor
     int getNoJumpDelay();
+
+    /** 1.12 recentlyHit: above 0 while a kill counts for a player. */
+    @Accessor
+    int getLastHurtByPlayerMemoryTime();
+
+    @Accessor
+    void setLastHurtByPlayerMemoryTime(int ticks);
 }

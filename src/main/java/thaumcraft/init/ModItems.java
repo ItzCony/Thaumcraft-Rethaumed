@@ -35,6 +35,8 @@ import thaumcraft.common.blocks.basic.BlockBannerTCItem;
 import thaumcraft.common.blocks.devices.BlockJarBrain;
 import thaumcraft.common.blocks.devices.BlockMirror;
 import thaumcraft.common.blocks.essentia.BlockJarItem;
+import thaumcraft.common.golems.ItemGolemBell;
+import thaumcraft.common.golems.ItemGolemPlacer;
 import thaumcraft.common.items.armor.ItemBootsTraveller;
 import thaumcraft.common.items.armor.ItemCultistRobeArmor;
 import thaumcraft.common.items.armor.ItemFortressArmor;
@@ -153,6 +155,8 @@ public final class ModItems {
     public static final DeferredItem<Item> MODULE_AGGRESSION = ITEMS.registerSimpleItem("module_aggression");
     public static final DeferredItem<ItemCrystalEssence> CRYSTAL_ESSENCE = ITEMS.registerItem("crystal_essence", ItemCrystalEssence::new);
     public static final DeferredItem<Item> JAR_BRACE = ITEMS.registerSimpleItem("jar_brace");
+    public static final DeferredItem<ItemGolemPlacer> GOLEM = ITEMS.registerItem("golem", ItemGolemPlacer::new);
+    public static final DeferredItem<ItemGolemBell> GOLEM_BELL = ITEMS.registerItem("golem_bell", ItemGolemBell::new, p -> p.stacksTo(1));
     public static final DeferredItem<ItemGrappleGun> GRAPPLE_GUN = ITEMS.registerItem("grapple_gun", ItemGrappleGun::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> GRAPPLE_GUN_TIP = ITEMS.registerSimpleItem("grapple_gun_tip");

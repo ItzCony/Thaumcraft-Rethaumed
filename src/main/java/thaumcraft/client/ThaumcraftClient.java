@@ -49,6 +49,7 @@ import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.client.color.AspectFilterItemTint;
 import thaumcraft.client.color.AspectItemTint;
 import thaumcraft.client.color.FocusItemTint;
+import thaumcraft.client.color.GolemItemTint;
 import thaumcraft.client.gui.BookRecipes;
 import thaumcraft.client.gui.FocusRadial;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
@@ -92,6 +93,7 @@ import thaumcraft.client.renderers.entity.RenderSpellBat;
 import thaumcraft.client.renderers.entity.RenderTaintCrawler;
 import thaumcraft.client.renderers.entity.RenderTaintSeed;
 import thaumcraft.client.renderers.entity.RenderTaintacle;
+import thaumcraft.client.renderers.entity.RenderThaumcraftGolem;
 import thaumcraft.client.renderers.entity.RenderThaumicSlime;
 import thaumcraft.client.renderers.entity.RenderWisp;
 import thaumcraft.client.renderers.item.JarFillProperty;
@@ -190,6 +192,7 @@ public class ThaumcraftClient {
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspect"), AspectItemTint.MAP_CODEC);
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "aspect_filter"), AspectFilterItemTint.MAP_CODEC);
         event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "focus"), FocusItemTint.MAP_CODEC);
+        event.register(Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "golem"), GolemItemTint.MAP_CODEC);
     }
 
     /** 1.12 ColorHandler: greatwood leaves use biome foliage colour, silverwood leaves stay white (untinted). */
@@ -290,6 +293,7 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(ModEntities.GOLEM_ORB.get(), RenderElectricOrb::new);
         event.registerEntityRenderer(ModEntities.ELDRITCH_ORB.get(), RenderEldritchOrb::new);
         event.registerEntityRenderer(ModEntities.GRAPPLE.get(), RenderGrapple::new);
+        event.registerEntityRenderer(ModEntities.GOLEM.get(), RenderThaumcraftGolem::new);
         event.registerEntityRenderer(ModEntities.GOLEM_DART.get(), RenderGolemDart::new);
         event.registerEntityRenderer(ModEntities.ELDRITCH_GUARDIAN.get(), context -> new RenderEldritchGuardian(context, 0.5F));
         event.registerEntityRenderer(ModEntities.ELDRITCH_WARDEN.get(), context -> new RenderEldritchGuardian(context, 0.6F));
@@ -372,6 +376,7 @@ public class ThaumcraftClient {
         event.registerPipeline(TileDioptraRenderer.GRID);
         event.registerPipeline(RenderEldritchGuardian.GHOST);
         event.registerPipeline(LayerTainted.PIPELINE);
+        event.registerPipeline(RenderThaumcraftGolem.THROUGH_WALLS);
         EnderShader.PIPELINES.forEach(event::registerPipeline);
     }
 

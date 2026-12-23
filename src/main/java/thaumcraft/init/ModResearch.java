@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Blaze;
@@ -60,6 +61,7 @@ import thaumcraft.api.research.theorycraft.ITheorycraftAid;
 import thaumcraft.api.research.theorycraft.TheorycraftCard;
 import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.entities.EntityFluxRift;
+import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.EntityEldritchCrab;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
@@ -169,8 +171,6 @@ public final class ModResearch {
         return Identifier.fromNamespaceAndPath(Thaumcraft.MODID, "textures/" + path + ".png");
     }
 
-    // TODO(golems): the golem
-    //  mobs once they are ported.
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
         ScanningManager.addScannableThing(ModResearch::enchantments);
@@ -181,6 +181,7 @@ public final class ModResearch {
         }
 
         entity("f_toomuchflux", e -> e instanceof EntityFluxRift);
+        entity("f_golem", e -> e instanceof AbstractGolem || e instanceof EntityOwnedConstruct);
         entity("!FluxRift", e -> e instanceof EntityFluxRift);
         entity("!Wisp", e -> e instanceof EntityWisp);
         entity("!Firebat", e -> e instanceof EntityFireBat);

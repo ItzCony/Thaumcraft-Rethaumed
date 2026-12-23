@@ -24,6 +24,8 @@ public final class ModConfig {
             "Set to true to have the wand dial display in the bottom left instead of the top left.");
     public static final BooleanValue CROOKED = option("crooked", true,
             "Hate crooked labels, kittens, puppies and all things awesome? If yes, set this to false.");
+    public static final BooleanValue SHOW_GOLEM_EMOTES = option("showGolemEmotes", true,
+            "Will golems display emote particles if they recieve orders or encounter problems");
     public static final BooleanValue SHOW_TAGS = option("showTags", false,
             "Item aspects are hidden by default and pressing shift reveals them.",
             "Changing this setting to 'true' will reverse this behaviour and always",
