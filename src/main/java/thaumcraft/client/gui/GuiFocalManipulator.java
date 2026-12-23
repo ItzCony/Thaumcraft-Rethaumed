@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -196,6 +197,41 @@ public class GuiFocalManipulator extends AbstractContainerScreen<ContainerFocalM
         return settings;
     }
 
+    private Component castCost() {
+        return Component.translatable("item.Focus.cost1").append(": " + new DecimalFormat("#.##").format(this.cost.complexity() / 5.0F));
+    }
+
+    /** What sticks out of the window: the inventory on the left, costs and settings on the right. JEI keeps off it. */
+    public List<Rect2i> outside() {
+        int right = this.leftPos + this.imageWidth;
+        List<Rect2i> outside = new ArrayList<>();
+        outside.add(new Rect2i(this.leftPos - 71, this.topPos - 3, 71, 239));
+
+        int width = 48;
+        int bottom = 74;
+        if (this.cost.complexity() > 0) {
+            width = Math.max(width, this.font.width(this.castCost()));
+            bottom = 90;
+        }
+        int crystals = this.cost.crystals().size();
+        if (crystals > 0) {
+            width = Math.max(width, Math.max(this.font.width(Component.translatable("wandtable.text4")), Math.min(crystals, CRYSTALS_IN_ROW) * 16));
+            bottom = 102 + Mth.positiveCeilDiv(crystals, CRYSTALS_IN_ROW) * 16;
+        }
+        outside.add(new Rect2i(right, this.topPos + 18, width, bottom - 18));
+
+        List<NodeSetting> settings = this.settings();
+        for (int i = 0; i < settings.size(); i++) {
+            outside.add(new Rect2i(right, this.settingY(i), this.font.width(settings.get(i).getLocalizedName()), 9));
+        }
+        for (AbstractWidget part : this.parts) {
+            if (part.getX() >= right) {
+                outside.add(new Rect2i(part.getX(), part.getY(), part.getWidth(), part.getHeight()));
+            }
+        }
+        return outside;
+    }
+
     private int settingY(int index) {
         return this.topPos + this.imageHeight - 10 - this.tree.nodes.get(this.selected).node.getSettingList().size() * 26 + index * 26;
     }
@@ -260,8 +296,7 @@ public class GuiFocalManipulator extends AbstractContainerScreen<ContainerFocalM
         int vis = this.table.vis > 0.0F ? (int) this.table.vis : this.maxComplexity > 0 ? this.cost.vis(this.maxComplexity) : 0;
         g.text(this.font, "" + vis, x + 242, y + 64, AQUA, true);
         if (this.cost.complexity() > 0) {
-            g.text(this.font, Component.translatable("item.Focus.cost1").append(": " + new DecimalFormat("#.##").format(this.cost.complexity() / 5.0F)),
-                    x + 230, y + 80, AQUA, true);
+            g.text(this.font, this.castCost(), x + 230, y + 80, AQUA, true);
         }
         if (this.cost.crystals().size() > 0) {
             g.text(this.font, Component.translatable("wandtable.text4"), x + 230, y + 92, GOLD, true);

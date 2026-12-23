@@ -55,7 +55,7 @@ public final class BookRecipes {
         };
     }
 
-    private static boolean knows(Player player, @Nullable Object recipe) {
+    public static boolean knows(Player player, @Nullable Object recipe) {
         return recipe != null && ThaumcraftCapabilities.knowsResearchStrict(player, research(recipe));
     }
 
