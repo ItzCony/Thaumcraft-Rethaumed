@@ -1,9 +1,15 @@
 package thaumcraft.init;
 
 import com.google.common.collect.Multimaps;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.buffer.Unpooled;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -19,6 +25,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -589,6 +597,7 @@ public final class ModGameTests {
         test("blueprint_parts", ModGameTests::blueprintParts);
         test("names_are_translated", ModGameTests::namesAreTranslated);
         test("tainted_brains", ModGameTests::taintedBrains);
+        test("languages_match", ModGameTests::languagesMatch);
         test("gear_has_the_old_numbers", ModGameTests::gearNumbers);
         test("void_gear_mends_and_saps", ModGameTests::voidGear);
         test("robes_and_goggles_save_vis", ModGameTests::robesAndGoggles);
@@ -6989,6 +6998,33 @@ public final class ModGameTests {
             mob.discard();
         }
         helper.succeed();
+    }
+
+    /** Every language asks for the same numbers and names as the English text, and has no broken colours. */
+    private static void languagesMatch(GameTestHelper helper) {
+        JsonObject english = language("en_us");
+        for (String code : List.of("de_de", "fr_fr", "ja_jp", "ko_kr", "nl_nl", "ru_ru", "zh_cn", "zh_tw")) {
+            language(code).entrySet().forEach(entry -> {
+                String text = entry.getValue().getAsString();
+                helper.assertFalse(text.contains("\u00C2\u00A7"), code + " " + entry.getKey() + " has a broken colour");
+                if (english.has(entry.getKey())) {
+                    helper.assertValueEqual(arguments(text), arguments(english.get(entry.getKey()).getAsString()), code + " " + entry.getKey());
+                }
+            });
+        }
+        helper.succeed();
+    }
+
+    private static JsonObject language(String code) {
+        try (var in = new InputStreamReader(Thaumcraft.class.getResourceAsStream("/assets/thaumcraft/lang/" + code + ".json"), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static List<String> arguments(String text) {
+        return Pattern.compile("%(\\d\\$)?[sd]").matcher(text).results().map(MatchResult::group).sorted().toList();
     }
 
     private static void gearNumbers(GameTestHelper helper) {

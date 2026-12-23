@@ -1,5 +1,6 @@
 {
   "textures": {
+    "particle": "thaumcraft:block/taint_growth_3",
     "sde": "thaumcraft:block/taint_growth_3"
   },
   "elements": [

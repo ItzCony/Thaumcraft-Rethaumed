@@ -27,7 +27,7 @@
     },
     {
       "icon": "✓",
-      "label": "190 GameTests passing",
+      "label": "191 GameTests passing",
       "accent": "#3fb950"
     }
   ],
@@ -38,8 +38,8 @@
       "name": "Core & registries",
       "short": "Core",
       "weight": 11.1,
-      "progress": 0.99,
-      "notes": "Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options and a screen for them, the /thaumcraft command, research events for other mods, GameTests. All events of 1.12 are gone through."
+      "progress": 1.0,
+      "notes": "Mod entry point, deferred registries, data components, chunk attachments, player knowledge, sync payloads, delayed server tasks, Salis Mundus dust triggers, menus, config file with the original options and a screen for them, the /thaumcraft command, research events for other mods, GameTests. All events of 1.12 are gone through. Runs on a dedicated server, also over a restart."
     },
     {
       "id": "world",
@@ -118,15 +118,15 @@
       "name": "Worldgen & structures",
       "short": "Worldgen",
       "weight": 3.0,
-      "progress": 0.99,
-      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests with their big oaks, giant mushrooms, vishrooms and glowing grass, taking the share of the land that 1.12 gave them. Barrows with spawners and a crypt. The eerie and the eldritch biome, which no world has by itself, as in 1.12. The barrow is compared with the old one block for block."
+      "progress": 1.0,
+      "notes": "Cinnabar, quartz and amber ores and vis crystal clusters generate (overworld, nether, end), also in chunks from before the mod if the config asks for it. Greatwood and silverwood trees grow from saplings and in the wild, with shimmerleaf and cinderpearl. Lesser crimson portals open on bare ground. Magical forests with their big oaks, giant mushrooms, vishrooms and glowing grass, taking the share of the land that 1.12 gave them. Barrows with spawners and a crypt. The eerie and the eldritch biome, which no world has by itself, as in 1.12. The barrow is compared with the old one block for block. The creatures of each biome spawn on their own."
     },
     {
       "id": "client",
       "name": "Rendering, GUI & FX",
       "short": "Client",
       "weight": 24.3,
-      "progress": 0.98,
+      "progress": 0.99,
       "notes": "Block models incl. OBJ crystals and pillars, tint handlers, creative tab, crucible, jar, alembic, pedestal, runic matrix, research table, tube, bellows, centrifuge, brain jar, Thaumatorium, hungry chest, dioptra, pattern crafter, focal manipulator and mirror renderers (with the star fields of the old end portal), arcane workbench, smeltery, Thaumatorium, hand mirror, focal manipulator, golem press, golem logistics, turrets and arcane bore with its beam, research table and Thaumonomicon GUIs, aura gauge, the gauntlet's dial and ring of foci, aspect tags above creatures, 3D structures in the book, researched recipes in JEI, research toasts, the particle engine with the original sheet and the effects of everything ported (sparkles, essentia streams, arcs, bamfs, runes, froth), screen shaders, the star shader of the rifts, mist and vignette of warp, sanity gauge, knowledge gains, the particles and colours of champions and the fibres over tainted creatures. Every renderer, GUI and effect that 1.12 used is there."
     }
   ],

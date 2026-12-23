@@ -1,6 +1,7 @@
 {
   "textures": {
-    "cross": "thaumcraft:block/taint_growth_2"
+    "cross": "thaumcraft:block/taint_growth_2",
+    "particle": "thaumcraft:block/taint_growth_2"
   },
   "elements": [
     {
